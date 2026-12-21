@@ -256,7 +256,17 @@ shows the not-configured state instead of failing.
   `suspend_timeout_seconds`, `pooler_enabled` and `disabled`. The response
   omits connection URIs, hosts, passwords and the rest of the endpoint payload.
   The summary reports total, active, suspended and other endpoint counts and
-  the minimum and maximum configured CU range.
+  the minimum and maximum configured CU range. Setting optional
+  `MATHUA_LIVE_NEON_ORG_ID` adds a `consumption` object for the returned
+  branches. The server calls
+  `GET https://console.neon.tech/api/v2/consumption_history/v2/branches` with
+  `granularity=hourly` and `metrics=compute_unit_seconds`. The object reports
+  the latest complete hourly timeframe, total compute unit seconds, average CU,
+  configured maximum CU, utilization permille against that maximum and data
+  lag seconds. This metric is provider-reported and delayed, not live CPU
+  percentage. Consumption errors use the same safe codes and do not hide the
+  endpoint inventory. The response omits branch ids, project ids and raw
+  consumption payloads.
 - **Upstash Redis.** Use the same `UPSTASH_EMAIL`, `UPSTASH_API_KEY` and
   `UPSTASH_DATABASE_ID` variables as the usage importer. The Developer API key
   is read-only. The server calls

@@ -19,6 +19,7 @@ func clearLiveInfrastructureEnv(t *testing.T) {
 		"MATHUA_LIVE_FLY_APPS",
 		"MATHUA_LIVE_NEON_API_KEY",
 		"MATHUA_LIVE_NEON_PROJECT_ID",
+		"MATHUA_LIVE_NEON_ORG_ID",
 		"MATHUA_LIVE_NEON_BRANCHES",
 		"UPSTASH_EMAIL",
 		"UPSTASH_API_KEY",
@@ -757,6 +758,135 @@ func TestAdminLiveInfrastructureFetchesProvidersConcurrently(t *testing.T) {
 	}
 }
 
+func TestLiveNeonConsumptionAggregatesHourlyCompute(t *testing.T) {
+	clearLiveInfrastructureEnv(t)
+	const (
+		neonKey       = "neon-consumption-key"
+		neonProjectID = "delicate-dawn-54854667"
+		neonOrgID     = "org-steep-snow-84283711"
+	)
+	var consumptionCalls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			http.Error(w, "method sentinel", http.StatusMethodNotAllowed)
+			return
+		}
+		if r.Header.Get("Authorization") != "Bearer "+neonKey {
+			http.Error(w, "auth sentinel", http.StatusUnauthorized)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/projects/" + neonProjectID + "/endpoints":
+			_, _ = io.WriteString(w, `{
+				"endpoints": [
+					{"id":"ep-a","branch_id":"br-a","type":"read_write","current_state":"active","autoscaling_limit_min_cu":0.25,"autoscaling_limit_max_cu":8},
+					{"id":"ep-b","branch_id":"br-b","type":"read_write","current_state":"active","autoscaling_limit_min_cu":0.25,"autoscaling_limit_max_cu":8},
+					{"id":"ep-a2","branch_id":"br-a","type":"read_only","current_state":"active","autoscaling_limit_min_cu":0.25,"autoscaling_limit_max_cu":4}
+				]
+			}`)
+		case "/consumption_history/v2/branches":
+			consumptionCalls.Add(1)
+			q := r.URL.Query()
+			if q.Get("org_id") != neonOrgID || q.Get("project_ids") != neonProjectID ||
+				q.Get("branch_ids") != "br-a,br-b" || q.Get("granularity") != "hourly" ||
+				q.Get("metrics") != "compute_unit_seconds" || q.Get("from") == "" || q.Get("to") == "" {
+				http.Error(w, "query sentinel", http.StatusBadRequest)
+				return
+			}
+			_, _ = io.WriteString(w, `{
+				"branches": [
+					{"branch_id":"br-a","periods":[{"consumption":[
+						{"timeframe_start":"2026-12-21T10:00:00Z","timeframe_end":"2026-12-21T11:00:00Z","metrics":[{"metric_name":"compute_unit_seconds","value":1200}]},
+						{"timeframe_start":"2026-12-21T11:00:00Z","timeframe_end":"2026-12-21T12:00:00Z","metrics":[{"metric_name":"compute_unit_seconds","value":1800}]}
+					]}]},
+					{"branch_id":"br-b","periods":[{"consumption":[
+						{"timeframe_start":"2026-12-21T11:00:00Z","timeframe_end":"2026-12-21T12:00:00Z","metrics":[{"metric_name":"compute_unit_seconds","value":"900"}]}
+					]}]}
+				]
+			}`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	cfg := liveInfrastructureConfig{
+		neonConfigured: true,
+		neonAPIKey:     neonKey,
+		neonProjectID:  neonProjectID,
+		neonOrgID:      neonOrgID,
+	}
+	deps := liveInfrastructureDeps{
+		client:          server.Client(),
+		baseURLs:        liveInfrastructureBaseURLs{Neon: server.URL},
+		providerTimeout: time.Second,
+	}
+	out := fetchLiveNeonProvider(t.Context(), cfg, deps)
+	if !out.Configured || !out.Available || out.Error != "" || len(out.Endpoints) != 3 {
+		t.Fatalf("neon provider = %+v", out)
+	}
+	if consumptionCalls.Load() != 1 {
+		t.Fatalf("consumption calls = %d, want 1", consumptionCalls.Load())
+	}
+	consumption := out.Consumption
+	if consumption == nil || !consumption.Configured || !consumption.Available || consumption.Error != "" {
+		t.Fatalf("consumption = %+v", consumption)
+	}
+	if consumption.Granularity != "hourly" || consumption.Metric != "compute_unit_seconds" ||
+		consumption.TimeframeStart != "2026-12-21T11:00:00Z" || consumption.TimeframeEnd != "2026-12-21T12:00:00Z" ||
+		consumption.ComputeUnitSeconds != 2700 || consumption.AverageCU != 0.75 || consumption.MaxCU != 8 ||
+		consumption.UtilizationPermille != 94 || consumption.DataLagSeconds < 0 {
+		t.Errorf("consumption metrics = %+v", consumption)
+	}
+	payload, err := json.Marshal(consumption)
+	if err != nil {
+		t.Fatalf("marshal consumption: %v", err)
+	}
+	for _, forbidden := range []string{neonKey, neonProjectID, neonOrgID, "br-a", "br-b", "ep-a"} {
+		if strings.Contains(string(payload), forbidden) {
+			t.Errorf("consumption response leaked %q", forbidden)
+		}
+	}
+}
+
+func TestLiveNeonConsumptionFailureKeepsEndpointsAvailable(t *testing.T) {
+	clearLiveInfrastructureEnv(t)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/consumption_history/v2/branches" {
+			http.Error(w, "raw-consumption-body-sentinel", http.StatusForbidden)
+			return
+		}
+		if r.URL.Path == "/projects/project-id/endpoints" {
+			_, _ = io.WriteString(w, `{"endpoints":[{"id":"ep-a","branch_id":"br-a","current_state":"active","autoscaling_limit_min_cu":0.25,"autoscaling_limit_max_cu":8}]}`)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer server.Close()
+	cfg := liveInfrastructureConfig{
+		neonConfigured: true,
+		neonAPIKey:     "neon-key",
+		neonProjectID:  "project-id",
+		neonOrgID:      "org-id",
+	}
+	deps := liveInfrastructureDeps{
+		client:          server.Client(),
+		baseURLs:        liveInfrastructureBaseURLs{Neon: server.URL},
+		providerTimeout: time.Second,
+	}
+	out := fetchLiveNeonProvider(t.Context(), cfg, deps)
+	if !out.Available || out.Error != "" || len(out.Endpoints) != 1 {
+		t.Fatalf("endpoint fetch failed with consumption error: %+v", out)
+	}
+	if out.Consumption == nil || !out.Consumption.Configured || out.Consumption.Available || out.Consumption.Error != "unauthorized" {
+		t.Fatalf("consumption error = %+v", out.Consumption)
+	}
+	if strings.Contains(out.Consumption.Error, "raw-consumption") {
+		t.Errorf("consumption error leaked raw body: %q", out.Consumption.Error)
+	}
+}
+
 func TestLoadLiveInfrastructureConfigInvalidValues(t *testing.T) {
 	clearLiveInfrastructureEnv(t)
 	t.Setenv("MATHUA_LIVE_FLY_TOKEN", "fly-token\ninjected")
@@ -771,6 +901,14 @@ func TestLoadLiveInfrastructureConfigInvalidValues(t *testing.T) {
 	t.Setenv("MATHUA_LIVE_NEON_BRANCHES", "br-good, bad/branch")
 	if cfg := loadLiveInfrastructureConfig(); !cfg.neonConfigured || !cfg.neonInvalid {
 		t.Errorf("invalid neon branch config = %+v", cfg)
+	}
+
+	clearLiveInfrastructureEnv(t)
+	t.Setenv("MATHUA_LIVE_NEON_API_KEY", "neon-key")
+	t.Setenv("MATHUA_LIVE_NEON_PROJECT_ID", "project-id")
+	t.Setenv("MATHUA_LIVE_NEON_ORG_ID", "bad org id")
+	if cfg := loadLiveInfrastructureConfig(); !cfg.neonConfigured || !cfg.neonInvalid || cfg.neonOrgID != "" {
+		t.Errorf("invalid neon org config = %+v", cfg)
 	}
 
 	clearLiveInfrastructureEnv(t)

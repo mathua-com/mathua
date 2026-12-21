@@ -93,6 +93,7 @@ type liveInfrastructureConfig struct {
 	neonInvalid       bool
 	neonAPIKey        string
 	neonProjectID     string
+	neonOrgID         string
 	neonBranches      map[string]bool
 	upstashConfigured bool
 	upstashInvalid    bool
@@ -201,6 +202,14 @@ func loadLiveInfrastructureConfig() liveInfrastructureConfig {
 			cfg.neonInvalid = true
 		}
 	}
+	neonOrg := strings.TrimSpace(os.Getenv("MATHUA_LIVE_NEON_ORG_ID"))
+	if neonOrg != "" {
+		if liveInfraIdentifierPattern.MatchString(neonOrg) {
+			cfg.neonOrgID = neonOrg
+		} else {
+			cfg.neonInvalid = true
+		}
+	}
 	branches, neonBranchesInvalid := parseLiveNeonBranches(os.Getenv("MATHUA_LIVE_NEON_BRANCHES"))
 	cfg.neonBranches = branches
 	if neonBranchesInvalid {
@@ -287,11 +296,30 @@ type liveFlySummary struct {
 }
 
 type liveNeonProvider struct {
-	Configured bool               `json:"configured"`
-	Available  bool               `json:"available"`
-	Error      string             `json:"error"`
-	Endpoints  []liveNeonEndpoint `json:"endpoints"`
-	Summary    liveNeonSummary    `json:"summary"`
+	Configured  bool                 `json:"configured"`
+	Available   bool                 `json:"available"`
+	Error       string               `json:"error"`
+	Endpoints   []liveNeonEndpoint   `json:"endpoints"`
+	Summary     liveNeonSummary      `json:"summary"`
+	Consumption *liveNeonConsumption `json:"consumption,omitempty"`
+}
+
+// liveNeonConsumption reports the provider's hourly compute_unit_seconds
+// converted to an average CU and a share of the configured maximum CU. The
+// provider history is delayed, so this is not a live CPU percentage.
+type liveNeonConsumption struct {
+	Configured          bool    `json:"configured"`
+	Available           bool    `json:"available"`
+	Error               string  `json:"error"`
+	Granularity         string  `json:"granularity"`
+	Metric              string  `json:"metric"`
+	TimeframeStart      string  `json:"timeframe_start"`
+	TimeframeEnd        string  `json:"timeframe_end"`
+	ComputeUnitSeconds  float64 `json:"compute_unit_seconds"`
+	AverageCU           float64 `json:"average_cu"`
+	MaxCU               float64 `json:"max_cu"`
+	UtilizationPermille int64   `json:"utilization_permille"`
+	DataLagSeconds      int64   `json:"data_lag_seconds"`
 }
 
 type liveNeonEndpoint struct {
@@ -345,6 +373,7 @@ func liveInfrastructureNotes() map[string]string {
 		"scope":       "Live provider inventory and status fetched server-side from read-only provider APIs. No provider resource or plan is changed.",
 		"not_billing": "Live provider metadata only. It is not provider billing, imported usage, cost estimates or per-user allocations; those remain on Finance pages.",
 		"credentials": "Provider credentials are server-side only. Responses include allowlisted metadata fields, not credentials or raw provider payloads.",
+		"consumption": "Neon compute utilization is provider-reported hourly compute_unit_seconds converted to average CU and a share of the configured maximum CU. It is delayed and is not real-time CPU utilization.",
 	}
 }
 
@@ -862,9 +891,22 @@ func fetchLiveNeonProvider(ctx context.Context, cfg liveInfrastructureConfig, de
 	if !cfg.neonConfigured {
 		return out
 	}
-	if cfg.neonInvalid || cfg.neonAPIKey == "" || cfg.neonProjectID == "" {
-		out.Error = "invalid_configuration"
+	if cfg.neonOrgID != "" {
+		out.Consumption = &liveNeonConsumption{
+			Configured:  true,
+			Granularity: "hourly",
+			Metric:      "compute_unit_seconds",
+		}
+	}
+	fail := func(code string) liveNeonProvider {
+		out.Error = code
+		if out.Consumption != nil {
+			out.Consumption.Error = code
+		}
 		return out
+	}
+	if cfg.neonInvalid || cfg.neonAPIKey == "" || cfg.neonProjectID == "" {
+		return fail("invalid_configuration")
 	}
 	pctx, cancel := context.WithTimeout(ctx, deps.providerTimeout)
 	defer cancel()
@@ -873,20 +915,17 @@ func fetchLiveNeonProvider(ctx context.Context, cfg liveInfrastructureConfig, de
 	rawURL := base + "/projects/" + url.PathEscape(cfg.neonProjectID) + "/endpoints"
 	data, failure := liveProviderGET(pctx, deps.client, rawURL, cfg.neonAPIKey, "", "")
 	if failure != "" {
-		out.Error = failure
-		return out
+		return fail(failure)
 	}
 	trimmed := bytes.TrimSpace(data)
 	if len(trimmed) == 0 || trimmed[0] != '{' {
-		out.Error = "invalid_response"
-		return out
+		return fail("invalid_response")
 	}
 	var decoded struct {
 		Endpoints *[]liveNeonEndpointWire `json:"endpoints"`
 	}
 	if err := json.Unmarshal(trimmed, &decoded); err != nil || decoded.Endpoints == nil {
-		out.Error = "invalid_response"
-		return out
+		return fail("invalid_response")
 	}
 	rows := make([]liveNeonEndpoint, 0, len(*decoded.Endpoints))
 	for _, endpoint := range *decoded.Endpoints {
@@ -916,6 +955,167 @@ func fetchLiveNeonProvider(ctx context.Context, cfg liveInfrastructureConfig, de
 	out.Endpoints = rows
 	out.Summary = summarizeLiveNeonEndpoints(rows)
 	out.Available = true
+	if cfg.neonOrgID != "" {
+		out.Consumption = fetchLiveNeonConsumption(pctx, cfg, deps, rows, out.Summary, time.Now().UTC())
+	}
+	return out
+}
+
+type liveNeonConsumptionWire struct {
+	Branches []struct {
+		BranchID string `json:"branch_id"`
+		Periods  []struct {
+			Consumption []struct {
+				TimeframeStart string `json:"timeframe_start"`
+				TimeframeEnd   string `json:"timeframe_end"`
+				Metrics        []struct {
+					MetricName string         `json:"metric_name"`
+					Value      liveFlexNumber `json:"value"`
+				} `json:"metrics"`
+			} `json:"consumption"`
+		} `json:"periods"`
+	} `json:"branches"`
+}
+
+func fetchLiveNeonConsumption(ctx context.Context, cfg liveInfrastructureConfig, deps liveInfrastructureDeps, endpoints []liveNeonEndpoint, summary liveNeonSummary, now time.Time) *liveNeonConsumption {
+	out := &liveNeonConsumption{
+		Configured:  true,
+		Granularity: "hourly",
+		Metric:      "compute_unit_seconds",
+	}
+	if cfg.neonOrgID == "" || cfg.neonAPIKey == "" || cfg.neonProjectID == "" {
+		out.Error = "invalid_configuration"
+		return out
+	}
+	seenBranches := make(map[string]bool)
+	branches := make([]string, 0, len(endpoints))
+	for _, endpoint := range endpoints {
+		if endpoint.BranchID == "" || seenBranches[endpoint.BranchID] {
+			continue
+		}
+		seenBranches[endpoint.BranchID] = true
+		branches = append(branches, endpoint.BranchID)
+	}
+	sort.Strings(branches)
+	if len(branches) == 0 {
+		out.Error = "no_branches"
+		return out
+	}
+	if len(branches) > 100 {
+		branches = branches[:100]
+	}
+	query := url.Values{}
+	query.Set("org_id", cfg.neonOrgID)
+	query.Set("project_ids", cfg.neonProjectID)
+	query.Set("branch_ids", strings.Join(branches, ","))
+	query.Set("from", now.UTC().Truncate(time.Hour).Add(-6*time.Hour).Format(time.RFC3339))
+	query.Set("to", now.UTC().Format(time.RFC3339))
+	query.Set("granularity", "hourly")
+	query.Set("metrics", "compute_unit_seconds")
+	base := strings.TrimRight(deps.baseURLs.Neon, "/")
+	rawURL := base + "/consumption_history/v2/branches?" + query.Encode()
+	data, failure := liveProviderGET(ctx, deps.client, rawURL, cfg.neonAPIKey, "", "")
+	if failure != "" {
+		out.Error = failure
+		return out
+	}
+	trimmed := bytes.TrimSpace(data)
+	if len(trimmed) == 0 || trimmed[0] != '{' {
+		out.Error = "invalid_response"
+		return out
+	}
+	var decoded liveNeonConsumptionWire
+	if err := json.Unmarshal(trimmed, &decoded); err != nil {
+		out.Error = "invalid_response"
+		return out
+	}
+	type sample struct {
+		start time.Time
+		end   time.Time
+		value float64
+	}
+	var samples []sample
+	var latestEnd time.Time
+	for _, branch := range decoded.Branches {
+		for _, period := range branch.Periods {
+			for _, entry := range period.Consumption {
+				start, errStart := time.Parse(time.RFC3339, strings.TrimSpace(entry.TimeframeStart))
+				end, errEnd := time.Parse(time.RFC3339, strings.TrimSpace(entry.TimeframeEnd))
+				if errStart != nil || errEnd != nil || !end.After(start) {
+					continue
+				}
+				value := 0.0
+				found := false
+				for _, metric := range entry.Metrics {
+					if metric.MetricName == "compute_unit_seconds" && metric.Value.Set {
+						value = metric.Value.Value
+						found = true
+						break
+					}
+				}
+				if !found {
+					continue
+				}
+				samples = append(samples, sample{start: start.UTC(), end: end.UTC(), value: value})
+				if end.After(latestEnd) {
+					latestEnd = end
+				}
+			}
+		}
+	}
+	if len(samples) == 0 || latestEnd.IsZero() {
+		out.Error = "no_data"
+		return out
+	}
+	var (
+		total      float64
+		start      time.Time
+		haveWindow bool
+	)
+	for _, item := range samples {
+		if !item.end.Equal(latestEnd) {
+			continue
+		}
+		total += item.value
+		if !haveWindow || item.start.Before(start) {
+			start = item.start
+			haveWindow = true
+		}
+	}
+	if !haveWindow || !latestEnd.After(start) {
+		out.Error = "invalid_response"
+		return out
+	}
+	duration := latestEnd.Sub(start).Seconds()
+	if duration <= 0 {
+		out.Error = "invalid_response"
+		return out
+	}
+	averageCU := total / duration
+	maxCU := summary.MaxCU
+	if maxCU <= 0 {
+		for _, endpoint := range endpoints {
+			if endpoint.AutoscalingLimitMaxCU > maxCU {
+				maxCU = endpoint.AutoscalingLimitMaxCU
+			}
+		}
+	}
+	utilization := int64(0)
+	if maxCU > 0 {
+		utilization = int64(math.Round(averageCU / maxCU * 1000))
+	}
+	lag := int64(0)
+	if now.After(latestEnd) {
+		lag = int64(now.Sub(latestEnd).Seconds())
+	}
+	out.Available = true
+	out.TimeframeStart = start.UTC().Format(time.RFC3339)
+	out.TimeframeEnd = latestEnd.UTC().Format(time.RFC3339)
+	out.ComputeUnitSeconds = total
+	out.AverageCU = averageCU
+	out.MaxCU = maxCU
+	out.UtilizationPermille = utilization
+	out.DataLagSeconds = lag
 	return out
 }
 

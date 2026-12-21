@@ -187,7 +187,11 @@ The read-only `/admin/infrastructure` page and
 provider metadata for administrators. They change no provider resources or
 plans, write no database rows and separate live inventory from billing,
 imported usage and cost estimates. Provider credentials stay server-side and
-the endpoint returns only classified errors and allowlisted metadata.
+the endpoint returns only classified errors and allowlisted metadata. When
+`MATHUA_LIVE_NEON_ORG_ID` is set, the Neon provider also reports hourly
+`compute_unit_seconds` as average CU and utilization permille against the
+configured maximum CU. This consumption figure is delayed provider data rather
+than live CPU utilization.
 
 ## What the frontend is not
 
