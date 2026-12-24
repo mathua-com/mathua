@@ -193,32 +193,41 @@ func w22GP(o int) generator.Problem {
 }
 
 func w22VI(o int) generator.Problem {
-	k := w22N(2, 30)
-	m := w22N(2, 30)
+	k := w22N(3, 24)
+	m := w22N(2, 15)
 	f := map[string]string{}
 	w22I(f, "k", k)
 	w22I(f, "m", m)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("The evidence lower bound has a likelihood term and a divergence term for a latent dimension of %d. How many terms are written explicitly?", k), "2", "The bound is expected log likelihood minus a KL term.", f)
+		return w22P(o, fmt.Sprintf("A mean-field variational family has %d independent latent variables. Each factor is Gaussian with a mean and a variance. How many variational parameters are needed?", k), strconv.Itoa(2*k), "Each latent variable contributes two parameters.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("What is the smallest possible value of the divergence between an approximate posterior of dimension %d and the true posterior? (enter an integer)", k), "0", "A divergence is non-negative and is zero at equality.", f)
+		return w22P(o, fmt.Sprintf("A reparameterised gradient estimator uses %d Monte Carlo samples for each of %d latent variables. How many likelihood evaluations are needed per gradient estimate?", m, k), strconv.Itoa(m*k), "One likelihood evaluation per sample per latent variable.", f)
 	default:
-		return w22P(o, fmt.Sprintf("A reparameterised gradient uses %d samples. How many likelihood evaluations does one gradient estimate need?", m), strconv.Itoa(m), "One evaluation per sample.", f)
+		return w22P(o, fmt.Sprintf("A Gaussian variational posterior has %d dimensions and diagonal covariance. How many distinct covariance entries are there on and above the diagonal?", k), strconv.Itoa(k*(k+1)/2), "A symmetric k by k matrix has k(k+1)/2 distinct entries.", f)
 	}
 }
 
 func w22MCMC(o int) generator.Problem {
-	n := w22N(3, 30)
+	n := w22N(3, 25)
+	k := w22N(2, 12)
+	r := w22N(3, 20)
+	b := w22N(1, 15)
+	burn := k * b
+	total := k * (r + b)
 	f := map[string]string{}
 	w22I(f, "n", n)
+	w22I(f, "k", k)
+	w22I(f, "r", r)
+	w22I(f, "total", total)
+	w22I(f, "burn", burn)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("A Markov chain has %d states. How many entries does its transition matrix have?", n), strconv.Itoa(n*n), "Every state has a row of n entries.", f)
+		return w22P(o, fmt.Sprintf("A Markov chain has %d states. Its transition matrix has %d rows and %d columns. How many entries are off the diagonal?", n, n, n), strconv.Itoa(n*(n-1)), "Each row has n-1 off-diagonal entries.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("Each row of a %d-state transition matrix sums to one. What is that sum? (enter an integer)", n), "1", "A transition matrix is stochastic.", f)
+		return w22P(o, fmt.Sprintf("A Markov chain runs %d iterations, discards %d as burn-in and keeps every %d-th remaining iteration. How many samples are retained?", total, burn, k), strconv.Itoa(r), "Subtract burn-in and divide by the thinning interval.", f)
 	default:
-		return w22P(o, fmt.Sprintf("A chain discards its first %d samples as burn-in. How many samples are discarded?", n), strconv.Itoa(n), "Burn-in is discarded one sample at a time.", f)
+		return w22P(o, fmt.Sprintf("A Metropolis-Hastings chain accepts proposals with probability 1/%d. Over %d proposals, what is the expected number of accepted moves?", k, total), strconv.Itoa(total/k), "Multiply the acceptance probability by the number of proposals.", f)
 	}
 }
 
@@ -237,32 +246,36 @@ func w22HMC(o int) generator.Problem {
 }
 
 func w22BO(o int) generator.Problem {
-	n := w22N(2, 30)
+	n := w22N(2, 20)
+	r := w22N(2, 10)
 	f := map[string]string{}
 	w22I(f, "n", n)
+	w22I(f, "r", r)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("Bayesian optimisation runs %d rounds. How many objective evaluations does it spend, one per round?", n), strconv.Itoa(n), "One evaluation per round.", f)
+		return w22P(o, fmt.Sprintf("Bayesian optimisation starts with %d random evaluations and then runs %d sequential rounds with one evaluation each. How many objective evaluations are used in total?", n, r), strconv.Itoa(n+r), "Add the initial evaluations and the sequential rounds.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("With %d observations, how many points does the surrogate posterior have to be updated at after the next evaluation?", n), strconv.Itoa(n+1), "The new point joins the observation set.", f)
+		return w22P(o, fmt.Sprintf("A Gaussian-process surrogate is fitted to %d observations. Its posterior covariance matrix is %d by %d. How many entries does the matrix have?", n, n, n), strconv.Itoa(n*n), "An n by n matrix has n^2 entries.", f)
 	default:
-		return w22P(o, fmt.Sprintf("A Bayesian optimisation study starts from %d random points. How many initial evaluations is that?", n), strconv.Itoa(n), "Each initial point costs one evaluation.", f)
+		return w22P(o, fmt.Sprintf("For each of %d optimisation rounds, the acquisition function is evaluated at %d candidate points. How many acquisition evaluations are made in total?", r, n), strconv.Itoa(r*n), "Multiply rounds by candidate points.", f)
 	}
 }
 
 func w22Dirichlet(o int) generator.Problem {
-	k := w22N(2, 20)
-	a := w22N(1, 9)
+	k := w22N(2, 25)
+	a := w22N(2, 15)
+	n := w22N(2, 20)
 	f := map[string]string{}
 	w22I(f, "k", k)
 	w22I(f, "a", a)
+	w22I(f, "n", n)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("A Dirichlet prior has %d categories. How many parameters does it have?", k), strconv.Itoa(k), "One parameter per category.", f)
+		return w22P(o, fmt.Sprintf("A Dirichlet prior has %d categories and each concentration parameter equals %d. What is the total concentration?", k, a), strconv.Itoa(k*a), "Total concentration is the sum of the k equal parameters.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("Each of %d Dirichlet parameters equals %d. What is the total concentration?", k, a), strconv.Itoa(k*a), "The concentration is the sum of the parameters.", f)
+		return w22P(o, fmt.Sprintf("A symmetric Dirichlet prior has %d categories with parameter %d each. In the variance formula the numerator for one component is alpha_i times (alpha_0 minus alpha_i). What is that numerator?", k, a), strconv.Itoa(a*(k*a-a)), "Substitute alpha_i=a and alpha_0=k a.", f)
 	default:
-		return w22P(o, fmt.Sprintf("Each of %d equal Dirichlet parameters equals %d. What is the numerator of each component mean over the total concentration?", k, a), strconv.Itoa(a), "The mean is alpha_i over alpha_0.", f)
+		return w22P(o, fmt.Sprintf("A symmetric Dirichlet prior with %d categories and parameter %d is updated with %d observations. What is the posterior total concentration denominator?", k, a, n), strconv.Itoa(n+k*a), "The posterior adds the observation count to the prior total concentration.", f)
 	}
 }
 
@@ -389,32 +402,38 @@ func w22RKHS(o int) generator.Problem {
 }
 
 func w22GPR(o int) generator.Problem {
-	n := w22N(2, 30)
-	s := w22N(1, 40)
+	n := w22N(3, 30)
+	d := w22N(2, 20)
+	s := w22N(2, 40)
+	k := w22N(2, 20)
 	f := map[string]string{}
 	w22I(f, "n", n)
+	w22I(f, "d", d)
 	w22I(f, "s", s)
+	w22I(f, "k", k)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("Gaussian process regression has %d training points. How long is the kernel vector for one test point?", n), strconv.Itoa(n), "One kernel value per training point.", f)
+		return w22P(o, fmt.Sprintf("Gaussian process regression has %d training points in %d input dimensions. Computing the squared distance from one test point to every training point requires how many squared coordinate differences?", n, d), strconv.Itoa(n*d), "Each of the n training points contributes d coordinate differences.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("The training covariance matrix for %d points has how many entries?", n), strconv.Itoa(n*n), "The matrix is n by n.", f)
+		return w22P(o, fmt.Sprintf("The training covariance matrix for a Gaussian process with %d training points is %d by %d. How many off-diagonal entries does it have?", n, n, n), strconv.Itoa(n*(n-1)), "The matrix has n^2 entries and n diagonal entries.", f)
 	default:
-		return w22P(o, fmt.Sprintf("The observation noise variance is %d. What variance does the posterior have at a training input?", s), strconv.Itoa(s), "At an observed input the posterior variance equals the noise variance.", f)
+		return w22P(o, fmt.Sprintf("Each of %d independent training observations has noise variance %d. What is the sum of the noise variances along the covariance diagonal?", k, s), strconv.Itoa(k*s), "The diagonal adds one noise variance per observation.", f)
 	}
 }
 
 func w22KPCA(o int) generator.Problem {
-	n := w22N(2, 30)
+	n := w22N(4, 30)
+	r := w22N(2, 20)
 	f := map[string]string{}
 	w22I(f, "n", n)
+	w22I(f, "r", r)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("Kernel PCA is run on %d points. How many entries does the Gram matrix have?", n), strconv.Itoa(n*n), "The matrix is n by n.", f)
+		return w22P(o, fmt.Sprintf("Kernel PCA is run on %d points. The centred Gram matrix is symmetric. How many independent entries does its upper triangle including the diagonal have?", n), strconv.Itoa(n*(n+1)/2), "A symmetric n by n matrix has n(n+1)/2 entries on and above the diagonal.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("A centred Gram matrix of order %d is diagonalised. How many components can be extracted at most?", n), strconv.Itoa(n), "There are at most n eigenvectors.", f)
+		return w22P(o, fmt.Sprintf("Kernel PCA projects one test point onto %d components built from %d training points. How many kernel evaluations does the projection need?", r, n), strconv.Itoa(n*r), "Each component needs one kernel value per training point.", f)
 	default:
-		return w22P(o, fmt.Sprintf("A test point is projected onto one kernel component built from %d training points. How many kernel evaluations does the projection need?", n), strconv.Itoa(n), "One evaluation per training point.", f)
+		return w22P(o, fmt.Sprintf("The centred Gram matrix in kernel PCA has %d rows and %d columns. How many off-diagonal entries does it have?", n, n), strconv.Itoa(n*(n-1)), "There are n^2 entries and n diagonal entries.", f)
 	}
 }
 
@@ -435,18 +454,18 @@ func w22MMD(o int) generator.Problem {
 }
 
 func w22MKL(o int) generator.Problem {
-	k := w22N(2, 15)
-	n := w22N(2, 20)
+	k := w22N(3, 15)
+	n := w22N(4, 24)
 	f := map[string]string{}
 	w22I(f, "k", k)
 	w22I(f, "n", n)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("Multiple kernel learning combines %d base kernels on %d points. How many Gram entries are stored?", k, n), strconv.Itoa(k*n*n), "One n by n matrix per kernel.", f)
+		return w22P(o, fmt.Sprintf("Multiple kernel learning combines %d base kernels on %d points. If each symmetric gram matrix is stored as its upper triangle including the diagonal, how many matrix entries are stored in total?", k, n), strconv.Itoa(k*n*(n+1)/2), "Each gram matrix contributes n(n+1)/2 entries.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("The %d combination weights are constrained to sum to one. What is their sum?", k), "1", "The weights form a convex combination.", f)
+		return w22P(o, fmt.Sprintf("There are %d base kernels and each has %d by %d gram matrix. How many off-diagonal gram entries are stored across all kernels?", k, n, n), strconv.Itoa(k*n*(n-1)), "Each kernel has n(n-1) off-diagonal entries.", f)
 	default:
-		return w22P(o, fmt.Sprintf("A combined kernel uses %d base kernels. How many weights must be learned?", k), strconv.Itoa(k), "One weight per base kernel.", f)
+		return w22P(o, fmt.Sprintf("A combined kernel is a convex combination of %d base kernels with weights \\(w_i\\). Squaring the sum produces pairwise products \\(w_i w_j\\) with \\(i<j\\). How many such pairs are there?", k), strconv.Itoa(k*(k-1)/2), "The number of unordered pairs of k weights is k(k-1)/2.", f)
 	}
 }
 
@@ -465,16 +484,16 @@ func w22VC(o int) generator.Problem {
 }
 
 func w22Shatter(o int) generator.Problem {
-	n := w22N(1, 20)
+	n := w22N(3, 22)
 	f := map[string]string{}
 	w22I(f, "n", n)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("How many binary labellings does a set of %d points have?", n), strconv.Itoa(1<<n), "Each point doubles the count.", f)
+		return w22P(o, fmt.Sprintf("How many binary labellings does a set of %d points have?", n), strconv.Itoa(1<<n), "Each point doubles the number of labellings.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("How many subsets does a set of %d points have?", n), strconv.Itoa(1<<n), "A subset is a binary choice per point.", f)
+		return w22P(o, fmt.Sprintf("A hypothesis class realises all but one of the binary labellings on %d points. How many labellings does it realise?", n), strconv.Itoa((1<<n)-1), "Subtract the one missing labelling from all 2^n labellings.", f)
 	default:
-		return w22P(o, fmt.Sprintf("Shattering %d points requires realising every labelling. How many points are labelled?", n), strconv.Itoa(n), "The set has n members.", f)
+		return w22P(o, fmt.Sprintf("A class shatters %d points and has one hypothesis per labelling. If one chosen point is fixed to label one, how many hypotheses remain?", n), strconv.Itoa(1<<(n-1)), "Fixing one bit leaves n-1 free binary labels.", f)
 	}
 }
 
@@ -509,48 +528,60 @@ func w22PAC(o int) generator.Problem {
 }
 
 func w22NFL(o int) generator.Problem {
-	n := w22N(1, 20)
+	n := w22N(3, 12)
+	d := 2 * w22N(2, 10)
 	f := map[string]string{}
 	w22I(f, "n", n)
+	w22I(f, "d", d)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("There are %d binary inputs. How many functions map them to binary labels?", n), strconv.Itoa(1<<n), "Each input has two possible labels.", f)
+		return w22P(o, fmt.Sprintf("There are %d binary inputs. How many binary functions map those inputs to labels?", n), strconv.Itoa(1<<n), "Each of n inputs has two possible labels, giving 2^n functions.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("Averaged uniformly over all objectives on %d inputs, what is the expected error rate of any algorithm, written as a numerator over two?", n), "1", "The average is one half.", f)
+		return w22P(o, fmt.Sprintf("There are %d binary inputs. How many binary target functions give a fixed input the label one?", n), strconv.Itoa(1<<(n-1)), "Fix one label and choose the remaining n-1 labels freely.", f)
 	default:
-		return w22P(o, fmt.Sprintf("A finite domain has %d points. How many points are averaged over in the no free lunch statement?", n), strconv.Itoa(n), "The average runs over the domain.", f)
+		return w22P(o, fmt.Sprintf("A domain has %d binary inputs. Averaged uniformly over all target functions, how many of those inputs does any fixed labelling predict correctly?", d), strconv.Itoa(d/2), "Each input matches with probability 1/2, so the expected number is d/2.", f)
 	}
 }
 
 func w22ERM(o int) generator.Problem {
-	n := w22N(2, 30)
-	k := w22N(1, n-1)
+	n := w22N(5, 30)
+	k := w22N(1, n-3)
+	if n-k == k {
+		k--
+	}
+	if k < 1 {
+		k = 1
+	}
+	m := w22N(3, 20)
 	f := map[string]string{}
 	w22I(f, "n", n)
 	w22I(f, "k", k)
+	w22I(f, "m", m)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("A classifier makes %d mistakes on %d training points. What is the numerator of its empirical 0-1 risk?", k, n), strconv.Itoa(k), "The risk is mistakes over the sample size.", f)
+		return w22P(o, fmt.Sprintf("A classifier makes %d mistakes on %d training points. How many training points are classified correctly?", k, n), strconv.Itoa(n-k), "Subtract the mistakes from the sample size.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("A sample of %d points contains %d misclassified points. How many correct points are there?", n, k), strconv.Itoa(n-k), "Correct points are the remainder.", f)
+		return w22P(o, fmt.Sprintf("A classifier makes %d mistakes on 20 training points. What is its empirical 0-1 risk written as a percentage?", k), strconv.Itoa(5*k), "The risk is k/20, which is 5k percent.", f)
 	default:
-		return w22P(o, fmt.Sprintf("The empirical risk averages the loss over %d points. How many terms enter the average?", n), strconv.Itoa(n), "One loss per point.", f)
+		return w22P(o, fmt.Sprintf("Leave-one-out validation on %d training points refits the model once per omitted point. How many (fit, training-point) uses are made across all fits?", m), strconv.Itoa(m*(m-1)), "Each of m fits trains on m-1 points.", f)
 	}
 }
 
 func w22Concentration(o int) generator.Problem {
-	n := w22N(2, 30)
-	e := w22N(1, 9)
+	n := 2 * w22N(2, 20)
+	k := w22N(3, 20)
+	r := w22N(2, 20)
 	f := map[string]string{}
 	w22I(f, "n", n)
-	w22I(f, "e", e)
+	w22I(f, "k", k)
+	w22I(f, "r", r)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("Hoeffding's exponent contains 2n epsilon squared with n=%d and epsilon=%d. What is the numerator before dividing by the interval width?", n, e), strconv.Itoa(2*n*e*e), "Substitute the two values.", f)
+		return w22P(o, fmt.Sprintf("Hoeffding's inequality has exponent 2n epsilon squared. With %d samples and epsilon equal to 1/2, what is the exponent?", n), strconv.Itoa(n/2), "Substitute n and epsilon=1/2 into 2n epsilon^2.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("A concentration exponent is negative two n epsilon squared. What is the magnitude of the coefficient of n epsilon squared for %d samples?", n), "2", "The coefficient is two.", f)
+		return w22P(o, fmt.Sprintf("A union bound combines %d events, each with failure probability at most 1/20. What percentage is the resulting union bound at most?", k), strconv.Itoa(5*k), "Each event contributes 1/20 = 5 percent, so the union bound is 5k percent.", f)
 	default:
-		return w22P(o, fmt.Sprintf("A union bound covers %d events. How many events enter the union?", n), strconv.Itoa(n), "One term per event.", f)
+		return w22P(o, fmt.Sprintf("Hoeffding's exponent is 2n epsilon squared. With %d samples and epsilon equal to 1/4, what is the exponent?", 8*r), strconv.Itoa(r), "Substitute n=8r and epsilon=1/4 into 2n epsilon^2 to get r.", f)
 	}
 }
 
@@ -585,18 +616,24 @@ func w22Sample(o int) generator.Problem {
 }
 
 func w22Adversarial(o int) generator.Problem {
-	e := w22N(1, 40)
-	d := w22N(1, 20)
+	e := w22N(2, 20)
+	d := w22N(2, 20)
+	w := w22N(2, 20)
+	m := w22N(2, 20)
+	sq := m * m
 	f := map[string]string{}
 	w22I(f, "e", e)
 	w22I(f, "d", d)
+	w22I(f, "w", w)
+	w22I(f, "m", m)
+	w22I(f, "sq", sq)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("An adversarial budget is %d in the infinity norm. By how much may one coordinate move?", e), strconv.Itoa(e), "The infinity norm bounds each coordinate.", f)
+		return w22P(o, fmt.Sprintf("An adversary perturbs each of %d input coordinates by at most %d under an infinity-norm budget. What is the squared Euclidean norm of the largest such perturbation?", d, e), strconv.Itoa(d*e*e), "Each coordinate contributes e^2 to the squared norm.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("An input has %d coordinates. How many coordinates may the attacker change under an infinity-norm budget?", d), strconv.Itoa(d), "Every coordinate may move within the budget.", f)
+		return w22P(o, fmt.Sprintf("A linear score has %d weights all equal to %d. An infinity-norm attack moves each of %d input coordinates by %d. What is the total score change?", d, w, d, e), strconv.Itoa(d*w*e), "The score change is the sum of d terms, each w times e.", f)
 	default:
-		return w22P(o, fmt.Sprintf("The fast gradient sign method takes one step of size %d. How many backward passes does that step need?", e), "1", "One gradient supplies every sign.", f)
+		return w22P(o, fmt.Sprintf("An FGSM step of size %d takes the sign of every gradient coordinate on a %d-dimensional input with %d nonzero gradient coordinates. What is the Euclidean norm of the perturbation?", e, sq, sq), strconv.Itoa(m*e), "The perturbation has m coordinates of magnitude e, so its norm is m e.", f)
 	}
 }
 
@@ -617,32 +654,40 @@ func w22Certified(o int) generator.Problem {
 }
 
 func w22Poisoning(o int) generator.Problem {
-	n := w22N(2, 30)
-	k := w22N(1, n-1)
+	n := w22N(5, 30)
+	k := w22N(1, n-3)
+	if n-k == k {
+		k--
+	}
+	if k < 1 {
+		k = 1
+	}
 	f := map[string]string{}
 	w22I(f, "n", n)
 	w22I(f, "k", k)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("An attacker controls %d of %d training points. What is the numerator of the poisoning fraction?", k, n), strconv.Itoa(k), "The fraction is controlled points over all points.", f)
+		return w22P(o, fmt.Sprintf("A training set has %d points and an attacker poisons %d of them. How many training points remain clean?", n, k), strconv.Itoa(n-k), "Subtract the poisoned points from the total.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("Of %d training points, %d are poisoned. How many remain clean?", n, k), strconv.Itoa(n-k), "The clean points are the remainder.", f)
+		return w22P(o, fmt.Sprintf("A poisoning audit retrains on %d points once per left-out point. How many (retraining, point) evaluations are performed across all %d retrainings?", n, n), strconv.Itoa(n*(n-1)), "Each of n retrainings uses n-1 points.", f)
 	default:
-		return w22P(o, fmt.Sprintf("A training set has %d points. How many influence estimates are needed for a full audit?", n), strconv.Itoa(n), "One influence per point.", f)
+		return w22P(o, fmt.Sprintf("Computing one influence estimate for each of %d training points requires two gradient evaluations per point. How many gradient evaluations are needed in total?", n), strconv.Itoa(2*n), "Multiply the points by two gradients.", f)
 	}
 }
 
 func w22Shift(o int) generator.Problem {
-	n := w22N(2, 30)
+	n := w22N(3, 20)
+	k := w22N(2, 15)
 	f := map[string]string{}
 	w22I(f, "n", n)
+	w22I(f, "k", k)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("Two distributions are identical on %d features. What is their total variation distance? (enter an integer)", n), "0", "Identical distributions have zero distance.", f)
+		return w22P(o, fmt.Sprintf("A covariate-shift diagnostic compares %d source values with %d target values. How many ordered source-target value pairs can be compared?", n, k), strconv.Itoa(n*k), "Each of n source values pairs with each of k target values.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("A covariate-shift correction reweights %d source points. How many weights are estimated?", n), strconv.Itoa(n), "One weight per source point.", f)
+		return w22P(o, fmt.Sprintf("An importance-weighting audit has %d source points and %d target points. It computes a density ratio for every source-target pair. How many ratios are computed?", n, k), strconv.Itoa(n*k), "One ratio per ordered pair.", f)
 	default:
-		return w22P(o, fmt.Sprintf("A shift diagnostic compares %d training features with their deployment values. How many comparisons does it make?", n), strconv.Itoa(n), "One comparison per feature.", f)
+		return w22P(o, fmt.Sprintf("A shift diagnostic compares %d feature histograms. Each comparison needs two passes over its histogram. How many histogram passes are made in total?", n), strconv.Itoa(2*n), "Two passes for each of n histograms.", f)
 	}
 }
 
@@ -663,32 +708,38 @@ func w22Domain(o int) generator.Problem {
 }
 
 func w22OOD(o int) generator.Problem {
-	n := w22N(2, 30)
+	n := w22N(2, 25)
+	m := w22N(2, 25)
+	q := w22N(2, 12)
 	f := map[string]string{}
 	w22I(f, "n", n)
+	w22I(f, "m", m)
+	w22I(f, "q", q)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("AUROC is computed from %d in-distribution and %d out-of-distribution points. How many cross pairs does it compare?", n, n), strconv.Itoa(n*n), "Every in-distribution point is compared with every out-of-distribution point.", f)
+		return w22P(o, fmt.Sprintf("AUROC is computed from %d in-distribution scores and %d out-of-distribution scores. How many in-out pairs are compared?", n, m), strconv.Itoa(n*m), "Each in-distribution score pairs with each out-of-distribution score.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("An OOD score threshold is placed at rank %d of %d scores. How many scores are below it?", n, n), strconv.Itoa(n-1), "The first n-1 scores lie below the last rank.", f)
+		return w22P(o, fmt.Sprintf("An OOD evaluation compares %d in-distribution scores with %d out-of-distribution scores in both directions for a rank test. How many directed comparisons does that make?", n, m), strconv.Itoa(2*n*m), "Each pair is compared in two directions.", f)
 	default:
-		return w22P(o, fmt.Sprintf("A detection study evaluates %d inputs. How many scores does it compute?", n), strconv.Itoa(n), "One score per input.", f)
+		return w22P(o, fmt.Sprintf("A threshold flags the top 20 percent of %d OOD test scores, and %d is divisible by five. How many scores are flagged?", 5*q, 5*q), strconv.Itoa(q), "One fifth of the scores is flagged.", f)
 	}
 }
 
 func w22Fairness(o int) generator.Problem {
-	k := w22N(2, 40)
-	g := w22N(0, 40)
+	k := w22N(3, 20)
+	g := w22N(1, 10)
+	n := w22N(2, 12)
 	f := map[string]string{}
 	w22I(f, "k", k)
 	w22I(f, "g", g)
+	w22I(f, "n", n)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("The positive rates of two groups differ by %d percentage points. What is the demographic parity gap in points?", g), strconv.Itoa(g), "The gap is the difference in rates.", f)
+		return w22P(o, fmt.Sprintf("A fairness audit has %d groups. Every unordered pair of groups has a demographic parity gap of %d percentage points. What is the sum of those gaps over all pairs?", k, g), strconv.Itoa(g*k*(k-1)/2), "There are k(k-1)/2 unordered pairs, each contributing g.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("Equalised odds constrains two rates per group across %d groups. How many rates are constrained?", k), strconv.Itoa(2*k), "True and false positive rates.", f)
+		return w22P(o, fmt.Sprintf("Equalised odds constrains true positive and false positive rates for each of %d groups. Compared with the first group, how many equality constraints does that impose?", k), strconv.Itoa(2*(k-1)), "Each of the other k-1 groups has two rates constrained to the first group.", f)
 	default:
-		return w22P(o, fmt.Sprintf("A fairness audit covers %d groups. How many groups are compared?", k), strconv.Itoa(k), "One comparison per group.", f)
+		return w22P(o, fmt.Sprintf("A fairness study has %d groups and evaluates %d decision thresholds. It records a selection rate for every group-threshold pair. How many selection rates are recorded?", k, n), strconv.Itoa(k*n), "Multiply groups by thresholds.", f)
 	}
 }
 
@@ -727,35 +778,34 @@ func w22Federated(o int) generator.Problem {
 }
 
 func w22DAG(o int) generator.Problem {
-	n := w22N(2, 15)
+	n := w22N(4, 15)
 	f := map[string]string{}
 	w22I(f, "n", n)
 	switch o {
 	case 1:
-		// A simple acyclic directed graph cannot carry both arrows on a pair:
-		// that would be a two-cycle. The lesson states this bound, and the item
-		// must state acyclicity too or the answer would be n(n-1).
-		return w22P(o, fmt.Sprintf("A simple acyclic directed graph on %d nodes has no self-loops, no parallel edges and no directed cycles. At most how many directed edges can it have?", n), strconv.Itoa(n*(n-1)/2), "Each unordered pair of distinct nodes carries at most one arrow, so the bound is n(n-1)/2. Dropping acyclicity would allow both arrows on every pair and raise the bound to n(n-1).", f)
+		return w22P(o, fmt.Sprintf("A simple acyclic directed graph on %d nodes has no self-loops, no parallel edges and no directed cycles. At most how many directed edges can it have?", n), strconv.Itoa(n*(n-1)/2), "Each unordered pair of distinct nodes carries at most one arrow, so the bound is n(n-1)/2.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("A causal graph on %d nodes must be acyclic. How many directed cycles may it contain?", n), "0", "Acyclicity forbids every cycle.", f)
+		return w22P(o, fmt.Sprintf("A causal chain is a DAG on %d nodes with one directed edge between each consecutive pair. How many directed edges does the chain have?", n), strconv.Itoa(n-1), "A chain on n nodes has n-1 edges.", f)
 	default:
-		return w22P(o, fmt.Sprintf("A topological order of a causal graph on %d nodes has how many positions?", n), strconv.Itoa(n), "One position per node.", f)
+		return w22P(o, fmt.Sprintf("A DAG on %d nodes is stored as an adjacency matrix without self-loops. How many ordered pairs of distinct nodes does that matrix index?", n), strconv.Itoa(n*(n-1)), "There are n choices for the first node and n-1 for the second.", f)
 	}
 }
 
 func w22Confound(o int) generator.Problem {
-	p := w22N(1, 40)
-	k := w22N(1, 40)
+	n := w22N(5, 24)
+	k := w22N(2, n-3)
+	m := w22N(2, 20)
 	f := map[string]string{}
-	w22I(f, "p", p)
+	w22I(f, "n", n)
 	w22I(f, "k", k)
+	w22I(f, "m", m)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("A treatment and outcome have %d backdoor paths through observed confounders. How many paths must be blocked?", p), strconv.Itoa(p), "Every backdoor path must be blocked.", f)
+		return w22P(o, fmt.Sprintf("A causal study has %d observed covariates. A valid adjustment set contains %d of them. How many observed covariates are excluded from the set?", n, k), strconv.Itoa(n-k), "Subtract the size of the adjustment set from the number of covariates.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("A valid adjustment set contains %d covariates. How many covariates are conditioned on?", k), strconv.Itoa(k), "One per member of the set.", f)
+		return w22P(o, fmt.Sprintf("An adjustment set of %d covariates is tested on %d resampled datasets, refitting once per covariate per dataset. How many refits are performed in total?", k, m), strconv.Itoa(k*m), "Multiply the covariates by the datasets.", f)
 	default:
-		return w22P(o, fmt.Sprintf("Comparing %d treated units with %d control units leaves how many groups to balance?", p, k), "2", "Treatment and control are the two groups.", f)
+		return w22P(o, fmt.Sprintf("A study has %d candidate covariates and must choose an adjustment set of size %d. How many candidate subsets of that size are possible?", n, k), strconv.Itoa(w22Binom(n, k)), "Use the binomial coefficient n choose k.", f)
 	}
 }
 
@@ -776,30 +826,35 @@ func w22DoCalc(o int) generator.Problem {
 }
 
 func w22IV(o int) generator.Problem {
-	k := w22N(2, 40)
+	k := w22N(4, 30)
 	f := map[string]string{}
 	w22I(f, "k", k)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("Two-stage least squares with %d instruments uses how many regression stages?", k), "2", "The treatment is predicted, then the outcome is regressed.", f)
+		return w22P(o, fmt.Sprintf("An instrumental-variable model has %d instruments for one endogenous regressor. If exactly two instruments identify the equation, how many overidentifying restrictions remain?", k), strconv.Itoa(k-2), "The number of overidentifying restrictions is the number of instruments minus the number of endogenous variables.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("An instrument set contains %d instruments. How many instruments are used?", k), strconv.Itoa(k), "One per instrument.", f)
+		return w22P(o, fmt.Sprintf("The first stage of two-stage least squares regresses the endogenous treatment on %d instruments and an intercept. How many coefficients are estimated in the first stage?", k), strconv.Itoa(k+1), "There is one slope per instrument and one intercept.", f)
 	default:
-		return w22P(o, fmt.Sprintf("Instrumental variables require relevance, exclusion and independence for %d instruments. How many conditions is that?", k), "3", "The three conditions are named in the concept.", f)
+		return w22P(o, fmt.Sprintf("A weak-instrument diagnostic compares every pair of the %d instruments. How many pairwise comparisons are made?", k), strconv.Itoa(k*(k-1)/2), "Each unordered pair of instruments is compared once.", f)
 	}
 }
 
 func w22Propensity(o int) generator.Problem {
-	n := w22N(2, 30)
+	n := 2 * w22N(3, 15)
+	k := w22N(2, n-3)
+	if n-k == k {
+		k--
+	}
 	f := map[string]string{}
 	w22I(f, "n", n)
+	w22I(f, "k", k)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("A propensity model is fitted on %d units. How many propensity scores are produced?", n), strconv.Itoa(n), "One score per unit.", f)
+		return w22P(o, fmt.Sprintf("A propensity model assigns score 1/2 to each of %d units. What is the sum of all %d propensity scores?", n, n), strconv.Itoa(n/2), "Each unit contributes 1/2, so the sum is n/2.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("Inverse probability weighting gives each of %d treated units a weight of one over its propensity. How many weights are computed?", n), strconv.Itoa(n), "One weight per treated unit.", f)
+		return w22P(o, fmt.Sprintf("Inverse probability weighting gives each treated unit weight 1/p. If %d treated units each have propensity 1/2, what is the total treated weight?", k), strconv.Itoa(2*k), "Each weight is 2, so multiply by the number of treated units.", f)
 	default:
-		return w22P(o, fmt.Sprintf("Nearest-neighbour propensity matching pairs %d treated units with controls. How many pairs are formed?", n), strconv.Itoa(n), "One pair per treated unit.", f)
+		return w22P(o, fmt.Sprintf("A matched study has %d units in total and %d of them are treated. How many control units are available for matching?", n, k), strconv.Itoa(n-k), "Subtract the treated units from all units.", f)
 	}
 }
 
@@ -818,16 +873,20 @@ func w22DID(o int) generator.Problem {
 }
 
 func w22Counterfactual(o int) generator.Problem {
-	n := w22N(2, 30)
+	n := 2*w22N(3, 15) + 1
+	k := w22N(2, n-3)
+	d := w22N(2, 20)
 	f := map[string]string{}
 	w22I(f, "n", n)
+	w22I(f, "k", k)
+	w22I(f, "d", d)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("Each of %d units has a treated and a control potential outcome. How many potential outcomes are there?", n), strconv.Itoa(2*n), "Two per unit.", f)
+		return w22P(o, fmt.Sprintf("Of %d units, %d receive treatment. Each unit has a treated and a control potential outcome. For how many treated potential outcomes are unobserved because those units received control?", n, k), strconv.Itoa(n-k), "Every control unit has its treated potential outcome unobserved.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("For %d units only one potential outcome is observed per unit. How many outcomes are observed?", n), strconv.Itoa(n), "The other outcome is missing.", f)
+		return w22P(o, fmt.Sprintf("A study finds that each of %d units has an individual treatment effect of %d. What is the sum of the individual treatment effects over all units?", n, d), strconv.Itoa(n*d), "Multiply the common effect by the number of units.", f)
 	default:
-		return w22P(o, fmt.Sprintf("An individual treatment effect is computed for %d units. How many effects are defined?", n), strconv.Itoa(n), "One effect per unit.", f)
+		return w22P(o, fmt.Sprintf("A study records a treated and a control potential outcome for each of %d units. How many potential outcomes are recorded in total?", n), strconv.Itoa(2*n), "Each unit contributes two potential outcomes.", f)
 	}
 }
 
@@ -846,18 +905,26 @@ func w22Backdoor(o int) generator.Problem {
 }
 
 func w22ATE(o int) generator.Problem {
-	nt := w22N(2, 30)
-	nc := w22N(2, 30)
+	nt := w22N(3, 30)
+	nc := w22N(3, 30)
+	mt := w22N(5, 30)
+	mc := w22N(1, 9)
+	st := w22N(4, 40)
+	sc := w22N(2, 20)
 	f := map[string]string{}
 	w22I(f, "nt", nt)
 	w22I(f, "nc", nc)
+	w22I(f, "mt", mt)
+	w22I(f, "mc", mc)
+	w22I(f, "st", st)
+	w22I(f, "sc", sc)
 	switch o {
 	case 1:
-		return w22P(o, fmt.Sprintf("An experiment has %d treated and %d control units. How many units enter the difference in means?", nt, nc), strconv.Itoa(nt+nc), "Both groups enter the estimate.", f)
+		return w22P(o, fmt.Sprintf("A randomised trial reports a treated mean of %d and a control mean of %d. What is the estimated average treatment effect?", mt, mc), strconv.Itoa(mt-mc), "The average treatment effect is the treated mean minus the control mean.", f)
 	case 2:
-		return w22P(o, fmt.Sprintf("The average treatment effect subtracts the control mean from the treated mean for %d treated and %d control units. How many means are estimated?", nt, nc), "2", "One mean per group.", f)
+		return w22P(o, fmt.Sprintf("A trial has %d treated units with outcomes summing to %d and %d control units with outcomes summing to %d. The difference in means is $(%d/%d)-(%d/%d)$. With common denominator %d, what is its numerator?", nt, st, nc, sc, st, nt, sc, nc, nt*nc), strconv.Itoa(st*nc-sc*nt), "Put both means over the common denominator n_t n_c and subtract the numerators.", f)
 	default:
-		return w22P(o, fmt.Sprintf("An effect on the treated uses only the %d treated units. How many treated units are averaged?", nt), strconv.Itoa(nt), "The ATT restricts to the treated.", f)
+		return w22P(o, fmt.Sprintf("A treated group of %d units has mean outcome %d and a control group of %d units has mean outcome %d. What is the total outcome summed over all units?", nt, mt, nc, mc), strconv.Itoa(nt*mt+nc*mc), "Multiply each group mean by its group size and add the two totals.", f)
 	}
 }
 

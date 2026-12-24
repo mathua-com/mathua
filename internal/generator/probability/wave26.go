@@ -592,7 +592,7 @@ func w26Dirichlet(o int) generator.Problem {
 }
 
 func w26Copula(o int) generator.Problem {
-	d := w26N(2, 8)
+	d := w26N(2, 15)
 	theta := w26N(1, 20)
 	f := map[string]string{}
 	w26I(f, "d", d)

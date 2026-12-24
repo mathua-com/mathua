@@ -87,51 +87,52 @@ go run ./cmd/audit-questions -sample 1 -no-grading -out reports/question-audit-f
 
 Reports: `reports/question-audit.json` (grading-enabled) and `reports/question-audit-fast.json` (deterministic checks only).
 
-Counts for inspection on 2026-12-24:
+Counts for the grading-enabled inspection on 2026-12-24:
 
 | Metric | Count |
 | --- | ---: |
 | Inspected items | 12571 |
-| Pass | 12463 |
+| Pass | 12512 |
 | Warning | 0 |
-| Reject | 108 |
+| Reject | 59 |
 | Needs review | 0 |
-| Critical failures | 108 |
-| Exact duplicate groups | 73 |
-| Near-duplicate groups | 780 |
+| Critical failures | 59 |
+| Exact duplicate groups | 71 |
+| Near-duplicate groups | 791 |
 | Invalid answer specifications | 0 |
-| High-risk concepts | 95 |
+| High-risk concepts | 53 |
 
-The 12571 inspected items cover all 4035 registered generator concepts across their knowledge points and sample draws (12105 items, 12022 pass and 83 reject), Reasoning Lab exercises (466 items, all pass, enabled by default with `-include-reasoning=true`) and curated rows found in the local `questions` table. The local database had zero curated rows at audit time. The report records counts separately in `by_source`.
+The 12571 inspected items cover all 4035 registered generator concepts across their knowledge points and sample draws (12105 items, 12046 pass and 59 reject), Reasoning Lab exercises (466 items, all pass, enabled by default with `-include-reasoning=true`) and curated rows found in the local `questions` table. The local database had zero curated rows at audit time. The report records counts separately in `by_source`.
 
 Defects by category:
 
 | Category | Count |
 | --- | ---: |
-| A, logical and semantic | 108 |
+| A, logical and semantic | 59 |
 | B, mathematical correctness | 0 |
 | C, assessment design | 0 |
 | D, answer and grading | 0 |
 | E, language and presentation | 0 |
 
-All 108 rejects are `tautology`. The grading-enabled audit also checks grader self-consistency, proof envelopes and numeric tolerance; after the fixes described below it reports no grading defects and no warnings. The fast audit omits grader subprocess calls for speed. Neither report treats a high pass count as proof of mathematical soundness; the tools report coverage and limits explicitly.
+All 59 rejects are `tautology` across 53 concepts. The grading-enabled audit also checks grader self-consistency, proof envelopes and numeric tolerance. It reports no grading defects and no warnings after the numeric tolerance fix described below. The fast audit omits grader subprocess calls for speed. Neither report treats a high pass count as proof of mathematical soundness; the tools report coverage and limits explicitly.
 
 ## 5. Repaired and quarantined items
 
-Repaired in this change:
+Repaired in the quality branch:
 
 - `prob.mv.wishart` KP1, KP2 and KP3 in `internal/generator/probability/wave26.go`, with matching recomputation tests in `wave26_test.go`. KP1 asks for the trace of the expected value. KP2 asks for the expected `(1,1)` entry with scale matrix `a I`. KP3 asks for the number of independent off-diagonal entries.
 - All 35 concepts in `wave26.go`: the seven `prob.stoch.*` concepts (quadratic variation, Ito formula, Ito isometry, Girsanov, Fokker-Planck, martingale representation and Levy characterisation), the seven `prob.stat.*` concepts (estimator, bias, consistency, sufficiency, Cramer-Rao, MLE and confidence interval), the seven `prob.mv.*` concepts (normal, conditioning, covariance, Dirichlet, copula, Wishart and elliptical), the seven `prob.comb.*` concepts (coupon, birthday, occupancy, records, permutation, hashing and bins) and the seven `prob.rel.*` concepts (hazard, survival, Weibull, reliability function, MTBF, series and parallel). Each knowledge point now asks for a derived integer quantity, keeps its facts map and recomputation test. Each passes the quality gate with at least five distinct prompts per knowledge point in twelve draws.
 - `prob.process.gaussian` in `wave6_remaining.go`, with matching recomputation tests in `wave6_remaining_test.go`: covariance of Brownian motion at two times, variance of an increment and a conditional expectation given an earlier value.
+- All 22 previously quarantined machine learning concepts in `internal/generator/machinelearning/wave22.go`, with recomputation tests in `wave22_test.go`: the six `ml.causal.*` concepts (ATE, confounding, counterfactual, DAG, instrumental variables and propensity), the three `ml.kernel.*` concepts (GP regression, kernel PCA and multiple kernel), the four `ml.prob.*` concepts (Bayesian optimization, Dirichlet, MCMC and variational inference), the five `ml.robust.*` concepts (adversarial examples, distribution shift, fairness, OOD and poisoning) and the four `ml.theory.*` concepts (concentration, ERM, no free lunch and shattering). Each knowledge point now asks for a derived integer quantity and passes the quality gate.
+- Numeric grading tolerance in `internal/grader/numeric.go`: fixed decimal keys use half a unit in the last printed place, so a large key such as `9218138713.786` no longer accepts `9218138721.036` through a relative window. Exact integer keys reject nonzero fractional additions. Regression tests are in `numeric_tolerance_test.go`.
 
-The probability redesign removed all 22 probability rejects reported earlier, including the 17 previously quarantined probability concepts. No probability concept remains quarantined.
+The probability and machine learning redesigns removed all 22 probability rejects and all 22 machine learning rejects reported earlier, including their 39 previously quarantined concepts. No probability or machine learning concept remains quarantined.
 
-Quarantined automatically by the fail-closed gate because their templates restate a premise as a count and cannot be repaired without choosing a new mathematical objective. Each remains in the registry so an operator can inspect the quality error, and selection returns `QualityError`. The 75 concepts are:
+Quarantined automatically by the fail-closed gate because their templates restate a premise as a count and cannot be repaired without choosing a new mathematical objective. Each remains in the registry so an operator can inspect the quality error, and selection returns `QualityError`. The 53 concepts are:
 
-`abstract.structures.chain_homotopy`, `abstract.structures.direct_limit`, `abstract.structures.exact_functor`, `discrete.alg.backtracking`, `discrete.alg.branch_bound`, `discrete.alg.dijkstra`, `discrete.alg.huffman`, `discrete.automata.turing`, `discrete.coding.bch`, `discrete.coding.entropy`, `discrete.coding.ldpc`, `discrete.complexity.approximation`, `discrete.complexity.space`, `discrete.proof.constructive`, `discrete.proof.descent`, `discrete.proof.invariant`, `discrete.seq.characteristic`, `discrete.seq.continued_fraction`, `discrete.sets.lattice`, `geo.polygon.apothem`, `geo.polygon.constructible`, `geo.polygon.star`, `geo.solid.platonic`, `linalg.func.direct_sum`, `linalg.itr.arnoldi`, `linalg.itr.cg`, `linalg.itr.convergence`, `linalg.itr.gmres`, `linalg.itr.jacobi`, `linalg.itr.preconditioner`, `linalg.itr.residual`, `linalg.stab.componentwise`, `linalg.stab.forward_error`, `ml.causal.ate`, `ml.causal.confounding`, `ml.causal.counterfactual`, `ml.causal.dag`, `ml.causal.iv`, `ml.causal.propensity`, `ml.kernel.gp_regression`, `ml.kernel.kpca`, `ml.kernel.multiple`, `ml.prob.bayes_opt`, `ml.prob.dirichlet`, `ml.prob.mcmc`, `ml.prob.variational`, `ml.robust.adversarial`, `ml.robust.distribution_shift`, `ml.robust.fairness`, `ml.robust.ood`, `ml.robust.poisoning`, `ml.theory.concentration`, `ml.theory.erm`, `ml.theory.no_free_lunch`, `ml.theory.shattering`, `numa.sparse.matvec`, `numa.stochastic.bootstrap`, `numa.stochastic.quasi`, `numa.stochastic.rng`, `ode.stiff.rosenbrock`, `ode.stiff.symplectic`, `ode.variational.geodesic`, `optim.bundle_method`, `optim.column_generation`, `optim.complex_step`, `optim.dantzig_wolfe`, `optim.riccati`, `precalc.exp.log_properties`, `precalc.seq.amortization`, `precalc.seq.geometric_mean`, `precalc.seq.series_bound`, `precalc.trig.harmonic`, `topo.hom.snake_lemma`, `topo.partition_unity`, `topo.singular_homology`.
+`abstract.structures.chain_homotopy`, `abstract.structures.direct_limit`, `abstract.structures.exact_functor`, `discrete.alg.backtracking`, `discrete.alg.branch_bound`, `discrete.alg.dijkstra`, `discrete.alg.huffman`, `discrete.automata.turing`, `discrete.coding.bch`, `discrete.coding.entropy`, `discrete.coding.ldpc`, `discrete.complexity.approximation`, `discrete.complexity.space`, `discrete.proof.constructive`, `discrete.proof.descent`, `discrete.proof.invariant`, `discrete.seq.characteristic`, `discrete.seq.continued_fraction`, `discrete.sets.lattice`, `geo.polygon.apothem`, `geo.polygon.constructible`, `geo.polygon.star`, `geo.solid.platonic`, `linalg.func.direct_sum`, `linalg.itr.arnoldi`, `linalg.itr.cg`, `linalg.itr.convergence`, `linalg.itr.gmres`, `linalg.itr.jacobi`, `linalg.itr.preconditioner`, `linalg.itr.residual`, `linalg.stab.componentwise`, `linalg.stab.forward_error`, `numa.sparse.matvec`, `numa.stochastic.bootstrap`, `numa.stochastic.quasi`, `numa.stochastic.rng`, `ode.stiff.rosenbrock`, `ode.stiff.symplectic`, `ode.variational.geodesic`, `optim.bundle_method`, `optim.column_generation`, `optim.complex_step`, `optim.dantzig_wolfe`, `optim.riccati`, `precalc.exp.log_properties`, `precalc.seq.amortization`, `precalc.seq.geometric_mean`, `precalc.seq.series_bound`, `precalc.trig.harmonic`, `topo.hom.snake_lemma`, `topo.partition_unity`, `topo.singular_homology`.
 
 Each quarantined record stays in the JSON report with its original question, answer, explanation, findings, defect codes, suggested correction and resolution status `quarantined_pending_review`. No learner attempt or report is deleted.
-
 ## 6. Validation architecture and prevention
 
 Creation, import and selection use one versioned policy:
@@ -159,7 +160,7 @@ Deterministic math verification is intentionally bounded to questions whose math
 ## 8. Limitations and human review
 
 - The semantic detectors are deterministic heuristics plus exact parsers. They can miss subtle mathematical falsehoods or unusual prose. A pass means no rule matched, not a proof of correctness.
-- The 108 rejected items across 95 concepts need human redesign. They are not automatically rewritten because a new stem and key could silently change the assessed knowledge point, difficulty or pedagogical objective. The report preserves the evidence and recommended disposition.
+- The 59 rejected items across 53 concepts need human redesign. They are not automatically rewritten because a new stem and key could silently change the assessed knowledge point, difficulty or pedagogical objective. The report preserves the evidence and recommended disposition.
 - Duplicate counts vary between audit runs because generators draw from the process-wide random source. The report records the count for the specific run. Exact duplicates and near-duplicates are reported but do not automatically reject items, because similar wording can be legitimate across draws or parameterized templates.
 - Generator draws use the global random source, so repeated audit runs can draw different samples and shift duplicate group counts or expose a borderline template in a later run. Run the audit after any generator change and treat any new quarantine as a defect to inspect.
 - Grading checks run fully in the grading-enabled audit and admin path. The hot path skips symbolic grading when the grading type cannot be inferred safely, which is recorded as a partial compatibility score.
@@ -187,6 +188,13 @@ Integration and remediation:
 - `internal/generator/all/quality_gate_test.go`
 - `internal/generator/probability/wave26.go`
 - `internal/generator/probability/wave26_test.go`
+- `internal/generator/probability/wave6_remaining.go`
+- `internal/generator/probability/wave6_remaining_test.go`
+- `internal/generator/machinelearning/wave22.go`
+- `internal/generator/machinelearning/wave22_test.go`
+- `internal/generator/precalculus/wave9_remaining.go`
+- `internal/grader/numeric.go`
+- `internal/grader/numeric_tolerance_test.go`
 - `internal/server/server.go`
 - `internal/server/adminv2.go`
 - `internal/server/admin_quality_test.go`

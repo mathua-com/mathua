@@ -238,10 +238,14 @@ func numericEpsilon(expected string, value float64) float64 {
 	eps := floatTolerance
 	if i := strings.IndexByte(expected, '.'); i >= 0 && !strings.ContainsAny(expected, "/eE") {
 		if places := len(expected) - i - 1; places > 0 {
+			// A fixed decimal key is written to a definite precision, so its
+			// tolerance is half a unit in the last printed place. Letting a
+			// relative window widen it would accept 9218138713.786 +/- 7.25.
 			if half := 0.5 / math.Pow(10, float64(places)); half > eps {
 				eps = half
 			}
 		}
+		return eps
 	}
 	if relative := floatTolerance * math.Abs(value); relative > eps {
 		eps = relative

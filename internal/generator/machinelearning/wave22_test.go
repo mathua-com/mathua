@@ -110,23 +110,24 @@ func TestWave22AnswersRecompute(t *testing.T) {
 			return n
 		}},
 		{"ml.prob.variational", func(t *testing.T, p generator.Problem, kp int) int {
+			k, m := wave22Fact(t, p, "k"), wave22Fact(t, p, "m")
 			if kp == 1 {
-				return 2
+				return 2 * k
 			}
 			if kp == 2 {
-				return 0
+				return m * k
 			}
-			return wave22Fact(t, p, "m")
+			return k * (k + 1) / 2
 		}},
 		{"ml.prob.mcmc", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave22Fact(t, p, "n")
 			if kp == 1 {
-				return n * n
+				return n * (n - 1)
 			}
 			if kp == 2 {
-				return 1
+				return wave22Fact(t, p, "r")
 			}
-			return n
+			return wave22Fact(t, p, "total") / wave22Fact(t, p, "k")
 		}},
 		{"ml.prob.hmc", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
@@ -135,21 +136,24 @@ func TestWave22AnswersRecompute(t *testing.T) {
 			return 1
 		}},
 		{"ml.prob.bayes_opt", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave22Fact(t, p, "n")
-			if kp == 2 {
-				return n + 1
+			n, r := wave22Fact(t, p, "n"), wave22Fact(t, p, "r")
+			if kp == 1 {
+				return n + r
 			}
-			return n
+			if kp == 2 {
+				return n * n
+			}
+			return r * n
 		}},
 		{"ml.prob.dirichlet", func(t *testing.T, p generator.Problem, kp int) int {
-			k, a := wave22Fact(t, p, "k"), wave22Fact(t, p, "a")
+			k, a, n := wave22Fact(t, p, "k"), wave22Fact(t, p, "a"), wave22Fact(t, p, "n")
 			if kp == 1 {
-				return k
-			}
-			if kp == 2 {
 				return k * a
 			}
-			return a
+			if kp == 2 {
+				return a * (k*a - a)
+			}
+			return n + k*a
 		}},
 		{"ml.prob.latent", func(t *testing.T, p generator.Problem, kp int) int {
 			d, m := wave22Fact(t, p, "d"), wave22Fact(t, p, "m")
@@ -228,19 +232,22 @@ func TestWave22AnswersRecompute(t *testing.T) {
 		{"ml.kernel.gp_regression", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave22Fact(t, p, "n")
 			if kp == 1 {
-				return n
+				return n * wave22Fact(t, p, "d")
 			}
 			if kp == 2 {
-				return n * n
+				return n * (n - 1)
 			}
-			return wave22Fact(t, p, "s")
+			return wave22Fact(t, p, "k") * wave22Fact(t, p, "s")
 		}},
 		{"ml.kernel.kpca", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave22Fact(t, p, "n")
+			n, r := wave22Fact(t, p, "n"), wave22Fact(t, p, "r")
 			if kp == 1 {
-				return n * n
+				return n * (n + 1) / 2
 			}
-			return n
+			if kp == 2 {
+				return n * r
+			}
+			return n * (n - 1)
 		}},
 		{"ml.kernel.mmd", func(t *testing.T, p generator.Problem, kp int) int {
 			m, n := wave22Fact(t, p, "m"), wave22Fact(t, p, "n")
@@ -255,12 +262,12 @@ func TestWave22AnswersRecompute(t *testing.T) {
 		{"ml.kernel.multiple", func(t *testing.T, p generator.Problem, kp int) int {
 			k, n := wave22Fact(t, p, "k"), wave22Fact(t, p, "n")
 			if kp == 1 {
-				return k * n * n
+				return k * n * (n + 1) / 2
 			}
 			if kp == 2 {
-				return 1
+				return k * n * (n - 1)
 			}
-			return k
+			return k * (k - 1) / 2
 		}},
 		{"ml.theory.vc", func(t *testing.T, p generator.Problem, kp int) int {
 			d := wave22Fact(t, p, "d")
@@ -274,10 +281,13 @@ func TestWave22AnswersRecompute(t *testing.T) {
 		}},
 		{"ml.theory.shattering", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave22Fact(t, p, "n")
-			if kp == 3 {
-				return n
+			if kp == 1 {
+				return 1 << n
 			}
-			return 1 << n
+			if kp == 2 {
+				return (1 << n) - 1
+			}
+			return 1 << (n - 1)
 		}},
 		{"ml.theory.rademacher", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave22Fact(t, p, "n")
@@ -305,29 +315,30 @@ func TestWave22AnswersRecompute(t *testing.T) {
 				return 1 << n
 			}
 			if kp == 2 {
-				return 1
+				return 1 << (n - 1)
 			}
-			return n
+			return wave22Fact(t, p, "d") / 2
 		}},
 		{"ml.theory.erm", func(t *testing.T, p generator.Problem, kp int) int {
-			n, k := wave22Fact(t, p, "n"), wave22Fact(t, p, "k")
+			n := wave22Fact(t, p, "n")
 			if kp == 1 {
-				return k
+				return n - wave22Fact(t, p, "k")
 			}
 			if kp == 2 {
-				return n - k
+				return 5 * wave22Fact(t, p, "k")
 			}
-			return n
+			m := wave22Fact(t, p, "m")
+			return m * (m - 1)
 		}},
 		{"ml.theory.concentration", func(t *testing.T, p generator.Problem, kp int) int {
-			n, e := wave22Fact(t, p, "n"), wave22Fact(t, p, "e")
+			n, k := wave22Fact(t, p, "n"), wave22Fact(t, p, "k")
 			if kp == 1 {
-				return 2 * n * e * e
+				return n / 2
 			}
 			if kp == 2 {
-				return 2
+				return 5 * k
 			}
-			return n
+			return wave22Fact(t, p, "r")
 		}},
 		{"ml.theory.stability", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave22Fact(t, p, "n")
@@ -347,13 +358,14 @@ func TestWave22AnswersRecompute(t *testing.T) {
 			return w22CeilLog2(n)
 		}},
 		{"ml.robust.adversarial", func(t *testing.T, p generator.Problem, kp int) int {
+			e, d, w := wave22Fact(t, p, "e"), wave22Fact(t, p, "d"), wave22Fact(t, p, "w")
 			if kp == 1 {
-				return wave22Fact(t, p, "e")
+				return d * e * e
 			}
 			if kp == 2 {
-				return wave22Fact(t, p, "d")
+				return d * w * e
 			}
-			return 1
+			return wave22Fact(t, p, "m") * e
 		}},
 		{"ml.robust.certified", func(t *testing.T, p generator.Problem, kp int) int {
 			k, l := wave22Fact(t, p, "k"), wave22Fact(t, p, "l")
@@ -366,21 +378,21 @@ func TestWave22AnswersRecompute(t *testing.T) {
 			return k
 		}},
 		{"ml.robust.poisoning", func(t *testing.T, p generator.Problem, kp int) int {
-			n, k := wave22Fact(t, p, "n"), wave22Fact(t, p, "k")
+			n := wave22Fact(t, p, "n")
 			if kp == 1 {
-				return k
+				return n - wave22Fact(t, p, "k")
 			}
 			if kp == 2 {
-				return n - k
+				return n * (n - 1)
 			}
-			return n
+			return 2 * n
 		}},
 		{"ml.robust.distribution_shift", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave22Fact(t, p, "n")
-			if kp == 1 {
-				return 0
+			if kp == 1 || kp == 2 {
+				return n * wave22Fact(t, p, "k")
 			}
-			return n
+			return 2 * n
 		}},
 		{"ml.robust.domain_adaptation", func(t *testing.T, p generator.Problem, kp int) int {
 			m, n := wave22Fact(t, p, "m"), wave22Fact(t, p, "n")
@@ -393,24 +405,24 @@ func TestWave22AnswersRecompute(t *testing.T) {
 			return 0
 		}},
 		{"ml.robust.ood", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave22Fact(t, p, "n")
+			n, m := wave22Fact(t, p, "n"), wave22Fact(t, p, "m")
 			if kp == 1 {
-				return n * n
+				return n * m
 			}
 			if kp == 2 {
-				return n - 1
+				return 2 * n * m
 			}
-			return n
+			return wave22Fact(t, p, "q")
 		}},
 		{"ml.robust.fairness", func(t *testing.T, p generator.Problem, kp int) int {
-			k, g := wave22Fact(t, p, "k"), wave22Fact(t, p, "g")
+			k, g, n := wave22Fact(t, p, "k"), wave22Fact(t, p, "g"), wave22Fact(t, p, "n")
 			if kp == 1 {
-				return g
+				return g * k * (k - 1) / 2
 			}
 			if kp == 2 {
-				return 2 * k
+				return 2 * (k - 1)
 			}
-			return k
+			return k * n
 		}},
 		{"ml.robust.differential_privacy", func(t *testing.T, p generator.Problem, kp int) int {
 			k, e, s := wave22Fact(t, p, "k"), wave22Fact(t, p, "e"), wave22Fact(t, p, "s")
@@ -438,19 +450,19 @@ func TestWave22AnswersRecompute(t *testing.T) {
 				return n * (n - 1) / 2
 			}
 			if kp == 2 {
-				return 0
+				return n - 1
 			}
-			return n
+			return n * (n - 1)
 		}},
 		{"ml.causal.confounding", func(t *testing.T, p generator.Problem, kp int) int {
-			pth, k := wave22Fact(t, p, "p"), wave22Fact(t, p, "k")
+			n, k, m := wave22Fact(t, p, "n"), wave22Fact(t, p, "k"), wave22Fact(t, p, "m")
 			if kp == 1 {
-				return pth
+				return n - k
 			}
 			if kp == 2 {
-				return k
+				return k * m
 			}
-			return 2
+			return w22Binom(n, k)
 		}},
 		{"ml.causal.do", func(t *testing.T, p generator.Problem, kp int) int {
 			k, n := wave22Fact(t, p, "k"), wave22Fact(t, p, "n")
@@ -465,15 +477,22 @@ func TestWave22AnswersRecompute(t *testing.T) {
 		{"ml.causal.iv", func(t *testing.T, p generator.Problem, kp int) int {
 			k := wave22Fact(t, p, "k")
 			if kp == 1 {
-				return 2
+				return k - 2
 			}
 			if kp == 2 {
-				return k
+				return k + 1
 			}
-			return 3
+			return k * (k - 1) / 2
 		}},
 		{"ml.causal.propensity", func(t *testing.T, p generator.Problem, kp int) int {
-			return wave22Fact(t, p, "n")
+			n := wave22Fact(t, p, "n")
+			if kp == 1 {
+				return n / 2
+			}
+			if kp == 2 {
+				return 2 * wave22Fact(t, p, "k")
+			}
+			return n - wave22Fact(t, p, "k")
 		}},
 		{"ml.causal.did", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave22Fact(t, p, "n")
@@ -488,9 +507,12 @@ func TestWave22AnswersRecompute(t *testing.T) {
 		{"ml.causal.counterfactual", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave22Fact(t, p, "n")
 			if kp == 1 {
-				return 2 * n
+				return n - wave22Fact(t, p, "k")
 			}
-			return n
+			if kp == 2 {
+				return n * wave22Fact(t, p, "d")
+			}
+			return 2 * n
 		}},
 		{"ml.causal.backdoor", func(t *testing.T, p generator.Problem, kp int) int {
 			pth := wave22Fact(t, p, "p")
@@ -500,14 +522,13 @@ func TestWave22AnswersRecompute(t *testing.T) {
 			return pth
 		}},
 		{"ml.causal.ate", func(t *testing.T, p generator.Problem, kp int) int {
-			nt, nc := wave22Fact(t, p, "nt"), wave22Fact(t, p, "nc")
 			if kp == 1 {
-				return nt + nc
+				return wave22Fact(t, p, "mt") - wave22Fact(t, p, "mc")
 			}
 			if kp == 2 {
-				return 2
+				return wave22Fact(t, p, "st")*wave22Fact(t, p, "nc") - wave22Fact(t, p, "sc")*wave22Fact(t, p, "nt")
 			}
-			return nt
+			return wave22Fact(t, p, "nt")*wave22Fact(t, p, "mt") + wave22Fact(t, p, "nc")*wave22Fact(t, p, "mc")
 		}},
 	}
 

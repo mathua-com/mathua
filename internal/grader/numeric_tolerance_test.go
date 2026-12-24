@@ -17,3 +17,13 @@ func TestExactIntegerKeyRejectsRelativeToleranceWindow(t *testing.T) {
 		t.Fatalf("integer key should accept 4.0: %+v", res)
 	}
 }
+
+func TestFixedDecimalKeyDoesNotUseRelativeToleranceWindow(t *testing.T) {
+	r := NewRouter()
+	if res := r.Grade(GradingNumeric, "9218138713.786", "9218138721.036"); res.Correct {
+		t.Fatalf("fixed decimal key wrongly accepted an answer 7.25 away: %+v", res)
+	}
+	if res := r.Grade(GradingNumeric, "9218138713.786", "9218138713.786"); !res.Correct {
+		t.Fatalf("fixed decimal key should accept its own value: %+v", res)
+	}
+}
