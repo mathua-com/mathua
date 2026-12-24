@@ -198,11 +198,13 @@ func TestWave25AnswersRecompute(t *testing.T) {
 			return k
 		}},
 		{"precalc.exp.log_properties", func(t *testing.T, p generator.Problem, kp int) int {
-			n, k := wave25Fact(t, p, "n"), wave25Fact(t, p, "k")
 			if kp == 1 {
-				return n
+				return wave25Fact(t, p, "p") + wave25Fact(t, p, "q")
 			}
-			return k
+			if kp == 2 {
+				return 2*wave25Fact(t, p, "p") + 3*wave25Fact(t, p, "q")
+			}
+			return wave25Fact(t, p, "p") - 2*wave25Fact(t, p, "q")
 		}},
 		{"precalc.exp.richter", func(t *testing.T, p generator.Problem, kp int) int {
 			m, d := wave25Fact(t, p, "m"), wave25Fact(t, p, "d")
@@ -343,11 +345,16 @@ func TestWave25AnswersRecompute(t *testing.T) {
 			return d
 		}},
 		{"precalc.trig.harmonic", func(t *testing.T, p generator.Problem, kp int) int {
-			w := wave25Fact(t, p, "w")
-			if kp == 2 {
-				return 2
+			if kp == 1 {
+				m := wave25Fact(t, p, "m")
+				n := wave25Fact(t, p, "n")
+				scale := wave25Fact(t, p, "scale")
+				return (m*m + n*n) * scale
 			}
-			return w
+			if kp == 2 {
+				return wave25Fact(t, p, "A") + wave25Fact(t, p, "C")
+			}
+			return wave25Fact(t, p, "total") / wave25Fact(t, p, "cycles")
 		}},
 		{"precalc.seq.telescoping", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave25Fact(t, p, "n")
@@ -384,34 +391,43 @@ func TestWave25AnswersRecompute(t *testing.T) {
 			return 0
 		}},
 		{"precalc.seq.geometric_mean", func(t *testing.T, p generator.Problem, kp int) int {
-			a, b := wave25Fact(t, p, "a"), wave25Fact(t, p, "b")
 			if kp == 1 {
-				return a * a * b * b
+				return wave25Fact(t, p, "a") * wave25Fact(t, p, "r")
 			}
 			if kp == 2 {
-				return a * b
+				n := wave25Fact(t, p, "n")
+				return n * n
 			}
-			return wave25Fact(t, p, "n")
+			return wave25Fact(t, p, "m") * wave25Fact(t, p, "n") * wave25Fact(t, p, "p")
 		}},
 		{"precalc.seq.annuity", func(t *testing.T, p generator.Problem, kp int) int {
 			return wave25Fact(t, p, "n")
 		}},
 		{"precalc.seq.amortization", func(t *testing.T, p generator.Problem, kp int) int {
-			n, m := wave25Fact(t, p, "n"), wave25Fact(t, p, "m")
 			if kp == 1 {
-				return n
+				return wave25Fact(t, p, "principal") / wave25Fact(t, p, "payment")
 			}
 			if kp == 2 {
-				return 12 * n
+				return 12 * wave25Fact(t, p, "years") * wave25Fact(t, p, "payment")
 			}
-			return m * n
+			return wave25Fact(t, p, "principal") / wave25Fact(t, p, "months")
 		}},
 		{"precalc.seq.series_bound", func(t *testing.T, p generator.Problem, kp int) int {
-			n, r := wave25Fact(t, p, "n"), wave25Fact(t, p, "r")
-			if kp == 2 {
-				return r - 1
+			if kp == 1 {
+				first := wave25Fact(t, p, "first")
+				ratio := wave25Fact(t, p, "ratio")
+				terms := wave25Fact(t, p, "terms")
+				return first * (w25Pow(ratio, terms) - 1) / (ratio - 1)
 			}
-			return n
+			if kp == 2 {
+				first := wave25Fact(t, p, "first")
+				q := wave25Fact(t, p, "q")
+				n := wave25Fact(t, p, "n")
+				return first / (w25Pow(q, n-1) * (q - 1))
+			}
+			first := wave25Fact(t, p, "first")
+			q := wave25Fact(t, p, "q")
+			return first * q / (q - 1)
 		}},
 	}
 

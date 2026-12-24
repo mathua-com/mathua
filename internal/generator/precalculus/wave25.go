@@ -350,18 +350,28 @@ func w25BaseChange(o int) generator.Problem {
 }
 
 func w25LogProps(o int) generator.Problem {
-	n := w25N(2, 60)
-	k := w25N(2, 30)
 	f := map[string]string{}
-	w25I(f, "n", n)
-	w25I(f, "k", k)
+	b := w25N(2, 10)
+	w25I(f, "b", b)
 	switch o {
 	case 1:
-		return w25P(o, fmt.Sprintf("A product has %d factors. Into how many logarithm terms does the product rule split it?", n), strconv.Itoa(n), "One term per factor.", f)
+		p := w25N(2, 30)
+		q := w25N(2, 30)
+		w25I(f, "p", p)
+		w25I(f, "q", q)
+		return w25P(o, fmt.Sprintf(`If \(\log_{%d}(x)=%d\) and \(\log_{%d}(y)=%d\), what is \(\log_{%d}(xy)\)?`, b, p, b, q, b), strconv.Itoa(p+q), fmt.Sprintf(`The product rule gives \(\log_{%d}(xy)=\log_{%d}(x)+\log_{%d}(y)=%d+%d=%d\).`, b, b, b, p, q, p+q), f)
 	case 2:
-		return w25P(o, fmt.Sprintf("The logarithm of x to the power %d moves the exponent to a coefficient of what value?", k), strconv.Itoa(k), "The power rule brings the exponent down.", f)
+		p := w25N(2, 15)
+		q := w25N(2, 15)
+		w25I(f, "p", p)
+		w25I(f, "q", q)
+		return w25P(o, fmt.Sprintf(`If \(\log_{%d}(x)=%d\) and \(\log_{%d}(y)=%d\), what is \(\log_{%d}(x^2 y^3)\)?`, b, p, b, q, b), strconv.Itoa(2*p+3*q), fmt.Sprintf(`Use the power and product rules: \(2\log_{%d}(x)+3\log_{%d}(y)=2(%d)+3(%d)=%d\).`, b, b, p, q, 2*p+3*q), f)
 	default:
-		return w25P(o, fmt.Sprintf("A quotient of two powers is expanded. The exponent %d appears with what sign in front of the logarithm of the denominator?", k), strconv.Itoa(k), "Division subtracts the logarithm.", f)
+		q := w25N(2, 10)
+		p := 2*q + w25N(1, 20)
+		w25I(f, "p", p)
+		w25I(f, "q", q)
+		return w25P(o, fmt.Sprintf(`If \(\log_{%d}(x)=%d\) and \(\log_{%d}(y)=%d\), what is \(\log_{%d}(x/y^2)\)?`, b, p, b, q, b), strconv.Itoa(p-2*q), fmt.Sprintf(`Use the quotient and power rules: \(\log_{%d}(x)-2\log_{%d}(y)=%d-2(%d)=%d\).`, b, b, p, q, p-2*q), f)
 	}
 }
 
@@ -641,18 +651,36 @@ func w25TrigGraph(o int) generator.Problem {
 }
 
 func w25Harmonic(o int) generator.Problem {
-	w := w25N(1, 30)
-	a := w25N(1, 20)
 	f := map[string]string{}
-	w25I(f, "w", w)
-	w25I(f, "a", a)
 	switch o {
 	case 1:
-		return w25P(o, fmt.Sprintf("A harmonic oscillator has displacement %d cos(%d t). What is its angular frequency?", a, w), strconv.Itoa(w), "The angular frequency multiplies t.", f)
+		m := w25N(2, 10)
+		n := w25N(1, m-1)
+		scale := w25N(1, 10)
+		A := (m*m - n*n) * scale
+		B := 2 * m * n * scale
+		amp := (m*m + n*n) * scale
+		for _, kv := range []struct {
+			k string
+			v int
+		}{{"m", m}, {"n", n}, {"scale", scale}, {"A", A}, {"B", B}, {"amp", amp}} {
+			w25I(f, kv.k, kv.v)
+		}
+		return w25P(o, fmt.Sprintf(`A harmonic oscillator has displacement \(x(t)=%d\cos(\omega t)+%d\sin(\omega t)\). What is its amplitude?`, A, B), strconv.Itoa(amp), fmt.Sprintf(`The amplitude is \(\sqrt{%d^2+%d^2}=\sqrt{%d}=%d\).`, A, B, amp*amp, amp), f)
 	case 2:
-		return w25P(o, fmt.Sprintf("A harmonic oscillator has period 2 pi over %d. What is the numerator of the period?", w), "2", "The period is 2 pi over the frequency.", f)
+		A := w25N(2, 40)
+		C := w25N(1, 30)
+		w25I(f, "A", A)
+		w25I(f, "C", C)
+		return w25P(o, fmt.Sprintf(`A harmonic oscillator has displacement \(y(t)=%d\cos(\omega t)+%d\). What is its maximum displacement?`, A, C), strconv.Itoa(A+C), fmt.Sprintf(`The cosine term ranges from \(-1\) to \(1\), so the maximum is \(%d+%d=%d\).`, A, C, A+C), f)
 	default:
-		return w25P(o, fmt.Sprintf("A harmonic oscillator completes %d cycles per 2 pi. How many cycles per 2 pi?", w), strconv.Itoa(w), "The frequency counts cycles.", f)
+		p := w25N(2, 25)
+		cycles := w25N(2, 20)
+		total := p * cycles
+		w25I(f, "p", p)
+		w25I(f, "cycles", cycles)
+		w25I(f, "total", total)
+		return w25P(o, fmt.Sprintf(`A harmonic oscillator completes %d full cycles in %d seconds. What is its period in seconds per cycle?`, cycles, total), strconv.Itoa(p), fmt.Sprintf(`Divide the total time by the number of cycles: \(%d/%d=%d\) seconds per cycle.`, total, cycles, p), f)
 	}
 }
 
@@ -717,20 +745,36 @@ func w25SeqMonotone(o int) generator.Problem {
 }
 
 func w25GeometricMean(o int) generator.Problem {
-	a := w25N(1, 12)
-	b := w25N(1, 12)
-	n := w25N(2, 30)
 	f := map[string]string{}
-	w25I(f, "a", a)
-	w25I(f, "b", b)
-	w25I(f, "n", n)
 	switch o {
 	case 1:
-		return w25P(o, fmt.Sprintf("The geometric mean of %d and %d is the square root of what number?", a*a, b*b), strconv.Itoa(a*a*b*b), "The mean is the square root of the product.", f)
+		a := w25N(2, 20)
+		r := w25N(2, 12)
+		w25I(f, "a", a)
+		w25I(f, "r", r)
+		return w25P(o, fmt.Sprintf(`A geometric sequence has first term %d and common ratio %d. What is the geometric mean of its first and third terms?`, a, r), strconv.Itoa(a*r), fmt.Sprintf(`The third term is \(%d\cdot %d^2=%d\). The geometric mean of %d and %d is \(\sqrt{%d\cdot %d}=%d\).`, a, r, a*r*r, a, a*r*r, a, a*r*r, a*r), f)
 	case 2:
-		return w25P(o, fmt.Sprintf("The geometric mean of %d and %d is the square root of %d. What is the mean?", a*a, b*b, a*a*b*b), strconv.Itoa(a*b), "Take the square root.", f)
+		m := w25N(2, 12)
+		n := w25N(2, 12)
+		for n == m {
+			n = w25N(2, 12)
+		}
+		a := m * m
+		gm := m * n
+		ans := n * n
+		w25I(f, "m", m)
+		w25I(f, "n", n)
+		w25I(f, "a", a)
+		w25I(f, "gm", gm)
+		return w25P(o, fmt.Sprintf(`The geometric mean of %d and \(x\) is %d. What is \(x\)?`, a, gm), strconv.Itoa(ans), fmt.Sprintf(`For positive numbers, \(\mathrm{GM}^2=ax\), so \(x=%d^2/%d=%d\).`, gm, a, ans), f)
 	default:
-		return w25P(o, fmt.Sprintf("The geometric mean of %d numbers is their product raised to the reciprocal power. How many factors enter the product?", n), strconv.Itoa(n), "One factor per number.", f)
+		m := w25N(2, 8)
+		n := w25N(2, 8)
+		p := w25N(2, 8)
+		w25I(f, "m", m)
+		w25I(f, "n", n)
+		w25I(f, "p", p)
+		return w25P(o, fmt.Sprintf(`What is the geometric mean of the three numbers %d, %d and %d?`, m*m*m, n*n*n, p*p*p), strconv.Itoa(m*n*p), fmt.Sprintf(`Take the cube root of the product: \(\sqrt[3]{%d\cdot %d\cdot %d}=%d\cdot %d\cdot %d=%d\).`, m*m*m, n*n*n, p*p*p, m, n, p, m*n*p), f)
 	}
 }
 
@@ -751,33 +795,78 @@ func w25Annuity(o int) generator.Problem {
 }
 
 func w25Amortization(o int) generator.Problem {
-	n := w25N(2, 60)
-	m := w25N(1, 12)
 	f := map[string]string{}
-	w25I(f, "n", n)
-	w25I(f, "m", m)
 	switch o {
 	case 1:
-		return w25P(o, fmt.Sprintf("A loan runs for %d years. How many annual payments does it make?", n), strconv.Itoa(n), "One payment per year.", f)
+		payment := w25N(2, 30)
+		months := w25N(2, 24)
+		if payment == months {
+			payment++
+		}
+		principal := payment * months
+		w25I(f, "principal", principal)
+		w25I(f, "payment", payment)
+		w25I(f, "months", months)
+		return w25P(o, fmt.Sprintf(`A loan of %d dollars is repaid in equal monthly payments of %d dollars with no interest. How many monthly payments are needed?`, principal, payment), strconv.Itoa(months), fmt.Sprintf(`Divide the principal by the monthly payment: \(%d/%d=%d\) payments.`, principal, payment, months), f)
 	case 2:
-		return w25P(o, fmt.Sprintf("A loan is repaid monthly for %d years. How many months of payments are there?", n), strconv.Itoa(12*n), "Twelve months per year.", f)
+		payment := w25N(2, 40)
+		years := w25N(2, 30)
+		months := 12 * years
+		total := payment * months
+		w25I(f, "payment", payment)
+		w25I(f, "years", years)
+		w25I(f, "months", months)
+		w25I(f, "total", total)
+		return w25P(o, fmt.Sprintf(`A loan is repaid with equal monthly payments of %d dollars for %d years. What is the total amount paid in dollars?`, payment, years), strconv.Itoa(total), fmt.Sprintf(`There are \(12\cdot %d=%d\) monthly payments, so the total is \(%d\cdot %d=%d\) dollars.`, years, months, payment, months, total), f)
 	default:
-		return w25P(o, fmt.Sprintf("A loan has %d payments per year for %d years. How many payments in total?", m, n), strconv.Itoa(m*n), "Multiply payments per year by years.", f)
+		payment := w25N(2, 40)
+		months := w25N(2, 30)
+		if payment == months {
+			payment++
+		}
+		principal := payment * months
+		w25I(f, "principal", principal)
+		w25I(f, "months", months)
+		w25I(f, "payment", payment)
+		return w25P(o, fmt.Sprintf(`A loan of %d dollars is repaid in %d equal monthly payments with no interest. What is each monthly payment in dollars?`, principal, months), strconv.Itoa(payment), fmt.Sprintf(`Divide the principal by the number of payments: \(%d/%d=%d\) dollars per payment.`, principal, months, payment), f)
 	}
 }
 
 func w25SeriesBound(o int) generator.Problem {
-	n := w25N(1, 60)
-	r := w25N(2, 60)
 	f := map[string]string{}
-	w25I(f, "n", n)
-	w25I(f, "r", r)
 	switch o {
 	case 1:
-		return w25P(o, fmt.Sprintf("A geometric tail bound has ratio 1/%d raised to the %d. What is the exponent?", r, n), strconv.Itoa(n), "The exponent counts the terms already summed.", f)
+		first := w25N(2, 20)
+		ratio := w25N(2, 5)
+		terms := w25N(2, 5)
+		sum := first * (w25Pow(ratio, terms) - 1) / (ratio - 1)
+		w25I(f, "first", first)
+		w25I(f, "ratio", ratio)
+		w25I(f, "terms", terms)
+		w25I(f, "sum", sum)
+		return w25P(o, fmt.Sprintf(`A geometric series has first term %d and common ratio %d. What is the sum of its first %d terms?`, first, ratio, terms), strconv.Itoa(sum), fmt.Sprintf(`Use \(S_n=a(r^n-1)/(r-1)=%d(%d^%d-1)/(%d-1)=%d\).`, first, ratio, terms, ratio, sum), f)
 	case 2:
-		return w25P(o, fmt.Sprintf("A geometric series has ratio 1/%d. What is the denominator 1-r written as a fraction numerator over %d?", r, r), strconv.Itoa(r-1), "1 minus 1/r equals (r-1)/r.", f)
+		q := w25N(2, 5)
+		n := w25N(2, 4)
+		factor := w25N(2, 10)
+		if factor == q || factor == n {
+			factor++
+		}
+		denom := w25Pow(q, n-1) * (q - 1)
+		first := factor * denom
+		w25I(f, "first", first)
+		w25I(f, "q", q)
+		w25I(f, "n", n)
+		w25I(f, "tail", factor)
+		return w25P(o, fmt.Sprintf(`An infinite geometric series has first term %d and common ratio 1/%d. What is the exact remainder after the first %d terms?`, first, q, n), strconv.Itoa(factor), fmt.Sprintf(`The remainder is \(\frac{%d}{%d^{%d}(%d-1)}=\frac{%d}{%d}=%d\).`, first, q, n-1, q, first, denom, factor), f)
 	default:
-		return w25P(o, fmt.Sprintf("A geometric tail starts after %d terms. How many terms have been summed before the tail?", n), strconv.Itoa(n), "The tail begins at the next term.", f)
+		q := w25N(3, 10)
+		factor := w25N(2, 20)
+		first := (q - 1) * factor
+		sum := factor * q
+		w25I(f, "first", first)
+		w25I(f, "q", q)
+		w25I(f, "sum", sum)
+		return w25P(o, fmt.Sprintf(`An infinite geometric series has first term %d and common ratio 1/%d. What is its sum?`, first, q), strconv.Itoa(sum), fmt.Sprintf(`The sum is \(\frac{a}{1-1/q}=\frac{%d}{1-1/%d}=%d\).`, first, q, sum), f)
 	}
 }
