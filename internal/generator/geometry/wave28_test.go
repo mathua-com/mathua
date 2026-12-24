@@ -279,13 +279,17 @@ func TestWave28AnswersRecompute(t *testing.T) {
 			return wave28Fact(t, p, "f")
 		}},
 		{"geo.solid.platonic", func(t *testing.T, p generator.Problem, kp int) int {
-			if kp == 1 {
-				return wave28Fact(t, p, "f")
+			switch kp {
+			case 1:
+				f, v, a := wave28Fact(t, p, "f"), wave28Fact(t, p, "v"), wave28Fact(t, p, "a")
+				return (f + v - 2) * a
+			case 2:
+				f, pp, a := wave28Fact(t, p, "f"), wave28Fact(t, p, "p"), wave28Fact(t, p, "a")
+				return f * pp * a
+			default:
+				v, q, a := wave28Fact(t, p, "v"), wave28Fact(t, p, "q"), wave28Fact(t, p, "a")
+				return v * q / 2 * a
 			}
-			if kp == 2 {
-				return 5
-			}
-			return 1
 		}},
 		{"geo.solid.oblique_prism", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
@@ -333,31 +337,39 @@ func TestWave28AnswersRecompute(t *testing.T) {
 			return wave28Fact(t, p, "h")
 		}},
 		{"geo.polygon.apothem", func(t *testing.T, p generator.Problem, kp int) int {
-			if kp == 1 {
-				return wave28Fact(t, p, "a")
+			switch kp {
+			case 1:
+				n, s, a := wave28Fact(t, p, "n"), wave28Fact(t, p, "s"), wave28Fact(t, p, "a")
+				return n * s * a / 2
+			case 2:
+				s, a, area := wave28Fact(t, p, "s"), wave28Fact(t, p, "a"), wave28Fact(t, p, "area")
+				return 2 * area / (s * a)
+			default:
+				perimeter, area := wave28Fact(t, p, "perimeter"), wave28Fact(t, p, "area")
+				return 2 * area / perimeter
 			}
-			if kp == 2 {
-				return wave28Fact(t, p, "n")
-			}
-			return wave28Fact(t, p, "area")
 		}},
 		{"geo.polygon.star", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
-				return wave28Fact(t, p, "k")
+				return wave28Fact(t, p, "g")
 			}
 			if kp == 2 {
-				return wave28Fact(t, p, "n")
+				n, g := wave28Fact(t, p, "n"), wave28Fact(t, p, "g")
+				return n / g
 			}
-			return wave28Fact(t, p, "g")
+			k, g := wave28Fact(t, p, "k"), wave28Fact(t, p, "g")
+			return k / g
 		}},
 		{"geo.polygon.constructible", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
-				return 5
+				s, odd := wave28Fact(t, p, "s"), wave28Fact(t, p, "odd")
+				return (1 << uint(s)) * odd
 			}
 			if kp == 2 {
-				return wave28Fact(t, p, "n")
+				s, k := wave28Fact(t, p, "s"), wave28Fact(t, p, "k")
+				return (s + 1) * (1 << uint(k))
 			}
-			return wave28Fact(t, p, "primes")
+			return wave28Fact(t, p, "odd")
 		}},
 		{"geo.polygon.quadrilateral_area", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {

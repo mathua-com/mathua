@@ -529,18 +529,28 @@ func w28Octa(o int) generator.Problem {
 }
 
 func w28Platonic(o int) generator.Problem {
-	faces := []int{4, 6, 8, 12, 20}[rand.Intn(5)]
-	a := w28N(1, 30)
-	f := map[string]string{}
-	w28I(f, "f", faces)
-	w28I(f, "a", a)
+	faces := []int{4, 6, 8, 12, 20}
+	vertices := []int{4, 8, 6, 20, 12}
+	sides := []int{3, 4, 3, 5, 3}
+	degrees := []int{3, 3, 4, 3, 5}
+	idx := rand.Intn(len(faces))
+	f, v, p, q := faces[idx], vertices[idx], sides[idx], degrees[idx]
+	e := f + v - 2
+	a := w28N(2, 30)
+	facts := map[string]string{}
+	w28I(facts, "f", f)
+	w28I(facts, "v", v)
+	w28I(facts, "p", p)
+	w28I(facts, "q", q)
+	w28I(facts, "e", e)
+	w28I(facts, "a", a)
 	switch o {
 	case 1:
-		return w28P(o, fmt.Sprintf("One Platonic solid with edge %d has %d faces. How many faces does it have?", a, faces), strconv.Itoa(faces), "The face count is given.", f)
+		return w28P(o, fmt.Sprintf("A Platonic solid has %d faces and %d vertices. Use Euler's formula \\(F+V-E=2\\) to find its number of edges, then multiply by the edge length %d. What is the sum of all edge lengths?", f, v, a), strconv.Itoa(e*a), fmt.Sprintf("Euler's formula gives \\(E=F+V-2=%d\\). Multiplying by the edge length %d gives %d.", e, a, e*a), facts)
 	case 2:
-		return w28P(o, fmt.Sprintf("A Platonic solid with edge %d is one of how many Platonic solids?", a), "5", "There are five Platonic solids.", f)
+		return w28P(o, fmt.Sprintf("A regular Platonic solid has %d faces, each a regular polygon with %d sides, and edge length %d. What is the sum of the perimeters of all its faces?", f, p, a), strconv.Itoa(f*p*a), fmt.Sprintf("Each face has perimeter \\(p a=%d\\), so the sum of the %d face perimeters is %d.", p*a, f, f*p*a), facts)
 	default:
-		return w28P(o, fmt.Sprintf("A Platonic solid with edge %d has how many face types?", a), "1", "Every face is the same regular polygon.", f)
+		return w28P(o, fmt.Sprintf("At every vertex of a Platonic solid, %d faces meet. The solid has %d vertices and edge length %d. Use the handshake relation \\(Vq=2E\\) to find the sum of all edge lengths.", q, v, a), strconv.Itoa(v*q*a/2), fmt.Sprintf("The handshake relation gives \\(E=Vq/2=%d\\); multiplying by edge length %d gives %d.", v*q/2, a, v*q*a/2), facts)
 	}
 }
 
@@ -643,54 +653,77 @@ func w28Truncated(o int) generator.Problem {
 func w28Apothem(o int) generator.Problem {
 	n := w28N(3, 30)
 	s := 2 * w28N(1, 20)
-	a := w28N(1, 30)
+	a := w28N(2, 30)
 	area := n * s * a / 2
-	f := map[string]string{}
-	w28I(f, "n", n)
-	w28I(f, "s", s)
-	w28I(f, "a", a)
-	w28I(f, "area", area)
+	perimeter := n * s
+	facts := map[string]string{}
+	w28I(facts, "n", n)
+	w28I(facts, "s", s)
+	w28I(facts, "a", a)
+	w28I(facts, "area", area)
+	w28I(facts, "perimeter", perimeter)
 	switch o {
 	case 1:
-		return w28P(o, fmt.Sprintf("A regular %d-gon has apothem %d. What is the apothem?", n, a), strconv.Itoa(a), "The apothem is given.", f)
+		return w28P(o, fmt.Sprintf("A regular %d-gon has side length %d and apothem %d. Using the formula \\(A=\\frac{1}{2}Pa\\), what is its area?", n, s, a), strconv.Itoa(area), fmt.Sprintf("The perimeter is \\(P=ns=%d\\). Then \\(A=Pa/2=%d\\).", perimeter, area), facts)
 	case 2:
-		return w28P(o, fmt.Sprintf("A regular polygon has %d sides. How many sides does it have?", n), strconv.Itoa(n), "The side count is given.", f)
+		return w28P(o, fmt.Sprintf("A regular polygon has side length %d, apothem %d, and area %d. Using the formula \\(A=\\frac{1}{2}nsa\\), how many sides does it have?", s, a, area), strconv.Itoa(n), fmt.Sprintf("Solve \\(n=2A/(sa)=%d\\).", n), facts)
 	default:
-		return w28P(o, fmt.Sprintf("A regular %d-gon has side %d and apothem %d. What is its area?", n, s, a), strconv.Itoa(area), "Area is half the perimeter times the apothem.", f)
+		return w28P(o, fmt.Sprintf("A regular %d-gon has perimeter %d and area %d. Using the formula \\(A=\\frac{1}{2}Pa\\), what is its apothem?", n, perimeter, area), strconv.Itoa(a), fmt.Sprintf("Solve \\(a=2A/P=%d\\).", a), facts)
 	}
 }
 
 func w28Star(o int) generator.Problem {
 	n := w28N(5, 30)
 	k := w28N(2, n-1)
+	for tries := 0; tries < 20 && n%k == 0; tries++ {
+		k = w28N(2, n-1)
+	}
+	if n%k == 0 {
+		k = n - 1
+	}
 	g := w28GCD(n, k)
-	f := map[string]string{}
-	w28I(f, "n", n)
-	w28I(f, "k", k)
-	w28I(f, "g", g)
+	facts := map[string]string{}
+	w28I(facts, "n", n)
+	w28I(facts, "k", k)
+	w28I(facts, "g", g)
 	switch o {
 	case 1:
-		return w28P(o, fmt.Sprintf("A star polygon {n/k} has n=%d and step k=%d. What is k?", n, k), strconv.Itoa(k), "The step is given.", f)
+		return w28P(o, fmt.Sprintf("A star polygon is drawn by joining every %d-th vertex of a regular %d-gon. Into how many separate closed components does it split?", k, n), strconv.Itoa(g), fmt.Sprintf("The number of components is \\(\\gcd(n,k)=%d\\).", g), facts)
 	case 2:
-		return w28P(o, fmt.Sprintf("A star polygon {n/k} has n=%d vertices. How many vertices does it have?", n), strconv.Itoa(n), "The vertex count is given.", f)
+		return w28P(o, fmt.Sprintf("A star polygon has %d vertices and step %d. It splits into \\(g=\\gcd(n,k)\\) components. How many vertices does each component visit?", n, k), strconv.Itoa(n/g), fmt.Sprintf("Each component has \\(n/g=%d\\) vertices.", n/g), facts)
 	default:
-		return w28P(o, fmt.Sprintf("A star polygon uses n=%d vertices and step k=%d. What is the greatest common divisor of n and k?", n, k), strconv.Itoa(g), "Take the greatest common divisor.", f)
+		return w28P(o, fmt.Sprintf("For the star polygon with %d vertices and step %d, how many complete turns around the center does one closed component make?", n, k), strconv.Itoa(k/g), fmt.Sprintf("One component has \\(n/g=%d\\) edges and advances \\(k\\) steps each time, so it winds \\(k/g=%d\\) turns.", n/g, k/g), facts)
 	}
 }
 
 func w28Constructible(o int) generator.Problem {
-	n := w28N(3, 60)
-	primes := w28N(1, 30)
-	f := map[string]string{}
-	w28I(f, "n", n)
-	w28I(f, "primes", primes)
+	s := w28N(1, 8)
+	fermat := []int{3, 5, 17}
+	mask := w28N(1, 7)
+	odd := 1
+	k := 0
+	for i, prime := range fermat {
+		if mask&(1<<uint(i)) != 0 {
+			odd *= prime
+			k++
+		}
+	}
+	n := (1 << uint(s)) * odd
+	divisors := (s + 1) * (1 << uint(k))
+	facts := map[string]string{}
+	w28I(facts, "s", s)
+	w28I(facts, "k", k)
+	w28I(facts, "odd", odd)
+	w28I(facts, "n", n)
+	w28I(facts, "divisors", divisors)
+	w28I(facts, "primes", len(fermat))
 	switch o {
 	case 1:
-		return w28P(o, fmt.Sprintf("A regular %d-gon is constructible when its odd part is a product of distinct Fermat primes. How many Fermat primes does this statement use at most?", n), "5", "There are five known Fermat primes.", f)
+		return w28P(o, fmt.Sprintf("A regular polygon is constructible when its side count has the form \\(n=2^s m\\), where \\(m\\) is a product of distinct Fermat primes. If \\(s=%d\\) and the odd part is \\(m=%d\\), how many sides does the polygon have?", s, odd), strconv.Itoa(n), fmt.Sprintf("Multiply the power of two and the odd part: \\(n=2^{%d}\\cdot %d=%d\\).", s, odd, n), facts)
 	case 2:
-		return w28P(o, fmt.Sprintf("A constructibility test examines a polygon with %d sides. How many sides does it examine?", n), strconv.Itoa(n), "The side count is given.", f)
+		return w28P(o, fmt.Sprintf("A constructible regular polygon has \\(n=2^{%d}\\cdot %d\\) sides, where the odd factor is a product of distinct Fermat primes. How many positive divisors does \\(n\\) have?", s, odd), strconv.Itoa(divisors), fmt.Sprintf("The power of two contributes %d choices and the %d distinct Fermat primes contribute \\(2^{%d}\\) choices, so \\(n\\) has \\((s+1)2^k=%d\\) divisors.", s+1, k, k, divisors), facts)
 	default:
-		return w28P(o, fmt.Sprintf("A constructibility test for a %d-gon records %d Fermat prime factors. How many factors does it record?", n, primes), strconv.Itoa(primes), "The count is given.", f)
+		return w28P(o, fmt.Sprintf("For the constructibility test, write \\(n=%d\\) as \\(2^s m\\) with \\(m\\) odd. What is the odd part \\(m\\)?", n), strconv.Itoa(odd), fmt.Sprintf("Remove the highest power of two: \\(n=2^{%d}\\cdot %d\\), so the odd part is %d.", s, odd, odd), facts)
 	}
 }
 
