@@ -309,35 +309,50 @@ var wave13FamiliesB = map[string][3]func() trio{
 	"optim.column_generation": {
 		func() trio {
 			rows := limit(2, 40)
-			return mk(fmt.Sprintf("A restricted master has %d rows, each with one dual price. Enter the prices.", rows), rows,
-				fmt.Sprintf("One price per row gives %d.", rows))
+			cols := limit(2, 30)
+			total := rows * cols
+			return mk(fmt.Sprintf("A restricted master has %d constraints and %d columns. Each column has one coefficient per constraint. How many coefficients are stored in the master matrix?", rows, cols), total, fmt.Sprintf("Each of %d columns has %d coefficients, giving %d coefficients.", cols, rows, total))
 		},
 		func() trio {
-			iterations, columns := limit(2, 20), limit(1, 9)
-			return mk(fmt.Sprintf("Each of %d iterations adds %d columns. Enter the added columns.", iterations, columns), iterations*columns,
-				fmt.Sprintf("%d times %d is %d.", iterations, columns, iterations*columns))
+			iterations := limit(2, 20)
+			added := limit(2, 12)
+			removed := limit(1, added-1)
+			net := iterations * (added - removed)
+			return mk(fmt.Sprintf("Each of %d column-generation iterations adds %d columns and removes %d columns. What is the total net increase in the number of columns?", iterations, added, removed), net, fmt.Sprintf("Each iteration has a net change of %d - %d = %d columns; over %d iterations the net increase is %d.", added, removed, added-removed, iterations, net))
 		},
 		func() trio {
-			master, added := limit(2, 20), limit(1, 9)
-			return mk(fmt.Sprintf("A restricted master of %d columns is extended by %d. Enter the total columns.", master, added), master+added,
-				fmt.Sprintf("%d + %d = %d.", master, added, master+added))
+			master := limit(2, 25)
+			rows := limit(2, 30)
+			added := limit(1, 10)
+			entries := (master + added) * rows
+			return mk(fmt.Sprintf("A restricted master has %d columns and %d rows. After adding %d columns, each with one coefficient per row, how many coefficients are in the enlarged master matrix?", master, rows, added), entries, fmt.Sprintf("The enlarged master has %d + %d = %d columns and %d rows, so it stores %d coefficients.", master, added, master+added, rows, entries))
 		},
 	},
 	"optim.dantzig_wolfe": {
 		func() trio {
-			proposals := limit(2, 30)
-			return mk(fmt.Sprintf("A Dantzig-Wolfe master has %d proposals, each with one weight. Enter the weights.", proposals), proposals,
-				fmt.Sprintf("One weight per proposal gives %d.", proposals))
+			blocks := limit(2, 15)
+			proposals := limit(2, 15)
+			rows := limit(2, 20)
+			total := blocks * proposals * rows
+			return mk(fmt.Sprintf("A Dantzig-Wolfe master has %d blocks, with %d proposals in each block. Every proposal has one coefficient for each of %d coupling constraints. How many coupling coefficients are stored across all proposals?", blocks, proposals, rows), total, fmt.Sprintf("There are %d * %d = %d proposals, each with %d coupling coefficients, for %d coefficients in total.", blocks, proposals, blocks*proposals, rows, total))
 		},
 		func() trio {
-			iterations, columns := limit(2, 20), limit(1, 9)
-			return mk(fmt.Sprintf("Each of %d iterations adds %d columns. Enter the added columns.", iterations, columns), iterations*columns,
-				fmt.Sprintf("%d times %d is %d.", iterations, columns, iterations*columns))
+			iterations := limit(2, 20)
+			added := limit(2, 12)
+			removed := limit(1, added-1)
+			net := iterations * (added - removed)
+			return mk(fmt.Sprintf("In each of %d Dantzig-Wolfe iterations, %d proposals are added and %d proposals are removed. What is the total net increase in proposals?", iterations, added, removed), net, fmt.Sprintf("Each iteration has a net change of %d - %d = %d proposals, so over %d iterations the net increase is %d.", added, removed, added-removed, iterations, net))
 		},
 		func() trio {
-			objective, reduced := limit(5, 60), limit(1, 20)
-			return mk(fmt.Sprintf("A master objective is %d and a subproblem returns reduced cost %d. Enter their sum.", objective, reduced), objective+reduced,
-				fmt.Sprintf("%d + %d = %d.", objective, reduced, objective+reduced))
+			objective := limit(20, 80)
+			proposals := limit(2, 10)
+			reduced := limit(1, 8)
+			savings := proposals * reduced
+			if objective <= savings {
+				objective = savings + limit(5, 30)
+			}
+			final := objective - savings
+			return mk(fmt.Sprintf("A Dantzig-Wolfe master objective is %d. The pricing subproblem returns %d improving proposals with a reduced-cost improvement of %d per proposal. What is the objective after applying all %d improvements?", objective, proposals, reduced, proposals), final, fmt.Sprintf("The %d proposals save %d each, for a total saving of %d, leaving an objective of %d.", proposals, reduced, savings, final))
 		},
 	},
 	"optim.benders": {

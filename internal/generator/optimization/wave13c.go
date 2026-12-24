@@ -146,19 +146,24 @@ var wave13FamiliesC = map[string][3]func() trio{
 	},
 	"optim.bundle_method": {
 		func() trio {
-			cuts, length := limit(2, 15), limit(2, 12)
-			return mk(fmt.Sprintf("A bundle stores %d subgradients of length %d. Enter the stored entries.", cuts, length), cuts*length,
-				fmt.Sprintf("%d times %d is %d.", cuts, length, cuts*length))
-		},
-		func() trio {
 			cuts := limit(2, 30)
-			return mk(fmt.Sprintf("A bundle master solves a quadratic program with one variable per cut, and there are %d cuts. Enter the variables.", cuts), cuts,
-				fmt.Sprintf("One variable per cut gives %d.", cuts))
+			dim := limit(2, 20)
+			total := cuts * (dim + 1)
+			return mk(fmt.Sprintf("A bundle stores %d cuts, and each cut has a %d-dimensional subgradient plus one function value. How many scalar values are stored in total?", cuts, dim), total, fmt.Sprintf("Each cut stores %d + 1 = %d values, so %d cuts store %d values.", dim, dim+1, cuts, total))
 		},
 		func() trio {
-			added, iterations := limit(1, 9), limit(2, 20)
-			return mk(fmt.Sprintf("%d cuts are added per iteration over %d iterations. Enter the added cuts.", added, iterations), added*iterations,
-				fmt.Sprintf("%d times %d is %d.", added, iterations, added*iterations))
+			active := limit(2, 25)
+			candidate := limit(1, 15)
+			dim := limit(2, 15)
+			total := (active + candidate) * dim
+			return mk(fmt.Sprintf("A bundle method forms an aggregate subgradient from %d active cuts and %d candidate cuts. Each cut contributes a %d-dimensional subgradient. How many scalar components are available to the aggregate?", active, candidate, dim), total, fmt.Sprintf("There are %d + %d = %d cuts, each with %d components, giving %d components.", active, candidate, active+candidate, dim, total))
+		},
+		func() trio {
+			cuts := limit(3, 25)
+			dim := limit(2, 15)
+			added := limit(1, 10)
+			total := (cuts + added) * (dim + 1)
+			return mk(fmt.Sprintf("A bundle holds %d cuts with %d coordinates per subgradient. It adds %d new cuts, each storing a %d-dimensional subgradient and one function value. How many scalar values are stored across all cuts after the addition?", cuts, dim, added, dim), total, fmt.Sprintf("There are %d + %d = %d cuts, each with %d values, so the total is %d.", cuts, added, cuts+added, dim+1, total))
 		},
 	},
 	"optim.nonsmooth_kkt": {

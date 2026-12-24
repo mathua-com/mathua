@@ -221,6 +221,28 @@ var recomputeCases = []recomputeCase{
 			return p[0] * p[1], true
 		},
 	},
+	{id: "optim.bundle_method", kp: 1, parse: regexp.MustCompile(`bundle stores (\d+) cuts, and each cut has a (\d+)-dimensional subgradient`), expect: func(p []int) (int, bool) { return p[0] * (p[1] + 1), true }},
+	{id: "optim.bundle_method", kp: 2, parse: regexp.MustCompile(`aggregate subgradient from (\d+) active cuts and (\d+) candidate cuts\. Each cut contributes a (\d+)-dimensional subgradient`), expect: func(p []int) (int, bool) { return (p[0] + p[1]) * p[2], true }},
+	{id: "optim.bundle_method", kp: 3, parse: regexp.MustCompile(`holds (\d+) cuts with (\d+) coordinates per subgradient\. It adds (\d+) new cuts, each storing a (\d+)-dimensional`), expect: func(p []int) (int, bool) { return (p[0] + p[2]) * (p[1] + 1), true }},
+	{id: "optim.column_generation", kp: 1, parse: regexp.MustCompile(`master has (\d+) constraints and (\d+) columns\. Each column has`), expect: func(p []int) (int, bool) { return p[0] * p[1], true }},
+	{id: "optim.column_generation", kp: 2, parse: regexp.MustCompile(`Each of (\d+) column-generation iterations adds (\d+) columns and removes (\d+) columns`), expect: func(p []int) (int, bool) { return p[0] * (p[1] - p[2]), true }},
+	{id: "optim.column_generation", kp: 3, parse: regexp.MustCompile(`master has (\d+) columns and (\d+) rows\. After adding (\d+) columns`), expect: func(p []int) (int, bool) { return (p[0] + p[2]) * p[1], true }},
+	{id: "optim.dantzig_wolfe", kp: 1, parse: regexp.MustCompile(`has (\d+) blocks, with (\d+) proposals in each block\. Every proposal has one coefficient for each of (\d+) coupling constraints`), expect: func(p []int) (int, bool) { return p[0] * p[1] * p[2], true }},
+	{id: "optim.dantzig_wolfe", kp: 2, parse: regexp.MustCompile(`In each of (\d+) Dantzig-Wolfe iterations, (\d+) proposals are added and (\d+) proposals are removed`), expect: func(p []int) (int, bool) { return p[0] * (p[1] - p[2]), true }},
+	{id: "optim.dantzig_wolfe", kp: 3, parse: regexp.MustCompile(`objective is (\d+)\. The pricing subproblem returns (\d+) improving proposals with a reduced-cost improvement of (\d+) per proposal`), expect: func(p []int) (int, bool) { return p[0] - p[1]*p[2], true }},
+	{id: "optim.riccati", kp: 1, parse: regexp.MustCompile(`A=(\d+).*Q=(\d+).*P_0=(\d+)`), expect: func(p []int) (int, bool) { return p[0]*p[0]*p[2] + p[1], true }},
+	{id: "optim.riccati", kp: 2, parse: regexp.MustCompile(`A=(\d+).*Q=(\d+).*P_0=(\d+)`), expect: func(p []int) (int, bool) { a, q, p0 := p[0], p[1], p[2]; return a*a*(a*a*p0+q) + q, true }},
+	{id: "optim.riccati", kp: 3, parse: regexp.MustCompile(`P_0=(\d+).*A=(\d+).*Q=(\d+).*P_\{(\d+)\}`), expect: func(p []int) (int, bool) {
+		p0, a, q, steps := p[0], p[1], p[2], p[3]
+		cur := p0
+		for i := 0; i < steps; i++ {
+			cur = a*a*cur + q
+		}
+		return cur, true
+	}},
+	{id: "optim.complex_step", kp: 1, parse: regexp.MustCompile(`for (\d+) variables and also makes (\d+) setup calls`), expect: func(p []int) (int, bool) { return p[0] + p[1], true }},
+	{id: "optim.complex_step", kp: 2, parse: regexp.MustCompile(`10\^\{-(\d+)\}`), expect: func(p []int) (int, bool) { return 2 * p[0], true }},
+	{id: "optim.complex_step", kp: 3, parse: regexp.MustCompile(`each of (\d+) variables once for each of (\d+) directions`), expect: func(p []int) (int, bool) { return p[0] * p[1], true }},
 }
 
 // Each repaired family is drawn repeatedly and checked against an independent

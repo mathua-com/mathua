@@ -97,19 +97,21 @@ var wave14FamiliesC = map[string][3]func() trio{
 	},
 	"optim.complex_step": {
 		func() trio {
-			variables, directions := limit(2, 40), 1
-			return mk(fmt.Sprintf("A complex-step gradient uses one evaluation per variable for %d variables. Enter the evaluations.", variables), variables*directions,
-				fmt.Sprintf("%d·%d = %d evaluations.", variables, directions, variables*directions))
-		},
-		func() trio {
-			digits := limit(10, 40)
-			return mk(fmt.Sprintf("A complex step can be as small as $10^{-%d}$ before the second-order term dominates. Enter the exponent.", digits), digits,
-				fmt.Sprintf("The usable exponent is %d.", digits))
-		},
-		func() trio {
 			variables := limit(2, 40)
-			return mk(fmt.Sprintf("A complex-step gradient evaluates %d variables once each. Enter the evaluations.", variables), variables,
-				fmt.Sprintf("One evaluation per variable gives %d.", variables))
+			base := limit(2, 20)
+			calls := variables + base
+			return mk(fmt.Sprintf("A complex-step gradient evaluates one function call per variable for %d variables and also makes %d setup calls. How many function calls does it make in total?", variables, base), calls, fmt.Sprintf("The gradient uses %d variable calls plus %d setup calls, for %d calls.", variables, base, calls))
+		},
+		func() trio {
+			digits := limit(2, 30)
+			exp := 2 * digits
+			return mk(fmt.Sprintf(`A complex-step derivative uses \(h=10^{-%d}\), so its truncation error is order \(h^2\). What is the exponent \(d\) in the error order \(10^{-d}\)?`, digits), exp, fmt.Sprintf(`Squaring \(h=10^{-%d}\) gives error order \(10^{-%d}\), so the exponent is %d.`, digits, exp, exp))
+		},
+		func() trio {
+			variables := limit(2, 30)
+			directions := limit(2, 12)
+			calls := variables * directions
+			return mk(fmt.Sprintf("A complex-step routine evaluates each of %d variables once for each of %d directions, using one complex function call per pair. How many complex function calls does it make?", variables, directions), calls, fmt.Sprintf("There are %d variables times %d directions, giving %d complex calls.", variables, directions, calls))
 		},
 	},
 	"optim.autodiff": {

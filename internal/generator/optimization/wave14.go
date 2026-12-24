@@ -258,19 +258,29 @@ var wave14Families = map[string][3]func() trio{
 	},
 	"optim.riccati": {
 		func() trio {
-			previous := limit(4, 40)
-			return mk(fmt.Sprintf("A Riccati step divides $P^2$ by $P + 1$ with $P = %d$. Enter the integer part of the quotient.", previous), (previous*previous)/(previous+1),
-				fmt.Sprintf("%d divided by %d is %d with the remainder dropped.", previous*previous, previous+1, (previous*previous)/(previous+1)))
+			a := limit(2, 7)
+			p0 := limit(1, 10)
+			q := limit(1, 30)
+			p1 := a*a*p0 + q
+			return mk(fmt.Sprintf(`A scalar Riccati recursion updates \(P_{k+1}=A^2 P_k+Q\) with \(A=%d\), \(Q=%d\), and \(P_0=%d\). What is \(P_1\)?`, a, q, p0), p1, fmt.Sprintf(`Substitute into the recursion: \(P_1=%d^2\cdot %d+%d=%d\).`, a, p0, q, p1))
 		},
 		func() trio {
-			a, b, r := limit(2, 6), limit(2, 6), limit(2, 6)
-			return mk(fmt.Sprintf("A Riccati iteration adds %d²/(P + %d) to a constant term, with P = %d. Enter the integer part of the added term.", b, r, a), (b*b)/(a+r),
-				fmt.Sprintf("%d divided by (%d + %d) is %d with the remainder dropped.", b*b, a, r, (b*b)/(a+r)))
+			a := limit(2, 6)
+			p0 := limit(0, 8)
+			q := limit(1, 20)
+			p2 := a*a*(a*a*p0+q) + q
+			return mk(fmt.Sprintf(`A scalar Riccati recursion uses \(P_{k+1}=A^2 P_k+Q\) with \(A=%d\), \(Q=%d\), and \(P_0=%d\). What is \(P_2\) after two updates?`, a, q, p0), p2, fmt.Sprintf(`Apply the update twice: \(P_1=%d\) and \(P_2=%d\).`, a*a*p0+q, p2))
 		},
 		func() trio {
-			terminal, steps := limit(1, 6), limit(2, 9)
-			return mk(fmt.Sprintf("A Riccati recursion starts from terminal weight %d and runs %d backward steps. Enter the number of matrices it produces.", terminal, steps), steps,
-				fmt.Sprintf("One matrix per backward step gives %d.", steps))
+			a := limit(2, 4)
+			q := limit(1, 10)
+			p0 := limit(0, 8)
+			steps := limit(2, 3)
+			p := p0
+			for i := 0; i < steps; i++ {
+				p = a*a*p + q
+			}
+			return mk(fmt.Sprintf(`A scalar Riccati recursion starts from \(P_0=%d\) with \(A=%d\) and \(Q=%d\), and applies \(P_{k+1}=A^2 P_k+Q\). What is \(P_{%d}\)?`, p0, a, q, steps), p, fmt.Sprintf(`Apply the update %d times to get \(P_{%d}=%d\).`, steps, steps, p))
 		},
 	},
 	"optim.mpc": {
