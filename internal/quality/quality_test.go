@@ -255,3 +255,37 @@ func TestProofEnvelopeSkipsSelfSubmissionAndRejectsMalformed(t *testing.T) {
 		t.Fatalf("expected invalid_answer_spec, got %+v", res.Findings)
 	}
 }
+
+func TestWordProblemsAndLatexDoNotTriggerFalseTautologyOrGrammar(t *testing.T) {
+	pipe := baseItem()
+	pipe.Question = "A pipe fills a tank in 3 hours and a drain empties it in 6 hours. With both open, how many hours does the tank take to fill? (enter a number)"
+	pipe.Answer = "6"
+	pipe.Explanation = "The net rate is 1/3 - 1/6 = 1/6 of the tank per hour."
+	if r := Evaluate(pipe, Options{SkipGrading: true}); r.Disposition == DispositionReject {
+		t.Fatalf("legitimate work problem rejected: %+v", r)
+	}
+	bakery := baseItem()
+	bakery.Question = "A bakery has 3 trays with 11 muffins each. It sells 22 muffins. How many muffins are left?"
+	bakery.Answer = "11"
+	bakery.Explanation = "There are 3 times 11 = 33 muffins, and 33 - 22 = 11 remain."
+	if r := Evaluate(bakery, Options{SkipGrading: true}); r.Disposition == DispositionReject {
+		t.Fatalf("legitimate multi-step word problem rejected: %+v", r)
+	}
+	latex := baseItem()
+	latex.Question = "An elliptical vector is $X=\\mu+A Z$. What is the variance of each coordinate?"
+	latex.Answer = "49"
+	latex.Explanation = "For \\(X=\\mu+A Z\\), \\(\\operatorname{Cov}(X)=\\frac1k A A^T\\). Each diagonal entry is \\(a^2/k\\)."
+	if r := Evaluate(latex, Options{SkipGrading: true}); r.Disposition != DispositionPass {
+		t.Fatalf("LaTeX A A^T should not look like a repeated English word: %+v", r)
+	}
+	coincidental := []Item{
+		{Question: "A fundraiser has a goal of 900 dollars and has raised 450 dollars. How many dollars are still needed? (enter a number)", Answer: "450", Explanation: "900 - 450 = 450."},
+		{Question: "A connected planar graph has 5 vertices and 8 edges. How many vertices does its planar dual have? (enter a number)", Answer: "5", Explanation: "F = E - V + 2 = 8 - 5 + 2 = 5."},
+		{Question: "A quantity starts at 2 and doubles every 9 years. How many years pass during 2 doublings? (enter a number)", Answer: "18", Explanation: "2 doublings take 2 times 9 = 18 years."},
+	}
+	for _, item := range coincidental {
+		if fs := detectTautology(item); len(fs) != 0 {
+			t.Fatalf("coincidental number falsely called tautology: %q -> %+v", item.Question, fs)
+		}
+	}
+}

@@ -116,12 +116,14 @@ func w6RemTestProbAnswer(t *testing.T, kind string, kp int, p generator.Problem)
 		}
 		return x0 + a*h
 	case "gaussian":
-		s, tt, n := w6RemTestInt(t, p, "s"), w6RemTestInt(t, p, "t"), w6RemTestInt(t, p, "n")
-		_ = tt
-		if kp == 2 {
-			return n
+		s, tt := w6RemTestInt(t, p, "s"), w6RemTestInt(t, p, "t")
+		if kp == 1 {
+			return s
 		}
-		return s
+		if kp == 2 {
+			return tt - s
+		}
+		return tt * w6RemTestInt(t, p, "k")
 	case "hmm":
 		if kp == 1 {
 			k := w6RemTestInt(t, p, "states")

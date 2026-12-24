@@ -304,7 +304,7 @@ func w9rAsymptoteIntersection(kp int) generator.Problem {
 func w9rDoubling(kp int) generator.Problem {
 	A := w9rPR(2, 12)
 	T := w9rPR(2, 10)
-	k := w9rPR(1, 6)
+	k := w9rPR(2, 6)
 	m := w9rPR(1, 7)
 	f := map[string]string{}
 	w9rPI(f, "A", A)

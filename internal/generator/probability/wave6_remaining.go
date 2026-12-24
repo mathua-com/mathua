@@ -188,20 +188,27 @@ func w6SDE(kp int) generator.Problem {
 }
 
 func w6Gaussian(kp int) generator.Problem {
-	s := w6PRem(1, 4)
-	t := s + w6PRem(1, 5)
-	n := w6PRem(2, 12)
-	f := map[string]string{"s": strconv.Itoa(s), "t": strconv.Itoa(t), "n": strconv.Itoa(n)}
+	k := w6PRem(1, 4)
 	switch kp {
 	case 1:
-		return w6PM(kp, fmt.Sprintf("For Brownian motion, what is $\\operatorname{Cov}(B_%d,B_%d)$?", s, t), strconv.Itoa(s),
-			"The covariance is $\\min(s,t)$.", f)
+		s := w6PRem(1, 4)
+		t := s + w6PRem(1, 5)
+		f := map[string]string{"s": strconv.Itoa(s), "t": strconv.Itoa(t), "k": strconv.Itoa(k)}
+		return w6PM(kp, fmt.Sprintf("For standard Brownian motion with $s=%d$ and $t=%d$, what is $\\operatorname{Cov}(B_s,B_t)$?", s, t), strconv.Itoa(s),
+			"For $s<t$, $\\operatorname{Cov}(B_s,B_t)=\\min(s,t)=s$.", f)
 	case 2:
-		return w6PM(kp, fmt.Sprintf("A Gaussian process is observed at %d time points. What is the dimension of its finite-dimensional distribution?", n), strconv.Itoa(n),
-			"One observation per time point gives an $n$-dimensional Gaussian vector.", f)
+		s := w6PRem(1, 4)
+		t := s + w6PRem(1, 5)
+		f := map[string]string{"s": strconv.Itoa(s), "t": strconv.Itoa(t), "k": strconv.Itoa(k)}
+		return w6PM(kp, fmt.Sprintf("For standard Brownian motion with $s=%d$ and $t=%d$, what is $\\operatorname{Var}(B_t-B_s)$?", s, t), strconv.Itoa(t-s),
+			"Brownian increments have variance equal to the time elapsed: $t-s$.", f)
 	default:
-		return w6PM(kp, fmt.Sprintf("For Brownian motion with $s=%d$ and $t=%d$, $E[B_t \\mid B_s]$ equals $(s/t) B_s$. What is $t$ times the coefficient $s/t$?", s, t), strconv.Itoa(s),
-			"Multiply the coefficient by $t$.", f)
+		t := w6PRem(1, 4)
+		s := t + w6PRem(1, 5)
+		b := s * k
+		f := map[string]string{"s": strconv.Itoa(s), "t": strconv.Itoa(t), "k": strconv.Itoa(k), "b": strconv.Itoa(b)}
+		return w6PM(kp, fmt.Sprintf("For standard Brownian motion, $B_s=%d$ is observed at time $s=%d$. What is $E[B_t \\mid B_s]$ at time $t=%d$?", b, s, t), strconv.Itoa(t*k),
+			"Given $B_s$, the conditional expectation is $(t/s)B_s=(t/s)\\cdot sk=tk$.", f)
 	}
 }
 

@@ -23,13 +23,13 @@ func TestQualityGateBlocksKnownDefects(t *testing.T) {
 			t.Fatalf("Wishart KP%d produced an empty item", kp)
 		}
 	}
-	if _, err := reg.Get("prob.mv.dirichlet"); err != nil {
+	if _, err := reg.Get("ml.prob.mcmc"); err != nil {
 		t.Fatalf("dirichlet generator should be registered: %v", err)
 	}
-	_, err := reg.GenerateContext("prob.mv.dirichlet", generator.GeneratorContext{Difficulty: 0.5, KPOrdinal: 1})
+	_, err := reg.GenerateContext("ml.prob.mcmc", generator.GeneratorContext{Difficulty: 0.5, KPOrdinal: 3})
 	var qerr *generator.QualityError
 	if !errors.As(err, &qerr) {
-		t.Fatalf("tautological dirichlet item must be quarantined, got %v", err)
+		t.Fatalf("tautological MCMC item must be quarantined, got %v", err)
 	}
 	if qerr.Result.Disposition != quality.DispositionReject {
 		t.Fatalf("expected reject disposition, got %s", qerr.Result.Disposition)

@@ -108,163 +108,187 @@ func TestWave26AnswersRecompute(t *testing.T) {
 	cases := []wave26Case{
 		{"prob.stoch.quadratic_variation", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
-				return wave26Fact(t, p, "t")
+				c, tt := wave26Fact(t, p, "c"), wave26Fact(t, p, "t")
+				return c * c * tt
 			}
-			return wave26Fact(t, p, "n")
+			return wave26Fact(t, p, "t")
 		}},
 		{"prob.stoch.ito_formula", func(t *testing.T, p generator.Problem, kp int) int {
+			k, a := wave26Fact(t, p, "k"), wave26Fact(t, p, "a")
 			if kp == 1 {
-				return 1
+				return a * k * (k - 1) / 2
 			}
-			return 2
+			if kp == 2 {
+				return k - 2
+			}
+			return a * wave26Fact(t, p, "t")
 		}},
 		{"prob.stoch.ito_isometry", func(t *testing.T, p generator.Problem, kp int) int {
-			c, tt := wave26Fact(t, p, "c"), wave26Fact(t, p, "t")
+			c, d := wave26Fact(t, p, "c"), wave26Fact(t, p, "d")
+			tt, u := wave26Fact(t, p, "t"), wave26Fact(t, p, "u")
 			if kp == 1 {
 				return c * c
 			}
 			if kp == 2 {
-				return tt
+				return c * c * tt
 			}
-			return c * c * tt
+			return c*c*tt + d*d*u
 		}},
 		{"prob.stoch.girsanov", func(t *testing.T, p generator.Problem, kp int) int {
-			th := wave26Fact(t, p, "theta")
+			th, T := wave26Fact(t, p, "theta"), wave26Fact(t, p, "T")
 			if kp == 1 {
-				return 1
+				return -(th * th * T) / 2
 			}
 			if kp == 2 {
-				return 2
+				return -th*wave26Fact(t, p, "k") - th*th*T/2
 			}
-			return th
+			return wave26Fact(t, p, "mu") + th
 		}},
 		{"prob.stoch.fokker_planck", func(t *testing.T, p generator.Problem, kp int) int {
-			d := wave26Fact(t, p, "d")
+			sigma, th := wave26Fact(t, p, "sigma"), wave26Fact(t, p, "theta")
 			if kp == 1 {
-				return d
+				return sigma * sigma / (2 * th)
 			}
 			if kp == 2 {
-				return 2
+				return sigma * sigma / 2
 			}
-			return d * d
+			return 2 * th * wave26Fact(t, p, "V")
 		}},
 		{"prob.stoch.martingale_representation", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave26Fact(t, p, "n")
-			if kp == 3 {
-				return wave26Fact(t, p, "t")
-			}
-			return n
-		}},
-		{"prob.stoch.levy_characterisation", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
-				return wave26Fact(t, p, "t")
+				return wave26Fact(t, p, "b")
 			}
 			if kp == 2 {
-				return 1
+				return 2 * wave26Fact(t, p, "c")
 			}
-			return 0
+			return -wave26Fact(t, p, "a")
+		}},
+		{"prob.stoch.levy_characterisation", func(t *testing.T, p generator.Problem, kp int) int {
+			c, tt := wave26Fact(t, p, "c"), wave26Fact(t, p, "t")
+			if kp == 1 {
+				return c * tt
+			}
+			if kp == 2 {
+				return c * c * tt
+			}
+			return c * c
 		}},
 		{"prob.stat.estimator", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave26Fact(t, p, "n")
-			if kp == 3 {
-				return n - 1
+			if kp == 1 {
+				return wave26Fact(t, p, "sum") / n
 			}
-			return n
+			if kp == 2 {
+				return wave26Fact(t, p, "ss") / (n - 1)
+			}
+			return wave26Fact(t, p, "a") - wave26Fact(t, p, "b")
 		}},
 		{"prob.stat.bias", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
-				return wave26Fact(t, p, "c")
+				return wave26Fact(t, p, "a") - wave26Fact(t, p, "b")
 			}
 			if kp == 2 {
-				return wave26Fact(t, p, "n")
+				return wave26Fact(t, p, "mse") - wave26Fact(t, p, "v")
 			}
-			return 0
+			return wave26Fact(t, p, "obsVar") / wave26Fact(t, p, "n")
 		}},
 		{"prob.stat.consistency", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
-				return 1
+				return wave26Fact(t, p, "obsVar") / wave26Fact(t, p, "n")
 			}
 			if kp == 2 {
-				return 0
+				return wave26Fact(t, p, "c") / wave26Fact(t, p, "nn")
 			}
-			return wave26Fact(t, p, "n")
+			return wave26Fact(t, p, "c3") * wave26Fact(t, p, "k3")
 		}},
 		{"prob.stat.sufficiency", func(t *testing.T, p generator.Problem, kp int) int {
-			n, k := wave26Fact(t, p, "n"), wave26Fact(t, p, "k")
 			if kp == 1 {
-				return k
+				return wave26Fact(t, p, "S") / wave26Fact(t, p, "n")
 			}
 			if kp == 2 {
-				return n - k
+				n, m := wave26Fact(t, p, "n2"), wave26Fact(t, p, "m")
+				return (n + 1) * m / n
 			}
-			return 1
+			return wave26Fact(t, p, "k3") - 1
 		}},
 		{"prob.stat.cramer_rao", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
-				return wave26Fact(t, p, "n")
+				return 4 * wave26Fact(t, p, "n")
 			}
 			if kp == 2 {
-				return wave26Fact(t, p, "info") * wave26Fact(t, p, "n")
+				return wave26Fact(t, p, "info") * wave26Fact(t, p, "n2")
 			}
-			return 1
+			return wave26Fact(t, p, "n3") * wave26Fact(t, p, "k")
 		}},
 		{"prob.stat.mle", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
-				return wave26Fact(t, p, "k")
+				return wave26Fact(t, p, "T") / wave26Fact(t, p, "n")
 			}
 			if kp == 2 {
-				return wave26Fact(t, p, "n")
+				return 4*wave26Fact(t, p, "s") - 2*wave26Fact(t, p, "n2")
 			}
-			return 1
+			return wave26Fact(t, p, "b") / (2 * wave26Fact(t, p, "k"))
 		}},
 		{"prob.stat.confidence", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
-				return wave26Fact(t, p, "level")
+				return 2 * wave26Fact(t, p, "margin")
 			}
 			if kp == 2 {
-				return 2
+				return 100 - wave26Fact(t, p, "level")
 			}
-			return wave26Fact(t, p, "n")
+			return wave26Fact(t, p, "sd") / wave26Fact(t, p, "k")
 		}},
 		{"prob.mv.normal", func(t *testing.T, p generator.Problem, kp int) int {
-			d := wave26Fact(t, p, "d")
-			if kp == 2 {
-				return d * (d + 1) / 2
+			if kp == 1 {
+				return wave26Fact(t, p, "d") * wave26Fact(t, p, "v")
 			}
-			return d
+			if kp == 2 {
+				d, a := wave26Fact(t, p, "d"), wave26Fact(t, p, "a")
+				return d * (1 + a*a)
+			}
+			return 2*wave26Fact(t, p, "v3") + 2*wave26Fact(t, p, "c3")
 		}},
 		{"prob.mv.conditioning", func(t *testing.T, p generator.Problem, kp int) int {
 			d, k := wave26Fact(t, p, "d"), wave26Fact(t, p, "k")
 			if kp == 1 {
 				return d - k
 			}
+			a, b, c := wave26Fact(t, p, "a"), wave26Fact(t, p, "b"), wave26Fact(t, p, "c")
 			if kp == 2 {
-				return k
+				return a - c*c/b
 			}
-			return 2
+			return a*b - c*c
 		}},
 		{"prob.mv.covariance", func(t *testing.T, p generator.Problem, kp int) int {
-			d := wave26Fact(t, p, "d")
 			if kp == 1 {
-				return d * d
+				d, v, c := wave26Fact(t, p, "d"), wave26Fact(t, p, "v"), wave26Fact(t, p, "c")
+				return d*v + d*(d-1)*c
 			}
 			if kp == 2 {
-				return d
+				return w26Pow(wave26Fact(t, p, "v"), wave26Fact(t, p, "d"))
 			}
-			return d * (d - 1) / 2
+			a, b, cov := wave26Fact(t, p, "a"), wave26Fact(t, p, "b"), wave26Fact(t, p, "cov")
+			return a*b - cov*cov
 		}},
 		{"prob.mv.dirichlet", func(t *testing.T, p generator.Problem, kp int) int {
-			k, a := wave26Fact(t, p, "k"), wave26Fact(t, p, "a")
+			a, k, S := wave26Fact(t, p, "a"), wave26Fact(t, p, "k"), wave26Fact(t, p, "S")
 			if kp == 1 {
-				return k
+				return S / a
 			}
 			if kp == 2 {
 				return k * a
 			}
-			return a
+			return S - a
 		}},
 		{"prob.mv.copula", func(t *testing.T, p generator.Problem, kp int) int {
-			return wave26Fact(t, p, "d")
+			if kp == 1 {
+				return w26Pow(2, wave26Fact(t, p, "d"))
+			}
+			th := wave26Fact(t, p, "theta")
+			if kp == 2 {
+				return th + 4
+			}
+			return th + 1
 		}},
 		{"prob.mv.wishart", func(t *testing.T, p generator.Problem, kp int) int {
 			d := wave26Fact(t, p, "d")
@@ -272,63 +296,82 @@ func TestWave26AnswersRecompute(t *testing.T) {
 				return d * wave26Fact(t, p, "nu")
 			}
 			if kp == 2 {
-				return wave26Fact(t, p, "nu")
+				return wave26Fact(t, p, "nu") * wave26Fact(t, p, "a")
 			}
 			return d * (d - 1) / 2
 		}},
 		{"prob.mv.elliptical", func(t *testing.T, p generator.Problem, kp int) int {
-			d := wave26Fact(t, p, "d")
 			if kp == 1 {
-				return d
+				return wave26Fact(t, p, "d") * wave26Fact(t, p, "v")
 			}
 			if kp == 2 {
-				return d * (d + 1) / 2
+				a, k := wave26Fact(t, p, "a"), wave26Fact(t, p, "k")
+				return a * a / k
 			}
-			return 1
+			return 2*wave26Fact(t, p, "v3") + 2*wave26Fact(t, p, "c3")
 		}},
 		{"prob.comb.coupon", func(t *testing.T, p generator.Problem, kp int) int {
-			return wave26Fact(t, p, "n")
-		}},
-		{"prob.comb.birthday", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave26Fact(t, p, "n")
 			if kp == 1 {
-				return n * (n - 1) / 2
+				return wave26Factorial(wave26Fact(t, p, "n"))
 			}
 			if kp == 2 {
-				return 2
+				n, k := wave26Fact(t, p, "n"), wave26Fact(t, p, "k")
+				return n / (n - k)
 			}
-			return n
+			return wave26Fact(t, p, "n") * wave26Fact(t, p, "c")
+		}},
+		{"prob.comb.birthday", func(t *testing.T, p generator.Problem, kp int) int {
+			if kp == 1 {
+				d := wave26Fact(t, p, "d")
+				return (d - 1) * (d - 2)
+			}
+			if kp == 2 {
+				return 3*wave26Fact(t, p, "d") - 2
+			}
+			k, d := wave26Fact(t, p, "k"), wave26Fact(t, p, "d")
+			return (k * (k - 1) / 2) / d
 		}},
 		{"prob.comb.occupancy", func(t *testing.T, p generator.Problem, kp int) int {
 			m, n := wave26Fact(t, p, "m"), wave26Fact(t, p, "n")
-			if kp == 2 {
-				return m
+			if kp == 1 {
+				return m / n
 			}
-			return n
+			if kp == 2 {
+				return w26Pow(n-1, m)
+			}
+			return w26Pow(n, m)
 		}},
 		{"prob.comb.records", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave26Fact(t, p, "n")
-			if kp == 3 {
-				return 1
+			if kp == 1 || kp == 2 {
+				num, den := w26HarmonicRatio(wave26Fact(t, p, "n"))
+				if kp == 1 {
+					return den
+				}
+				return num
 			}
-			return n
+			return wave26Fact(t, p, "k") * wave26Fact(t, p, "j")
 		}},
 		{"prob.comb.permutation", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave26Fact(t, p, "n")
 			if kp == 1 {
-				return wave26Factorial(n)
+				return wave26Factorial(n) / wave26Factorial(n-wave26Fact(t, p, "k"))
 			}
 			if kp == 2 {
-				return n
+				_, den := w26HarmonicRatio(n)
+				return den
 			}
-			return 1
+			return wave26Factorial(n - 1)
 		}},
 		{"prob.comb.hashing", func(t *testing.T, p generator.Problem, kp int) int {
-			m := wave26Fact(t, p, "m")
-			if kp == 2 {
-				return wave26Fact(t, p, "n")
+			if kp == 1 {
+				m, n := wave26Fact(t, p, "m"), wave26Fact(t, p, "n")
+				return (m * (m - 1) / 2) / n
 			}
-			return m * (m - 1) / 2
+			if kp == 2 {
+				return wave26Fact(t, p, "m") / wave26Fact(t, p, "n")
+			}
+			n := wave26Fact(t, p, "n")
+			return n * (n - 1)
 		}},
 		{"prob.comb.bins", func(t *testing.T, p generator.Problem, kp int) int {
 			m, n := wave26Fact(t, p, "m"), wave26Fact(t, p, "n")
@@ -336,68 +379,81 @@ func TestWave26AnswersRecompute(t *testing.T) {
 				return (m + n - 1) / n
 			}
 			if kp == 2 {
-				return m
+				return m / n
 			}
-			return n
+			return w26Pow(n, m)
 		}},
 		{"prob.rel.hazard", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave26Fact(t, p, "n")
-			if kp == 2 {
-				return 1
+			if kp == 1 {
+				return wave26Fact(t, p, "n")
 			}
-			return n
+			if kp == 2 {
+				return wave26Fact(t, p, "t") / wave26Fact(t, p, "n")
+			}
+			a, b := wave26Fact(t, p, "a"), wave26Fact(t, p, "b")
+			return a * b / (a + b)
 		}},
 		{"prob.rel.survival", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
 				return wave26Fact(t, p, "n")
 			}
 			if kp == 2 {
-				return 1
+				return wave26Fact(t, p, "n") * wave26Fact(t, p, "k")
 			}
-			return wave26Fact(t, p, "t")
+			return wave26Fact(t, p, "T") / 2
 		}},
 		{"prob.rel.weibull", func(t *testing.T, p generator.Problem, kp int) int {
-			k := wave26Fact(t, p, "k")
+			k, m := wave26Fact(t, p, "k"), wave26Fact(t, p, "m")
 			if kp == 1 {
-				return k
+				return k * w26Pow(m, k-1)
 			}
 			if kp == 2 {
-				return 1
+				n := wave26Fact(t, p, "n")
+				return n * n
 			}
-			return k - 1
+			return w26Pow(m, k)
 		}},
 		{"prob.rel.function", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
-				return 1
+				return wave26Fact(t, p, "n")
 			}
 			if kp == 2 {
-				return 0
+				n := wave26Fact(t, p, "n")
+				return n * n
 			}
-			return wave26Fact(t, p, "t")
+			ratio := wave26Fact(t, p, "t") / wave26Fact(t, p, "n")
+			return ratio * ratio
 		}},
 		{"prob.rel.mtbf", func(t *testing.T, p generator.Problem, kp int) int {
-			n, k := wave26Fact(t, p, "n"), wave26Fact(t, p, "k")
 			if kp == 1 {
-				return n
+				return wave26Fact(t, p, "n")
 			}
-			return k
+			if kp == 2 {
+				return wave26Fact(t, p, "T") / wave26Fact(t, p, "f")
+			}
+			return wave26Fact(t, p, "T") / wave26Fact(t, p, "m")
 		}},
 		{"prob.rel.series", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave26Fact(t, p, "n")
-			if kp == 2 {
-				return 1
+			if kp == 1 {
+				return wave26Fact(t, p, "a") * wave26Fact(t, p, "b")
 			}
-			return n
+			n, a := wave26Fact(t, p, "n"), wave26Fact(t, p, "a")
+			if kp == 2 {
+				return a / n
+			}
+			return w26Pow(a, n)
 		}},
 		{"prob.rel.parallel", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave26Fact(t, p, "n")
-			if kp == 2 {
-				return 1
+			if kp == 1 {
+				return wave26Fact(t, p, "a") * wave26Fact(t, p, "b")
 			}
-			return n
+			if kp == 2 {
+				return w26Pow(wave26Fact(t, p, "a"), wave26Fact(t, p, "n"))
+			}
+			n := wave26Fact(t, p, "n")
+			return w26Pow(2, n) - 1
 		}},
 	}
-
 	if len(cases) != len(wave26IDs()) {
 		t.Fatalf("case table has %d entries, want %d", len(cases), len(wave26IDs()))
 	}

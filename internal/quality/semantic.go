@@ -17,7 +17,7 @@ var (
 	reCountAsk           = reCompile(`(?i)(?:how\s+many|what\s+is\s+the\s+number\s+of|what\s+is\s+the\s+count\s+of)\s+([a-z][a-z-]*(?:\s+[a-z-]+){0,5})`)
 	reNumberNoun         = reCompile(`(?i)(?:^|[^a-z0-9])(\d+)\s+([a-z][a-z-]*(?:\s+[a-z-]+){0,4})`)
 	reOnePer             = reCompile(`(?i)\b(?:one|a\s+single|each)\s+(?:[a-z-]+\s+){0,3}(?:per|for\s+each|for\s+every)\s+([a-z][a-z-]*(?:\s+[a-z-]+){0,3})`)
-	reComputationalCue   = reCompile(`(?i)deriv|integrat|antideriv|simplif|evaluat|expand|factor|solve|limit|series|converg|probabilit|expected|variance|standard deviation|\bmean\b|combin|permut|subset|choose|ordering|function|relation|spanning|\btree\b|matrix|determin|inverse|rank|eigen|gcd|lcm|modulo|remainder|prime|angle|area|perimeter|volume|circumference|slope|distance|midpoint|symmetry|rotation|reflection|sum of|product of|difference|quotient|power|logarithm|\blog\b|\bln\b|\bsin\b|\bcos\b|\btan\b|equation|inequal|when|\bif\b|given|each|per\b|from|among|between|pair|ways|arrange|select|draw|roll|flip|sample|confidence|hypothes|estimate|conditional|independent|joint|covariance|correlation|distribution|density|mass|cdf|moment|generating|random variable|possible|terms? of|ratio|proportion|percent|scale|residue|graph|vertex|vertices|edge|edges|volume|derivative|quadratic|linear|polynomial|vector|basis|span|dot product|cross product|inner product|trace|symmetr|orthogonal|orthonormal|diagonal|triangle|circle|radius|diameter|hypotenuse|square root|root|fixed point|violation|resolvent|fix(?:es)?\b|acts?\s+on\b`)
+	reComputationalCue   = reCompile(`(?i)deriv|integrat|antideriv|simplif|evaluat|expand|factor|solve|limit|series|converg|probabilit|expected|variance|standard deviation|\bmean\b|combin|permut|subset|choose|ordering|function|relation|spanning|\btree\b|matrix|determin|inverse|rank|eigen|gcd|lcm|modulo|remainder|prime|angle|area|perimeter|volume|circumference|slope|distance|midpoint|symmetry|rotation|reflection|sum of|product of|difference|quotient|power|logarithm|\blog\b|\bln\b|\bsin\b|\bcos\b|\btan\b|equation|inequal|when|\bif\b|given|each|per\b|from|among|between|pair|ways|arrange|select|draw|roll|flip|sample|confidence|hypothes|estimate|conditional|independent|joint|covariance|correlation|distribution|density|mass|cdf|moment|generating|random variable|possible|terms? of|ratio|proportion|percent|scale|residue|graph|vertex|vertices|edge|edges|volume|derivative|quadratic|linear|polynomial|vector|basis|span|dot product|cross product|inner product|trace|symmetr|orthogonal|orthonormal|diagonal|triangle|circle|radius|diameter|hypotenuse|square root|root|fixed point|violation|resolvent|fix(?:es)?\b|acts?\s+on\b|still needed|remaining|remain|needed|raised|planar dual|\bdual\b|doubling`)
 	reAskRemainder       = reCompile(`(?i)^\s*(?:(?:does|do|is|are|must|can|will)\s+)?(?:(?:it|they|the\s+[a-z][a-z -]*?)\s+)?(?:have|has|are\s+there|enter(?:\s+the\s+[a-z][a-z -]*)?|are\s+(?:placed|available|computed|counted|summed|compared|defined|permuted|possible|used|needed|discarded|thrown|observed)|were\s+(?:placed|thrown)|is\s+there)?\s*\??\s*$`)
 	reHowManyQuestion    = reCompile(`(?i)\bhow\s+many\b`)
 	reWhyOrNotApply      = reCompile(`(?i)does\s+.*(?:apply|hold)|applicable|why\s+not|not\s+apply|counterexample|fail`)
@@ -126,6 +126,22 @@ func standaloneNumberIn(question, answer string) bool {
 	return false
 }
 
+func hasMultiNumberOperation(q string) bool {
+	nums := reCompile(`\d+(?:\.\d+)?`).FindAllString(q, -1)
+	if len(nums) < 2 {
+		return false
+	}
+	return reCompile(`(?i)\b(?:both|together|simultaneously|altogether|sells?|sold|buys?|bought|left|remaining|remain|after|before|total|more|fewer|less|split|shared?|combined|each)\b`).MatchString(q)
+}
+
+func stripMathForProse(s string) string {
+	s = reCompile(`\$\$[^$]*\$\$`).ReplaceAllString(s, " ")
+	s = reCompile(`\$[^$]*\$`).ReplaceAllString(s, " ")
+	s = reCompile(`(?s)\\\(.*?\\\)`).ReplaceAllString(s, " ")
+	s = reCompile(`(?s)\\\[.*?\\\]`).ReplaceAllString(s, " ")
+	return s
+}
+
 func detectTautology(item Item) []Finding {
 	q, a, ex := strings.TrimSpace(item.Question), strings.TrimSpace(item.Answer), strings.TrimSpace(item.Explanation)
 	var out []Finding
@@ -165,7 +181,16 @@ func detectTautology(item Item) []Finding {
 			if len(fullAsk) > 1 && phraseMatches(premisePhrase, fullAsk[1]) {
 				remainder = strings.TrimSpace(strings.TrimPrefix(strings.ToLower(fullAsk[1]), strings.ToLower(cut)))
 			}
+			// "vertices does its planar dual have" or "dollars are still
+			// needed" asks about a different quantity than the noun in the
+			// premise even when the numbers happen to coincide.
+			if len(fullAsk) > 1 && reCompile(`(?i)\b(?:its|their|still|needed|remaining|left)\b`).MatchString(fullAsk[1]) {
+				continue
+			}
 			if reCompile(`(?i)\bboth\b|\btogether\b|\bcombined\b|\bidentity\b[^.]*\bfix|\bfixes?\b|\bacts?\s+on\b|\bslice\s+category\b|\bfills?\b|\bdrain|\bpipes?\b|\btank\b`).MatchString(q) {
+				continue
+			}
+			if hasMultiNumberOperation(q) {
 				continue
 			}
 			// A rate or work problem can reuse the same noun and number
@@ -230,7 +255,7 @@ func detectTautology(item Item) []Finding {
 	// A number merely appearing elsewhere (a group order, an index, a known
 	// parameter) is not leakage: the answer may legitimately coincidentally
 	// equal another number in a correct question.
-	if reHowManyQuestion.MatchString(q) && !reComputationalCue.MatchString(q) {
+	if reHowManyQuestion.MatchString(q) && !reComputationalCue.MatchString(q) && !hasMultiNumberOperation(q) {
 		if av, ok := numericAnswer(a); ok && av == math.Trunc(av) && !strings.Contains(qLower, "probability") {
 			if ask := reCountAsk.FindStringSubmatch(q); len(ask) > 1 {
 				askPhrase := reCompile(`(?i)\s+(?:does|do|is|are|must|can|will|have|has|enter|enters|keep|keeps|appear|appears|summarised|summarized|occur|occurs|should)\b`).Split(ask[1], 2)[0]
@@ -775,7 +800,7 @@ func detectLanguage(item Item) []Finding {
 				"the "+t.field+" has unmatched \\left or \\right", t.text,
 				"Balance the LaTeX delimiters."))
 		}
-		if reCompile(`\b(the the|a a|of of|to to|is is|and and)\b`).MatchString(strings.ToLower(t.text)) {
+		if reCompile(`\b(the the|a a|of of|to to|is is|and and)\b`).MatchString(strings.ToLower(stripMathForProse(t.text))) {
 			out = append(out, finding(DefectGrammar, CategoryLanguagePresentation, DimSemanticClarity, SeverityMedium,
 				"the "+t.field+" repeats a word", t.text,
 				"Remove the duplicated word."))
