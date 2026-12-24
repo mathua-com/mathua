@@ -766,7 +766,11 @@ func w27Constructive(o int) generator.Problem {
 		}
 		if a == 0 {
 			a = 2
-			inv, _ = w27ModInverse(a, b)
+			if v, ok := w27ModInverse(a, b); ok {
+				inv = v
+			} else {
+				a, b, inv = 2, 7, 4
+			}
 		}
 		w27I(f, "a", a)
 		w27I(f, "b", b)

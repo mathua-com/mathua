@@ -65,13 +65,14 @@ type QualityError struct {
 }
 
 func (e *QualityError) Error() string {
-	msg := e.Result.Explanation
+	var b strings.Builder
+	b.WriteString(e.Result.Explanation)
 	for _, f := range e.Result.Findings {
 		if f.Evidence != "" {
-			msg += fmt.Sprintf(" | %s: %s", f.Message, f.Evidence)
+			fmt.Fprintf(&b, " | %s: %s", f.Message, f.Evidence)
 		}
 	}
-	return fmt.Sprintf("no qualified question for concept %q: %s", e.ConceptID, msg)
+	return fmt.Sprintf("no qualified question for concept %q: %s", e.ConceptID, b.String())
 }
 
 // evaluateGenerated runs the deterministic semantic, mathematical and grading

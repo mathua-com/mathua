@@ -694,8 +694,8 @@ func detectExplanationMismatch(item Item) []Finding {
 // which keeps "$1331 = 11^3$" math while not flagging three prices in prose.
 func countUnescapedDollars(s string) int {
 	var positions []int
-	for i := 0; i < len(s); i++ {
-		if s[i] == '$' && (i == 0 || s[i-1] != '\\') {
+	for i, r := range s {
+		if r == '$' && (i == 0 || s[i-1] != '\\') {
 			positions = append(positions, i)
 		}
 	}

@@ -597,7 +597,10 @@ func answerNumericTolerance(answer string, expected float64) bool {
 }
 
 func mustNumeric(s string) float64 {
-	v, _ := numericAnswer(s)
+	v, ok := numericAnswer(s)
+	if !ok {
+		return 0
+	}
 	return v
 }
 

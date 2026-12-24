@@ -747,13 +747,13 @@ func w26Records(o int) generator.Problem {
 	case 1:
 		n := w26N(2, 12)
 		w26I(f, "n", n)
-		_, den := w26HarmonicRatio(n)
-		return w26P(o, fmt.Sprintf("A random sequence has %d observations. Its expected number of records is the harmonic number $H_%d$. When $H_%d$ is written in lowest terms, what is its denominator?", n, n, n), strconv.Itoa(den), "The expected number of records is \\(H_n=1+1/2+\\cdots+1/n\\). Write the sum in lowest terms and take its denominator.", f)
+		num, den := w26HarmonicRatio(n)
+		return w26P(o, fmt.Sprintf("A random sequence has %d observations. Its expected number of records is the harmonic number $H_%d$. When $H_%d$ is written in lowest terms, what is its denominator?", n, n, n), strconv.Itoa(den), fmt.Sprintf("The expected number of records is \\(H_n=1+1/2+\\cdots+1/n\\). Writing the sum in lowest terms gives \\(%d/%d\\), so its denominator is %d.", num, den, den), f)
 	case 2:
 		n := w26N(2, 12)
 		w26I(f, "n", n)
-		num, _ := w26HarmonicRatio(n)
-		return w26P(o, fmt.Sprintf("A random sequence has %d observations. Its expected number of records is $H_%d$. When $H_%d$ is written in lowest terms, what is its numerator?", n, n, n), strconv.Itoa(num), "Add the fractions \\(1,1/2,\\dots,1/n\\) and reduce the result to lowest terms.", f)
+		num, den := w26HarmonicRatio(n)
+		return w26P(o, fmt.Sprintf("A random sequence has %d observations. Its expected number of records is $H_%d$. When $H_%d$ is written in lowest terms, what is its numerator?", n, n, n), strconv.Itoa(num), fmt.Sprintf("Add the fractions \\(1,1/2,\\dots,1/n\\) in lowest terms to get \\(%d/%d\\) and take the numerator.", num, den), f)
 	default:
 		k := w26N(2, 9)
 		j := w26N(2, 9)
@@ -775,8 +775,8 @@ func w26Permutation(o int) generator.Problem {
 	case 2:
 		n := w26N(2, 15)
 		w26I(f, "n", n)
-		_, den := w26HarmonicRatio(n)
-		return w26P(o, fmt.Sprintf("A uniformly random permutation of %d elements has expected number of cycles $H_%d$. When $H_%d$ is written in lowest terms, what is its denominator?", n, n, n), strconv.Itoa(den), "The expected number of cycles is the harmonic number \\(H_n\\). Add its fractions and reduce to lowest terms.", f)
+		num, den := w26HarmonicRatio(n)
+		return w26P(o, fmt.Sprintf("A uniformly random permutation of %d elements has expected number of cycles $H_%d$. When $H_%d$ is written in lowest terms, what is its denominator?", n, n, n), strconv.Itoa(den), fmt.Sprintf("The expected number of cycles is the harmonic number \\(H_n\\). Add its fractions in lowest terms to get \\(%d/%d\\) and take the denominator.", num, den), f)
 	default:
 		n := w26N(2, 12)
 		w26I(f, "n", n)
@@ -876,7 +876,7 @@ func w26Survival(o int) generator.Problem {
 		w26I(f, "k", k)
 		return w26P(o, fmt.Sprintf("A lifetime has survival function $S(t)=e^{-t/%d}$ for $t\\ge 0$. At what time $t$ does $S(t)$ equal $e^{-%d}$?", n, k), strconv.Itoa(n*k), "Set \\(e^{-t/n}=e^{-k}\\). Equality of exponents gives \\(t/n=k\\), hence \\(t=nk\\).", f)
 	default:
-		T := 2 * w26N(2, 10)
+		T := 2 * w26N(2, 30)
 		w26I(f, "T", T)
 		return w26P(o, fmt.Sprintf("A lifetime is uniform on $[0,%d]$, so its survival function is $S(t)=1-t/%d$ on that interval. What is its expected lifetime?", T, T), strconv.Itoa(T/2), "The mean of a uniform distribution on \\([0,T]\\) is \\(T/2\\), which also equals the integral of its survival function.", f)
 	}
