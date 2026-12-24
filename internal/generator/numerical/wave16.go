@@ -331,22 +331,25 @@ var wave16FamiliesA = map[string][3]func() w16Trio{
 	},
 	"numa.sparse.matvec": {
 		func() w16Trio {
-			nnz := w16Limit(5, 80)
-			return w16Mk(fmt.Sprintf("A sparse matrix has %d nonzeros. How many multiply-add operations does one matrix-vector product cost?", nnz), nnz,
-				fmt.Sprintf("Each nonzero contributes one multiplication and one addition, so the product costs %d multiply-adds.", nnz))
+			m := w16Limit(4, 25)
+			n := w16Limit(4, 20)
+			k := w16Limit(2, 8)
+			return w16Mk(fmt.Sprintf("A sparse matrix with %d rows and %d columns stores %d nonzeros in each row. How many multiply-add operations does one matrix-vector product cost?", m, n, k), m*k, fmt.Sprintf("Each of the %d rows contributes %d nonzeros, so the product uses %d * %d = %d multiply-add operations.", m, k, m, k, m*k))
 		},
 		func() w16Trio {
 			m := w16Limit(4, 20)
-			return w16Mk(fmt.Sprintf("A sparse matrix-vector product multiplies a matrix with %d rows. How many entries does the output vector have?", m), m,
-				fmt.Sprintf("Each row produces one output entry, so the output has %d entries.", m))
+			n := w16Limit(4, 25)
+			k := w16Limit(2, 8)
+			return w16Mk(fmt.Sprintf("A sparse matrix with %d rows and %d columns stores %d nonzeros in each column. How many multiply-add operations does one matrix-vector product cost?", m, n, k), n*k, fmt.Sprintf("Each of the %d columns contributes %d nonzeros, so the product uses %d * %d = %d multiply-add operations.", n, k, n, k, n*k))
 		},
 		func() w16Trio {
-			m := w16Limit(4, 12)
-			n := w16Limit(4, 12)
-			nnz := m * n / 4
-			return w16Mk(fmt.Sprintf("A dense product on a %d by %d matrix costs %d multiply-adds. A sparse product on the same matrix costs %d. What percentage of the dense work does the sparse product use?", m, n, m*n, nnz),
-				25,
-				fmt.Sprintf("The ratio is %d/%d = 1/4, which is 25 percent.", nnz, m*n))
+			m := w16Limit(5, 20)
+			n := w16Limit(5, 20)
+			k := w16Limit(1, m-1)
+			dense := m * n
+			sparse := n * k
+			saved := dense - sparse
+			return w16Mk(fmt.Sprintf("A dense matrix-vector product on a %d by %d matrix performs %d multiply-adds. A sparse version stores %d nonzeros in each column. How many multiply-adds does the sparse product save?", m, n, dense, k), saved, fmt.Sprintf("The sparse product performs %d * %d = %d multiply-adds, so it saves %d - %d = %d multiply-adds.", n, k, sparse, dense, sparse, saved))
 		},
 	},
 	"numa.sparse.fill_in": {

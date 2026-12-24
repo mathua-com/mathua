@@ -104,19 +104,22 @@ var wave16FamiliesC = map[string][3]func() w16Trio{
 	},
 	"numa.stochastic.quasi": {
 		func() w16Trio {
-			e := 2 * w16Limit(1, 6)
-			return w16Mk(fmt.Sprintf("A quasi-Monte Carlo rule uses 10 to the power %d points, where its error is about 1/N and the random error is about 1/sqrt(N). How many decimal digits better than random sampling is it?", e), e/2,
-				fmt.Sprintf("The two exponents are %d and %d, so the gain is %d digits.", e, e/2, e/2))
+			e := 2 * w16Limit(1, 30)
+			return w16Mk(fmt.Sprintf("A quasi-Monte Carlo rule uses 10 to the power %d points. Its error is roughly the reciprocal of N, while random sampling error is roughly the reciprocal of the square root of N. How many decimal digits better than random sampling is the quasi-Monte Carlo rule?", e), e/2, fmt.Sprintf("With N = 10^%d the QMC error is 10 to the power -%d while random sampling is near 10 to the power -%d, so QMC gains %d decimal digits.", e, e, e/2, e/2))
 		},
 		func() w16Trio {
-			d := w16Limit(2, 8)
-			return w16Mk(fmt.Sprintf("The quasi-Monte Carlo error bound carries a factor (log N) to the power d. Enter the exponent d for a %d-dimensional integral.", d), d,
-				fmt.Sprintf("The dimension is the exponent of the logarithm, so d = %d.", d))
+			p := w16Limit(2, 20)
+			d := w16Limit(2, 5)
+			value := 1
+			for i := 0; i < d; i++ {
+				value *= p
+			}
+			return w16Mk(fmt.Sprintf("The quasi-Monte Carlo error bound for a %d-dimensional integral contains the factor (log base 2 of N raised to the power %d). If N is 2 to the power %d, what is the value of that factor?", d, d, p), value, fmt.Sprintf("Since N is 2 to the power %d, log base 2 of N is %d, so the factor is %d to the power %d = %d.", p, p, p, d, value))
 		},
 		func() w16Trio {
-			n := w16Limit(1, 10) * 1000
-			return w16Mk(fmt.Sprintf("A low-discrepancy sequence supplies %d points. How many points does the rule evaluate?", n), n,
-				fmt.Sprintf("The rule evaluates every point once, so %d evaluations.", n))
+			total := w16Limit(2, 50) * 1000
+			skip := w16Limit(1, 20) * 10
+			return w16Mk(fmt.Sprintf("A low-discrepancy sequence supplies %d points, but the first %d points are discarded as warm-up. How many points are available for the estimator?", total, skip), total-skip, fmt.Sprintf("Subtract the %d discarded points from the %d supplied points to get %d points.", skip, total, total-skip))
 		},
 	},
 	"numa.stochastic.metropolis": {
@@ -162,20 +165,25 @@ var wave16FamiliesC = map[string][3]func() w16Trio{
 	},
 	"numa.stochastic.bootstrap": {
 		func() w16Trio {
-			n := w16Limit(5, 200)
-			return w16Mk(fmt.Sprintf("A bootstrap resamples a data set of %d observations. How many observations does each replicate contain?", n), n,
-				fmt.Sprintf("Each replicate has the same size as the original sample, %d.", n))
+			n := w16Limit(10, 120)
+			b := w16Limit(20, 100)
+			return w16Mk(fmt.Sprintf("A bootstrap resamples a data set of %d observations and draws %d replicates. Each replicate contains the same number of observations as the original sample. How many observations does it draw in total?", n, b), n*b, fmt.Sprintf("Each of the %d replicates contains %d observations, so the total is %d * %d = %d.", b, n, n, b, n*b))
 		},
 		func() w16Trio {
 			b := w16Limit(2, 20) * 100
 			n := w16Limit(5, 50)
-			return w16Mk(fmt.Sprintf("A bootstrap draws %d replicates, each of size %d. How many observations does it draw in total?", b, n), b*n,
-				fmt.Sprintf("%d replicates times %d observations gives %d.", b, n, b*n))
+			c := w16Limit(2, 15)
+			total := b * n * c
+			return w16Mk(fmt.Sprintf("A bootstrap runs %d replicates of size %d. Each observation costs %d arithmetic operations. How many operations are performed in total?", b, n, c), total, fmt.Sprintf("Multiply the %d replicates by %d observations and by %d operations per observation to get %d.", b, n, c, total))
 		},
 		func() w16Trio {
-			b := w16Limit(2, 20) * 100
-			return w16Mk(fmt.Sprintf("A bootstrap uses %d replicates. How many statistic values does it compute?", b), b,
-				fmt.Sprintf("One statistic per replicate, so %d values.", b))
+			workers := w16Limit(2, 12)
+			per := w16Limit(2, 30)
+			if per == workers {
+				per++
+			}
+			total := workers * per
+			return w16Mk(fmt.Sprintf("A bootstrap runs %d replicates split equally across %d workers. How many replicates does each worker handle?", total, workers), per, fmt.Sprintf("Divide the %d total replicates by %d workers to get %d replicates per worker.", total, workers, per))
 		},
 	},
 	"numa.stochastic.rng": {
@@ -183,19 +191,26 @@ var wave16FamiliesC = map[string][3]func() w16Trio{
 			a := w16Limit(2, 5)
 			x := w16Limit(1, 9)
 			c := w16Limit(1, 9)
-			m := w16Limit(10, 30)
-			return w16Mk(fmt.Sprintf("A linear congruential generator has a = %d, c = %d and m = %d. Starting from x = %d, what is the next value (a x + c) mod m?", a, c, m, x), (a*x+c)%m,
-				fmt.Sprintf("%d · %d + %d = %d, and %d mod %d = %d.", a, x, c, a*x+c, a*x+c, m, (a*x+c)%m))
+			m := w16Limit(10, 60)
+			next := (a*x + c) % m
+			return w16Mk(fmt.Sprintf("A linear congruential generator uses multiplier %d, increment %d and modulus %d. Starting from x = %d, what is the next value?", a, c, m, x), next, fmt.Sprintf("Compute (%d * %d + %d) mod %d = %d.", a, x, c, m, next))
 		},
 		func() w16Trio {
-			m := w16Limit(10, 100)
-			return w16Mk(fmt.Sprintf("A linear congruential generator works modulo %d. What is the largest period it can have?", m), m,
-				fmt.Sprintf("The state space has %d values, so no period can exceed %d.", m, m))
+			m := w16Limit(10, 50)
+			c := w16Limit(1, m-1)
+			n := w16Limit(2, 20)
+			next := (n * c) % m
+			for tries := 0; tries < 20 && (next == 0 || next == c || next == n); tries++ {
+				n = w16Limit(2, 20)
+				next = (n * c) % m
+			}
+			return w16Mk(fmt.Sprintf("A linear congruential generator has multiplier 1, increment %d and modulus %d, and starts at x = 0. What is x after %d steps?", c, m, n), next, fmt.Sprintf("Each step adds %d modulo %d, so after %d steps x = (%d * %d) mod %d = %d.", c, m, n, n, c, m, next))
 		},
 		func() w16Trio {
-			k := w16Limit(2, 12)
-			return w16Mk(fmt.Sprintf("A parallel simulation runs %d workers and each needs an independent stream. How many seeds must be chosen?", k), k,
-				fmt.Sprintf("One independent seed per worker, so %d seeds.", k))
+			workers := w16Limit(2, 12)
+			streams := w16Limit(2, 20)
+			seeds := workers * streams
+			return w16Mk(fmt.Sprintf("A parallel simulation runs %d workers, and each worker runs %d independent streams. How many seeds are required in total?", workers, streams), seeds, fmt.Sprintf("Each of the %d workers needs %d independent seeds, giving %d * %d = %d seeds.", workers, streams, workers, streams, seeds))
 		},
 	},
 }
