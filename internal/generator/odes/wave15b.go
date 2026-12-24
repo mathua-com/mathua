@@ -104,19 +104,32 @@ var wave15FamiliesC = map[string][3]func() w15Trio{
 	},
 	"ode.stiff.rosenbrock": {
 		func() w15Trio {
-			stages := w15Limit(2, 7)
-			return w15Mk(fmt.Sprintf("A Rosenbrock method has %d stages and each stage solves a linear system. Enter the number of solves per step.", stages), stages,
-				fmt.Sprintf("One solve per stage gives %d solves.", stages))
+			stages := w15Limit(2, 8)
+			dim := w15Limit(2, 12)
+			return w15Mk(
+				fmt.Sprintf("A Rosenbrock method with %d stages solves a system of %d equations. Each stage solves one linear system of that size. How many scalar unknowns are solved across all stages in one step?", stages, dim),
+				stages*dim,
+				fmt.Sprintf("Each of the %d stages solves a %d-unknown system, so the total is %d scalar unknowns.", stages, dim, stages*dim),
+			)
 		},
 		func() w15Trio {
-			size := w15Limit(2, 9)
-			return w15Mk(fmt.Sprintf("A dense Jacobian has size %d. Enter the number of entries.", size), size*size,
-				fmt.Sprintf("%d squared is %d.", size, size*size))
+			stages := w15Limit(2, 10)
+			shared := w15Limit(1, stages-1)
+			factorizations := stages - shared + 1
+			return w15Mk(
+				fmt.Sprintf("A Rosenbrock method has %d stages. One matrix factorization is shared by %d stages, and every other stage needs its own factorization. How many matrix factorizations are needed in one step?", stages, shared),
+				factorizations,
+				fmt.Sprintf("The shared group contributes 1 factorization and the remaining %d stages contribute %d, so the total is 1 + %d - %d = %d.", stages-shared, stages-shared, stages, shared, factorizations),
+			)
 		},
 		func() w15Trio {
-			stages, steps := w15Limit(2, 5), w15Limit(2, 9)
-			return w15Mk(fmt.Sprintf("A Rosenbrock method has %d stages and takes %d steps. Enter the total number of linear solves.", stages, steps), stages*steps,
-				fmt.Sprintf("%d times %d is %d.", stages, steps, stages*steps))
+			stages := w15Limit(2, 8)
+			steps := w15Limit(2, 12)
+			return w15Mk(
+				fmt.Sprintf("A Rosenbrock method has %d stages and takes %d steps. Each stage solves one linear system, so how many linear solves are performed in total?", stages, steps),
+				stages*steps,
+				fmt.Sprintf("Each step uses %d solves, and %d steps use %d solves in total.", stages, steps, stages*steps),
+			)
 		},
 	},
 	"ode.stiff.stability_region": {
@@ -176,19 +189,30 @@ var wave15FamiliesC = map[string][3]func() w15Trio{
 	},
 	"ode.stiff.symplectic": {
 		func() w15Trio {
-			steps := w15Limit(1, 14)
-			return w15Mk(fmt.Sprintf("Stormer-Verlet uses one force evaluation per step. Enter the number of evaluations over %d steps.", steps), steps,
-				fmt.Sprintf("One per step over %d steps is %d.", steps, steps))
+			steps := w15Limit(2, 15)
+			evals := w15Limit(2, 6)
+			return w15Mk(
+				fmt.Sprintf("A symplectic integrator evaluates the force %d times per step over %d steps. How many force evaluations are made in total?", evals, steps),
+				evals*steps,
+				fmt.Sprintf("Each of the %d steps uses %d force evaluations, giving %d in total.", steps, evals, evals*steps),
+			)
 		},
 		func() w15Trio {
-			dimension := w15Limit(1, 14)
-			return w15Mk(fmt.Sprintf("A symplectic form on phase space has even dimension 2n, and n equals %d. Enter n.", dimension), dimension,
-				fmt.Sprintf("The half-dimension is %d.", dimension))
+			positions := w15Limit(2, 15)
+			momenta := w15Limit(2, 15)
+			return w15Mk(
+				fmt.Sprintf("A symplectic map acts on a phase space with %d position coordinates and %d momentum coordinates. What is the total dimension of the phase space?", positions, momenta),
+				positions+momenta,
+				fmt.Sprintf("Phase space has %d position and %d momentum coordinates, so its dimension is %d.", positions, momenta, positions+momenta),
+			)
 		},
 		func() w15Trio {
-			bound := w15Limit(1, 12)
-			return w15Mk(fmt.Sprintf("A symplectic method keeps the energy error between -%d and %d. Enter the peak-to-peak amplitude.", bound, bound), 2*bound,
-				fmt.Sprintf("%d - (-%d) = %d.", bound, bound, 2*bound))
+			bound := w15Limit(1, 40)
+			return w15Mk(
+				fmt.Sprintf("A symplectic method keeps the energy error between -%d and %d. What is the peak-to-peak amplitude of that error interval?", bound, bound),
+				2*bound,
+				fmt.Sprintf("The interval from -%d to %d has width %d.", bound, bound, 2*bound),
+			)
 		},
 	},
 	"ode.variational.functional": {
@@ -301,19 +325,32 @@ var wave15FamiliesC = map[string][3]func() w15Trio{
 	},
 	"ode.variational.geodesic": {
 		func() w15Trio {
-			a, b := w15Limit(1, 9), w15Limit(1, 9)
-			return w15Mk(fmt.Sprintf("In flat coordinates a geodesic runs from (0, 0) to (%d, %d). Enter its squared length.", a, b), a*a+b*b,
-				fmt.Sprintf("%d squared plus %d squared is %d.", a, b, a*a+b*b))
+			a := w15Limit(1, 20)
+			b := w15Limit(1, 20)
+			return w15Mk(
+				fmt.Sprintf("In flat coordinates a geodesic runs from (0, 0) to (%d, %d). What is its squared length?", a, b),
+				a*a+b*b,
+				fmt.Sprintf("The squared length is %d^2 + %d^2 = %d.", a, b, a*a+b*b),
+			)
 		},
 		func() w15Trio {
-			radius := w15Limit(2, 9)
-			return w15Mk(fmt.Sprintf("In polar coordinates the angular metric component is r squared. At r equal to %d, enter that component.", radius), radius*radius,
-				fmt.Sprintf("%d squared is %d.", radius, radius*radius))
+			radius := w15Limit(2, 30)
+			return w15Mk(
+				fmt.Sprintf("In polar coordinates the angular metric component is r squared. At r equal to %d, what is that metric component?", radius),
+				radius*radius,
+				fmt.Sprintf("The angular metric component is r^2 = %d^2 = %d.", radius, radius*radius),
+			)
 		},
 		func() w15Trio {
-			components := w15Limit(2, 6)
-			return w15Mk(fmt.Sprintf("A diagonal metric in %d coordinates has one independent entry per coordinate. Enter the number of independent diagonal entries.", components), components,
-				fmt.Sprintf("One entry per coordinate gives %d entries.", components))
+			gx := w15Limit(2, 9)
+			gy := w15Limit(2, 9)
+			dx := w15Limit(1, 5)
+			dy := w15Limit(1, 5)
+			return w15Mk(
+				fmt.Sprintf(`A diagonal metric has components \(g_{xx}=%d\) and \(g_{yy}=%d\). For the tangent vector \((dx,dy)=(%d,%d)\), what is its squared length \(g_{xx}dx^2+g_{yy}dy^2\)?`, gx, gy, dx, dy),
+				gx*dx*dx+gy*dy*dy,
+				fmt.Sprintf(`The squared length is \(g_{xx}dx^2+g_{yy}dy^2=%d\cdot %d^2+%d\cdot %d^2=%d\).`, gx, dx, gy, dy, gx*dx*dx+gy*dy*dy),
+			)
 		},
 	},
 	"ode.variational.brachistochrone": {
