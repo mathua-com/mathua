@@ -281,6 +281,9 @@ func TestProofUnavailableAnswerCanBeRetriedWithTheSameAttempt(t *testing.T) {
 	}
 	t.Cleanup(func() { store.Close() })
 	reg := generator.NewRegistry()
+	// This test deliberately serves a malformed proof envelope to exercise
+	// grader-unavailable retry semantics; the quality gate is covered elsewhere.
+	reg.SetQualityGate(false)
 	if err := reg.Register("p", &proofItemGen{envelope: `{"v":1}`}); err != nil {
 		t.Fatal(err)
 	}

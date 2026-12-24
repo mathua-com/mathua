@@ -56,7 +56,7 @@ func countDiscreteVerdicts(lead string, pool []discreteVerdict) generator.Proble
 	return generator.Problem{
 		Question:    fmt.Sprintf("%s %s (enter a number)", lead, strings.Join(parts, " ")),
 		Answer:      fmt.Sprintf("%d", count),
-		Explanation: fmt.Sprintf("Exactly %d of the eight statements are true. %s", count, strings.Join(notes, " ")),
+		Explanation: fmt.Sprintf("Exactly %d of the eight statements are true. %s.", count, strings.Join(notes, ". ")),
 		Facts:       map[string]string{"count": fmt.Sprintf("%d", count)},
 	}
 }

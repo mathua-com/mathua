@@ -160,6 +160,9 @@ func distinctStems(reg *generator.Registry, id string, draws int) int {
 func TestConceptVarietyFloor(t *testing.T) {
 	ids := corpusConceptIDs(t)
 	reg := Registry()
+	// Variety is measured on the generator itself; quarantined generators are
+	// reported by the quality gate and the audit command.
+	reg.SetQualityGate(false)
 
 	if *updateVariety {
 		previous := make(map[string]int)

@@ -26,6 +26,7 @@ import (
 	"github.com/chuma-beep/mathua/internal/generator/statistics"
 	"github.com/chuma-beep/mathua/internal/generator/topology"
 	"github.com/chuma-beep/mathua/internal/generator/trigonometry"
+	"github.com/chuma-beep/mathua/internal/quality"
 	"github.com/chuma-beep/mathua/internal/storage"
 )
 
@@ -51,6 +52,11 @@ func main() {
 	}
 	defer repo.Close()
 
+	dag, err := concepts.LoadDir(*conceptsDir)
+	if err != nil {
+		log.Fatalf("load concepts: %v", err)
+	}
+
 	if *importJSON != "" {
 		data, err := os.ReadFile(*importJSON)
 		if err != nil {
@@ -60,27 +66,52 @@ func main() {
 		if err := json.Unmarshal(data, &external); err != nil {
 			log.Fatalf("parse json: %v", err)
 		}
-		questions := make([]storage.Question, len(external))
+		qe := quality.NewEvaluator(quality.Options{})
+		questions := make([]storage.Question, 0, len(external))
+		rejected := 0
 		for i, eq := range external {
-			questions[i] = storage.Question{
+			c := dag.Concept(eq.ConceptID)
+			item := quality.Item{
+				QuestionID:  fmt.Sprintf("import:%d", i),
 				ConceptID:   eq.ConceptID,
 				Question:    eq.Question,
 				Answer:      eq.Answer,
 				Explanation: eq.Explanation,
 				Source:      eq.Source,
-				Difficulty:  eq.Difficulty,
+				Version:     1,
 			}
+			if c != nil {
+				item.ConceptTitle = c.Label
+				item.Domain = c.Domain
+				item.GradingType = c.GradingType
+			}
+			if item.Source == "" {
+				item.Source = "imported"
+			}
+			res := qe.EvaluateWithOptions(item, quality.Options{SkipGrading: c == nil || c.GradingType == ""})
+			if !res.ActiveAssessmentAllowed() {
+				rejected++
+				log.Printf("REJECT import[%d] concept=%s disposition=%s findings=%d: %s",
+					i, eq.ConceptID, res.Disposition, len(res.Findings), eq.Question)
+				continue
+			}
+			questions = append(questions, storage.Question{
+				ConceptID:   eq.ConceptID,
+				Question:    eq.Question,
+				Answer:      eq.Answer,
+				Explanation: eq.Explanation,
+				Source:      item.Source,
+				Difficulty:  eq.Difficulty,
+			})
 		}
 		if err := repo.ImportQuestions(questions); err != nil {
 			log.Fatalf("import: %v", err)
 		}
-		fmt.Printf("imported %d questions from %s\n", len(questions), *importJSON)
+		fmt.Printf("imported %d questions from %s (%d quarantined)\n", len(questions), *importJSON, rejected)
+		if rejected > 0 {
+			os.Exit(2)
+		}
 		return
-	}
-
-	dag, err := concepts.LoadDir(*conceptsDir)
-	if err != nil {
-		log.Fatalf("load concepts: %v", err)
 	}
 
 	reg := generator.NewRegistry()

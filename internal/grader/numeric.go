@@ -68,6 +68,17 @@ func compareScalars(expected, answer string) (Result, bool) {
 		return Result{}, false
 	}
 	if eIsFloat || aIsFloat {
+		// An exact integer key must not acquire a relative tolerance merely
+		// because the learner typed a decimal point. Without this check a huge
+		// integer such as 10^13 accepts 10^13 + 7.25 because the relative window
+		// is wider than 7. A key printed with a decimal point ("3.0000") keeps
+		// its half-unit-in-last-place tolerance even though its value is whole.
+		if !strings.Contains(expected, ".") && !eIsFloat {
+			if aVal == eVal {
+				return Result{Correct: true, Score: 1}, true
+			}
+			return Result{Correct: false, Score: 0, Feedback: "Incorrect"}, true
+		}
 		if math.Abs(eVal-aVal) <= numericEpsilon(expected, eVal) {
 			return Result{Correct: true, Score: 1}, true
 		}

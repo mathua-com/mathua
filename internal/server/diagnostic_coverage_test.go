@@ -27,6 +27,9 @@ import (
 func productionRegistry() *generator.Registry {
 	reg := generator.NewRegistry()
 	all.Register(reg)
+	// This coverage test checks that every concept has working generator math.
+	// Quality quarantine has dedicated tests and the audit command.
+	reg.SetQualityGate(false)
 	return reg
 }
 

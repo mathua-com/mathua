@@ -152,6 +152,8 @@ func selfTestProof(t *testing.T, answer string) grader.Result {
 func TestEveryConceptGradesItsOwnAnswer(t *testing.T) {
 	reg := generator.NewRegistry()
 	Register(reg)
+	// Raw self-grading sweep includes quarantined generators; the gate is tested separately.
+	reg.SetQualityGate(false)
 	types := loadGradingTypes(t)
 
 	checked := 0
@@ -194,6 +196,8 @@ func TestEveryConceptGradesItsOwnAnswer(t *testing.T) {
 func TestNoQuestionPrintsADoubledLatexCommand(t *testing.T) {
 	reg := generator.NewRegistry()
 	Register(reg)
+	// Raw self-grading sweep includes quarantined generators; the gate is tested separately.
+	reg.SetQualityGate(false)
 
 	checked := 0
 	for _, id := range reg.Concepts() {

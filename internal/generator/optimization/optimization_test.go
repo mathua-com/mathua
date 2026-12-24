@@ -105,6 +105,8 @@ func wave11Registry(t *testing.T) *generator.Registry {
 	t.Helper()
 	reg := generator.NewRegistry()
 	Register(reg)
+	// Raw generator math and facts sweep; quarantine is enforced and tested in the gate.
+	reg.SetQualityGate(false)
 	return reg
 }
 

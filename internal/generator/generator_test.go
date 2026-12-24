@@ -15,7 +15,7 @@ func (s *stubGen) Generate(ctx GeneratorContext) Problem {
 func TestRegistry_RegisterAndGenerate(t *testing.T) {
 	r := NewRegistry()
 	g := &stubGen{fn: func(d float64) Problem {
-		return Problem{Question: "q", Answer: "a", Explanation: "e"}
+		return Problem{Question: "What is 2+2?", Answer: "4", Explanation: "2 + 2 = 4."}
 	}}
 	if err := r.Register("test.concept", g); err != nil {
 		t.Fatalf("unexpected register error: %v", err)
@@ -24,7 +24,7 @@ func TestRegistry_RegisterAndGenerate(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected generate error: %v", err)
 	}
-	if p.Question != "q" || p.Answer != "a" || p.Explanation != "e" {
+	if p.Question != "What is 2+2?" || p.Answer != "4" || p.Explanation != "2 + 2 = 4." {
 		t.Errorf("unexpected problem: %+v", p)
 	}
 }
@@ -92,7 +92,7 @@ func TestRegistry_Count(t *testing.T) {
 func TestRegistry_ClampDifficulty(t *testing.T) {
 	r := NewRegistry()
 	g := &stubGen{fn: func(d float64) Problem {
-		return Problem{Question: "ok", Answer: "ok"}
+		return Problem{Question: "What is 2+2?", Answer: "4", Explanation: "2 + 2 = 4."}
 	}}
 	_ = r.Register("c", g)
 	if _, err := r.Generate("c", -0.5); err != nil {
@@ -105,17 +105,21 @@ func TestRegistry_ClampDifficulty(t *testing.T) {
 
 func TestRegistry_MultipleGenerators(t *testing.T) {
 	r := NewRegistry()
-	g1 := &stubGen{fn: func(d float64) Problem { return Problem{Question: "q1"} }}
-	g2 := &stubGen{fn: func(d float64) Problem { return Problem{Question: "q2"} }}
+	g1 := &stubGen{fn: func(d float64) Problem {
+		return Problem{Question: "What is 2+2?", Answer: "4", Explanation: "2 + 2 = 4."}
+	}}
+	g2 := &stubGen{fn: func(d float64) Problem {
+		return Problem{Question: "What is 3+3?", Answer: "6", Explanation: "3 + 3 = 6."}
+	}}
 	_ = r.Register("a", g1)
 	_ = r.Register("b", g2)
 	p1, _ := r.Generate("a", 0)
 	p2, _ := r.Generate("b", 0.5)
-	if p1.Question != "q1" {
-		t.Errorf("expected q1, got %q", p1.Question)
+	if p1.Question != "What is 2+2?" {
+		t.Errorf("expected first generator question, got %q", p1.Question)
 	}
-	if p2.Question != "q2" {
-		t.Errorf("expected q2, got %q", p2.Question)
+	if p2.Question != "What is 3+3?" {
+		t.Errorf("expected second generator question, got %q", p2.Question)
 	}
 }
 
@@ -136,7 +140,7 @@ type kpContextGen struct {
 
 func (g *kpContextGen) Generate(ctx GeneratorContext) Problem {
 	g.lastOrdinal = ctx.KPOrdinal
-	return Problem{Question: "q", Answer: "a", Explanation: "e"}
+	return Problem{Question: "What is 2+2?", Answer: "4", Explanation: "2 + 2 = 4."}
 }
 
 func TestRegistry_GenerateContext_ThreadsKPOrdinal(t *testing.T) {

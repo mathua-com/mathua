@@ -82,6 +82,9 @@ func TestGeneratedMathAvoidsOverescapedNumbers(t *testing.T) {
 	seedGlobalRandPerTest(t)
 	const perDifficulty = 5
 	reg := Registry()
+	// Quality quarantine has dedicated coverage in quality_gate_test.go; this
+	// sweep inspects formatting of every generator, including quarantined ones.
+	reg.SetQualityGate(false)
 	ids := reg.Concepts()
 	sort.Strings(ids)
 
@@ -226,6 +229,8 @@ func TestGeneratedQuestionsKeepLatexInsideMath(t *testing.T) {
 	seedGlobalRandPerTest(t)
 	const perDifficulty = 8
 	reg := Registry()
+	// Raw formatting sweep includes quarantined generators; gate has dedicated tests.
+	reg.SetQualityGate(false)
 	ids := reg.Concepts()
 	sort.Strings(ids)
 
@@ -284,6 +289,8 @@ func TestServedExplanationsKeepLatexInsideMath(t *testing.T) {
 		t.Fatalf("load solution schemas: %v", err)
 	}
 	reg := Registry()
+	// Raw formatting sweep includes quarantined generators; gate has dedicated tests.
+	reg.SetQualityGate(false)
 	reg.SetSolutions(sol)
 	ids := reg.Concepts()
 	sort.Strings(ids)

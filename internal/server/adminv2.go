@@ -4,15 +4,18 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"net/url"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/chuma-beep/mathua/internal/admin"
 	"github.com/chuma-beep/mathua/internal/leaderboard"
+	"github.com/chuma-beep/mathua/internal/quality"
 	"github.com/chuma-beep/mathua/internal/storage"
 )
 
@@ -70,6 +73,10 @@ func (s *Server) handleAdminReports(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
+	if q.Get("stats") == "1" {
+		s.handleAdminReportQualityStats(w, r)
+		return
+	}
 	status := strings.TrimSpace(q.Get("status"))
 	if status != "" && status != "all" && !moderationStatuses[status] {
 		writeError(w, "invalid status", 400)
@@ -180,7 +187,13 @@ func (s *Server) handleAdminReport(w http.ResponseWriter, r *http.Request) {
 			writeError(w, "failed to read moderation history", 500)
 			return
 		}
-		writeJSON(w, map[string]interface{}{"report": report, "history": history})
+		qe := quality.NewEvaluator(quality.Options{})
+		validation := s.evaluateReportQuality(qe, report)
+		writeJSON(w, map[string]interface{}{
+			"report":  report,
+			"history": history,
+			"quality": reportQualityPayload(report, validation),
+		})
 	case http.MethodPatch, http.MethodPut:
 		if !hasPermission(r, admin.ReportsModerate) {
 			writeError(w, "insufficient permission", 403)
@@ -1021,4 +1034,170 @@ func (s *Server) handleAdminAudit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, map[string]interface{}{"events": records})
+}
+
+// evaluateReportQuality runs the same deterministic quality pipeline on the
+// reported item, without storing learner attempts or touching moderation state.
+func (s *Server) evaluateReportQuality(qe *quality.Evaluator, report *storage.QuestionReport) quality.Result {
+	if report == nil || strings.TrimSpace(report.Question) == "" {
+		return quality.Result{}
+	}
+	item := quality.Item{
+		QuestionID:  fmt.Sprintf("report:%d", report.ID),
+		ConceptID:   report.ConceptID,
+		Question:    report.Question,
+		Answer:      report.Expected,
+		Explanation: report.Explanation,
+		GradingType: report.GradingType,
+		Source:      report.Source,
+		Version:     1,
+	}
+	if s.eng != nil && s.eng.GetDAG() != nil {
+		if c := s.eng.GetDAG().Concept(report.ConceptID); c != nil {
+			item.ConceptTitle = c.Label
+			item.Domain = c.Domain
+			if item.GradingType == "" {
+				item.GradingType = c.GradingType
+			}
+		}
+	}
+	if item.Source == "" {
+		item.Source = "learner_report"
+	}
+	return qe.EvaluateWithOptions(item, quality.Options{SkipGrading: item.Answer == "" || item.GradingType == ""})
+}
+
+func reportQualityPayload(report *storage.QuestionReport, res quality.Result) map[string]interface{} {
+	cats := map[string]bool{}
+	codes := map[string]bool{}
+	dimensions := res.Dimensions
+	if dimensions == nil {
+		dimensions = map[quality.Dimension]quality.DimensionResult{}
+	}
+	for _, f := range res.Findings {
+		cats[string(f.Category)] = true
+		codes[string(f.Code)] = true
+	}
+	categoryList := make([]string, 0, len(cats))
+	for c := range cats {
+		categoryList = append(categoryList, c)
+	}
+	sort.Strings(categoryList)
+	codeList := make([]string, 0, len(codes))
+	for c := range codes {
+		codeList = append(codeList, c)
+	}
+	sort.Strings(codeList)
+	return map[string]interface{}{
+		"defect_categories":      categoryList,
+		"defect_codes":           codeList,
+		"original_question":      report.Question,
+		"expected_answer":        report.Expected,
+		"actual_learner_answer":  report.AnswerGiven,
+		"concept_id":             report.ConceptID,
+		"kp_ordinal":             0,
+		"grading_type":           report.GradingType,
+		"validation_findings":    res.Findings,
+		"dimension_scores":       dimensions,
+		"disposition":            res.Disposition,
+		"critical_failure":       res.CriticalFailure,
+		"recommended_correction": res.SuggestedCorrection,
+		"human_review_required":  res.HumanReviewRequired,
+		"resolution_status":      report.Status,
+		"resolution":             report.Resolution,
+		"resolved_by":            report.ResolvedBy,
+		"resolved_at":            report.ResolvedAt,
+		"policy_version":         quality.PolicyVersion,
+	}
+}
+
+// handleAdminReportQualityStats aggregates learner reports by concept, status,
+// reason and quality defect category, so recurring defects rise to the top of
+// the remediation queue. It is read-only and leaves all reports and history
+// intact.
+func (s *Server) handleAdminReportQualityStats(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeError(w, "method not allowed", 405)
+		return
+	}
+	reports, err := s.repo.ListReports("", 500, 0)
+	if err != nil {
+		writeError(w, "failed to list reports", 500)
+		return
+	}
+	qe := quality.NewEvaluator(quality.Options{})
+	byStatus := map[string]int{}
+	byReason := map[string]int{}
+	byConcept := map[string]int{}
+	byCategory := map[string]int{}
+	byCode := map[string]int{}
+	byDisposition := map[string]int{}
+	resolved := 0
+	withResolution := 0
+	type recurring struct {
+		ConceptID   string         `json:"concept_id"`
+		Reports     int            `json:"reports"`
+		DefectCodes map[string]int `json:"defect_codes"`
+		Disposition map[string]int `json:"dispositions"`
+		Open        int            `json:"open"`
+	}
+	recMap := map[string]*recurring{}
+	for i := range reports {
+		rep := &reports[i]
+		byStatus[rep.Status]++
+		byReason[rep.Reason]++
+		byConcept[rep.ConceptID]++
+		if rep.Status == "resolved" || rep.Status == "dismissed" {
+			resolved++
+			if strings.TrimSpace(rep.Resolution) != "" {
+				withResolution++
+			}
+		}
+		res := s.evaluateReportQuality(qe, rep)
+		byDisposition[string(res.Disposition)]++
+		rec := recMap[rep.ConceptID]
+		if rec == nil {
+			rec = &recurring{ConceptID: rep.ConceptID, DefectCodes: map[string]int{}, Disposition: map[string]int{}}
+			recMap[rep.ConceptID] = rec
+		}
+		rec.Reports++
+		if rep.Status == "open" || rep.Status == "reviewing" {
+			rec.Open++
+		}
+		if res.Disposition != "" {
+			rec.Disposition[string(res.Disposition)]++
+		}
+		for _, f := range res.Findings {
+			byCategory[string(f.Category)]++
+			byCode[string(f.Code)]++
+			rec.DefectCodes[string(f.Code)]++
+		}
+	}
+	recurringList := make([]*recurring, 0, len(recMap))
+	for _, rec := range recMap {
+		recurringList = append(recurringList, rec)
+	}
+	sort.Slice(recurringList, func(i, j int) bool {
+		if recurringList[i].Reports != recurringList[j].Reports {
+			return recurringList[i].Reports > recurringList[j].Reports
+		}
+		return recurringList[i].ConceptID < recurringList[j].ConceptID
+	})
+	if len(recurringList) > 25 {
+		recurringList = recurringList[:25]
+	}
+	writeJSON(w, map[string]interface{}{
+		"total_reports":          len(reports),
+		"by_status":              byStatus,
+		"by_reason":              byReason,
+		"by_concept":             byConcept,
+		"defects_by_category":    byCategory,
+		"defects_by_code":        byCode,
+		"by_quality_disposition": byDisposition,
+		"resolved_reports":       resolved,
+		"resolved_with_reason":   withResolution,
+		"recurring_defects":      recurringList,
+		"policy_version":         quality.PolicyVersion,
+		"scope_limit":            500,
+	})
 }

@@ -47,6 +47,7 @@ import (
 	"github.com/chuma-beep/mathua/internal/mastery"
 	"github.com/chuma-beep/mathua/internal/metering"
 	"github.com/chuma-beep/mathua/internal/proof"
+	"github.com/chuma-beep/mathua/internal/quality"
 	"github.com/chuma-beep/mathua/internal/quiz"
 	"github.com/chuma-beep/mathua/internal/scoring"
 	"github.com/chuma-beep/mathua/internal/storage"
@@ -3035,14 +3036,36 @@ func (s *Server) handleLessonConcept(w http.ResponseWriter, r *http.Request) {
 	if reg == nil || !reg.Has(conceptID) {
 		dbQs, err := s.eng.GetQuestions(conceptID, count+len(excluded))
 		if err == nil && len(dbQs) > 0 {
+			qe := quality.NewEvaluator(quality.Options{})
 			filtered := dbQs[:0]
 			for _, q := range dbQs {
-				if !excluded[q.Question] {
-					filtered = append(filtered, q)
+				if excluded[q.Question] {
+					continue
 				}
+				item := quality.Item{
+					QuestionID:   fmt.Sprintf("curated:%d", q.ID),
+					ConceptID:    conceptID,
+					ConceptTitle: c.Label,
+					Domain:       c.Domain,
+					Question:     q.Question,
+					Answer:       q.Answer,
+					Explanation:  q.Explanation,
+					GradingType:  c.GradingType,
+					Source:       "curated",
+					Version:      1,
+				}
+				res := qe.Evaluate(item)
+				if !res.ActiveAssessmentAllowed() {
+					continue
+				}
+				filtered = append(filtered, q)
 				if len(filtered) >= count {
 					break
 				}
+			}
+			if len(filtered) == 0 {
+				http.Error(w, `{"error":"no validated questions available for this concept"}`, 503)
+				return
 			}
 			if len(filtered) > 0 {
 				dbQs = filtered

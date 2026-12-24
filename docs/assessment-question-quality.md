@@ -1,0 +1,218 @@
+# Assessment question quality audit and remediation
+
+Date: 2026-12-24. Policy version: `2026-12-24.1`.
+
+This document records an audit of every assessment source Mathua serves, the defect found in the Wishart concept, the quality layer built to detect and prevent it and the operational limits that remain. Counts in this document come from the audit tool and the report it writes. The report is the source of truth for per-question evidence.
+
+## 1. Root cause of the Wishart defect
+
+The learner reported this question on `prob.mv.wishart`:
+
+> A Wishart matrix has 57 degrees of freedom. How many degrees of freedom does it have?
+
+Expected answer: `57`.
+
+The question came from the generator for `prob.mv.wishart` in `internal/generator/probability/wave26.go`. The template interpolated `nu` into the premise and asked the learner to report `nu` again. The answer `nu` was computed from the same parameter as the premise, so the item was logically a tautology. The earlier repair in commit `eda2006a` changed KP1 to ask for the trace of the expected value, which is `d * nu`. The audit found that KP1 was only one instance. KP2 restated the dimension as a variable count. KP3 restated the number of symmetric entries instead of asking a mathematical consequence.
+
+Root cause in the pipeline:
+
+1. A generator computes a key by projecting its own input parameter, for example `answer = nu` after putting `nu` in the stem.
+2. `Registry.Register` checks only that a generator exists and that graded generators accept their own key. It had no semantic check, no independent math check and no concept check.
+3. `Registry.GenerateContext` returned the first generated problem without validating its logical relation to the stem.
+4. Diagnostic, lesson practice, review, quiz and practice selection all draw from `Registry.GenerateContext` or `BatchGenerateContext`, so every pathway inherited the defect.
+5. Curated questions imported through `scripts/seed-questions` and served by `handlePractice` had no quality check either.
+6. Existing tests checked formatting, overflow, LaTeX duplication and answer-pattern leaks. None checked tautology, independent answer verification or concept alignment.
+
+Wishart now passes all three knowledge points. KP1 asks for the trace of the expected value with an identity scale matrix (`d * nu`). KP2 asks for the expected `(1,1)` entry (`nu`). KP3 asks for the number of independent off-diagonal entries (`d(d-1)/2`). The facts map is unchanged, so difficulty and prompt parameter distributions are preserved.
+
+## 2. Assessment source and pathway inventory
+
+| Source or pathway | Location | Selection or delivery | Gate coverage |
+| --- | --- | --- | --- |
+| Generator registry | `internal/generator/registry.go` | Used by study, review, remedial, practice, diagnostic, quiz and lab | Fail-closed before return, redraw then quarantine |
+| Main practice | `internal/server/server.go` `handlePractice` | Generator batch when a generator exists; curated DB rows otherwise | Generator gate plus curated evaluator filter |
+| Diagnostic CAT | `internal/diagnostic/cat.go` | Calls registry for adaptive items | Registry gate |
+| Mastery quiz | `internal/quiz/quiz.go` | Calls registry and grades via grader | Registry gate |
+| Engine next, review and remedial | `internal/engine/engine.go` | Calls `GenerateContext` and persists anchors | Registry gate |
+| Curated DB import | `scripts/seed-questions/main.go` | External JSON into `questions` | Fail-closed evaluator before import |
+| Reasoning Lab | `internal/reasoning` catalogue | Four exercise kinds, 466 items | Evaluated by `cmd/audit-questions -include-reasoning` |
+| Learner reports | `POST /api/reports`, `internal/server/reports.go` | Stored in `question_reports` | Admin detail and stats evaluate report content |
+| Admin reports | `internal/server/adminv2.go` | List, detail, status update and grade replay | Detail returns quality payload; list with `stats=1` returns aggregates |
+
+The practice handler is the only reader of the curated `questions` table during delivery. The main binary purges generated rows from that table at boot, so generated items always pass through the registry.
+
+## 3. Defect taxonomy and rules
+
+The quality layer in `internal/quality` implements five categories, ten independent dimensions and four dispositions.
+
+Categories:
+
+- A, logical and semantic: tautology, circular definition, answer leakage, repetition, missing information, multiple interpretations, contradictory premise, invalid premise, ambiguous wording, no valid answer.
+- B, mathematical correctness: wrong key, invalid theorem application, missing assumption, unit or dimension mismatch, boundary condition, explanation mismatch.
+- C, assessment design: concept mismatch, too trivial, guessable, untaught dependency, low discrimination, pedagogically useless.
+- D, answer and grading: invalid answer specification, grading mismatch, grader rejects its own key, grader too permissive, equivalent format rejected, precision or tolerance.
+- E, language and presentation: grammar fragment, broken LaTeX, ambiguous reference, missing diagram, rendered symbol, unclear instructions.
+
+Dimensions, each scored and explained separately:
+
+1. `mathematical_correctness`
+2. `logical_consistency`
+3. `semantic_clarity`
+4. `answer_validity`
+5. `concept_alignment`
+6. `pedagogical_usefulness`
+7. `difficulty_appropriateness`
+8. `diagnostic_discrimination`
+9. `answer_leakage`
+10. `grading_compatibility`
+
+A result carries dimension results, findings with severity and evidence, a disposition, a suggested correction and a human review flag. A critical finding forces disposition `reject` and sets every relevant dimension to zero. Scores are not averaged into a single quality score. Only `pass` and `warning` are allowed into active assessment. `reject` and `needs_review` are quarantined.
+
+Notable deterministic rules:
+
+- Tautology detection matches a premise quantity with a question for the same noun and an answer equal to the premise value. It also handles alias forms such as dimension and coordinate, category and concentration parameter and explicit answer announcements.
+- Independent math checks evaluate arithmetic, exact rational polynomials, derivatives, antiderivatives, linear equations and quadratic roots. They compare a computed value with the stored key and flag wrong keys as critical.
+- Grading compatibility checks that the configured grader accepts its own key, rejects clearly wrong values, accepts equivalent decimal and fraction forms where appropriate and never accepts a proof payload in a numeric field.
+- Semantic checks reject negative discriminants presented as real roots, contradictory premises, probability values outside zero to one, invalid theorem hypotheses, unit mismatches, concept mismatch, circular definitions and explanation contradictions.
+- Language checks detect doubled LaTeX commands, unmatched inline math and left-right delimiters, replacement characters, duplicated words and missing diagrams.
+- Any panic inside an evaluator becomes a `validation_error` reject that requires human review. It cannot become a pass.
+
+## 4. Audit counts
+
+Fast deterministic audit command:
+
+```sh
+go run ./cmd/audit-questions -sample 1 -no-grading -out reports/question-audit-fast.json
+```
+
+Reports: `reports/question-audit.json` (grading-enabled) and `reports/question-audit-fast.json` (deterministic checks only).
+
+Counts for inspection on 2026-12-24:
+
+| Metric | Count |
+| --- | ---: |
+| Inspected items | 12571 |
+| Pass | 12463 |
+| Warning | 0 |
+| Reject | 108 |
+| Needs review | 0 |
+| Critical failures | 108 |
+| Exact duplicate groups | 73 |
+| Near-duplicate groups | 780 |
+| Invalid answer specifications | 0 |
+| High-risk concepts | 95 |
+
+The 12571 inspected items cover all 4035 registered generator concepts across their knowledge points and sample draws (12105 items), Reasoning Lab exercises (466 items, enabled by default with `-include-reasoning=true`) and curated rows found in the local `questions` table. The local database had zero curated rows at audit time. The report records counts separately in `by_source`.
+
+Defects by category:
+
+| Category | Count |
+| --- | ---: |
+| A, logical and semantic | 108 |
+| B, mathematical correctness | 0 |
+| C, assessment design | 0 |
+| D, answer and grading | 0 |
+| E, language and presentation | 0 |
+
+All 108 rejects are `tautology`. The grading-enabled audit also checks grader self-consistency, proof envelopes and numeric tolerance; after the fixes described below it reports no grading defects and no warnings. The fast audit omits grader subprocess calls for speed. Neither report treats a high pass count as proof of mathematical soundness; the tools report coverage and limits explicitly.
+
+## 5. Repaired and quarantined items
+
+Repaired in this change:
+
+- `prob.mv.wishart` KP1, KP2 and KP3 in `internal/generator/probability/wave26.go`, with matching recomputation tests in `wave26_test.go`.
+
+Quarantined automatically by the fail-closed gate because their templates restate a premise as a count and cannot be repaired without choosing a new mathematical objective:
+
+- Probability and statistics: `prob.comb.bins`, `prob.comb.coupon`, `prob.comb.hashing`, `prob.comb.occupancy`, `prob.comb.permutation`, `prob.comb.records`, `prob.mv.covariance`, `prob.mv.dirichlet`, `prob.mv.normal`, `prob.process.gaussian`, `prob.rel.mtbf`, `prob.rel.parallel`, `prob.stat.consistency`, `prob.stat.estimator`, `prob.stat.mle`, `prob.stat.sufficiency`, `prob.stoch.quadratic_variation`.
+- Machine learning: `ml.causal.ate`, `ml.causal.confounding`, `ml.causal.counterfactual`, `ml.causal.dag`, `ml.causal.iv`, `ml.causal.propensity`, `ml.kernel.gp_regression`, `ml.kernel.kpca`, `ml.kernel.multiple`, `ml.prob.bayes_opt`, `ml.prob.dirichlet`, `ml.prob.mcmc`, `ml.prob.variational`, `ml.robust.adversarial`, `ml.robust.distribution_shift`, `ml.robust.fairness`, `ml.robust.ood`, `ml.robust.poisoning`, `ml.theory.concentration`, `ml.theory.erm`, `ml.theory.no_free_lunch`, `ml.theory.shattering`.
+- Linear algebra and numerical analysis: `linalg.func.direct_sum`, `linalg.itr.arnoldi`, `linalg.itr.cg`, `linalg.itr.convergence`, `linalg.itr.gmres`, `linalg.itr.jacobi`, `linalg.itr.preconditioner`, `linalg.itr.residual`, `linalg.stab.componentwise`, `linalg.stab.forward_error`, `numa.sparse.matvec`, `numa.stochastic.bootstrap`, `numa.stochastic.quasi`, `numa.stochastic.rng`.
+- Discrete mathematics: `discrete.alg.backtracking`, `discrete.alg.branch_bound`, `discrete.alg.dijkstra`, `discrete.alg.huffman`, `discrete.automata.turing`, `discrete.coding.bch`, `discrete.coding.entropy`, `discrete.coding.ldpc`, `discrete.complexity.approximation`, `discrete.complexity.space`, `discrete.proof.constructive`, `discrete.proof.descent`, `discrete.proof.invariant`, `discrete.seq.characteristic`, `discrete.seq.continued_fraction`, `discrete.sets.lattice`.
+- Geometry, precalculus, optimization and other domains: `geo.polygon.apothem`, `geo.polygon.constructible`, `geo.polygon.star`, `geo.solid.platonic`, `precalc.exp.log_properties`, `precalc.func.inverse_graph`, `precalc.seq.amortization`, `precalc.seq.geometric_mean`, `precalc.seq.series_bound`, `precalc.trig.harmonic`, `optim.bundle_method`, `optim.column_generation`, `optim.complex_step`, `optim.dantzig_wolfe`, `optim.riccati`, `alg.exp.half_life`, `abstract.structures.chain_homotopy`, `abstract.structures.direct_limit`, `abstract.structures.exact_functor`, `ode.stiff.rosenbrock`, `ode.stiff.symplectic`, `ode.variational.geodesic`, `topo.function_space`, `topo.hom.snake_lemma`, `topo.partition_unity`, `topo.singular_homology`.
+
+Each quarantined record stays in the JSON report with its original question, answer, explanation, findings, defect codes, suggested correction and resolution status `quarantined_pending_review`. No learner attempt or report is deleted. A quarantined concept remains in the registry, so an operator can see the quality error, but selection returns `QualityError` instead of serving the item.
+
+## 6. Validation architecture and prevention
+
+Creation, import and selection use one versioned policy:
+
+- `quality.Evaluator` caches results by SHA-256 of policy version and item content. Expensive checks such as symbolic equivalence or grader replay are skipped in the hot path when the type is not safely inferable and are run in the audit command and admin reporting.
+- `Registry.GenerateContext` evaluates each draw, redraws up to eight attempts and caches the last rejection as quarantine for that concept. A defective item cannot enter active assessment even if an earlier stage accepted it.
+- `BatchGenerateContext` returns only allowed items. If none survive, it returns `QualityError`.
+- `handlePractice` filters curated rows through the same evaluator and returns 503 if rows exist but none pass. It never falls back to an unvalidated row.
+- `scripts/seed-questions` rejects defective external rows and exits with code 2 after importing only passing rows.
+- Admin report detail evaluates the reported content and exposes the full quality payload. `GET /api/admin/reports?stats=1` aggregates quality dispositions, defect categories, defect codes and recurring concepts.
+- Existing report status changes remain in the admin audit history. Report records and learner attempts are never removed by the pipeline.
+
+Lean 4 is not used to judge semantic or pedagogical quality. The existing `internal/leanverify` and `formal/` tooling can check formal claims such as an algebra identity under stated hypotheses. `quality.DeepVerifier` is an optional hook for that purpose. A formal pass says nothing about clarity, difficulty, leakage and concept fit. An unavailable Lean toolchain never turns a deterministic semantic reject into a pass. No external paid AI service is called.
+
+## 7. Regression coverage and math verification
+
+Tests added:
+
+- `internal/quality/quality_test.go`: Wishart old and repaired variants, Dirichlet and other tautologies, legitimate coincidental numbers and answer terms, leakage, circular definitions, missing information, invalid real roots, contradictory premises, theorem hypotheses, unit mismatch, ambiguous square root, concept mismatch, broken LaTeX, explanation mismatch, wrong and correct arithmetic keys, derivative and integral keys, polynomial equivalence, grader self-key and permissive or rejecting graders, proof payload in numeric field, duplicates, cache reuse, report aggregation and critical override.
+- `internal/generator/all/quality_gate_test.go`: real registry serves repaired Wishart and rejects quarantined Dirichlet KP1 through `QualityError`.
+- `internal/server/admin_quality_test.go`: report detail payload contains defect categories, original question, expected and actual answers, concept mapping, findings, dimensions, correction and resolution fields.
+
+Deterministic math verification is intentionally bounded to questions whose mathematics can be parsed exactly or evaluated safely. It computes independent answers instead of trusting generator keys, checks polynomial equivalence with exact rational coefficients and checks domain conditions such as negative discriminants and theorem hypotheses. Questions outside those parsers receive partial verification scores and are never marked mathematically verified solely because an LLM or another generator agrees.
+
+## 8. Limitations and human review
+
+- The semantic detectors are deterministic heuristics plus exact parsers. They can miss subtle mathematical falsehoods or unusual prose. A pass means no rule matched, not a proof of correctness.
+- The 108 rejected items across 95 concepts need human redesign. They are not automatically rewritten because a new stem and key could silently change the assessed knowledge point, difficulty or pedagogical objective. The report preserves the evidence and recommended disposition.
+- Exact duplicates and near-duplicates are reported but do not automatically reject items, because similar wording can be legitimate across draws or parameterized templates.
+- Grading checks run fully in the grading-enabled audit and admin path. The hot path skips symbolic grading when the grading type cannot be inferred safely, which is recorded as a partial compatibility score.
+- Curated rows in deployments must be reimported through the gated seed command or filtered by serving. Existing curated rows that fail the gate are withheld, not served.
+- Lean verification covers only explicitly formalized claims. It is not a semantic judge and it is not on the runtime path.
+
+## 9. Exact files changed
+
+Quality package:
+
+- `internal/quality/types.go`
+- `internal/quality/semantic.go`
+- `internal/quality/mathcheck.go`
+- `internal/quality/grading.go`
+- `internal/quality/evaluate.go`
+- `internal/quality/duplicates.go`
+- `internal/quality/report.go`
+- `internal/quality/quality_test.go`
+
+Integration and remediation:
+
+- `internal/generator/registry.go`
+- `internal/generator/generator_test.go`
+- `internal/generator/solutions_contract_test.go`
+- `internal/generator/all/quality_gate_test.go`
+- `internal/generator/probability/wave26.go`
+- `internal/generator/probability/wave26_test.go`
+- `internal/server/server.go`
+- `internal/server/adminv2.go`
+- `internal/server/admin_quality_test.go`
+- `scripts/seed-questions/main.go`
+- `cmd/audit-questions/main.go`
+- `reports/question-audit.json`
+- `reports/question-audit-fast.json`
+- `docs/assessment-question-quality.md`
+
+## 10. Database migrations
+
+No schema change is required for this release. Quality results are deterministic from immutable generator code, policy version and item content, so they are computed and cached instead of stored. Learner reports keep their existing fields and admin report status history remains in the existing audit table. The audit JSON stores the full snapshot and evidence for offline review and rollback comparison.
+
+If a later release needs reviewed question revisions stored in the database, add a new versioned table rather than overwriting `questions` or `question_reports`. Do not delete report history during that migration.
+
+## 11. Rollout, rollback and operations
+
+Rollout steps:
+
+1. Run `go test ./internal/quality ./internal/generator/... ./internal/server/...` and `go test ./...`.
+2. Run `go run ./cmd/audit-questions -sample 1 -no-grading -out reports/question-audit-fast.json` and inspect `totals`, `quarantined` and `high_risk_concepts`. Run the grading-enabled audit before a release that changes graders.
+3. Deploy the quality gate with the registry. Monitor `QualityError` responses and the admin report stats. Concepts in the quarantine list return no question until their generators are redesigned.
+4. Reimport curated content with `scripts/seed-questions`; the command exits non-zero when it finds a defective row.
+5. Review admin reports in order of recurring defect codes and concept IDs. Record resolutions through the existing report status workflow so the decision stays auditable.
+
+Rollback:
+
+1. Revert this change set to restore the previous registry and handlers. The schema is unchanged, so no database rollback is needed.
+2. Keep `reports/question-audit-fast.json` and any grading audit JSON: they record the policy version and the exact rejected items. Do not clear learner reports or attempts during rollback.
+3. A rollback re-exposes the known defects until a fix is redeployed. Do not rollback the registry gate alone while leaving curated content ungated.

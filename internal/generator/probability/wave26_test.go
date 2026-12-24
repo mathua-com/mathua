@@ -272,9 +272,9 @@ func TestWave26AnswersRecompute(t *testing.T) {
 				return d * wave26Fact(t, p, "nu")
 			}
 			if kp == 2 {
-				return d
+				return wave26Fact(t, p, "nu")
 			}
-			return d * (d + 1) / 2
+			return d * (d - 1) / 2
 		}},
 		{"prob.mv.elliptical", func(t *testing.T, p generator.Problem, kp int) int {
 			d := wave26Fact(t, p, "d")

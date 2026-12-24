@@ -121,6 +121,10 @@ func TestSchemasNeverLeakPlaceholders(t *testing.T) {
 // enough to find a bound that goes bad on a minority path.
 func TestNoGeneratorPanicsAtAnyDifficulty(t *testing.T) {
 	reg := generator.NewRegistry()
+	// This test sweeps raw generator draws for panics. The quality gate has its
+	// own coverage and deliberately rejects malformed draws, so a gate redraw
+	// would hide the panic path this test exists to reproduce.
+	reg.SetQualityGate(false)
 	registerAllDomains(reg)
 	ids := reg.Concepts()
 	if len(ids) == 0 {

@@ -32,6 +32,10 @@ func TestConceptShippingContract(t *testing.T) {
 
 	reg := generator.NewRegistry()
 	Register(reg)
+	// This sweep checks generator formatting and raw contracts across the corpus.
+	// Quality-gate quarantine has dedicated tests in quality_gate_test.go and the
+	// audit command, so disable the gate here to keep inspecting quarantined generators.
+	reg.SetQualityGate(false)
 
 	var missingLesson, missingKP, wrongKPCount, missingGenerator, emptyProblem, ordinalMismatch []string
 	var unaligned []string

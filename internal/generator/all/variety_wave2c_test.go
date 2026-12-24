@@ -47,6 +47,8 @@ func TestWave2CAlgebraVariety(t *testing.T) {
 	const draws = 200
 	reg := generator.NewRegistry()
 	Register(reg)
+	// Raw variety sweep; quarantined generators are covered by the quality gate tests.
+	reg.SetQualityGate(false)
 
 	for _, id := range concepts {
 		for kp := 1; kp <= 3; kp++ {
