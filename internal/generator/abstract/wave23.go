@@ -629,16 +629,28 @@ func w23Spectral(o int) generator.Problem {
 }
 
 func w23Homotopy(o int) generator.Problem {
-	n := w23N(2, 30)
 	f := map[string]string{}
-	w23I(f, "n", n)
 	switch o {
 	case 1:
-		return w23P(o, fmt.Sprintf("A chain complex has %d terms. How many components does a chain homotopy have?", n), strconv.Itoa(n), "One component per term.", f)
+		r, s := w23N(2, 20), w23N(2, 20)
+		w23I(f, "r", r)
+		w23I(f, "s", s)
+		return w23P(o, fmt.Sprintf(`A chain homotopy component is a linear map from a rank-%d free module to a rank-%d free module. How many scalar entries does its matrix have?`, r, s), strconv.Itoa(r*s), fmt.Sprintf(`A linear map between free modules of ranks %d and %d has a %d by %d matrix, so it has %d scalar entries.`, r, s, r, s, r*s), f)
 	case 2:
-		return w23P(o, fmt.Sprintf("A chain complex with %d terms has how many boundary maps?", n), strconv.Itoa(n-1), "Maps join consecutive terms.", f)
+		r0, r1, r2, r3 := w23N(2, 15), w23N(2, 15), w23N(2, 15), w23N(2, 15)
+		w23I(f, "r0", r0)
+		w23I(f, "r1", r1)
+		w23I(f, "r2", r2)
+		w23I(f, "r3", r3)
+		total := r0*r1 + r2*r3
+		return w23P(o, fmt.Sprintf(`A chain homotopy has two nonzero components: a map from a rank-%d free module to a rank-%d free module and a map from rank %d to rank %d. How many scalar matrix entries do the two components have in total?`, r0, r1, r2, r3), strconv.Itoa(total), fmt.Sprintf(`The components are matrices of sizes %d by %d and %d by %d, with %d + %d = %d entries.`, r0, r1, r2, r3, r0*r1, r2*r3, total), f)
 	default:
-		return w23P(o, fmt.Sprintf("A chain complex with %d terms has how many homology groups?", n), strconv.Itoa(n), "One homology group per term.", f)
+		a := w23N(0, 10)
+		span := w23N(2, 20)
+		b := a + span
+		w23I(f, "a", a)
+		w23I(f, "b", b)
+		return w23P(o, fmt.Sprintf(`A chain complex has possibly nonzero modules in degrees %d through %d inclusive. A chain homotopy has one component for each adjacent pair of degrees in that range. How many components does it have?`, a, b), strconv.Itoa(b-a), fmt.Sprintf(`The adjacent pairs are %d to %d, ..., %d to %d, giving %d components.`, a, a+1, b-1, b, b-a), f)
 	}
 }
 
@@ -657,30 +669,67 @@ func w23DerivedFunctor(o int) generator.Problem {
 }
 
 func w23ExactFunctor(o int) generator.Problem {
-	n := w23N(2, 30)
 	f := map[string]string{}
-	w23I(f, "n", n)
 	switch o {
 	case 1:
-		return w23P(o, fmt.Sprintf("An exact sequence has %d terms. How many maps does it contain?", n), strconv.Itoa(n-1), "Maps join consecutive terms.", f)
+		a, c := w23N(2, 30), w23N(2, 30)
+		b := a + c
+		w23I(f, "a", a)
+		w23I(f, "b", b)
+		w23I(f, "c", c)
+		return w23P(o, fmt.Sprintf(`An exact functor preserves a short exact sequence \(0 \to A \to B \to C \to 0\) of vector spaces. If \(\dim A=%d\) and \(\dim C=%d\), what is \(\dim B\)?`, a, c), strconv.Itoa(b), fmt.Sprintf(`Exactness gives \(\dim B=\dim A+\dim C=%d+%d=%d\).`, a, c, b), f)
 	case 2:
-		return w23P(o, fmt.Sprintf("An exact sequence has %d terms. At how many inner terms can exactness be checked?", n), strconv.Itoa(n-2), "The two end terms have no incoming or outgoing pair.", f)
+		a := w23N(2, 20)
+		delta := w23N(2, 25)
+		b := a + delta
+		c := delta
+		w23I(f, "a", a)
+		w23I(f, "b", b)
+		w23I(f, "c", c)
+		return w23P(o, fmt.Sprintf(`An exact functor preserves exactness of an exact sequence of vector spaces in which \(\dim A=%d\), \(\dim B=%d\), and the map \(B \to C\) is onto. What is \(\dim C\)?`, a, b), strconv.Itoa(c), fmt.Sprintf(`Exactness gives \(\dim C=\dim B-\dim A=%d-%d=%d\).`, b, a, c), f)
 	default:
-		return w23P(o, fmt.Sprintf("A functor preserves a sequence of %d terms. How many terms are compared?", n), strconv.Itoa(n), "Exactness is term by term.", f)
+		d0 := w23N(1, 15)
+		delta := w23N(2, 15)
+		d1 := d0 + delta
+		d3 := w23N(1, 15)
+		d2 := delta + d3
+		w23I(f, "d0", d0)
+		w23I(f, "d1", d1)
+		w23I(f, "d2", d2)
+		w23I(f, "d3", d3)
+		return w23P(o, fmt.Sprintf(`An exact functor preserves the exact sequence \(0 \to V_0 \to V_1 \to V_2 \to V_3 \to 0\) of vector spaces. If \(\dim V_0=%d\), \(\dim V_1=%d\), and \(\dim V_3=%d\), what is \(\dim V_2\)?`, d0, d1, d3), strconv.Itoa(d2), fmt.Sprintf(`The alternating dimension sum vanishes, so \(\dim V_2=\dim V_1+\dim V_3-\dim V_0=%d+%d-%d=%d\).`, d1, d3, d0, d2), f)
 	}
 }
 
 func w23DirectLimit(o int) generator.Problem {
-	n := w23N(2, 30)
 	f := map[string]string{}
-	w23I(f, "n", n)
 	switch o {
 	case 1:
-		return w23P(o, fmt.Sprintf("A direct limit has %d stages. How many transition maps does it use?", n), strconv.Itoa(n-1), "Maps join consecutive stages.", f)
+		a, n := w23N(2, 5), w23N(2, 6)
+		mult := w23Pow(a, n)
+		w23I(f, "a", a)
+		w23I(f, "n", n)
+		w23I(f, "mult", mult)
+		return w23P(o, fmt.Sprintf(`A direct system of copies of \(\mathbb{Z}\) has transition maps that multiply by %d at every step. Starting at stage 0 with the integer 1, its image at stage %d is multiplied by what integer?`, a, n), strconv.Itoa(mult), fmt.Sprintf(`Each of the %d transition maps multiplies by %d, so the total multiplier is \(%d^{%d}=%d\).`, n, a, a, n, mult), f)
 	case 2:
-		return w23P(o, fmt.Sprintf("A direct system has %d objects. How many objects does it contain?", n), strconv.Itoa(n), "One per stage.", f)
+		stages := w23N(3, 40)
+		count := stages * (stages - 1) / 2
+		w23I(f, "stages", stages)
+		return w23P(o, fmt.Sprintf(`A direct system is indexed by a linearly ordered set of %d stages and has one transition map from stage \(i\) to stage \(j\) for every \(i<j\). How many transition maps does it have?`, stages), strconv.Itoa(count), fmt.Sprintf(`There is one transition map for each unordered pair of stages, so the count is \(%d\cdot %d/2=%d\).`, stages, stages-1, count), f)
 	default:
-		return w23P(o, fmt.Sprintf("A direct limit of %d copies of $\\mathbb{Z}$ under multiplication by two has what rank?", n), "1", "The colimit is the dyadic rationals, of rank one.", f)
+		a, m, n := w23N(2, 5), w23N(2, 20), w23N(2, 4)
+		denom := w23Pow(a, n)
+		g := m
+		h := denom
+		for h != 0 {
+			g, h = h, g%h
+		}
+		answer := denom / g
+		w23I(f, "a", a)
+		w23I(f, "m", m)
+		w23I(f, "n", n)
+		w23I(f, "denom", denom)
+		return w23P(o, fmt.Sprintf(`In a direct limit of copies of \(\mathbb{Z}\) with transition maps multiplying by %d, the element %d at stage %d corresponds to the fraction \(\frac{%d}{%d}\). After reducing this fraction to lowest terms, what is its denominator?`, a, m, n, m, denom), strconv.Itoa(answer), fmt.Sprintf(`The fraction \(\frac{%d}{%d}\) reduces by \(\gcd(%d,%d)=%d\) to denominator %d.`, m, denom, m, denom, g, answer), f)
 	}
 }
 
@@ -754,6 +803,11 @@ func w23Artin(o int) generator.Problem {
 		cases := []scaling{
 			{"second", 2}, {"third", 3}, {"fourth", 4}, {"fifth", 5},
 			{"sixth", 6}, {"eighth", 8}, {"twelfth", 12},
+			{"seventh", 7},
+			{"ninth", 9},
+			{"tenth", 10},
+			{"fifteenth", 15},
+			{"twentieth", 20},
 		}
 		c := cases[w23N(0, len(cases)-1)]
 		w23I(f, "n", c.order)
@@ -769,6 +823,14 @@ func w23Artin(o int) generator.Problem {
 		groups := []namedGroup{
 			{"S_3", 6}, {"D_4", 8}, {"Q_8", 8}, {"C_2 x C_2", 4},
 			{"A_4", 12}, {"S_4", 24}, {"C_7", 7},
+			{"C_3", 3},
+			{"C_5", 5},
+			{"C_6", 6},
+			{"V_4", 4},
+			{"C_2 x C_4", 8},
+			{"D_5", 10},
+			{"D_6", 12},
+			{"A_5", 60},
 		}
 		g := groups[w23N(0, len(groups)-1)]
 		w23I(f, "n", g.order)
@@ -886,13 +948,13 @@ func w23Hilbert90(o int) generator.Problem {
 	// F_(q^n)/F_q it has 1+q+...+q^(n-1) elements, while the norm is onto F_q^*.
 	// A wider n keeps the trace-dimension item above the five-question gate
 	// without adding a second idea to any single item.
-	n := w23N(2, 10)
 	q := w23N(2, 4)
 	f := map[string]string{}
-	w23I(f, "n", n)
-	w23I(f, "q", q)
 	switch o {
 	case 1:
+		n := w23N(2, 15)
+		w23I(f, "n", n)
+		w23I(f, "q", q)
 		kernel := 0
 		power := 1
 		for i := 0; i < n; i++ {
@@ -902,9 +964,15 @@ func w23Hilbert90(o int) generator.Problem {
 		return w23P(o, fmt.Sprintf("For \\(\\mathbb{F}_{%d^{%d}}/\\mathbb{F}_{%d}\\), the norm is the product over the Galois group. How many elements does the kernel of the norm on the nonzero elements have?", q, n, q), strconv.Itoa(kernel),
 			fmt.Sprintf("The nonzero elements form a group of order %d - 1 and the norm is onto \\(\\mathbb{F}_{%d}^{\\times}\\), so the kernel has \\(( %d - 1)/(%d - 1) = 1 + %d + \\cdots + %d^{%d-1} = %d\\) elements. The size is not n; over an infinite field the kernel is infinite.", q, q, q, q, q, q, n-1, kernel), f)
 	case 2:
+		n := w23N(2, 40)
+		w23I(f, "n", n)
+		w23I(f, "q", q)
 		return w23P(o, fmt.Sprintf("Let L/K be cyclic of degree %d generated by sigma, and let x be in L*. What is N(x/sigma(x))?", n), "1",
 			"The product telescopes: N(x/sigma(x)) = x / sigma^n(x) = x/x = 1 because sigma has order n. That is why every such ratio has norm one.", f)
 	default:
+		n := w23N(2, 40)
+		w23I(f, "n", n)
+		w23I(f, "q", q)
 		return w23P(o, fmt.Sprintf("For a cyclic extension of degree %d with a normal basis, the elements of trace zero form a subspace of dimension n - 1. Enter that dimension.", n), strconv.Itoa(n-1),
 			fmt.Sprintf("The trace is a nonzero linear functional on an %d-dimensional space, so its kernel has dimension %d - 1 = %d. This is the additive analogue of Hilbert 90: trace-zero elements are x - sigma(x).", n, n, n-1), f)
 	}

@@ -23,13 +23,13 @@ func TestQualityGateBlocksKnownDefects(t *testing.T) {
 			t.Fatalf("Wishart KP%d produced an empty item", kp)
 		}
 	}
-	if _, err := reg.Get("abstract.structures.chain_homotopy"); err != nil {
-		t.Fatalf("dijkstra generator should be registered: %v", err)
+	if _, err := reg.Get("ode.stiff.symplectic"); err != nil {
+		t.Fatalf("symplectic generator should be registered: %v", err)
 	}
-	_, err := reg.GenerateContext("abstract.structures.chain_homotopy", generator.GeneratorContext{Difficulty: 0.5, KPOrdinal: 1})
+	_, err := reg.GenerateContext("ode.stiff.symplectic", generator.GeneratorContext{Difficulty: 0.5, KPOrdinal: 1})
 	var qerr *generator.QualityError
 	if !errors.As(err, &qerr) {
-		t.Fatalf("tautological dijkstra item must be quarantined, got %v", err)
+		t.Fatalf("tautological symplectic item must be quarantined, got %v", err)
 	}
 	if qerr.Result.Disposition != quality.DispositionReject {
 		t.Fatalf("expected reject disposition, got %s", qerr.Result.Disposition)

@@ -377,11 +377,16 @@ func TestWave23AnswersRecompute(t *testing.T) {
 			return r
 		}},
 		{"abstract.structures.chain_homotopy", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave23Fact(t, p, "n")
-			if kp == 2 {
-				return n - 1
+			if kp == 1 {
+				r, s := wave23Fact(t, p, "r"), wave23Fact(t, p, "s")
+				return r * s
 			}
-			return n
+			if kp == 2 {
+				r0, r1, r2, r3 := wave23Fact(t, p, "r0"), wave23Fact(t, p, "r1"), wave23Fact(t, p, "r2"), wave23Fact(t, p, "r3")
+				return r0*r1 + r2*r3
+			}
+			a, b := wave23Fact(t, p, "a"), wave23Fact(t, p, "b")
+			return b - a
 		}},
 		{"abstract.structures.derived_functor", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave23Fact(t, p, "n")
@@ -391,24 +396,33 @@ func TestWave23AnswersRecompute(t *testing.T) {
 			return n + 1
 		}},
 		{"abstract.structures.exact_functor", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave23Fact(t, p, "n")
 			if kp == 1 {
-				return n - 1
+				a, c := wave23Fact(t, p, "a"), wave23Fact(t, p, "c")
+				return a + c
 			}
 			if kp == 2 {
-				return n - 2
+				a, b := wave23Fact(t, p, "a"), wave23Fact(t, p, "b")
+				return b - a
 			}
-			return n
+			d0, d1, d3 := wave23Fact(t, p, "d0"), wave23Fact(t, p, "d1"), wave23Fact(t, p, "d3")
+			return d1 - d0 + d3
 		}},
 		{"abstract.structures.direct_limit", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave23Fact(t, p, "n")
 			if kp == 1 {
-				return n - 1
+				a, n := wave23Fact(t, p, "a"), wave23Fact(t, p, "n")
+				return w23Pow(a, n)
 			}
 			if kp == 2 {
-				return n
+				stages := wave23Fact(t, p, "stages")
+				return stages * (stages - 1) / 2
 			}
-			return 1
+			a, m, n := wave23Fact(t, p, "a"), wave23Fact(t, p, "m"), wave23Fact(t, p, "n")
+			denom := w23Pow(a, n)
+			g, h := m, denom
+			for h != 0 {
+				g, h = h, g%h
+			}
+			return denom / g
 		}},
 		{"abstract.structures.free_resolution", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave23Fact(t, p, "n")
