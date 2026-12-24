@@ -23,10 +23,10 @@ func TestQualityGateBlocksKnownDefects(t *testing.T) {
 			t.Fatalf("Wishart KP%d produced an empty item", kp)
 		}
 	}
-	if _, err := reg.Get("discrete.alg.dijkstra"); err != nil {
+	if _, err := reg.Get("abstract.structures.chain_homotopy"); err != nil {
 		t.Fatalf("dijkstra generator should be registered: %v", err)
 	}
-	_, err := reg.GenerateContext("discrete.alg.dijkstra", generator.GeneratorContext{Difficulty: 0.5, KPOrdinal: 1})
+	_, err := reg.GenerateContext("abstract.structures.chain_homotopy", generator.GeneratorContext{Difficulty: 0.5, KPOrdinal: 1})
 	var qerr *generator.QualityError
 	if !errors.As(err, &qerr) {
 		t.Fatalf("tautological dijkstra item must be quarantined, got %v", err)

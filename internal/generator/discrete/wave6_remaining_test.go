@@ -238,13 +238,14 @@ func w6RemTestDiscreteAnswer(t *testing.T, kind string, kp int, p generator.Prob
 		return w6RemTestAbs(n - m)
 	case "turing":
 		n := w6RemTestInt(t, p, "n")
+		ones := w6RemTestInt(t, p, "ones")
 		if kp == 1 {
-			return n + 1
+			return n + ones
 		}
 		if kp == 2 {
-			return n
+			return w6Binom(n, ones)
 		}
-		return n - w6RemTestInt(t, p, "ones")
+		return n - ones
 	case "decidability":
 		if kp == 1 {
 			switch p.Facts["language"] {

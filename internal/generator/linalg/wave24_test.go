@@ -268,24 +268,25 @@ func TestWave24AnswersRecompute(t *testing.T) {
 			return 1
 		}},
 		{"linalg.func.direct_sum", func(t *testing.T, p generator.Problem, kp int) int {
-			n, m := wave24Fact(t, p, "n"), wave24Fact(t, p, "m")
 			if kp == 1 {
-				return n - m
+				return wave24Fact(t, p, "n") + wave24Fact(t, p, "m")
 			}
+			a, b := wave24Fact(t, p, "a"), wave24Fact(t, p, "b")
 			if kp == 2 {
-				return 0
+				return a + b
 			}
-			return m
+			return a * b
 		}},
 		{"linalg.itr.jacobi", func(t *testing.T, p generator.Problem, kp int) int {
-			n, k := wave24Fact(t, p, "n"), wave24Fact(t, p, "k")
 			if kp == 1 {
-				return n
+				n := wave24Fact(t, p, "n")
+				return n * (n - 1)
 			}
 			if kp == 2 {
-				return k
+				n := wave24Fact(t, p, "n")
+				return 2 * (n - 1)
 			}
-			return 1
+			return 1 << uint(wave24Fact(t, p, "d"))
 		}},
 		{"linalg.itr.gauss_seidel", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave24Fact(t, p, "n")
@@ -308,21 +309,23 @@ func TestWave24AnswersRecompute(t *testing.T) {
 			return n
 		}},
 		{"linalg.itr.residual", func(t *testing.T, p generator.Problem, kp int) int {
-			n, m := wave24Fact(t, p, "n"), wave24Fact(t, p, "m")
-			if kp == 2 {
-				return m
-			}
 			if kp == 3 {
-				return 1
+				n, c := wave24Fact(t, p, "n"), wave24Fact(t, p, "c")
+				return n * c * c
 			}
-			return n
+			r1, r2 := wave24Fact(t, p, "r1"), wave24Fact(t, p, "r2")
+			return r1*r1 + r2*r2
 		}},
 		{"linalg.itr.convergence", func(t *testing.T, p generator.Problem, kp int) int {
-			k, d := wave24Fact(t, p, "k"), wave24Fact(t, p, "d")
-			if kp == 2 {
-				return d * k
+			if kp == 1 {
+				e, k := wave24Fact(t, p, "e"), wave24Fact(t, p, "k")
+				return 1 << uint(e-k)
 			}
-			return k
+			if kp == 2 {
+				q, e, k := wave24Fact(t, p, "q"), wave24Fact(t, p, "e"), wave24Fact(t, p, "k")
+				return w24Pow(q, e-k)
+			}
+			return wave24Fact(t, p, "d")
 		}},
 		{"linalg.itr.krylov", func(t *testing.T, p generator.Problem, kp int) int {
 			k := wave24Fact(t, p, "k")
@@ -332,35 +335,61 @@ func TestWave24AnswersRecompute(t *testing.T) {
 			return k
 		}},
 		{"linalg.itr.arnoldi", func(t *testing.T, p generator.Problem, kp int) int {
-			k := wave24Fact(t, p, "k")
-			if kp == 2 {
-				return k - 1
+			if kp == 1 {
+				k := wave24Fact(t, p, "k")
+				return k*k - (k-1)*(k-2)/2
 			}
-			return k
+			if kp == 2 {
+				k := wave24Fact(t, p, "k")
+				return k * (k - 1) / 2
+			}
+			n, k := wave24Fact(t, p, "n"), wave24Fact(t, p, "k")
+			return n * k
 		}},
 		{"linalg.itr.gmres", func(t *testing.T, p generator.Problem, kp int) int {
-			return wave24Fact(t, p, "k")
+			if kp == 1 {
+				m, total := wave24Fact(t, p, "m"), wave24Fact(t, p, "T")
+				return (total + m - 1) / m
+			}
+			if kp == 2 {
+				return wave24Fact(t, p, "n") * wave24Fact(t, p, "k")
+			}
+			k := wave24Fact(t, p, "k")
+			return k * (k + 3) / 2
 		}},
 		{"linalg.itr.cg", func(t *testing.T, p generator.Problem, kp int) int {
-			k := wave24Fact(t, p, "k")
-			if kp == 3 {
-				return 1
+			if kp == 1 {
+				pv, q := wave24Fact(t, p, "p"), wave24Fact(t, p, "q")
+				return q / pv
 			}
-			return k
+			n := wave24Fact(t, p, "n")
+			if kp == 2 {
+				return 2*n + 2
+			}
+			return n*n + 2*n
 		}},
 		{"linalg.itr.preconditioner", func(t *testing.T, p generator.Problem, kp int) int {
-			k := wave24Fact(t, p, "k")
-			if kp == 3 {
-				return 1
+			if kp == 1 {
+				a, b := wave24Fact(t, p, "a"), wave24Fact(t, p, "b")
+				return a / b
 			}
-			return k
+			n := wave24Fact(t, p, "n")
+			if kp == 2 {
+				return n * (n + 1) / 2
+			}
+			return 3*n - 2
 		}},
 		{"linalg.stab.forward_error", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave24Fact(t, p, "n")
-			if kp == 3 {
-				return 2
+			if kp == 1 {
+				d1, d2 := wave24Fact(t, p, "d1"), wave24Fact(t, p, "d2")
+				return d1*d1 + d2*d2
 			}
-			return n
+			if kp == 2 {
+				pv, q := wave24Fact(t, p, "p"), wave24Fact(t, p, "q")
+				return 100 * (q - pv) / pv
+			}
+			k, r := wave24Fact(t, p, "k"), wave24Fact(t, p, "r")
+			return k / r
 		}},
 		{"linalg.stab.backward_error", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave24Fact(t, p, "n")
@@ -417,7 +446,24 @@ func TestWave24AnswersRecompute(t *testing.T) {
 			return 2
 		}},
 		{"linalg.stab.componentwise", func(t *testing.T, p generator.Problem, kp int) int {
-			return wave24Fact(t, p, "n")
+			if kp == 1 {
+				a, b := wave24Fact(t, p, "a"), wave24Fact(t, p, "b")
+				return a + b
+			}
+			pv := wave24Fact(t, p, "p")
+			q1, q2 := wave24Fact(t, p, "q1"), wave24Fact(t, p, "q2")
+			if kp == 2 {
+				return 100 * ((q1 - pv) + (q2 - pv)) / pv
+			}
+			q3 := wave24Fact(t, p, "q3")
+			d1, d2, d3 := q1-pv, q2-pv, q3-pv
+			if d2 > d1 {
+				d1 = d2
+			}
+			if d3 > d1 {
+				d1 = d3
+			}
+			return d1
 		}},
 		{"linalg.stab.perturbation", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave24Fact(t, p, "n")

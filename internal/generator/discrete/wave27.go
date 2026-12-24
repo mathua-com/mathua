@@ -203,72 +203,100 @@ func w27BinarySearch(o int) generator.Problem {
 }
 
 func w27Dijkstra(o int) generator.Problem {
-	n := w27N(2, 60)
-	m := w27N(1, 60)
+	n := w27N(3, 35)
 	f := map[string]string{}
 	w27I(f, "n", n)
-	w27I(f, "m", m)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("Dijkstra's algorithm has %d vertices to finalise. How many vertices are extracted?", n), strconv.Itoa(n), "Every vertex is extracted once.", f)
+		return w27P(o, fmt.Sprintf("Dijkstra's algorithm runs on the complete undirected graph $K_{%d}$ with positive weights. With adjacency lists, each finalised vertex scans all of its incident edges. How many edge scans are made in total?", n), strconv.Itoa(n*(n-1)), "Each of the \\(n\\) vertices has \\(n-1\\) incident edges, so \\(n(n-1)\\) edge scans are made.", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("A graph processed by Dijkstra has %d edges. How many edge relaxations may it attempt?", m), strconv.Itoa(m), "Each edge is relaxed from its settled endpoint.", f)
+		return w27P(o, fmt.Sprintf("A path has %d vertices labelled \\(1\\) to \\(%d\\). The edge joining \\(i\\) to \\(i+1\\) has weight \\(i\\). What is the shortest-path distance from vertex \\(1\\) to vertex \\(%d\\)?", n, n, n), strconv.Itoa(n*(n-1)/2), "The path is unique, so its length is \\(1+2+\\dots+(n-1)=n(n-1)/2\\).", f)
 	default:
-		return w27P(o, fmt.Sprintf("Dijkstra's algorithm settles %d vertices one at a time. How many settlement steps are there?", n), strconv.Itoa(n), "One step per vertex.", f)
+		ans := (n - 1) * n * (2*n - 1) / 6
+		return w27P(o, fmt.Sprintf("A path has %d vertices labelled \\(1\\) to \\(%d\\). The edge joining \\(i\\) to \\(i+1\\) has weight \\(i^2\\). What is the shortest-path distance from vertex \\(1\\) to vertex \\(%d\\)?", n, n, n), strconv.Itoa(ans), "The unique path has length \\(1^2+2^2+\\dots+(n-1)^2=(n-1)n(2n-1)/6\\).", f)
 	}
 }
 
 func w27Huffman(o int) generator.Problem {
-	n := w27N(2, 60)
 	f := map[string]string{}
-	w27I(f, "n", n)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("A Huffman code has %d symbols. How many leaf nodes does its tree have?", n), strconv.Itoa(n), "One leaf per symbol.", f)
+		d := w27N(2, 12)
+		n := 1 << uint(d)
+		w27I(f, "n", n)
+		w27I(f, "d", d)
+		return w27P(o, fmt.Sprintf("A Huffman code is built for %d equally likely symbols. On average, how many bits does one symbol use?", n), strconv.Itoa(d), "Equal weights give a balanced binary tree of depth log2(n)=d.", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("A Huffman tree with %d leaves has how many internal nodes?", n), strconv.Itoa(n-1), "A binary tree with L leaves has L-1 internal nodes.", f)
+		n := w27N(3, 100)
+		w27I(f, "n", n)
+		return w27P(o, fmt.Sprintf("A fixed-length binary code must assign a distinct codeword to each of %d symbols. What is the minimum codeword length in bits?", n), strconv.Itoa(w27CeilLog2(n)), "With b bits there are 2^b codewords, so the minimum b is ceil(log2 n).", f)
 	default:
-		return w27P(o, fmt.Sprintf("A Huffman tree with %d leaves has how many nodes in total?", n), strconv.Itoa(2*n-1), "Leaves plus internal nodes.", f)
+		d := w27N(2, 10)
+		n := 1 << uint(d)
+		w27I(f, "n", n)
+		w27I(f, "d", d)
+		return w27P(o, fmt.Sprintf("A Huffman code encodes %d equally likely symbols. A message contains %d such symbols. How many bits does the encoded message use in total?", n, n), strconv.Itoa(n*d), "Each symbol has code length log2(n)=d, so n symbols use n*d bits.", f)
 	}
 }
 
 func w27Backtracking(o int) generator.Problem {
-	n := w27N(2, 60)
-	k := w27N(2, 12)
-	if o == 2 {
-		// Keep k^n <= 5^5 = 3125 so leaf counts stay exact and human-computable.
-		n = w27N(2, 5)
-		k = w27N(2, 5)
-	}
+	n := w27N(2, 5)
+	k := w27N(2, 5)
 	f := map[string]string{}
 	w27I(f, "n", n)
 	w27I(f, "k", k)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("Backtracking searches a decision tree of depth %d. How deep is the recursion?", n), strconv.Itoa(n), "One level per decision.", f)
+		ans := (w27Pow(k, n+1) - 1) / (k - 1)
+		return w27P(o, fmt.Sprintf("A backtracking search explores every node of a complete %d-ary decision tree of depth %d, with the root at depth 0. How many nodes does it visit?", k, n), strconv.Itoa(ans), "A full k-ary tree of depth n has 1+k+...+k^n=(k^(n+1)-1)/(k-1) nodes.", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("A search tree has depth %d and %d choices per level. How many leaves does it have?", n, k), strconv.Itoa(w27Pow(k, n)), "Each level multiplies the leaves.", f)
+		return w27P(o, fmt.Sprintf("A search tree has depth %d and %d choices at every level. How many leaves does it have?", n, k), strconv.Itoa(w27Pow(k, n)), "Every level multiplies the number of leaves by k, giving k^n leaves.", f)
 	default:
-		return w27P(o, fmt.Sprintf("A decision point offers %d choices. How many branches leave it?", k), strconv.Itoa(k), "One branch per choice.", f)
+		ans := (w27Pow(k, n) - 1) / (k - 1)
+		return w27P(o, fmt.Sprintf("A complete %d-ary decision tree has depth %d. How many internal nodes, excluding the leaves, does it contain?", k, n), strconv.Itoa(ans), "Internal nodes are levels 0 through n-1, giving 1+k+...+k^(n-1)=(k^n-1)/(k-1).", f)
 	}
 }
 
 func w27BranchBound(o int) generator.Problem {
-	n := w27N(2, 60)
 	f := map[string]string{}
-	w27I(f, "n", n)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("Branch and bound explores a tree of depth %d and prunes one branch per level. How many levels are explored?", n), strconv.Itoa(n), "Every level is visited before pruning.", f)
+		n := w27N(3, 35)
+		w27I(f, "n", n)
+		return w27P(o, fmt.Sprintf("A branch-and-bound search considers %d binary decisions and explores every subset in the worst case. How many subsets can it visit?", n), strconv.Itoa(w27Pow(2, n)), "Each of the n decisions has two choices, giving 2^n subsets.", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("A branch-and-bound node has %d children. How many bounds are evaluated?", n), strconv.Itoa(n), "One bound per child.", f)
+		n := w27N(3, 11)
+		w27I(f, "n", n)
+		return w27P(o, fmt.Sprintf("A branch-and-bound algorithm enumerates tours on %d cities, fixing the starting city. How many distinct tours are possible?", n), strconv.Itoa(w27Factorial(n-1)), "After fixing the start, the remaining n-1 cities can be ordered in (n-1)! ways.", f)
 	default:
-		return w27P(o, fmt.Sprintf("A bound prunes a subtree at depth %d. What is the smallest number of nodes that bound can remove?", n), "1", "A pruned subtree contains its root.", f)
+		n := w27N(2, 30)
+		w27I(f, "n", n)
+		return w27P(o, fmt.Sprintf("A binary branch-and-bound tree has depth %d, with the root at depth 0 and leaves at depth %d. If nothing is pruned, how many nodes are visited?", n, n), strconv.Itoa(w27Pow(2, n+1)-1), "A full binary tree of depth n has 1+2+...+2^n=2^(n+1)-1 nodes.", f)
 	}
 }
 
 func w27Entropy(o int) generator.Problem {
-	return w2gEntropy(o)
+	f := map[string]string{}
+	switch o {
+	case 1:
+		d := w27N(2, 12)
+		k := 1 << uint(d)
+		w27I(f, "k", k)
+		w27I(f, "d", d)
+		return w27P(o, fmt.Sprintf("A source emits %d equally likely symbols. What is its Shannon entropy in bits?", k), strconv.Itoa(d), "For k=2^d equally likely outcomes, entropy is log2(k)=d bits per symbol.", f)
+	case 2:
+		k := w27N(3, 100)
+		w27I(f, "k", k)
+		return w27P(o, fmt.Sprintf("A source has %d equally likely symbols. A fixed-length binary code uses the same codeword length for every symbol. What is the minimum codeword length in bits?", k), strconv.Itoa(w27CeilLog2(k)), "A binary code of length b has 2^b strings, so b must be at least ceil(log2 k).", f)
+	default:
+		d := w27N(2, 10)
+		k := 1 << uint(d)
+		m := w27N(2, 10)
+		w27I(f, "k", k)
+		w27I(f, "d", d)
+		w27I(f, "m", m)
+		return w27P(o, fmt.Sprintf("A source emits %d equally likely symbols and %d symbols are sent independently. What is the total Shannon entropy of the message in bits?", k, m), strconv.Itoa(m*d), "Each symbol carries log2(k)=d bits, so m symbols carry m*d bits.", f)
+	}
 }
 
 func w27Convolutional(o int) generator.Problem {
@@ -286,34 +314,56 @@ func w27Convolutional(o int) generator.Problem {
 }
 
 func w27LDPC(o int) generator.Problem {
-	n := w27N(6, 60)
-	m := w27N(2, 30)
-	f := map[string]string{}
-	w27I(f, "n", n)
-	w27I(f, "m", m)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("An LDPC code has %d parity-check rows. How many checks are performed?", m), strconv.Itoa(m), "One check per row.", f)
+		dc := w27N(3, 8)
+		t := w27N(2, 12)
+		dv := w27N(2, dc-1)
+		n := t * dc
+		f := map[string]string{}
+		w27I(f, "n", n)
+		w27I(f, "dv", dv)
+		w27I(f, "dc", dc)
+		return w27P(o, fmt.Sprintf("A regular LDPC code has %d variable nodes, each of degree %d in its Tanner graph. How many edges does the Tanner graph have?", n, dv), strconv.Itoa(n*dv), "Every variable node touches \\(dv\\) check edges, so the graph has \\(n\\cdot dv\\) edges.", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("A code of block length %d has %d parity checks. How many information bits remain?", n, m), strconv.Itoa(n-m), "Information bits are the block length minus the checks.", f)
+		dc := w27N(3, 8)
+		t := w27N(2, 12)
+		dv := w27N(2, dc-1)
+		n := t * dc
+		m := t * dv
+		f := map[string]string{}
+		w27I(f, "n", n)
+		w27I(f, "dv", dv)
+		w27I(f, "dc", dc)
+		w27I(f, "m", m)
+		return w27P(o, fmt.Sprintf("A regular LDPC code has %d variable nodes of degree %d and check nodes of degree %d. How many check nodes does its Tanner graph have?", n, dv, dc), strconv.Itoa(m), "Counting edges from both sides gives \\(n\\cdot dv=m\\cdot dc\\), so \\(m=n\\cdot dv/dc\\).", f)
 	default:
-		return w27P(o, fmt.Sprintf("A parity-check matrix has %d rows. How many parity equations does it represent?", m), strconv.Itoa(m), "One equation per row.", f)
+		r := w27N(2, 20)
+		n := w27N(r+2, 60)
+		f := map[string]string{}
+		w27I(f, "n", n)
+		w27I(f, "m", r)
+		return w27P(o, fmt.Sprintf("An LDPC parity-check matrix has %d columns and %d independent rows. How many information bits does the code carry?", n, r), strconv.Itoa(n-r), "Independent parity checks reduce the dimension by one each, so \\(k=n-r\\).", f)
 	}
 }
 
 func w27BCH(o int) generator.Problem {
-	t := w27N(1, 30)
-	n := w27N(2, 60)
 	f := map[string]string{}
-	w27I(f, "t", t)
-	w27I(f, "n", n)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("A BCH code corrects %d errors. How many errors may it correct per block?", t), strconv.Itoa(t), "The design distance gives the correction count.", f)
+		t := w27N(1, 20)
+		w27I(f, "t", t)
+		return w27P(o, fmt.Sprintf("A BCH code is designed to correct %d errors per block. What is its designed minimum distance?", t), strconv.Itoa(2*t+1), "A code that corrects \\(t\\) errors needs minimum distance at least \\(2t+1\\).", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("A BCH code with designed distance %d uses how many parity symbols at minimum?", 2*t+1), strconv.Itoa(2*t), "The minimum distance exceeds twice the correction count.", f)
+		m := w27N(3, 10)
+		w27I(f, "m", m)
+		return w27P(o, fmt.Sprintf("A primitive binary BCH code is built over the field with \\(2^{%d}\\) elements. What is its block length?", m), strconv.Itoa(w27Pow(2, m)-1), "A primitive BCH code has block length \\(2^m-1\\).", f)
 	default:
-		return w27P(o, fmt.Sprintf("A BCH code has block length %d. How many symbols are in one block?", n), strconv.Itoa(n), "The block length counts the symbols.", f)
+		m := w27N(3, 10)
+		t := w27N(2, 15)
+		w27I(f, "m", m)
+		w27I(f, "t", t)
+		return w27P(o, fmt.Sprintf("A binary BCH code uses an %d-bit field and corrects %d errors. How many parity-check bits does the \\(mt\\) bound allow at most?", m, t), strconv.Itoa(m*t), "The generator polynomial has degree at most \\(mt\\), so redundancy is at most \\(mt\\).", f)
 	}
 }
 
@@ -334,16 +384,28 @@ func w27Singleton(o int) generator.Problem {
 }
 
 func w27Space(o int) generator.Problem {
-	n := w27N(2, 60)
 	f := map[string]string{}
-	w27I(f, "n", n)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("An algorithm stores %d values. How many cells does its working memory use?", n), strconv.Itoa(n), "One cell per value.", f)
+		d := w27N(2, 12)
+		n := 1 << uint(d)
+		w27I(f, "n", n)
+		w27I(f, "d", d)
+		return w27P(o, fmt.Sprintf("An algorithm uses n log base 2 of n bits of working memory on input size n. For n=%d, how many bits does it use?", n), strconv.Itoa(n*d), "Since \\(n=2^d\\), \\(\\log_2(n)=d\\) and \\(n\\log_2(n)=n\\cdot d\\).", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("A logarithmic-space algorithm runs on an input of size %d. What is the base-two logarithm rounded up?", n), strconv.Itoa(w27CeilLog2(n)), "Logarithmic space counts bits.", f)
+		d := w27N(2, 15)
+		n := w27Pow(2, d) - 1
+		w27I(f, "n", n)
+		w27I(f, "d", d)
+		return w27P(o, fmt.Sprintf("An algorithm stores the integer %d in unsigned binary. How many bits are needed?", n), strconv.Itoa(d), "The integer \\(2^d-1\\) has \\(d\\) binary digits, all equal to one.", f)
 	default:
-		return w27P(o, fmt.Sprintf("An input of %d bits is read once. How many input bits must be stored?", n), strconv.Itoa(n), "Streaming algorithms keep the input only once.", f)
+		n := w27N(2, 30)
+		r := w27N(2, 30)
+		b := w27N(4, 16)
+		w27I(f, "n", n)
+		w27I(f, "r", r)
+		w27I(f, "b", b)
+		return w27P(o, fmt.Sprintf("A dynamic-programming table has %d rows and %d columns. Each entry occupies %d bits. How many bits does the table occupy in total?", n, r, b), strconv.Itoa(n*r*b), "There are \\(n\\cdot r\\) entries and each entry uses \\(b\\) bits, so the total is \\(n\\cdot r\\cdot b\\) bits.", f)
 	}
 }
 
@@ -392,18 +454,24 @@ func w27PSPACE(o int) generator.Problem {
 }
 
 func w27Approx(o int) generator.Problem {
-	r := w27N(2, 30)
-	n := w27N(2, 60)
 	f := map[string]string{}
-	w27I(f, "r", r)
-	w27I(f, "n", n)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("An approximation guarantee is a factor of %d. What factor multiplies the optimum?", r), strconv.Itoa(r), "The guarantee is the ratio.", f)
+		m := w27N(2, 30)
+		w27I(f, "m", m)
+		return w27P(o, fmt.Sprintf("A greedy maximal matching has %d edges. Taking both endpoints of every matching edge gives a vertex cover. How many vertices are in that cover?", m), strconv.Itoa(2*m), "Each of the \\(m\\) disjoint matching edges contributes two endpoints, so the cover has \\(2m\\) vertices.", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("A 2-approximation on an instance with %d items returns a value within what factor of optimal?", n), "2", "The factor is fixed by the algorithm.", f)
+		r := w27N(2, 15)
+		c := w27N(2, 25)
+		w27I(f, "r", r)
+		w27I(f, "c", c)
+		return w27P(o, fmt.Sprintf("An algorithm is an r-approximation criterion with r=%d. On an instance whose optimal cost is %d, what is the largest cost the algorithm's guarantee allows?", r, c), strconv.Itoa(r*c), "The approximation guarantee allows cost at most \\(r\\) times the optimum, so \\(r*c\\).", f)
 	default:
-		return w27P(o, fmt.Sprintf("A scheme with approximation ratio %d is run on %d instances. How many ratios are computed?", n, n), strconv.Itoa(n), "One ratio per instance.", f)
+		n := w27N(2, 8)
+		k := w27N(2, 4)
+		w27I(f, "n", n)
+		w27I(f, "k", k)
+		return w27P(o, fmt.Sprintf("An approximation scheme takes \\(O(n^k)\\) time for an input of size \\(n\\) when \\(k=%d\\). For \\(n=%d\\), what is the value of \\(n^k\\)?", k, n), strconv.Itoa(w27Pow(n, k)), "Raise \\(n\\) to the exponent \\(k\\) to bound the polynomial factor.", f)
 	}
 }
 
@@ -438,18 +506,29 @@ func w27Homogeneous(o int) generator.Problem {
 }
 
 func w27Characteristic(o int) generator.Problem {
-	r := w27N(1, 12)
-	m := w27N(2, 60)
 	f := map[string]string{}
-	w27I(f, "r", r)
-	w27I(f, "m", m)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("A characteristic polynomial has %d distinct roots. How many independent exponential solutions does it give?", r), strconv.Itoa(r), "One solution per distinct root.", f)
+		r := w27N(2, 20)
+		s := w27N(2, 20)
+		for r == s {
+			s = w27N(2, 20)
+		}
+		w27I(f, "r", r)
+		w27I(f, "s", s)
+		return w27P(o, fmt.Sprintf("A recurrence has characteristic polynomial (x-%d)(x-%d). What is its constant term?", r, s), strconv.Itoa(r*s), "Expanding (x-r)(x-s) gives constant term rs.", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("A root of multiplicity %d contributes a polynomial factor of what degree?", m), strconv.Itoa(m-1), "Multiplicity m gives degree m-1.", f)
+		m := w27N(2, 15)
+		w27I(f, "m", m)
+		return w27P(o, fmt.Sprintf("A characteristic polynomial has two distinct simple roots and one root of multiplicity %d. How many arbitrary constants appear in the general solution?", m), strconv.Itoa(m+2), "Two simple roots contribute two constants and a root of multiplicity m contributes m constants.", f)
 	default:
-		return w27P(o, fmt.Sprintf("A characteristic polynomial of degree %d has how many roots counted with multiplicity?", r), strconv.Itoa(r), "Degree counts roots with multiplicity.", f)
+		r := w27N(2, 12)
+		s := w27N(2, 12)
+		t := w27N(2, 12)
+		w27I(f, "r", r)
+		w27I(f, "s", s)
+		w27I(f, "t", t)
+		return w27P(o, fmt.Sprintf("A characteristic polynomial has roots %d, %d and %d. What is the coefficient of x in (x-r)(x-s)(x-t)?", r, s, t), strconv.Itoa(r*s+r*t+s*t), "Expanding gives coefficient x equal to rs+rt+st.", f)
 	}
 }
 
@@ -484,16 +563,26 @@ func w27Zeckendorf(o int) generator.Problem {
 }
 
 func w27ContinuedFraction(o int) generator.Problem {
-	n := w27N(1, 60)
 	f := map[string]string{}
-	w27I(f, "n", n)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("A continued fraction is truncated after %d terms. How many convergents does the truncation produce?", n), strconv.Itoa(n), "One convergent per term.", f)
+		a := w27N(1, 20)
+		b := w27N(2, 20)
+		w27I(f, "a", a)
+		w27I(f, "b", b)
+		return w27P(o, fmt.Sprintf("The continued fraction [%d; %d] equals a reduced fraction. What is its numerator?", a, b), strconv.Itoa(a*b+1), "\\(a+1/b=(ab+1)/b\\) and \\(\\gcd(ab+1,b)=1\\), so the numerator is \\(ab+1\\).", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("A continued fraction has %d partial quotients. How many partial quotients are recorded?", n), strconv.Itoa(n), "One quotient per term.", f)
+		a := w27N(1, 10)
+		b := w27N(2, 10)
+		c := w27N(2, 10)
+		w27I(f, "a", a)
+		w27I(f, "b", b)
+		w27I(f, "c", c)
+		return w27P(o, fmt.Sprintf("The continued fraction [%d; %d, %d] equals a reduced fraction. What is its numerator?", a, b, c), strconv.Itoa(a*b*c+a+c), "\\(a+1/(b+1/c)=(a(bc+1)+c)/(bc+1)\\), so the numerator is \\(abc+a+c\\).", f)
 	default:
-		return w27P(o, fmt.Sprintf("Consecutive convergents of a continued fraction with %d terms have a determinant of what absolute value?", n), "1", "The determinant identity gives one.", f)
+		n := w27N(2, 15)
+		w27I(f, "n", n)
+		return w27P(o, fmt.Sprintf("A finite continued fraction has %d partial quotients, all equal to 1. Written as a single reduced fraction, what is its numerator?", n), strconv.Itoa(w27Fib(n+1)), "The numerators of \\([1;1,\\ldots,1]\\) follow Fibonacci numbers \\(F_{n+1}\\) with \\(F_1=F_2=1\\).", f)
 	}
 }
 
@@ -574,30 +663,40 @@ func w27Classes(o int) generator.Problem {
 }
 
 func w27Lattice(o int) generator.Problem {
-	n := w27N(2, 60)
 	f := map[string]string{}
-	w27I(f, "n", n)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("A lattice has %d elements. How many elements belong to it?", n), strconv.Itoa(n), "The order is the element count.", f)
+		k := w27N(2, 10)
+		w27I(f, "k", k)
+		return w27P(o, fmt.Sprintf("In the Boolean lattice of subsets of a %d-element set, how many ordered pairs (A,B) satisfy that A is a subset of B?", k), strconv.Itoa(w27Pow(3, k)), "For each element there are three choices: in A and B, in B only, or in neither. This gives 3^k pairs.", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("Each pair in a lattice of %d elements has a join and a meet. How many binary operations does that define?", n), "2", "Join and meet are two operations.", f)
+		k := w27N(2, 12)
+		w27I(f, "k", k)
+		return w27P(o, fmt.Sprintf("The Boolean lattice of subsets of a %d-element set is drawn as a Hasse diagram. How many covering edges does it have?", k), strconv.Itoa(k*w27Pow(2, k-1)), "Choose the smaller subset in 2^k ways and one of k elements to add; dividing by two for the edge's two endpoints gives k*2^(k-1).", f)
 	default:
-		return w27P(o, fmt.Sprintf("A bounded lattice of %d elements has both a least element (bottom) and a greatest element (top). How many distinguished bounds does it have?", n), "2", "A bounded lattice has two distinguished bounds: a bottom and a top.", f)
+		m := w27N(2, 10)
+		n := w27N(2, 10)
+		w27I(f, "m", m)
+		w27I(f, "n", n)
+		return w27P(o, fmt.Sprintf("The product of an %d-element chain and an %d-element chain is a lattice. How many order ideals (downsets) does it have?", m, n), strconv.Itoa(w27Choose(m+n, m)), "Order ideals of a product of two chains correspond to monotone lattice paths, counted by binomial(m+n,m).", f)
 	}
 }
 
 func w27Invariant(o int) generator.Problem {
-	n := w27N(2, 60)
 	f := map[string]string{}
-	w27I(f, "n", n)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("A loop invariant is checked before and after each of %d iterations. How many checks does that make?", n), strconv.Itoa(2*n), "Two checks per iteration.", f)
+		n := w27N(3, 60)
+		w27I(f, "n", n)
+		return w27P(o, fmt.Sprintf("A loop maintains the invariant that after \\(i\\) iterations the running sum is \\(i(i+1)/2\\). What is the sum after %d iterations?", n), strconv.Itoa(n*(n+1)/2), "Substitute \\(i=n\\) into the invariant \\(i(i+1)/2\\).", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("A loop invariant holds initially and after every one of %d iterations. How many invariant states are proved?", n+1), strconv.Itoa(n+1), "The initial state plus one per iteration.", f)
+		n := w27N(2, 20)
+		w27I(f, "n", n)
+		return w27P(o, fmt.Sprintf("A loop maintains the invariant that after \\(i\\) iterations \\(S=2^i-1\\). Starting from \\(S=0\\) at \\(i=0\\), what is \\(S\\) after %d iterations?", n), strconv.Itoa(w27Pow(2, n)-1), "The invariant gives \\(S=2^n-1\\) after \\(n\\) iterations.", f)
 	default:
-		return w27P(o, fmt.Sprintf("An invariant is preserved by each of %d loop bodies. How many preservation steps are proved?", n), strconv.Itoa(n), "One step per iteration.", f)
+		n := w27N(3, 30)
+		w27I(f, "n", n)
+		return w27P(o, fmt.Sprintf("A loop maintains the invariant that after \\(i\\) iterations the running sum is the sum of squares \\(1^2+\\dots+i^2\\). What is the sum after %d iterations?", n), strconv.Itoa(n*(n+1)*(2*n+1)/6), "The closed form for the sum of squares is \\(n(n+1)(2n+1)/6\\).", f)
 	}
 }
 
@@ -616,30 +715,62 @@ func w27Diagonal(o int) generator.Problem {
 }
 
 func w27Descent(o int) generator.Problem {
-	k := w27N(1, 60)
 	f := map[string]string{}
-	w27I(f, "k", k)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("An infinite descent proof constructs a strictly decreasing sequence of %d natural numbers. How many steps may it descend?", k), strconv.Itoa(k), "It descends while remaining non-negative.", f)
+		n := w27N(2, 60)
+		w27I(f, "n", n)
+		return w27P(o, fmt.Sprintf("An infinite descent argument starts with a strictly decreasing sequence of nonnegative integers whose first term is %d. What is the maximum possible number of terms in the sequence?", n), strconv.Itoa(n+1), "The longest strictly decreasing sequence is n,n-1,...,0, which has n+1 terms.", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("A strictly decreasing sequence of %d natural numbers has how many infinite tails?", k), "0", "Well-ordering forbids an infinite descent.", f)
+		a := w27N(10, 150)
+		b := w27N(2, a-1)
+		steps := w27EuclidSteps(a, b)
+		for steps == a || steps == b {
+			b = w27N(2, a-1)
+			steps = w27EuclidSteps(a, b)
+		}
+		w27I(f, "a", a)
+		w27I(f, "b", b)
+		return w27P(o, fmt.Sprintf("Euclidean descent replaces (a,b) with (b,a mod b) until the second coordinate is zero. Starting from (%d,%d), how many replacements are made?", a, b), strconv.Itoa(steps), "Each replacement is one division step of the Euclidean algorithm.", f)
 	default:
-		return w27P(o, fmt.Sprintf("A descent argument reduces the counterexample after %d steps. How many steps are taken before the contradiction?", k), strconv.Itoa(k), "One reduction per step.", f)
+		k := w27N(2, 14)
+		n := 1 << uint(k)
+		w27I(f, "n", n)
+		w27I(f, "k", k)
+		return w27P(o, fmt.Sprintf("A descent step halves an even positive integer. Starting from %d, how many halving steps does it take to reach 1?", n), strconv.Itoa(k), "The number is 2^k, so k halving steps are needed.", f)
 	}
 }
 
 func w27Constructive(o int) generator.Problem {
-	n := w27N(2, 60)
 	f := map[string]string{}
-	w27I(f, "n", n)
 	switch o {
 	case 1:
-		return w27P(o, fmt.Sprintf("A constructive proof exhibits one witness for each of %d cases. How many witnesses are produced?", n), strconv.Itoa(n), "One witness per case.", f)
+		k := w27N(2, 30)
+		w27I(f, "k", k)
+		return w27P(o, fmt.Sprintf("A constructive proof uses the Pythagorean triple \\((2k, k^2-1, k^2+1)\\) with \\(k=%d\\). What is the hypotenuse?", k), strconv.Itoa(k*k+1), "Substitute \\(k\\) into the hypotenuse \\(k^2+1\\).", f)
 	case 2:
-		return w27P(o, fmt.Sprintf("A constructive existence proof builds %d objects. How many objects are constructed?", n), strconv.Itoa(n), "The proof builds each object.", f)
+		n := w27N(2, 16)
+		w27I(f, "n", n)
+		return w27P(o, fmt.Sprintf("Euclid's construction gives %d consecutive composite numbers starting at \\((%d+1)!+2\\). What is the first composite number in that list?", n, n), strconv.Itoa(w27Factorial(n+1)+2), "The first number is \\((n+1)!+2\\), which is divisible by 2.", f)
 	default:
-		return w27P(o, fmt.Sprintf("A construction runs for %d steps and returns one object. How many objects are returned?", n), "1", "The algorithm returns a single witness.", f)
+		primes := []int{7, 11, 13, 17, 19, 23, 29}
+		b := primes[rand.Intn(len(primes))]
+		var a, inv int
+		for tries := 0; tries < 200; tries++ {
+			cand := w27N(2, b-1)
+			candInv, ok := w27ModInverse(cand, b)
+			if ok && candInv != cand && candInv != 1 {
+				a, inv = cand, candInv
+				break
+			}
+		}
+		if a == 0 {
+			a = 2
+			inv, _ = w27ModInverse(a, b)
+		}
+		w27I(f, "a", a)
+		w27I(f, "b", b)
+		return w27P(o, fmt.Sprintf("A constructive Bezout argument finds a positive integer \\(x\\) with \\(ax \\equiv 1 \\pmod{b}\\). For \\(a=%d\\) and \\(b=%d\\), what is the least positive \\(x\\)?", a, b), strconv.Itoa(inv), "The extended Euclidean algorithm produces the inverse of a modulo b.", f)
 	}
 }
 
@@ -655,4 +786,71 @@ func w27Nonconstructive(o int) generator.Problem {
 	default:
 		return w27P(o, fmt.Sprintf("A counting argument shows that %d objects cannot all avoid a property. How many objects must have the property at least?", n), "1", "At least one object has it.", f)
 	}
+}
+
+func w27Factorial(n int) int {
+	r := 1
+	for i := 2; i <= n; i++ {
+		r *= i
+	}
+	return r
+}
+
+func w27Choose(n, k int) int {
+	if k < 0 || k > n {
+		return 0
+	}
+	if k > n-k {
+		k = n - k
+	}
+	r := 1
+	for i := 1; i <= k; i++ {
+		r = r * (n - k + i) / i
+	}
+	return r
+}
+
+func w27Fib(n int) int {
+	a, b := 0, 1
+	for i := 0; i < n; i++ {
+		a, b = b, a+b
+	}
+	return a
+}
+
+func w27GCD(a, b int) int {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+
+func w27EuclidSteps(a, b int) int {
+	steps := 0
+	for b != 0 {
+		a, b = b, a%b
+		steps++
+	}
+	return steps
+}
+
+func w27ModInverse(a, m int) (int, bool) {
+	if w27GCD(a, m) != 1 {
+		return 0, false
+	}
+	oldR, r := a, m
+	oldS, s := 1, 0
+	for r != 0 {
+		q := oldR / r
+		oldR, r = r, oldR-q*r
+		oldS, s = s, oldS-q*s
+	}
+	if oldR != 1 {
+		return 0, false
+	}
+	inv := oldS % m
+	if inv < 0 {
+		inv += m
+	}
+	return inv, true
 }

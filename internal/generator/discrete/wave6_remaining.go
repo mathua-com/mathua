@@ -176,20 +176,34 @@ func absInt(a int) int {
 }
 
 func w6Turing(kp int) generator.Problem {
-	n := w6RemPick(3, 16)
-	ones := w6RemPick(0, n)
-	f := map[string]string{"n": strconv.Itoa(n), "ones": strconv.Itoa(ones)}
+	n := w6RemPick(4, 20)
+	ones := w6RemPick(1, n-1)
+	f := map[string]string{
+		"n":    strconv.Itoa(n),
+		"ones": strconv.Itoa(ones),
+	}
 	switch kp {
 	case 1:
-		return w6DM(kp, fmt.Sprintf("A Turing machine scans %d tape cells from left to right and halts on the next blank. How many transitions does it make?", n), strconv.Itoa(n+1),
-			"There is one transition per cell plus the transition that reads the blank and halts.", f)
+		return w6DM(kp, fmt.Sprintf("A Turing machine scans a tape of %d cells. Each cell containing 1 costs 2 transitions and each cell containing 0 costs 1 transition. If the tape has %d ones, how many transitions does the scan take?", n, ones), strconv.Itoa(n+ones), "The ones cost 2*ones transitions and the zeros cost n-ones, for n+ones in total.", f)
 	case 2:
-		return w6DM(kp, fmt.Sprintf("The machine flips every one of the %d cells it scans. How many cells does it flip?", n), strconv.Itoa(n),
-			"Each of the n scanned cells is flipped once.", f)
+		return w6DM(kp, fmt.Sprintf("A Turing machine tape has %d cells, and exactly %d of them contain 1. How many distinct tape contents with exactly that many ones are possible?", n, ones), strconv.Itoa(w6Binom(n, ones)), "Choose which ones cells contain 1, which gives binomial(n,ones) tape contents.", f)
 	default:
-		return w6DM(kp, fmt.Sprintf("A tape of %d cells contains %d ones. After flipping every cell, how many ones remain?", n, ones), strconv.Itoa(n-ones),
-			"Flipping every cell changes each one to zero and each zero to one, so n minus the original ones remain.", f)
+		return w6DM(kp, fmt.Sprintf("A Turing machine tape has %d cells, of which %d contain 1 and the rest contain 0. The machine flips every cell. How many cells contain 1 after the flips?", n, ones), strconv.Itoa(n-ones), "Flipping exchanges the ones and zeros, leaving n-ones cells containing 1.", f)
 	}
+}
+
+func w6Binom(n, k int) int {
+	if k < 0 || k > n {
+		return 0
+	}
+	if k > n-k {
+		k = n - k
+	}
+	r := 1
+	for i := 1; i <= k; i++ {
+		r = r * (n - k + i) / i
+	}
+	return r
 }
 
 func w6Decidability(kp int) generator.Problem {

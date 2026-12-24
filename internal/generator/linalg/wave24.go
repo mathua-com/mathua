@@ -505,33 +505,52 @@ func w24Minimal(kp int) generator.Problem {
 }
 
 func w24DirectSum(kp int) generator.Problem {
-	n, m := w24N(2, 60), w24N(2, 60)
-	f := map[string]string{}
-	w24I(f, "n", n)
-	w24I(f, "m", m)
 	switch kp {
 	case 1:
-		return w24P(kp, fmt.Sprintf("A space of dimension %d is the direct sum of a space of dimension %d and a complement. What is the dimension of the complement?", n, m), strconv.Itoa(n-m), "Direct sum dimensions subtract.", f)
+		n := w24N(2, 30)
+		m := w24N(2, 30)
+		f := map[string]string{}
+		w24I(f, "n", n)
+		w24I(f, "m", m)
+		return w24P(kp, fmt.Sprintf("A vector space V has dimension %d and a vector space W has dimension %d. What is the dimension of V direct sum W?", n, m), strconv.Itoa(n+m), "The direct sum adds the dimensions, so dim(V)+dim(W)=n+m.", f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("Two subspaces of dimensions %d and %d form a direct sum. What is the dimension of their intersection?", m, n), "0", "A direct sum has trivial intersection.", f)
+		a := w24N(1, 30)
+		b := w24N(1, 30)
+		f := map[string]string{}
+		w24I(f, "a", a)
+		w24I(f, "b", b)
+		return w24P(kp, fmt.Sprintf("A block diagonal matrix combines an n by n block with trace %d and an m by m block with trace %d. What is the trace of the combined matrix?", a, b), strconv.Itoa(a+b), "The trace of a block diagonal matrix is the sum of the block traces.", f)
 	default:
-		return w24P(kp, fmt.Sprintf("A direct sum of %d summands gives how many projection maps onto the summands?", m), strconv.Itoa(m), "One projection per summand.", f)
+		a := w24N(2, 9)
+		b := w24N(2, 9)
+		f := map[string]string{}
+		w24I(f, "a", a)
+		w24I(f, "b", b)
+		return w24P(kp, fmt.Sprintf("A block diagonal matrix combines a block of determinant %d with a block of determinant %d. What is the determinant of the combined matrix?", a, b), strconv.Itoa(a*b), "The determinant of a block diagonal matrix is the product of its block determinants.", f)
 	}
 }
 
 func w24Jacobi(kp int) generator.Problem {
-	n := w24N(2, 90)
-	k := w24N(1, 90)
-	f := map[string]string{}
-	w24I(f, "n", n)
-	w24I(f, "k", k)
 	switch kp {
 	case 1:
-		return w24P(kp, fmt.Sprintf("A Jacobi sweep on a %d by %d system updates how many coordinates?", n, n), strconv.Itoa(n), "One update per coordinate.", f)
+		n := w24N(2, 40)
+		f := map[string]string{}
+		w24I(f, "n", n)
+		return w24P(kp, fmt.Sprintf("One Jacobi sweep updates a dense %d by %d linear system. How many off-diagonal matrix entries are read in total during that sweep?", n, n), strconv.Itoa(n*(n-1)), "Each of n rows uses n-1 off-diagonal entries, giving n(n-1) reads.", f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("A Jacobi iteration performs %d sweeps. How many sweeps is that?", k), strconv.Itoa(k), "One matrix-vector product per sweep.", f)
+		n := w24N(3, 40)
+		f := map[string]string{}
+		w24I(f, "n", n)
+		return w24P(kp, fmt.Sprintf("A tridiagonal matrix of order %d is split as A=D-L-U for Jacobi iteration. How many nonzero entries are in L+U?", n), strconv.Itoa(2*(n-1)), "A tridiagonal matrix has n-1 subdiagonal and n-1 superdiagonal entries, so L+U has 2(n-1) entries.", f)
 	default:
-		return w24P(kp, fmt.Sprintf("A Jacobi sweep on a %d by %d system uses how many matrix-vector products?", n, n), "1", "The whole sweep applies the matrix once.", f)
+		k := w24N(2, 10)
+		d := w24N(1, 12)
+		e := d + k
+		start := 1 << uint(e)
+		f := map[string]string{}
+		w24I(f, "k", k)
+		w24I(f, "d", d)
+		return w24P(kp, fmt.Sprintf("A convergent iteration multiplies the error by 1/2 on every sweep. The initial error is %d and %d sweeps are performed. What is the error after those sweeps?", start, k), strconv.Itoa(1<<uint(d)), "The initial error is 2^(d+k), and k halvings leave 2^d.", f)
 	}
 }
 
@@ -566,34 +585,73 @@ func w24SOR(kp int) generator.Problem {
 }
 
 func w24Residual(kp int) generator.Problem {
-	n := w24N(2, 90)
-	m := w24N(2, 90)
-	f := map[string]string{}
-	w24I(f, "n", n)
-	w24I(f, "m", m)
 	switch kp {
 	case 1:
-		return w24P(kp, fmt.Sprintf("A residual is computed for a system with %d unknowns. How many entries does the residual vector have?", n), strconv.Itoa(n), "The residual matches the right-hand side.", f)
+		x1 := w24N(1, 10)
+		x2 := w24N(1, 10)
+		r1 := w24N(1, 10)
+		r2 := w24N(1, 10)
+		b1 := 2*x1 + r1
+		b2 := 3*x2 + r2
+		f := map[string]string{}
+		w24I(f, "b1", b1)
+		w24I(f, "b2", b2)
+		w24I(f, "x1", x1)
+		w24I(f, "x2", x2)
+		w24I(f, "r1", r1)
+		w24I(f, "r2", r2)
+		return w24P(kp, fmt.Sprintf("For \\(A=\\operatorname{diag}(2,3)\\), the system \\(Ax=b\\) has \\(b=(%d,%d)\\) and approximate solution \\(x=(%d,%d)\\). What is the squared Euclidean norm of the residual \\(b-Ax\\)?", b1, b2, x1, x2), strconv.Itoa(r1*r1+r2*r2), "The residual is \\((b_1-2x_1,b_2-3x_2)=(r_1,r_2)\\), so its squared norm is \\(r_1^2+r_2^2\\).", f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("A relative residual divides by the norm of a right-hand side with %d entries. How many entries does that norm take?", m), strconv.Itoa(m), "The norm runs over all entries.", f)
+		x1 := w24N(1, 10)
+		x2 := w24N(1, 10)
+		r1 := w24N(1, 10)
+		r2 := w24N(1, 10)
+		b1 := 2*x1 + x2 + r1
+		b2 := x1 + 2*x2 + r2
+		f := map[string]string{}
+		w24I(f, "b1", b1)
+		w24I(f, "b2", b2)
+		w24I(f, "x1", x1)
+		w24I(f, "x2", x2)
+		w24I(f, "r1", r1)
+		w24I(f, "r2", r2)
+		return w24P(kp, fmt.Sprintf("For \\(A=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}\\), the system \\(Ax=b\\) has \\(b=(%d,%d)\\) and approximate solution \\(x=(%d,%d)\\). What is the squared Euclidean norm of the residual \\(b-Ax\\)?", b1, b2, x1, x2), strconv.Itoa(r1*r1+r2*r2), "Compute \\(b-Ax=(r_1,r_2)\\), whose squared norm is \\(r_1^2+r_2^2\\).", f)
 	default:
-		return w24P(kp, fmt.Sprintf("A residual recursion is run for %d iterations on a %d by %d system. How many recurrences are updated per iteration?", n, n, n), "1", "One residual vector per iteration.", f)
+		n := w24N(2, 25)
+		c := w24N(1, 20)
+		f := map[string]string{}
+		w24I(f, "n", n)
+		w24I(f, "c", c)
+		return w24P(kp, fmt.Sprintf("An iterative solver has a residual vector with %d components, each equal to %d. What is its squared Euclidean norm?", n, c), strconv.Itoa(n*c*c), "The squared norm is the sum of \\(n\\) copies of \\(c^2\\), giving \\(nc^2\\).", f)
 	}
 }
 
 func w24Convergence(kp int) generator.Problem {
-	k := w24N(2, 90)
-	d := w24N(1, 6)
-	f := map[string]string{}
-	w24I(f, "k", k)
-	w24I(f, "d", d)
 	switch kp {
 	case 1:
-		return w24P(kp, fmt.Sprintf("A stationary iteration runs %d steps. How many applications of the iteration matrix is that?", k), strconv.Itoa(k), "One per step.", f)
+		e := w24N(5, 22)
+		k := w24N(2, e-1)
+		start := 1 << uint(e)
+		f := map[string]string{}
+		w24I(f, "e", e)
+		w24I(f, "k", k)
+		return w24P(kp, fmt.Sprintf("A linearly convergent method halves its error on every iteration. The initial error is %d and %d iterations are performed. What is the error after those iterations?", start, k), strconv.Itoa(1<<uint(e-k)), "Halving \\(k\\) times divides an error of \\(2^e\\) by \\(2^k\\), leaving \\(2^{e-k}\\).", f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("Each iteration gains %d decimal digits and the method runs %d steps. How many digits are gained?", d, k), strconv.Itoa(d*k), "Multiply digits per step by steps.", f)
+		q := w24N(2, 5)
+		e := w24N(3, 10)
+		k := w24N(1, e-1)
+		start := w24Pow(q, e)
+		f := map[string]string{}
+		w24I(f, "q", q)
+		w24I(f, "e", e)
+		w24I(f, "k", k)
+		return w24P(kp, fmt.Sprintf("An iteration multiplies its error by \\(1/%d\\) on every step. The initial error is %d and \\(%d\\) steps are performed. What is the error after those steps?", q, start, k), strconv.Itoa(w24Pow(q, e-k)), "Each step divides by \\(q\\), so \\(k\\) steps leave \\(q^e/q^k=q^{e-k}\\).", f)
 	default:
-		return w24P(kp, fmt.Sprintf("A method has convergence factor below one and runs %d steps. How many error reductions occur?", k), strconv.Itoa(k), "One reduction per step.", f)
+		d := w24N(2, 15)
+		target := 1 << uint(d)
+		f := map[string]string{}
+		w24I(f, "d", d)
+		return w24P(kp, fmt.Sprintf("A method has error \\(2^{-k}\\) after \\(k\\) iterations. What is the smallest number of iterations \\(k\\) needed to make the error at most \\(1/%d\\)?", target), strconv.Itoa(d), "\\(2^{-k} \\le 2^{-d}\\) exactly when \\(k \\ge d\\), so the smallest \\(k\\) is \\(d\\).", f)
 	}
 }
 
@@ -612,72 +670,134 @@ func w24Krylov(kp int) generator.Problem {
 }
 
 func w24Arnoldi(kp int) generator.Problem {
-	k := w24N(2, 90)
-	f := map[string]string{}
-	w24I(f, "k", k)
 	switch kp {
 	case 1:
-		return w24P(kp, fmt.Sprintf("The Arnoldi process runs for %d steps. How many orthonormal basis vectors does it produce?", k), strconv.Itoa(k), "One per step.", f)
+		k := w24N(2, 40)
+		f := map[string]string{}
+		w24I(f, "k", k)
+		ans := k*k - (k-1)*(k-2)/2
+		return w24P(kp, fmt.Sprintf("After k=%d Arnoldi steps, the Hessenberg matrix H has size k by k. How many entries can be nonzero in a k by k upper Hessenberg matrix?", k), strconv.Itoa(ans), "Only entries below the first subdiagonal must be zero; subtracting (k-1)(k-2)/2 zero positions from k^2 leaves this count.", f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("An Arnoldi matrix after %d steps is upper Hessenberg. How many nonzero subdiagonal entries does it have?", k), strconv.Itoa(k-1), "All but the last step produce a subdiagonal entry.", f)
+		k := w24N(2, 35)
+		f := map[string]string{}
+		w24I(f, "k", k)
+		return w24P(kp, fmt.Sprintf("Arnoldi builds %d orthonormal basis vectors. Modified Gram-Schmidt orthogonalizes each new vector against all previous vectors. How many inner products are computed in total?", k), strconv.Itoa(k*(k-1)/2), "The j-th new vector needs j-1 inner products, so the total is 1+2+...+(k-1)=k(k-1)/2.", f)
 	default:
-		return w24P(kp, fmt.Sprintf("Step %d of Arnoldi orthogonalises against how many earlier basis vectors?", k), strconv.Itoa(k), "Every earlier vector is used.", f)
+		n := w24N(10, 100)
+		k := w24N(2, 20)
+		f := map[string]string{}
+		w24I(f, "n", n)
+		w24I(f, "k", k)
+		return w24P(kp, fmt.Sprintf("An Arnoldi factorization for an %d by %d matrix keeps a basis matrix Q with k=%d columns. How many entries are stored in Q?", n, n, k), strconv.Itoa(n*k), "Q has n rows and k columns, so it stores n*k entries.", f)
 	}
 }
 
 func w24GMRES(kp int) generator.Problem {
-	k := w24N(2, 90)
-	f := map[string]string{}
-	w24I(f, "k", k)
 	switch kp {
 	case 1:
-		return w24P(kp, fmt.Sprintf("GMRES improves its residual at every step. How many residual minimisations does it solve in %d steps?", k), strconv.Itoa(k), "One per step.", f)
+		m := w24N(2, 12)
+		T := w24N(5, 80)
+		f := map[string]string{}
+		w24I(f, "m", m)
+		w24I(f, "T", T)
+		return w24P(kp, fmt.Sprintf("Restarted GMRES runs with cycle length %d and performs %d iterations in total. How many outer cycles are started, including a final partial cycle if present?", m, T), strconv.Itoa((T+m-1)/m), "Each cycle performs at most m iterations, so the number of cycles is ceil(T/m).", f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("Full GMRES after %d steps stores how many basis vectors?", k), strconv.Itoa(k), "One per step.", f)
+		n := w24N(10, 100)
+		k := w24N(2, 25)
+		f := map[string]string{}
+		w24I(f, "n", n)
+		w24I(f, "k", k)
+		return w24P(kp, fmt.Sprintf("GMRES stores k=%d Krylov basis vectors of length %d in a matrix Q. How many entries does Q contain?", k, n), strconv.Itoa(n*k), "The basis matrix has n rows and k columns, so n*k entries.", f)
 	default:
-		return w24P(kp, fmt.Sprintf("A restarted GMRES keeps %d vectors per cycle. How many vectors does it store?", k), strconv.Itoa(k), "The restart length is the storage.", f)
+		k := w24N(2, 40)
+		f := map[string]string{}
+		w24I(f, "k", k)
+		ans := k * (k + 3) / 2
+		return w24P(kp, fmt.Sprintf("At GMRES step k=%d, the least-squares matrix H has size (k+1) by k and upper Hessenberg form. How many entries can be nonzero?", k), strconv.Itoa(ans), "Column j has j+1 possible nonzero rows, so the total is sum(j+1)=k(k+3)/2.", f)
 	}
 }
 
 func w24CG(kp int) generator.Problem {
-	k := w24N(2, 90)
-	f := map[string]string{}
-	w24I(f, "k", k)
 	switch kp {
 	case 1:
-		return w24P(kp, fmt.Sprintf("Conjugate gradients takes %d steps. How many matrix-vector products does it use?", k), strconv.Itoa(k), "One per step.", f)
+		p := w24N(2, 12)
+		b := w24N(2, 6)
+		for b == p {
+			b = w24N(2, 6)
+		}
+		q := p * b
+		f := map[string]string{}
+		w24I(f, "p", p)
+		w24I(f, "q", q)
+		return w24P(kp, fmt.Sprintf("In conjugate gradients the update factor is \\(\\beta=\\frac{r_{\\mathrm{new}}\\cdot r_{\\mathrm{new}}}{r_{\\mathrm{old}}\\cdot r_{\\mathrm{old}}}\\). If the old squared residual norm is %d and the new squared residual norm is %d, what is beta?", p, q), strconv.Itoa(q/p), "Divide the new squared norm by the old squared norm, giving \\(q/p\\).", f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("In exact arithmetic conjugate gradients terminates in at most n steps. How many steps for a system of order %d?", k), strconv.Itoa(k), "Termination is bounded by the order.", f)
+		n := w24N(2, 40)
+		f := map[string]string{}
+		w24I(f, "n", n)
+		return w24P(kp, fmt.Sprintf("A conjugate-gradient step uses the tridiagonal matrix with 4 on the diagonal and -1 on the two neighbouring diagonals. For a vector of %d ones, what is the quadratic form \\(x^T A x\\)?", n), strconv.Itoa(2*n+2), "The diagonal contributes \\(4n\\) and the two off-diagonals contribute \\(-2(n-1)\\), leaving \\(4n-2n+2=2n+2\\).", f)
 	default:
-		return w24P(kp, fmt.Sprintf("A conjugate-gradient step of order %d keeps how many search directions?", k), "1", "The short recurrence keeps one direction.", f)
+		n := w24N(2, 40)
+		f := map[string]string{}
+		w24I(f, "n", n)
+		return w24P(kp, fmt.Sprintf("A dense conjugate-gradient iteration performs one matrix-vector product on an %d by %d matrix and two dot products of length %d. How many multiplications does one iteration require?", n, n, n), strconv.Itoa(n*n+2*n), "The matrix-vector product uses \\(n^2\\) multiplications and the two dot products use \\(2n\\), totalling \\(n^2+2n\\).", f)
 	}
 }
 
 func w24Precond(kp int) generator.Problem {
-	k := w24N(2, 90)
-	f := map[string]string{}
-	w24I(f, "k", k)
 	switch kp {
 	case 1:
-		return w24P(kp, fmt.Sprintf("A preconditioner reduces the condition number from %d to one. By what factor is it reduced?", k), strconv.Itoa(k), "The factor is the original condition number.", f)
+		b := w24N(2, 20)
+		k := w24N(2, 20)
+		for k == b {
+			k = w24N(2, 20)
+		}
+		a := b * k
+		f := map[string]string{}
+		w24I(f, "a", a)
+		w24I(f, "b", b)
+		return w24P(kp, fmt.Sprintf("A symmetric positive definite matrix has largest eigenvalue %d and smallest eigenvalue %d. What is its spectral condition number?", a, b), strconv.Itoa(k), "The spectral condition number is largest divided by smallest, a/b.", f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("A preconditioner is applied once per iteration for %d iterations. How many applications is that?", k), strconv.Itoa(k), "One per iteration.", f)
+		n := w24N(2, 40)
+		f := map[string]string{}
+		w24I(f, "n", n)
+		return w24P(kp, fmt.Sprintf("A dense lower-triangular preconditioner has size %d by %d. How many entries are stored in the lower triangle, including the diagonal?", n, n), strconv.Itoa(n*(n+1)/2), "Row i stores i entries, so the total is 1+2+...+n=n(n+1)/2.", f)
 	default:
-		return w24P(kp, fmt.Sprintf("An identity preconditioner on a %d by %d system changes the spectrum by what factor?", k, k), "1", "The identity leaves the spectrum unchanged.", f)
+		n := w24N(2, 40)
+		f := map[string]string{}
+		w24I(f, "n", n)
+		return w24P(kp, fmt.Sprintf("A symmetric tridiagonal preconditioner has size %d by %d. How many entries are stored when only the diagonal and both neighbouring diagonals are kept?", n, n), strconv.Itoa(3*n-2), "The diagonal has n entries and each off-diagonal has n-1 entries, giving n+2(n-1)=3n-2.", f)
 	}
 }
 
 func w24Forward(kp int) generator.Problem {
-	n := w24N(2, 60)
-	f := map[string]string{}
-	w24I(f, "n", n)
 	switch kp {
 	case 1:
-		return w24P(kp, fmt.Sprintf("A computed vector differs from the exact vector in %d entries. How many entries carry the absolute forward error?", n), strconv.Itoa(n), "Every entry can differ.", f)
+		d1 := w24N(1, 20)
+		d2 := w24N(1, 20)
+		f := map[string]string{}
+		w24I(f, "d1", d1)
+		w24I(f, "d2", d2)
+		return w24P(kp, fmt.Sprintf("The exact solution is \\(x=(1,1)\\). A computed solution is \\(\\hat{x}=(%d,%d)\\). What is the squared Euclidean forward error?", 1+d1, 1+d2), strconv.Itoa(d1*d1+d2*d2), "The error vector is \\((d_1,d_2)\\), so its squared norm is \\(d_1^2+d_2^2\\).", f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("A relative forward error divides by the norm of a solution with %d entries.", n), strconv.Itoa(n), "The norm runs over all entries.", f)
+		a := w24N(2, 20)
+		c := w24N(2, 30)
+		p := 100 * a
+		q := p + a*c
+		f := map[string]string{}
+		w24I(f, "p", p)
+		w24I(f, "q", q)
+		return w24P(kp, fmt.Sprintf("The exact scalar value is %d and the computed value is %d. What is the relative forward error in percent?", p, q), strconv.Itoa(c), "Relative error is \\((q-p)/p\\), so in percent it is \\(100(q-p)/p=c\\).", f)
 	default:
-		return w24P(kp, fmt.Sprintf("A forward error bound multiplies the condition number by the backward error for a problem of order %d. How many factors does the bound contain?", n), "2", "Condition and backward error.", f)
+		r := w24N(2, 10)
+		b := w24N(2, 25)
+		for b == r {
+			b = w24N(2, 25)
+		}
+		k := r * b
+		f := map[string]string{}
+		w24I(f, "k", k)
+		w24I(f, "r", r)
+		return w24P(kp, fmt.Sprintf("A matrix has condition number %d. A backward error produces relative residual \\(1/%d\\). Using the bound \\(\\text{relative forward error} \\le \\text{condition number} \\cdot \\text{relative residual}\\), what is the bound?", k, r), strconv.Itoa(b), "Multiply the condition number \\(k\\) by the relative residual \\(1/r\\) to get \\(k/r\\).", f)
 	}
 }
 
@@ -774,16 +894,45 @@ func w24ResBound(kp int) generator.Problem {
 }
 
 func w24Component(kp int) generator.Problem {
-	n := w24N(2, 60)
-	f := map[string]string{}
-	w24I(f, "n", n)
 	switch kp {
 	case 1:
-		return w24P(kp, fmt.Sprintf("A componentwise bound tracks %d entries separately. How many entrywise bounds are computed?", n), strconv.Itoa(n), "One per entry.", f)
+		a := w24N(1, 30)
+		b := w24N(1, 30)
+		f := map[string]string{}
+		w24I(f, "a", a)
+		w24I(f, "b", b)
+		return w24P(kp, fmt.Sprintf("The exact vector is \\(x=(1,1)\\) and a computed vector is \\(\\hat{x}=(%d,%d)\\). What is the sum of the absolute componentwise errors?", 1+a, 1+b), strconv.Itoa(a+b), "The componentwise errors are \\(a\\) and \\(b\\), so their sum is \\(a+b\\).", f)
 	case 2:
-		return w24P(kp, fmt.Sprintf("A componentwise backward error measures relative perturbations of %d data entries. How many relative errors are measured?", n), strconv.Itoa(n), "One per entry.", f)
+		k := w24N(2, 8)
+		c1 := w24N(1, 25)
+		c2 := w24N(1, 25)
+		p := 100 * k
+		q1 := p + k*c1
+		q2 := p + k*c2
+		f := map[string]string{}
+		w24I(f, "p", p)
+		w24I(f, "q1", q1)
+		w24I(f, "q2", q2)
+		return w24P(kp, fmt.Sprintf("The exact vector is \\(x=(%d,%d)\\) and a computed vector is \\(\\hat{x}=(%d,%d)\\). What is the sum of the two componentwise relative errors, in percent?", p, p, q1, q2), strconv.Itoa(c1+c2), "Each relative error is \\(100(q_i-p)/p\\), and their sum is \\(c_1+c_2\\) percent.", f)
 	default:
-		return w24P(kp, fmt.Sprintf("A componentwise condition number respects the units of %d entries. How many scaling choices does row scaling add?", n), strconv.Itoa(n), "One scale per row.", f)
+		p := w24N(100, 200)
+		e1 := w24N(1, 30)
+		e2 := w24N(1, 30)
+		e3 := w24N(1, 30)
+		q1, q2, q3 := p+e1, p+e2, p+e3
+		f := map[string]string{}
+		w24I(f, "p", p)
+		w24I(f, "q1", q1)
+		w24I(f, "q2", q2)
+		w24I(f, "q3", q3)
+		mx := e1
+		if e2 > mx {
+			mx = e2
+		}
+		if e3 > mx {
+			mx = e3
+		}
+		return w24P(kp, fmt.Sprintf("The exact vector is \\(x=(%d,%d,%d)\\) and a computed vector is \\(\\hat{x}=(%d,%d,%d)\\). What is the largest absolute componentwise error?", p, p, p, q1, q2, q3), strconv.Itoa(mx), "Compute the absolute difference in each component and take the maximum.", f)
 	}
 }
 

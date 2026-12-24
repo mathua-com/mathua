@@ -466,42 +466,26 @@ func w2gRecurrence(o int) generator.Problem {
 }
 
 func w2gEntropy(o int) generator.Problem {
+	f := map[string]string{}
 	switch o {
 	case 1:
-		k := w2gN(2, 20)
-		return w2gEntropyProblem(o, k,
-			fmt.Sprintf("A source has %d outcomes. How many probabilities enter its entropy? (enter a number)", k),
-			strconv.Itoa(k),
-			fmt.Sprintf("One probability per outcome, so %d probabilities enter the entropy of the source.", k))
+		d := w2gN(2, 12)
+		k := 1 << uint(d)
+		w27I(f, "k", k)
+		w27I(f, "d", d)
+		return w27P(o, fmt.Sprintf("A source emits %d equally likely symbols. What is its Shannon entropy in bits?", k), strconv.Itoa(d), "For k=2^d equally likely outcomes, entropy is log2(k)=d bits per symbol.", f)
 	case 2:
-		k := 1 << uint(w2gN(1, 10))
-		bits := 0
-		for v := 1; v < k; v *= 2 {
-			bits++
-		}
-		if rand.Intn(2) == 0 {
-			return w2gEntropyProblem(o, k,
-				fmt.Sprintf("A uniform source has %d equally likely outcomes. How many bits does each symbol carry? (enter a number)", k),
-				strconv.Itoa(bits),
-				fmt.Sprintf("The entropy is log base two of %d = %d bits, because 2^%d = %d.", k, bits, bits, k))
-		}
-		return w2gEntropyProblem(o, k,
-			fmt.Sprintf("A uniform source has %d equally likely outcomes, so its entropy is log base two of %d bits. How many bits is that? (enter a number)", k, k),
-			strconv.Itoa(bits),
-			fmt.Sprintf("log base two of %d = %d, because 2^%d = %d.", k, bits, bits, k))
+		k := w2gN(3, 100)
+		w27I(f, "k", k)
+		return w27P(o, fmt.Sprintf("A source has %d equally likely symbols. A fixed-length binary code uses the same codeword length for every symbol. What is the minimum codeword length in bits?", k), strconv.Itoa(w27CeilLog2(k)), "A binary code of length b has 2^b strings, so b must be at least ceil(log2 k).", f)
 	default:
-		k := w2gN(2, 30)
-		var question string
-		switch rand.Intn(3) {
-		case 0:
-			question = fmt.Sprintf("The probabilities of %d outcomes sum to what value? (enter a number)", k)
-		case 1:
-			question = fmt.Sprintf("A source with %d outcomes has one probability for each. What is the sum of those %d probabilities? (enter a number)", k, k)
-		default:
-			question = fmt.Sprintf("The probability masses of the %d outcomes of a source form a distribution. By how much must they total? (enter a number)", k)
-		}
-		return w2gEntropyProblem(o, k, question, "1",
-			fmt.Sprintf("A probability distribution is normalised, so its %d masses sum to 1.", k))
+		d := w2gN(2, 10)
+		k := 1 << uint(d)
+		m := w2gN(2, 10)
+		w27I(f, "k", k)
+		w27I(f, "d", d)
+		w27I(f, "m", m)
+		return w27P(o, fmt.Sprintf("A source emits %d equally likely symbols and %d symbols are sent independently. What is the total Shannon entropy of the message in bits?", k, m), strconv.Itoa(m*d), "Each symbol carries log2(k)=d bits, so m symbols carry m*d bits.", f)
 	}
 }
 

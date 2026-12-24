@@ -128,48 +128,55 @@ func TestWave27AnswersRecompute(t *testing.T) {
 			return w27CeilLog2(n)
 		}},
 		{"discrete.alg.dijkstra", func(t *testing.T, p generator.Problem, kp int) int {
-			n, m := wave27Fact(t, p, "n"), wave27Fact(t, p, "m")
-			if kp == 2 {
-				return m
+			n := wave27Fact(t, p, "n")
+			if kp == 1 {
+				return n * (n - 1)
 			}
-			return n
+			if kp == 2 {
+				return n * (n - 1) / 2
+			}
+			return (n - 1) * n * (2*n - 1) / 6
 		}},
 		{"discrete.alg.huffman", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave27Fact(t, p, "n")
-			if kp == 1 {
-				return n
-			}
 			if kp == 2 {
-				return n - 1
+				return w27CeilLog2(n)
 			}
-			return 2*n - 1
+			d := wave27Fact(t, p, "d")
+			if kp == 1 {
+				return d
+			}
+			return n * d
 		}},
 		{"discrete.alg.backtracking", func(t *testing.T, p generator.Problem, kp int) int {
 			n, k := wave27Fact(t, p, "n"), wave27Fact(t, p, "k")
 			if kp == 1 {
-				return n
+				return (w27Pow(k, n+1) - 1) / (k - 1)
 			}
 			if kp == 2 {
 				return w27Pow(k, n)
 			}
-			return k
+			return (w27Pow(k, n) - 1) / (k - 1)
 		}},
 		{"discrete.alg.branch_bound", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave27Fact(t, p, "n")
-			if kp == 3 {
-				return 1
+			if kp == 1 {
+				return w27Pow(2, n)
 			}
-			return n
+			if kp == 2 {
+				return w27Factorial(n - 1)
+			}
+			return w27Pow(2, n+1) - 1
 		}},
 		{"discrete.coding.entropy", func(t *testing.T, p generator.Problem, kp int) int {
 			k := wave27Fact(t, p, "k")
 			if kp == 1 {
-				return k
+				return wave27Fact(t, p, "d")
 			}
 			if kp == 2 {
 				return w27CeilLog2(k)
 			}
-			return 1
+			return wave27Fact(t, p, "d") * wave27Fact(t, p, "m")
 		}},
 		{"discrete.coding.convolutional", func(t *testing.T, p generator.Problem, kp int) int {
 			k := wave27Fact(t, p, "k")
@@ -179,21 +186,24 @@ func TestWave27AnswersRecompute(t *testing.T) {
 			return k
 		}},
 		{"discrete.coding.ldpc", func(t *testing.T, p generator.Problem, kp int) int {
-			n, m := wave27Fact(t, p, "n"), wave27Fact(t, p, "m")
 			if kp == 2 {
-				return n - m
+				return wave27Fact(t, p, "m")
 			}
-			return m
+			n := wave27Fact(t, p, "n")
+			if kp == 1 {
+				return n * wave27Fact(t, p, "dv")
+			}
+			return n - wave27Fact(t, p, "m")
 		}},
 		{"discrete.coding.bch", func(t *testing.T, p generator.Problem, kp int) int {
-			tt, n := wave27Fact(t, p, "t"), wave27Fact(t, p, "n")
-			if kp == 1 {
-				return tt
-			}
 			if kp == 2 {
-				return 2 * tt
+				return w27Pow(2, wave27Fact(t, p, "m")) - 1
 			}
-			return n
+			tv := wave27Fact(t, p, "t")
+			if kp == 1 {
+				return 2*tv + 1
+			}
+			return wave27Fact(t, p, "m") * tv
 		}},
 		{"discrete.coding.singleton", func(t *testing.T, p generator.Problem, kp int) int {
 			n, k := wave27Fact(t, p, "n"), wave27Fact(t, p, "k")
@@ -206,11 +216,14 @@ func TestWave27AnswersRecompute(t *testing.T) {
 			return 1
 		}},
 		{"discrete.complexity.space", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave27Fact(t, p, "n")
-			if kp == 2 {
-				return w27CeilLog2(n)
+			if kp == 3 {
+				return wave27Fact(t, p, "n") * wave27Fact(t, p, "r") * wave27Fact(t, p, "b")
 			}
-			return n
+			n, d := wave27Fact(t, p, "n"), wave27Fact(t, p, "d")
+			if kp == 1 {
+				return n * d
+			}
+			return d
 		}},
 		{"discrete.complexity.hierarchy", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 2 {
@@ -239,12 +252,12 @@ func TestWave27AnswersRecompute(t *testing.T) {
 		}},
 		{"discrete.complexity.approximation", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
-				return wave27Fact(t, p, "r")
+				return 2 * wave27Fact(t, p, "m")
 			}
 			if kp == 2 {
-				return 2
+				return wave27Fact(t, p, "r") * wave27Fact(t, p, "c")
 			}
-			return wave27Fact(t, p, "n")
+			return w27Pow(wave27Fact(t, p, "n"), wave27Fact(t, p, "k"))
 		}},
 		{"discrete.complexity.fpt", func(t *testing.T, p generator.Problem, kp int) int {
 			k := wave27Fact(t, p, "k")
@@ -257,14 +270,15 @@ func TestWave27AnswersRecompute(t *testing.T) {
 			return wave27Fact(t, p, "k")
 		}},
 		{"discrete.seq.characteristic", func(t *testing.T, p generator.Problem, kp int) int {
-			r, m := wave27Fact(t, p, "r"), wave27Fact(t, p, "m")
-			if kp == 1 {
-				return r
-			}
 			if kp == 2 {
-				return m - 1
+				return wave27Fact(t, p, "m") + 2
 			}
-			return r
+			r, s := wave27Fact(t, p, "r"), wave27Fact(t, p, "s")
+			if kp == 1 {
+				return r * s
+			}
+			tv := wave27Fact(t, p, "t")
+			return r*s + r*tv + s*tv
 		}},
 		{"discrete.seq.nonhomogeneous", func(t *testing.T, p generator.Problem, kp int) int {
 			k, d := wave27Fact(t, p, "k"), wave27Fact(t, p, "d")
@@ -287,11 +301,14 @@ func TestWave27AnswersRecompute(t *testing.T) {
 			return n
 		}},
 		{"discrete.seq.continued_fraction", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave27Fact(t, p, "n")
 			if kp == 3 {
-				return 1
+				return w27Fib(wave27Fact(t, p, "n") + 1)
 			}
-			return n
+			a, b := wave27Fact(t, p, "a"), wave27Fact(t, p, "b")
+			if kp == 1 {
+				return a*b + 1
+			}
+			return a*b*wave27Fact(t, p, "c") + a + wave27Fact(t, p, "c")
 		}},
 		{"discrete.seq.ackermann", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
@@ -330,21 +347,25 @@ func TestWave27AnswersRecompute(t *testing.T) {
 			return k
 		}},
 		{"discrete.sets.lattice", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave27Fact(t, p, "n")
-			if kp == 1 {
-				return n
+			if kp == 3 {
+				m, n := wave27Fact(t, p, "m"), wave27Fact(t, p, "n")
+				return w27Choose(m+n, m)
 			}
-			return 2
+			k := wave27Fact(t, p, "k")
+			if kp == 1 {
+				return w27Pow(3, k)
+			}
+			return k * w27Pow(2, k-1)
 		}},
 		{"discrete.proof.invariant", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave27Fact(t, p, "n")
 			if kp == 1 {
-				return 2 * n
+				return n * (n + 1) / 2
 			}
 			if kp == 2 {
-				return n + 1
+				return w27Pow(2, n) - 1
 			}
-			return n
+			return n * (n + 1) * (2*n + 1) / 6
 		}},
 		{"discrete.proof.diagonal", func(t *testing.T, p generator.Problem, kp int) int {
 			n := wave27Fact(t, p, "n")
@@ -354,18 +375,28 @@ func TestWave27AnswersRecompute(t *testing.T) {
 			return n
 		}},
 		{"discrete.proof.descent", func(t *testing.T, p generator.Problem, kp int) int {
-			k := wave27Fact(t, p, "k")
-			if kp == 2 {
-				return 0
+			if kp == 1 {
+				return wave27Fact(t, p, "n") + 1
 			}
-			return k
+			if kp == 2 {
+				return w27EuclidSteps(wave27Fact(t, p, "a"), wave27Fact(t, p, "b"))
+			}
+			return wave27Fact(t, p, "k")
 		}},
 		{"discrete.proof.constructive", func(t *testing.T, p generator.Problem, kp int) int {
-			n := wave27Fact(t, p, "n")
-			if kp == 3 {
-				return 1
+			if kp == 1 {
+				k := wave27Fact(t, p, "k")
+				return k*k + 1
 			}
-			return n
+			if kp == 2 {
+				n := wave27Fact(t, p, "n")
+				return w27Factorial(n+1) + 2
+			}
+			inv, ok := w27ModInverse(wave27Fact(t, p, "a"), wave27Fact(t, p, "b"))
+			if !ok {
+				t.Fatalf("no modular inverse")
+			}
+			return inv
 		}},
 		{"discrete.proof.nonconstructive", func(t *testing.T, p generator.Problem, kp int) int {
 			if kp == 1 {
