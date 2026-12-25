@@ -43,6 +43,7 @@ export const ADMIN_ITEMS: AdminNavItem[] = [
   { label: 'Content', href: '/admin/content', perm: 'content.read', icon: Layers, group: 'Publishing' },
   { label: 'Announcements', href: '/admin/announcements', perm: 'content.read', icon: MessagesSquare, group: 'Publishing' },
   { label: 'Lab', href: '/admin/lab', perm: 'content.read', icon: Dices, group: 'Publishing' },
+  { label: 'Wrapped', href: '/admin/wrapped', perm: 'users.read', icon: Trophy, group: 'Publishing' },
   { label: 'Team', href: '/admin/contributors', perm: 'admins.read', icon: Handshake, group: 'Access & governance' },
   { label: 'Plus access', href: '/admin/plus-contributors', perm: 'contributors.read', icon: Handshake, group: 'Access & governance' },
   { label: 'Audit Log', href: '/admin/audit', perm: 'audit.read', icon: Shield, group: 'Access & governance' },

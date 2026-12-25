@@ -246,4 +246,85 @@ func TestWrappedEndpoints_EndToEndAdminLearnerGuestAndShare(t *testing.T) {
 	if histOut.StartedAt == "" || len(histOut.Snapshots) == 0 {
 		t.Fatalf("expected recorded leaderboard history after snapshot run, got %+v", histOut)
 	}
+
+	// 9. Verify admin overview, preview, versioned re-freeze, audit logs, hidden privacy, ResetProgress & DeleteAccount.
+	ovRec := doJSONReq(t, mux, http.MethodGet, "/api/admin/wrapped?year=2026", adminTok, nil)
+	if ovRec.Code != http.StatusOK {
+		t.Fatalf("admin wrapped overview = %d: %s", ovRec.Code, ovRec.Body.String())
+	}
+	prevRec := doJSONReq(t, mux, http.MethodGet, "/api/admin/wrapped/preview?year=2026&q=ada", adminTok, nil)
+	if prevRec.Code != http.StatusOK {
+		t.Fatalf("admin wrapped preview = %d: %s", prevRec.Code, prevRec.Body.String())
+	}
+	if bytes.Contains(prevRec.Body.Bytes(), []byte(rotOut.Token)) {
+		t.Fatal("admin preview must never expose learner share_token")
+	}
+
+	// Re-freeze bumps calculation_version from 1 to 2.
+	refRec := doJSONReq(t, mux, http.MethodPost, "/api/admin/wrapped/freeze", adminTok, map[string]any{
+		"year":     2026,
+		"refreeze": true,
+	})
+	if refRec.Code != http.StatusOK {
+		t.Fatalf("admin refreeze = %d: %s", refRec.Code, refRec.Body.String())
+	}
+	var refOut struct {
+		Campaign struct {
+			CalculationVersion int `json:"calculation_version"`
+		} `json:"campaign"`
+	}
+	_ = json.Unmarshal(refRec.Body.Bytes(), &refOut)
+	if refOut.Campaign.CalculationVersion != 2 {
+		t.Fatalf("refreeze calculation_version = %d, want 2", refOut.Campaign.CalculationVersion)
+	}
+
+	// Admin audit log recorded wrapped.freeze, wrapped.publish and leaderboard.snapshot_run.
+	auditEvents, err := store.ListAdminAudit(50, 0)
+	if err != nil {
+		t.Fatalf("ListAdminAudit: %v", err)
+	}
+	seenActions := map[string]bool{}
+	for _, ev := range auditEvents {
+		seenActions[ev.Action] = true
+	}
+	for _, want := range []string{"wrapped.freeze", "wrapped.publish", "leaderboard.snapshot_run"} {
+		if !seenActions[want] {
+			t.Fatalf("expected admin_audit action %q to be logged; saw %v", want, seenActions)
+		}
+	}
+
+	// Hidden leaderboard privacy omits competitive rank and leaderboard history.
+	if err := store.UpdateSettings(learner.ID, `{"leaderboard_privacy":"hidden"}`); err != nil {
+		t.Fatalf("UpdateSettings: %v", err)
+	}
+	hidHistRec := doJSONReq(t, mux, http.MethodGet, "/api/leaderboard/history", learnerTok, nil)
+	var hidHist struct {
+		HiddenByPrivacy bool  `json:"hidden_by_privacy"`
+		Snapshots       []any `json:"snapshots"`
+	}
+	_ = json.Unmarshal(hidHistRec.Body.Bytes(), &hidHist)
+	if !hidHist.HiddenByPrivacy || len(hidHist.Snapshots) != 0 {
+		t.Fatalf("expected hidden leaderboard history when privacy=hidden, got %+v", hidHist)
+	}
+
+	// ResetProgress must preserve the learner's frozen wrapped snapshot.
+	if err := store.ResetProgress(learner.ID); err != nil {
+		t.Fatalf("ResetProgress: %v", err)
+	}
+	afterReset, err := store.GetWrappedSnapshot(2026, learner.ID)
+	if err != nil || afterReset == nil {
+		t.Fatalf("expected frozen wrapped snapshot to survive ResetProgress, got (%v, %v)", afterReset, err)
+	}
+
+	// DeleteAccount must delete the learner's wrapped snapshots.
+	if err := store.DeleteAccount(learner.ID); err != nil {
+		t.Fatalf("DeleteAccount: %v", err)
+	}
+	afterDel, err := store.GetWrappedSnapshot(2026, learner.ID)
+	if err != nil {
+		t.Fatalf("GetWrappedSnapshot after DeleteAccount: %v", err)
+	}
+	if afterDel != nil {
+		t.Fatalf("expected wrapped snapshot to be deleted on DeleteAccount, still found %+v", afterDel)
+	}
 }

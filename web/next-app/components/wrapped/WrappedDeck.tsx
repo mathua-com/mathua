@@ -423,7 +423,7 @@ export default function WrappedDeck({
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <StatCard label="Diagnostics" value={payload.assessments.diagnostics_completed.toLocaleString()} sub={`${payload.assessments.diagnostic_questions} questions`} />
-              <StatCard label="Mastery Checks" value={payload.assessments.mastery_checks_completed.toLocaleString()} sub="50 XP gate checks" />
+              <StatCard label="Mastery Checks" value={payload.assessments.mastery_checks_completed.toLocaleString()} sub="completed mastery checks" />
               <StatCard label="Timed Quizzes" value={payload.assessments.timed_quizzes_completed.toLocaleString()} sub="completed runs" />
               <StatCard label="Socratic Tutor" value={payload.assessments.socratic_sessions.toLocaleString()} sub="coaching sessions" />
             </div>
