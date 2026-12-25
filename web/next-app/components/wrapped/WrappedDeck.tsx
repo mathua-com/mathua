@@ -355,16 +355,16 @@ export default function WrappedDeck({
               <span>{payload.year} Verified Totals</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <StatCard label="Net XP" value={payload.headline.net_xp.toLocaleString()} sub={`${payload.headline.days_met_daily_goal} goal days`} />
+              <StatCard label="Net XP" value={payload.headline.net_xp.toLocaleString()} sub={`${payload.headline.days_met_daily_goal} goal ${payload.headline.days_met_daily_goal === 1 ? 'day' : 'days'}`} />
               <StatCard label="Mastered" value={payload.headline.concepts_mastered.toLocaleString()} sub={`${payload.mastery.total_mastered_all_time} all-time`} />
               <StatCard label="Attempts" value={payload.headline.total_attempts.toLocaleString()} sub={`${payload.headline.accuracy_pct}% accuracy`} />
-              <StatCard label="Best Streak" value={`${payload.headline.longest_streak_days}d`} sub={`${payload.headline.active_days} active UTC days`} />
+              <StatCard label="Best Streak" value={`${payload.headline.longest_streak_days}d`} sub={`${payload.headline.active_days} active UTC ${payload.headline.active_days === 1 ? 'day' : 'days'}`} />
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
               <div className="border border-mathua-border bg-mathua-bg p-4">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Active question time</p>
                 <p className="mt-1 font-serif text-xl text-mathua-primary">
-                  {payload.headline.active_answer_minutes.toLocaleString()} minutes
+                  {payload.headline.active_answer_minutes.toLocaleString()} {payload.headline.active_answer_minutes === 1 ? 'minute' : 'minutes'}
                 </p>
                 <p className="mt-1 text-xs text-mathua-muted">
                   Sum of capped per-question solving times (not wall-clock session length).
@@ -591,7 +591,7 @@ export default function WrappedDeck({
                   <StatCard
                     label="Peak League"
                     value={(payload.competitive.peak_league_tier ?? 'bronze').toUpperCase()}
-                    sub={`${payload.competitive.league_weeks_competed} weeks · ${payload.competitive.league_promotions} promotions · ${payload.competitive.league_podiums} podiums`}
+                    sub={`${payload.competitive.league_weeks_competed} ${payload.competitive.league_weeks_competed === 1 ? 'week' : 'weeks'} · ${payload.competitive.league_promotions} ${payload.competitive.league_promotions === 1 ? 'promotion' : 'promotions'} · ${payload.competitive.league_podiums} ${payload.competitive.league_podiums === 1 ? 'podium' : 'podiums'}`}
                   />
                 )}
                 {payload.competitive.best_week_xp > 0 && (

@@ -460,11 +460,18 @@ func (a leaderboardHistoryAccess) ListGlobalLeaderboardRecords() ([]LeaderboardR
 
 func (a leaderboardHistoryAccess) ListStudentLeaderboardTitles(studentID string) ([]LeaderboardTitleRow, error) {
 	rows, err := a.readDB.Query(a.rebind(`
-		SELECT id, student_id, title_key, label, board_kind, period_key, rank, xp, shared_tie, awarded_at,
-		       revoked_at, revoked_by, revoke_reason
-		FROM leaderboard_titles
-		WHERE student_id = ? AND revoked_at = 0
-		ORDER BY awarded_at DESC, period_key DESC, id ASC
+		SELECT lt.id, lt.student_id, lt.title_key, lt.label, lt.board_kind, lt.period_key,
+		       lt.rank, lt.xp, lt.shared_tie, lt.awarded_at,
+		       lt.revoked_at, lt.revoked_by, lt.revoke_reason
+		FROM leaderboard_titles lt
+		WHERE lt.student_id = ? AND lt.revoked_at = 0
+		  AND NOT EXISTS (
+			  SELECT 1 FROM leaderboard_corrections lc
+			  WHERE lc.active = 1 AND lc.correction_type = 'disqualify_account'
+			    AND lc.student_id = lt.student_id
+			    AND (lc.board_kind = '' OR lc.board_kind = lt.board_kind)
+		  )
+		ORDER BY lt.awarded_at DESC, lt.period_key DESC, lt.id ASC
 	`), studentID)
 	if err != nil {
 		return nil, fmt.Errorf("list student leaderboard titles: %w", err)
@@ -631,10 +638,16 @@ func (a leaderboardHistoryAccess) ListStudentLeaderboardSnapshots(studentID, boa
 		clauses = append(clauses, "snapshot_date < ?")
 		args = append(args, until.UTC().Format("2006-01-02"))
 	}
-	q := `SELECT id, board_kind, period_key, snapshot_date, student_id, rank, xp, tied_count, captured_at
-		  FROM leaderboard_snapshots
+	q := `SELECT ls.id, ls.board_kind, ls.period_key, ls.snapshot_date, ls.student_id, ls.rank, ls.xp, ls.tied_count, ls.captured_at
+		  FROM leaderboard_snapshots ls
 		  WHERE ` + strings.Join(clauses, " AND ") + `
-		  ORDER BY snapshot_date ASC, board_kind ASC`
+		    AND NOT EXISTS (
+				SELECT 1 FROM leaderboard_corrections lc
+				WHERE lc.active = 1 AND lc.correction_type = 'disqualify_account'
+				  AND lc.student_id = ls.student_id
+				  AND (lc.board_kind = '' OR lc.board_kind = ls.board_kind)
+			)
+		  ORDER BY ls.snapshot_date ASC, ls.board_kind ASC`
 	rows, err := a.readDB.Query(a.rebind(q), args...)
 	if err != nil {
 		return nil, fmt.Errorf("list student leaderboard snapshots: %w", err)
@@ -661,11 +674,17 @@ func (a leaderboardHistoryAccess) ListTop10DayCountsByStudent(boardKind string) 
 		q    string
 		args []any
 	)
+	disqFilter := `AND NOT EXISTS (
+		SELECT 1 FROM leaderboard_corrections lc
+		WHERE lc.active = 1 AND lc.correction_type = 'disqualify_account'
+		  AND lc.student_id = ls.student_id
+		  AND (lc.board_kind = '' OR lc.board_kind = ls.board_kind)
+	)`
 	if strings.TrimSpace(boardKind) != "" {
-		q = `SELECT student_id, COUNT(DISTINCT snapshot_date) FROM leaderboard_snapshots WHERE rank > 0 AND rank <= 10 AND board_kind = ? GROUP BY student_id`
+		q = `SELECT ls.student_id, COUNT(DISTINCT ls.snapshot_date) FROM leaderboard_snapshots ls WHERE ls.rank > 0 AND ls.rank <= 10 AND ls.board_kind = ? ` + disqFilter + ` GROUP BY ls.student_id`
 		args = []any{boardKind}
 	} else {
-		q = `SELECT student_id, COUNT(DISTINCT snapshot_date) FROM leaderboard_snapshots WHERE rank > 0 AND rank <= 10 GROUP BY student_id`
+		q = `SELECT ls.student_id, COUNT(DISTINCT ls.snapshot_date) FROM leaderboard_snapshots ls WHERE ls.rank > 0 AND ls.rank <= 10 ` + disqFilter + ` GROUP BY ls.student_id`
 	}
 	rows, err := a.readDB.Query(a.rebind(q), args...)
 	if err != nil {
@@ -689,11 +708,17 @@ func (a leaderboardHistoryAccess) ListRank1DatesByStudent(boardKind string) (map
 		q    string
 		args []any
 	)
+	disqFilter := `AND NOT EXISTS (
+		SELECT 1 FROM leaderboard_corrections lc
+		WHERE lc.active = 1 AND lc.correction_type = 'disqualify_account'
+		  AND lc.student_id = ls.student_id
+		  AND (lc.board_kind = '' OR lc.board_kind = ls.board_kind)
+	)`
 	if strings.TrimSpace(boardKind) != "" {
-		q = `SELECT DISTINCT student_id, snapshot_date FROM leaderboard_snapshots WHERE rank = 1 AND board_kind = ? ORDER BY student_id ASC, snapshot_date ASC`
+		q = `SELECT DISTINCT ls.student_id, ls.snapshot_date FROM leaderboard_snapshots ls WHERE ls.rank = 1 AND ls.board_kind = ? ` + disqFilter + ` ORDER BY ls.student_id ASC, ls.snapshot_date ASC`
 		args = []any{boardKind}
 	} else {
-		q = `SELECT DISTINCT student_id, snapshot_date FROM leaderboard_snapshots WHERE rank = 1 ORDER BY student_id ASC, snapshot_date ASC`
+		q = `SELECT DISTINCT ls.student_id, ls.snapshot_date FROM leaderboard_snapshots ls WHERE ls.rank = 1 ` + disqFilter + ` ORDER BY ls.student_id ASC, ls.snapshot_date ASC`
 	}
 	rows, err := a.readDB.Query(a.rebind(q), args...)
 	if err != nil {

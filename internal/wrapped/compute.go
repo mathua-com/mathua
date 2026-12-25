@@ -516,7 +516,7 @@ func ComputeLearnerPayload(
 	}
 
 	annualRank := 0
-	if !hidden && raw.IsRegistered && raw.Role == storage.RoleStudent {
+	if !hidden && !raw.IsDisqualifiedAnnual && raw.IsRegistered && raw.Role == storage.RoleStudent {
 		annualRank = compSummary.AnnualRank
 	}
 	return payload, eligibility, netXP, annualRank
@@ -1434,7 +1434,7 @@ func computeCompetitiveSummary(raw *storage.WrappedRawActivity, cohort *CohortSt
 		return comp
 	}
 
-	if cohort != nil && cohort.RankedLearners > 0 && raw.IsRegistered && raw.Role == storage.RoleStudent && annualXP > 0 {
+	if cohort != nil && cohort.RankedLearners > 0 && !raw.IsDisqualifiedAnnual && raw.IsRegistered && raw.Role == storage.RoleStudent && annualXP > 0 {
 		rank, tied := CompetitionRank(cohort.SortedRankedXPs, annualXP)
 		comp.AnnualRank = rank
 		comp.AnnualTiedCount = tied
@@ -1808,8 +1808,13 @@ func computeAvailableChapters(
 	if a.DiagnosticsCompleted > 0 || a.TimedQuizzesCompleted > 0 || a.MasteryChecksCompleted > 0 || a.SocraticSessions > 0 {
 		chapters = append(chapters, "assessments")
 	}
-	if !c.HiddenByPrivacy && (c.AnnualRank > 0 || c.LeagueWeeksCompeted > 0 || len(c.Titles) > 0 || c.DaysInTop10 > 0) {
-		chapters = append(chapters, "competitive")
+	if !c.HiddenByPrivacy {
+		hasSubstantiveComp := len(c.Titles) > 0 || c.LeaguePodiums > 0 || c.DaysInTop10 > 0
+		if eligibility == EligibilityFull && (c.AnnualRank > 0 || c.LeagueWeeksCompeted > 0 || hasSubstantiveComp) {
+			chapters = append(chapters, "competitive")
+		} else if eligibility == EligibilityLight && hasSubstantiveComp {
+			chapters = append(chapters, "competitive")
+		}
 	}
 	if fr != nil {
 		chapters = append(chapters, "frontier")

@@ -61,7 +61,7 @@ function WrappedPageContent() {
 
   return (
     <AppShell>
-      <main className="mx-auto w-full max-w-container px-4 sm:px-6 py-8 sm:py-10 pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-12">
+      <div className="mx-auto w-full max-w-container px-4 sm:px-6 py-8 sm:py-10 pb-[calc(112px+env(safe-area-inset-bottom))] lg:pb-12">
         {loading ? (
           <div className="py-12 text-center">
             <Loading label="LOADING WRAPPED" />
@@ -110,7 +110,7 @@ function WrappedPageContent() {
         ) : (
           <WrappedDeck payload={data.wrapped} share={data.share} history={history} />
         )}
-      </main>
+      </div>
       <Footer />
     </AppShell>
   )

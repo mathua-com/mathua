@@ -237,21 +237,32 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number,
   const words = text.split(/\s+/).filter(Boolean)
   const lines: string[] = []
   let current = ''
-  for (const word of words) {
+  let i = 0
+  for (; i < words.length; i++) {
+    const word = words[i]
     const test = current ? `${current} ${word}` : word
     if (ctx.measureText(test).width <= maxWidth) {
       current = test
     } else {
+      if (lines.length === maxLines - 1) {
+        // Fit remaining text on the last allowed line with an ellipsis if needed.
+        let truncated = current || word
+        while (truncated.length > 1 && ctx.measureText(`${truncated}…`).width > maxWidth) {
+          truncated = truncated.slice(0, -1).trimEnd()
+        }
+        lines.push(`${truncated}…`)
+        return lines
+      }
       if (current) lines.push(current)
       current = word
-      if (lines.length === maxLines - 1) break
     }
   }
   if (current) lines.push(current)
-  if (lines.length > maxLines) {
-    return lines.slice(0, maxLines)
-  }
-  return lines
+  return lines.slice(0, maxLines)
+}
+
+function plural(n: number, singular: string, pluralWord = `${singular}s`): string {
+  return `${n.toLocaleString()} ${n === 1 ? singular : pluralWord}`
 }
 
 function drawStatTile(
@@ -277,19 +288,21 @@ function drawStatTile(
   ctx.fillStyle = accent
   ctx.fillRect(x + 1, y + 1, w - 2, 4)
 
+  const compact = h <= 130
   ctx.fillStyle = pal.textMuted
-  ctx.font = `500 18px ${mono}`
-  ctx.fillText(label.toUpperCase(), x + 22, y + 38)
+  ctx.font = `500 ${compact ? 14 : 18}px ${mono}`
+  ctx.fillText(label.toUpperCase(), x + 20, y + (compact ? 30 : 38))
 
   ctx.fillStyle = pal.textPrimary
-  ctx.font = `700 ${value.length > 14 ? 32 : 44}px ${sans}`
-  ctx.fillText(value, x + 22, y + 92)
+  const valSize = compact ? (value.length > 12 ? 24 : 34) : value.length > 14 ? 32 : 44
+  ctx.font = `700 ${valSize}px ${sans}`
+  ctx.fillText(value, x + 20, y + (compact ? 72 : 92))
 
   if (sub) {
     ctx.fillStyle = pal.textSecondary
-    ctx.font = `400 16px ${mono}`
-    const subLine = wrapText(ctx, sub, w - 44, 1)[0] ?? sub
-    ctx.fillText(subLine, x + 22, y + h - 20)
+    ctx.font = `400 ${compact ? 14 : 16}px ${mono}`
+    const subLine = wrapText(ctx, sub, w - 40, 1)[0] ?? sub
+    ctx.fillText(subLine, x + 20, y + h - (compact ? 16 : 22))
   }
 }
 
@@ -366,16 +379,24 @@ export async function renderWrappedCardCanvas(
   ctx.font = `500 ${isStory ? 18 : 14}px ${mono}`
   ctx.fillText(`${layoutHeading} · ${dateCutoff}`, padX, isStory ? 138 : 100)
 
-  // Learner identity row.
-  let y = isStory ? 218 : 152
+  // Learner identity row (allows 2 clean wrapped lines on Story; auto-scales on Landscape).
+  let y = isStory ? 214 : 150
   ctx.fillStyle = pal.textPrimary
-  ctx.font = `700 ${isStory ? 56 : 40}px ${sans}`
-  const nameLines = wrapText(ctx, input.displayName, contentW, 1)
-  ctx.fillText(nameLines[0] ?? input.displayName, padX, y)
+  const baseNameSize = isStory ? 54 : 38
+  ctx.font = `700 ${baseNameSize}px ${sans}`
+  if (!isStory && ctx.measureText(input.displayName).width > contentW) {
+    ctx.font = `700 30px ${sans}`
+  }
+  const nameLines = wrapText(ctx, input.displayName, contentW, isStory ? 2 : 1)
+  const nameLineStep = isStory ? 64 : 44
+  for (let i = 0; i < nameLines.length; i++) {
+    ctx.fillText(nameLines[i], padX, y + i * nameLineStep)
+  }
+  const lastNameY = y + (nameLines.length - 1) * nameLineStep
   ctx.fillStyle = pal.textSecondary
   ctx.font = `500 ${isStory ? 20 : 15}px ${mono}`
-  ctx.fillText(input.level.toUpperCase(), padX, y + (isStory ? 34 : 26))
-  y += isStory ? 74 : 52
+  ctx.fillText(input.level.toUpperCase(), padX, lastNameY + (isStory ? 34 : 26))
+  y = lastNameY + (isStory ? 72 : 50)
 
   if (layout === 'identity' && input.archetype) {
     drawIdentityLayout(ctx, input, padX, y, contentW, height, isStory, pal, mono, sans)
@@ -437,10 +458,10 @@ function drawYearLayout(
       const gap = 22
       const tileW = Math.floor((contentW - gap) / 2)
       const tileH = 152
-      drawStatTile(ctx, padX, y, tileW, tileH, 'Net XP Earned', input.headline.net_xp.toLocaleString(), `${input.headline.days_met_daily_goal} goal days met`, pal.accentBlue, pal, mono, sans)
-      drawStatTile(ctx, padX + tileW + gap, y, tileW, tileH, 'Concepts Mastered', input.headline.concepts_mastered.toLocaleString(), `${input.headline.total_attempts.toLocaleString()} attempts · ${input.headline.accuracy_pct}% acc`, pal.accentGreen, pal, mono, sans)
+      drawStatTile(ctx, padX, y, tileW, tileH, 'Net XP Earned', input.headline.net_xp.toLocaleString(), `${plural(input.headline.days_met_daily_goal, 'goal day')} met`, pal.accentBlue, pal, mono, sans)
+      drawStatTile(ctx, padX + tileW + gap, y, tileW, tileH, 'Concepts Mastered', input.headline.concepts_mastered.toLocaleString(), `${plural(input.headline.total_attempts, 'attempt')} · ${input.headline.accuracy_pct}% acc`, pal.accentGreen, pal, mono, sans)
       y += tileH + gap
-      drawStatTile(ctx, padX, y, tileW, tileH, 'Longest UTC Streak', `${input.headline.longest_streak_days}d`, `${input.headline.active_days} active UTC days`, pal.accentAmber, pal, mono, sans)
+      drawStatTile(ctx, padX, y, tileW, tileH, 'Longest UTC Streak', `${input.headline.longest_streak_days}d`, `${plural(input.headline.active_days, 'active UTC day')}`, pal.accentAmber, pal, mono, sans)
       const fourthLabel = input.fsrs && input.fsrs.reviews_completed > 0 ? 'FSRS Retention' : 'Active Solving'
       const fourthVal = input.fsrs && input.fsrs.reviews_completed > 0 ? `${input.fsrs.retention_pct}%` : `${input.headline.active_answer_minutes}m`
       const fourthSub = input.fsrs && input.fsrs.reviews_completed > 0 ? `${input.fsrs.reviews_completed} reviews · ${input.fsrs.lapses_recovered} recovered` : 'active question time'
@@ -499,9 +520,9 @@ function drawYearLayout(
     const gap = 14
     const tileW = Math.floor((leftW - gap) / 2)
     const tileH = 124
-    drawStatTile(ctx, padX, y, tileW, tileH, 'Net XP', input.headline.net_xp.toLocaleString(), `${input.headline.active_days} active days`, pal.accentBlue, pal, mono, sans)
+    drawStatTile(ctx, padX, y, tileW, tileH, 'Net XP', input.headline.net_xp.toLocaleString(), plural(input.headline.active_days, 'active day'), pal.accentBlue, pal, mono, sans)
     drawStatTile(ctx, padX + tileW + gap, y, tileW, tileH, 'Mastered', input.headline.concepts_mastered.toLocaleString(), `${input.headline.accuracy_pct}% acc`, pal.accentGreen, pal, mono, sans)
-    drawStatTile(ctx, padX, y + tileH + gap, tileW, tileH, 'Best Streak', `${input.headline.longest_streak_days}d`, `${input.headline.days_met_daily_goal} goal days`, pal.accentAmber, pal, mono, sans)
+    drawStatTile(ctx, padX, y + tileH + gap, tileW, tileH, 'Best Streak', `${input.headline.longest_streak_days}d`, plural(input.headline.days_met_daily_goal, 'goal day'), pal.accentAmber, pal, mono, sans)
     drawStatTile(ctx, padX + tileW + gap, y + tileH + gap, tileW, tileH, 'Attempts', input.headline.total_attempts.toLocaleString(), `${input.headline.active_answer_minutes}m active`, pal.accentBlue, pal, mono, sans)
   }
   let ry = y + 12

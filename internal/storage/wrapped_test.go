@@ -207,3 +207,226 @@ func TestPostgresWrappedSchemaAndRebindParity(t *testing.T) {
 		t.Fatalf("rebindDollars failed: %q", rebound)
 	}
 }
+
+// TestPostgresWrappedAndLeaderboardHistoryEndToEnd runs every Wrapped and
+// LeaderboardHistory SQL query live against a real PostgreSQL instance when
+// TEST_POSTGRES_DSN is set (isolated schema via testPostgresMigrationStore).
+func TestPostgresWrappedAndLeaderboardHistoryEndToEnd(t *testing.T) {
+	store := testPostgresMigrationStore(t)
+
+	u1, err := store.CreateUser("Ada Lovelace", "ada_pg_wrap", "hash1")
+	if err != nil {
+		t.Fatalf("CreateUser u1: %v", err)
+	}
+	u2, err := store.CreateUser("Emmy Noether", "emmy_pg_wrap", "hash2")
+	if err != nil {
+		t.Fatalf("CreateUser u2: %v", err)
+	}
+	guest, err := store.ClaimGuestStudent("guest_pg_wrap_1", "Guest PG")
+	if err != nil {
+		t.Fatalf("ClaimGuestStudent: %v", err)
+	}
+
+	// Seed attempts (testing Postgres timestamp::timestamptz cast + date()), XP, mastery, review_events,
+	// reasoning_attempts, league_members, product_events.
+	sess, err := store.CreateSession(u1.ID)
+	if err != nil {
+		t.Fatalf("CreateSession: %v", err)
+	}
+	for i := 0; i < 4; i++ {
+		if _, err := store.RecordAttempt(AttemptEntry{
+			SessionID: sess.ID, StudentID: u1.ID, ConceptID: "calc.limits",
+			Answer: "1", Expected: "1", Correct: true, ElapsedSeconds: 18,
+			Timestamp: time.Date(2026, 4, 1+i, 12, 0, 0, 0, time.UTC), Source: "practice",
+		}); err != nil {
+			t.Fatalf("RecordAttempt u1: %v", err)
+		}
+	}
+	if _, err := store.RecordXPEventsBatch([]XPEvent{
+		{StudentID: u1.ID, Amount: 400, Reason: "study", EventKey: "pgw-1", CreatedAt: time.Date(2026, 4, 2, 12, 0, 0, 0, time.UTC)},
+		{StudentID: u2.ID, Amount: 400, Reason: "study", EventKey: "pgw-2", CreatedAt: time.Date(2026, 4, 2, 12, 0, 0, 0, time.UTC)},
+		{StudentID: guest.ID, Amount: 999, Reason: "study", EventKey: "pgw-g", CreatedAt: time.Date(2026, 4, 2, 12, 0, 0, 0, time.UTC)},
+	}); err != nil {
+		t.Fatalf("RecordXPEventsBatch: %v", err)
+	}
+	// AwardXP also writes an xp_events row at time.Now() (which is in 2026), so u1 and u2 each have 800 annual XP.
+	_ = store.AwardXP(u1.ID, 400, "study", "pgtot-1")
+	_ = store.AwardXP(u2.ID, 400, "study", "pgtot-2")
+
+	// Seed real rows in concept_progress, review_events, reasoning_attempts, league_members and product_events
+	// so Postgres Scan types (BOOLEAN vs INTEGER, NULLable columns, BIGINT timestamps) are exercised live.
+	stabVal, diffVal := 9.5, 4.2
+	masteredAt := time.Date(2026, 4, 5, 12, 0, 0, 0, time.UTC)
+	if err := store.UpsertProgress(&ConceptProgress{
+		StudentID: u1.ID, ConceptID: "calc.limits", Status: "MASTERED",
+		Streak: 3, BestStreak: 3, Attempts: 4, MasteredAt: &masteredAt,
+		FSRSStability: &stabVal, FSRSDifficulty: &diffVal,
+	}); err != nil {
+		t.Fatalf("Postgres UpsertProgress: %v", err)
+	}
+	dueAt := time.Date(2026, 4, 10, 0, 0, 0, 0, time.UTC)
+	if err := store.RecordReviewEvent(ReviewEvent{
+		StudentID: u1.ID, ConceptID: "calc.limits", Rating: 3, Correct: true,
+		ElapsedSeconds: 12, ReviewedAt: time.Date(2026, 4, 12, 12, 0, 0, 0, time.UTC),
+		StabilityBefore: &stabVal, DifficultyBefore: &diffVal, DueBefore: &dueAt,
+		StabilityAfter: &stabVal, DifficultyAfter: &diffVal, DueAfter: &dueAt,
+	}); err != nil {
+		t.Fatalf("Postgres RecordReviewEvent: %v", err)
+	}
+	if _, _, err := store.RecordReasoningAttempt(ReasoningAttempt{
+		StudentID: u1.ID, ExerciseID: "pg-ex-1", Kind: "formal_proof", ConceptID: "calc.limits",
+		Score: 95, Correct: true, CreatedAt: time.Date(2026, 4, 15, 12, 0, 0, 0, time.UTC),
+	}); err != nil {
+		t.Fatalf("Postgres RecordReasoningAttempt: %v", err)
+	}
+	if _, err := store.RecordProductEvent(ProductEvent{
+		StudentID: u1.ID, Name: "diagnostic_completed", DedupKey: "pg-diag-1",
+		OccurredAt: time.Date(2026, 4, 1, 10, 0, 0, 0, time.UTC),
+	}); err != nil {
+		t.Fatalf("Postgres RecordProductEvent: %v", err)
+	}
+
+	winStart := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	winEnd := time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)
+
+	// 1. Cohort query on real Postgres (tests timestamp::timestamptz, date(), guest exclusion).
+	cohort, err := store.LoadWrappedCohort(winStart, winEnd)
+	if err != nil {
+		t.Fatalf("Postgres LoadWrappedCohort: %v", err)
+	}
+	foundU1, foundGuest := false, false
+	for _, r := range cohort {
+		if r.StudentID == u1.ID {
+			foundU1 = true
+			if r.Attempts != 4 || r.ActiveDays != 4 || r.AnnualXP != 800 || r.Mastered != 1 {
+				t.Fatalf("Postgres cohort u1 = %+v, want attempts=4 active_days=4 annual_xp=800 mastered=1", r)
+			}
+		}
+		if r.StudentID == guest.ID {
+			foundGuest = true
+		}
+	}
+	if !foundU1 || foundGuest {
+		t.Fatalf("Postgres cohort membership wrong: foundU1=%v foundGuest=%v", foundU1, foundGuest)
+	}
+
+	// 2. Campaign + Snapshot + Share token partial unique index + corrupt check on Postgres.
+	if _, err := store.UpsertWrappedCampaign(WrappedCampaign{
+		Year: 2026, Status: "published", CalculationVersion: 2,
+		WindowStart: winStart, WindowEnd: winEnd,
+		FrozenAt: time.Date(2026, 12, 25, 0, 0, 0, 0, time.UTC), FrozenBy: "admin",
+		PublishedAt: time.Date(2026, 12, 25, 1, 0, 0, 0, time.UTC), PublishedBy: "admin",
+		CohortStatsJSON: `{"year":2026,"ranked_learners":2}`,
+	}); err != nil {
+		t.Fatalf("Postgres UpsertWrappedCampaign: %v", err)
+	}
+	if _, err := store.SaveWrappedSnapshot(WrappedSnapshot{
+		Year: 2026, StudentID: u1.ID, CalculationVersion: 2, Eligibility: "full",
+		AnnualXP: 400, AnnualRank: 1, CohortSize: 2, PayloadJSON: `{"year":2026}`,
+		ShareApprovedSections: []string{"headline", "frontier"},
+	}); err != nil {
+		t.Fatalf("Postgres SaveWrappedSnapshot: %v", err)
+	}
+	if _, err := store.UpdateWrappedShare(2026, u1.ID, true, "pg-tok-123", []string{"headline"}); err != nil {
+		t.Fatalf("Postgres UpdateWrappedShare: %v", err)
+	}
+	byTok, err := store.GetWrappedSnapshotByShareToken("pg-tok-123")
+	if err != nil || byTok == nil || byTok.StudentID != u1.ID {
+		t.Fatalf("Postgres GetWrappedSnapshotByShareToken: (%v, %+v)", err, byTok)
+	}
+	if cov, err := store.WrappedCampaignCoverage(2026, 2); err != nil || cov.TotalSnapshots != 1 || cov.SharedCount != 1 {
+		t.Fatalf("Postgres WrappedCampaignCoverage: (%v, %+v)", err, cov)
+	}
+	if corrupt, err := store.CountCorruptWrappedPayloads(2026); err != nil || corrupt != 0 {
+		t.Fatalf("Postgres CountCorruptWrappedPayloads: (%v, %d)", err, corrupt)
+	}
+
+	// 3. Leaderboard snapshots, monotonic best records, titles, revocation and disqualification on Postgres.
+	standings, err := store.ComputeBoardStandings("all_time", time.Time{}, time.Time{}, 10)
+	if err != nil {
+		t.Fatalf("Postgres ComputeBoardStandings: %v", err)
+	}
+	if len(standings) != 2 || standings[0].Rank != 1 || standings[0].TiedCount != 2 {
+		t.Fatalf("Postgres standings tie = %+v, want 2 tied at #1", standings)
+	}
+	if n, err := store.RecordLeaderboardSnapshots([]LeaderboardSnapshotRow{
+		{BoardKind: "all_time", PeriodKey: "all_time", SnapshotDate: "2026-12-25", StudentID: u1.ID, Rank: 1, XP: 400, TiedCount: 2},
+		{BoardKind: "all_time", PeriodKey: "all_time", SnapshotDate: "2026-12-25", StudentID: u2.ID, Rank: 1, XP: 400, TiedCount: 2},
+	}); err != nil || n != 2 {
+		t.Fatalf("Postgres RecordLeaderboardSnapshots: (%d, %v)", n, err)
+	}
+	if ok, err := store.UpsertBestLeaderboardRecord(LeaderboardRecordRow{
+		RecordKey: "best_weekly_xp", Scope: "global", StudentID: u1.ID, BoardKind: "weekly", PeriodKey: "2026-12-14", MetricValue: 400,
+	}); err != nil || !ok {
+		t.Fatalf("Postgres UpsertBestLeaderboardRecord first: (%v, %v)", ok, err)
+	}
+	if ok, err := store.UpsertBestLeaderboardRecord(LeaderboardRecordRow{
+		RecordKey: "best_weekly_xp", Scope: "global", StudentID: u2.ID, BoardKind: "weekly", PeriodKey: "2026-12-14", MetricValue: 300,
+	}); err != nil || ok {
+		t.Fatalf("Postgres UpsertBestLeaderboardRecord lower value should not overwrite: (%v, %v)", ok, err)
+	}
+	if _, err := store.AwardLeaderboardTitle(LeaderboardTitleRow{
+		StudentID: u1.ID, TitleKey: "all_time_champion", Label: "All-Time Champion",
+		BoardKind: "all_time", PeriodKey: "all_time", Rank: 1, XP: 400, SharedTie: true,
+	}); err != nil {
+		t.Fatalf("Postgres AwardLeaderboardTitle u1: %v", err)
+	}
+	if _, err := store.AwardLeaderboardTitle(LeaderboardTitleRow{
+		StudentID: u2.ID, TitleKey: "all_time_champion", Label: "All-Time Champion",
+		BoardKind: "all_time", PeriodKey: "all_time", Rank: 1, XP: 400, SharedTie: true,
+	}); err != nil {
+		t.Fatalf("Postgres AwardLeaderboardTitle u2: %v", err)
+	}
+
+	// Disqualify u2 globally and confirm u2 is filtered out of standings, titles, snapshots, top-10 counts and annual cohort.
+	if _, err := store.RecordLeaderboardCorrection(LeaderboardCorrectionRow{
+		CorrectionType: "disqualify_account", StudentID: u2.ID, Reason: "pg test disq", CreatedBy: "admin", Active: true,
+	}); err != nil {
+		t.Fatalf("Postgres RecordLeaderboardCorrection: %v", err)
+	}
+	if afterSt, err := store.ComputeBoardStandings("all_time", time.Time{}, time.Time{}, 10); err != nil || len(afterSt) != 1 || afterSt[0].StudentID != u1.ID {
+		t.Fatalf("Postgres standings after disqualify = (%+v, %v), want only u1", afterSt, err)
+	}
+	if u2Titles, err := store.ListStudentLeaderboardTitles(u2.ID); err != nil || len(u2Titles) != 0 {
+		t.Fatalf("Postgres disqualified u2 titles = (%+v, %v), want 0", u2Titles, err)
+	}
+	if top10, err := store.ListTop10DayCountsByStudent("all_time"); err != nil || top10[u2.ID] != 0 || top10[u1.ID] != 1 {
+		t.Fatalf("Postgres ListTop10DayCountsByStudent after disq = (%+v, %v)", top10, err)
+	}
+	if r1Dates, err := store.ListRank1DatesByStudent("all_time"); err != nil || len(r1Dates[u2.ID]) != 0 || len(r1Dates[u1.ID]) != 1 {
+		t.Fatalf("Postgres ListRank1DatesByStudent after disq = (%+v, %v)", r1Dates, err)
+	}
+
+	// 4. Full LoadWrappedRawActivity on Postgres for u1 and disqualified u2.
+	raw1, err := store.LoadWrappedRawActivity(u1.ID, winStart, winEnd)
+	if err != nil || raw1 == nil || len(raw1.Attempts) != 4 || raw1.IsDisqualifiedAnnual {
+		t.Fatalf("Postgres LoadWrappedRawActivity u1: err=%v raw=%+v", err, raw1)
+	}
+	raw2, err := store.LoadWrappedRawActivity(u2.ID, winStart, winEnd)
+	if err != nil || raw2 == nil || !raw2.IsDisqualifiedAnnual {
+		t.Fatalf("Postgres LoadWrappedRawActivity disqualified u2: err=%v disq=%v", err, raw2 != nil && raw2.IsDisqualifiedAnnual)
+	}
+
+	// 5. ResetProgress preserves frozen snapshot; DeleteAccount cleans all 5 tables on Postgres without FK errors.
+	if err := store.ResetProgress(u1.ID); err != nil {
+		t.Fatalf("Postgres ResetProgress: %v", err)
+	}
+	if snapAfterReset, err := store.GetWrappedSnapshot(2026, u1.ID); err != nil || snapAfterReset == nil {
+		t.Fatalf("Postgres frozen snapshot did not survive ResetProgress: (%+v, %v)", snapAfterReset, err)
+	}
+	if err := store.DeleteAccount(u2.ID); err != nil {
+		t.Fatalf("Postgres DeleteAccount u2: %v", err)
+	}
+	for _, tbl := range []string{
+		"wrapped_snapshots", "leaderboard_snapshots", "leaderboard_titles",
+		"leaderboard_records", "leaderboard_corrections",
+	} {
+		var count int
+		if err := store.db.QueryRow("SELECT COUNT(*) FROM "+tbl+" WHERE student_id = $1", u2.ID).Scan(&count); err != nil {
+			t.Fatalf("Postgres count %s after DeleteAccount: %v", tbl, err)
+		}
+		if count != 0 {
+			t.Fatalf("Postgres table %s still has %d row(s) after DeleteAccount", tbl, count)
+		}
+	}
+}

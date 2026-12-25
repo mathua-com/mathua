@@ -78,7 +78,7 @@ function WrappedShareContent() {
 
   return (
     <AppShell>
-      <main className="mx-auto w-full max-w-[840px] px-4 sm:px-6 py-8 sm:py-12 pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-12">
+      <div className="mx-auto w-full max-w-[840px] px-4 sm:px-6 py-8 sm:py-12 pb-[calc(112px+env(safe-area-inset-bottom))] lg:pb-12">
         {loading ? (
           <div className="py-12 text-center">
             <Loading label="LOADING WRAPPED SHARE" />
@@ -279,7 +279,7 @@ function WrappedShareContent() {
             </div>
           </div>
         )}
-      </main>
+      </div>
       <Footer />
     </AppShell>
   )

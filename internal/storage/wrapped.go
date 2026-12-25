@@ -130,6 +130,7 @@ type WrappedRawActivity struct {
 	LeaderboardSnapshots []LeaderboardSnapshotRow
 	LeaderboardTitles    []LeaderboardTitleRow
 	SnapshotStartedAt    *time.Time
+	IsDisqualifiedAnnual bool
 }
 
 // WrappedCohortRow is one non-guest, non-staff registered learner's annual XP
@@ -1153,6 +1154,14 @@ func (a wrappedAccess) LoadWrappedRawActivity(studentID string, windowStart, win
 	if rec, err := lbHistory.GetLeaderboardRecord(LeaderboardRecordInstrumentationStart); err == nil && rec != nil && !rec.RecordedAt.IsZero() {
 		t := rec.RecordedAt.UTC()
 		raw.SnapshotStartedAt = &t
+	}
+	var disqCount int
+	if err := a.readDB.QueryRow(a.rebind(`
+		SELECT COUNT(*) FROM leaderboard_corrections
+		WHERE active = 1 AND correction_type = 'disqualify_account'
+		  AND student_id = ? AND (board_kind = '' OR board_kind = 'annual')
+	`), studentID).Scan(&disqCount); err == nil && disqCount > 0 {
+		raw.IsDisqualifiedAnnual = true
 	}
 
 	return raw, nil

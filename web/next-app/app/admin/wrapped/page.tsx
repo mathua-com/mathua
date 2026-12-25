@@ -601,7 +601,11 @@ export default function AdminWrappedPage() {
                           <td className="py-2 pr-4">{rec.scope}</td>
                           <td className="py-2 pr-4">{rec.board_kind || '—'}</td>
                           <td className="py-2 pr-4">{rec.period_key || '—'}</td>
-                          <td className="py-2 pr-4 text-mathua-primary">{rec.metric_value.toLocaleString()}</td>
+                          <td className="py-2 pr-4 text-mathua-primary">
+                            {rec.record_key === 'instrumentation:started_at'
+                              ? formatTimestamp(new Date(Math.floor(rec.metric_value / 1_000_000)).toISOString())
+                              : rec.metric_value.toLocaleString()}
+                          </td>
                           <td className="py-2 text-mathua-muted">{formatTimestamp(rec.updated_at)}</td>
                         </tr>
                       ))}
