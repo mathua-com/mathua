@@ -10,30 +10,71 @@ import type {
   WrappedFrontierRecommendation,
   WrappedFSRSSummary,
   WrappedHeadline,
+  WrappedMonthlyPoint,
   WrappedPayload,
   WrappedProofSummary,
   WrappedPublicShare,
   WrappedTransformationSummary,
 } from './wrappedApi'
+import {
+  CARD_THEME_OPTIONS,
+  LEAGUE_METALS,
+  STUDIO_PALETTES,
+  drawFilmGrain,
+  drawGenerativeFlowField,
+  drawGlassPanel,
+  drawHalftoneCircle,
+  drawHolographicSheen,
+  drawIsoTower,
+  drawPill,
+  drawSpotlight,
+  drawStarfield,
+  hexToRgba,
+  plural,
+  resolveArtTheme,
+  roundedRectPath,
+  seededRand,
+  shadeHex,
+  wrapText,
+  type CardArtTheme,
+  type CardTheme,
+  type StudioPalette,
+  type ThemeOption,
+} from './wrappedCardThemes'
+
+export { CARD_THEME_OPTIONS, resolveArtTheme }
+export type { CardArtTheme, CardTheme, ThemeOption }
 
 export type CardFormat = 'story' | 'landscape'
-export type CardTheme = 'dark' | 'light'
-export type CardLayout = 'year' | 'identity' | 'achievement' | 'transformation' | 'legacy' | 'frontier'
+export type CardLayout =
+  | 'year'
+  | 'calendar'
+  | 'receipt'
+  | 'identity'
+  | 'poster'
+  | 'achievement'
+  | 'transformation'
+  | 'legacy'
+  | 'frontier'
 export type CardVisualMode = 'skyline' | 'calendar'
 
 export interface CardLayoutOption {
   id: CardLayout
   label: string
   shortLabel: string
+  styleTag: string
 }
 
 export const ALL_CARD_LAYOUTS: CardLayoutOption[] = [
-  { id: 'year', label: 'My Year on Mathua', shortLabel: 'Year' },
-  { id: 'identity', label: 'My Learner Identity', shortLabel: 'Identity' },
-  { id: 'achievement', label: 'My Greatest Achievement', shortLabel: 'Achievement' },
-  { id: 'transformation', label: 'My Learning Transformation', shortLabel: 'Transformation' },
-  { id: 'legacy', label: 'My Competitive Legacy', shortLabel: 'Legacy' },
-  { id: 'frontier', label: 'My Next Frontier', shortLabel: 'Frontier' },
+  { id: 'year', label: '3D Learning City', shortLabel: '3D City', styleTag: 'Metropolis' },
+  { id: 'calendar', label: 'Year in Pixels', shortLabel: 'Calendar', styleTag: 'Tapestry' },
+  { id: 'receipt', label: 'The Learning Receipt', shortLabel: 'Receipt', styleTag: 'Thermal' },
+  { id: 'identity', label: "Collector's Foil Card", shortLabel: 'Foil Card', styleTag: 'Trading Card' },
+  { id: 'poster', label: 'Swiss Editorial Print', shortLabel: 'Swiss Print', styleTag: 'Risograph' },
+  { id: 'achievement', label: 'Hall of Milestones', shortLabel: 'Milestones', styleTag: 'Plaque' },
+  { id: 'transformation', label: 'Evolution Arc', shortLabel: 'Evolution', styleTag: 'Flow 3D' },
+  { id: 'legacy', label: 'Championship Banner', shortLabel: 'Legacy', styleTag: 'Trophy' },
+  { id: 'frontier', label: 'Next Frontier Star Chart', shortLabel: 'Star Chart', styleTag: 'Celestial' },
 ]
 
 export interface CardRenderInput {
@@ -44,6 +85,7 @@ export interface CardRenderInput {
   windowEnd: string
   headline?: WrappedHeadline
   activityHeatmap?: WrappedDailyPoint[]
+  monthlySeries?: WrappedMonthlyPoint[]
   archetype?: WrappedArchetype
   domains?: WrappedDomainSummary
   transformation?: WrappedTransformationSummary
@@ -62,90 +104,6 @@ export interface CardRenderOptions {
   includedSections?: string[]
 }
 
-interface Palette {
-  bgTop: string
-  bgMid: string
-  bgBottom: string
-  surface: string
-  surfaceElevated: string
-  panelGlass: string
-  panelSpecular: string
-  border: string
-  borderStrong: string
-  grid: string
-  textPrimary: string
-  textSecondary: string
-  textMuted: string
-  accentBlue: string
-  accentCyan: string
-  accentGreen: string
-  accentAmber: string
-  heatStops: [string, string, string, string, string]
-  plinthTop: string
-  plinthLeft: string
-  plinthRight: string
-  plinthEdge: string
-}
-
-const PALETTES: Record<CardTheme, Palette> = {
-  dark: {
-    bgTop: '#0a0d14',
-    bgMid: '#101624',
-    bgBottom: '#0b0e16',
-    surface: 'rgba(20, 25, 36, 0.9)',
-    surfaceElevated: 'rgba(30, 38, 54, 0.92)',
-    panelGlass: 'rgba(18, 24, 36, 0.86)',
-    panelSpecular: 'rgba(255, 255, 255, 0.08)',
-    border: 'rgba(116, 146, 192, 0.24)',
-    borderStrong: 'rgba(98, 174, 245, 0.45)',
-    grid: 'rgba(120, 152, 200, 0.075)',
-    textPrimary: '#f8fafc',
-    textSecondary: '#cbd5e1',
-    textMuted: '#8996ab',
-    accentBlue: '#49a6eb',
-    accentCyan: '#63d8ff',
-    accentGreen: '#22c58b',
-    accentAmber: '#f5b84c',
-    heatStops: ['#1a2130', '#164270', '#1e69b8', '#3c9af5', '#73d4ff'],
-    plinthTop: '#192233',
-    plinthLeft: '#111827',
-    plinthRight: '#0c111d',
-    plinthEdge: 'rgba(99, 216, 255, 0.42)',
-  },
-  light: {
-    bgTop: '#f5f8fd',
-    bgMid: '#ffffff',
-    bgBottom: '#edf2fa',
-    surface: 'rgba(255, 255, 255, 0.94)',
-    surfaceElevated: '#e8eef7',
-    panelGlass: 'rgba(255, 255, 255, 0.9)',
-    panelSpecular: 'rgba(255, 255, 255, 0.9)',
-    border: 'rgba(148, 163, 184, 0.38)',
-    borderStrong: 'rgba(45, 123, 229, 0.45)',
-    grid: 'rgba(45, 82, 136, 0.065)',
-    textPrimary: '#111827',
-    textSecondary: '#374151',
-    textMuted: '#64748b',
-    accentBlue: '#256fd9',
-    accentCyan: '#0284c7',
-    accentGreen: '#059669',
-    accentAmber: '#d9821f',
-    heatStops: ['#e5ebf3', '#bdd8fc', '#72aaf0', '#246fcc', '#0c4b94'],
-    plinthTop: '#e3eaf4',
-    plinthLeft: '#cfd9e8',
-    plinthRight: '#bcc9dc',
-    plinthEdge: 'rgba(37, 111, 217, 0.35)',
-  },
-}
-
-const LEAGUE_METALS: Record<string, { hi: string; mid: string; low: string; glow: string }> = {
-  bronze: { hi: '#e3a574', mid: '#b9723c', low: '#7c451d', glow: 'rgba(205, 127, 50, 0.28)' },
-  silver: { hi: '#eef2f7', mid: '#aeb9c7', low: '#687587', glow: 'rgba(174, 185, 199, 0.26)' },
-  gold: { hi: '#ffe38e', mid: '#e7ad2b', low: '#9e6d0f', glow: 'rgba(245, 184, 76, 0.32)' },
-  platinum: { hi: '#d6f5ff', mid: '#71cbe8', low: '#2a7f9e', glow: 'rgba(113, 203, 232, 0.32)' },
-  diamond: { hi: '#c9e8ff', mid: '#5ca9ff', low: '#2458b8', glow: 'rgba(92, 169, 255, 0.36)' },
-}
-
 const DIMENSIONS: Record<CardFormat, { width: number; height: number }> = {
   story: { width: 1080, height: 1920 },
   landscape: { width: 1200, height: 630 },
@@ -162,6 +120,7 @@ export function cardInputFromPayload(p: WrappedPayload, includedSections?: strin
     headline: allow('headline') || allow('streak') ? p.headline : undefined,
     activityHeatmap:
       allow('consistency') || allow('headline') || allow('streak') ? p.activity_heatmap : undefined,
+    monthlySeries: allow('monthly') || allow('headline') || allow('consistency') ? p.monthly_series : undefined,
     archetype: allow('archetype') ? p.archetype : undefined,
     domains: allow('domains') ? p.domains : undefined,
     transformation: allow('transformation') && p.transformation?.available ? p.transformation : undefined,
@@ -182,6 +141,7 @@ export function cardInputFromPublicShare(pub: WrappedPublicShare): CardRenderInp
     windowEnd: pub.window_end,
     headline: pub.headline,
     activityHeatmap: pub.activity_heatmap,
+    monthlySeries: pub.monthly_series,
     archetype: pub.archetype,
     domains: pub.domains,
     transformation: pub.transformation?.available ? pub.transformation : undefined,
@@ -229,14 +189,19 @@ export function hasCompetitiveData(c?: WrappedCompetitiveSummary): boolean {
 }
 
 export function availableCardLayouts(input: CardRenderInput): CardLayoutOption[] {
+  const hasCore = Boolean(
+    input.headline ||
+      (input.domains && input.domains.breakdown.length > 0) ||
+      (input.activityHeatmap && input.activityHeatmap.length > 0),
+  )
   return ALL_CARD_LAYOUTS.filter((opt) => {
     switch (opt.id) {
       case 'year':
-        return Boolean(
-          input.headline ||
-            (input.domains && input.domains.breakdown.length > 0) ||
-            (input.activityHeatmap && input.activityHeatmap.length > 0),
-        )
+      case 'receipt':
+      case 'poster':
+        return hasCore
+      case 'calendar':
+        return Boolean(input.activityHeatmap && input.activityHeatmap.length > 0)
       case 'identity':
         return Boolean(input.archetype)
       case 'achievement':
@@ -261,230 +226,12 @@ function getFontFamily(kind: 'sans' | 'mono'): string {
     const prop = kind === 'mono' ? '--font-jetbrains-mono' : '--font-space-grotesk'
     const resolved = style.getPropertyValue(prop).trim()
     if (resolved) {
-      return kind === 'mono' ? `${resolved}, "JetBrains Mono", monospace` : `${resolved}, "Space Grotesk", sans-serif`
+      return kind === 'mono'
+        ? `${resolved}, "JetBrains Mono", monospace`
+        : `${resolved}, "Space Grotesk", sans-serif`
     }
   }
   return kind === 'mono' ? '"JetBrains Mono", monospace' : '"Space Grotesk", sans-serif'
-}
-
-function roundedRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  const rad = Math.max(0, Math.min(r, w / 2, h / 2))
-  ctx.beginPath()
-  ctx.moveTo(x + rad, y)
-  ctx.lineTo(x + w - rad, y)
-  ctx.quadraticCurveTo(x + w, y, x + w, y + rad)
-  ctx.lineTo(x + w, y + h - rad)
-  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h)
-  ctx.lineTo(x + rad, y + h)
-  ctx.quadraticCurveTo(x, y + h, x, y + h - rad)
-  ctx.lineTo(x, y + rad)
-  ctx.quadraticCurveTo(x, y, x + rad, y)
-  ctx.closePath()
-}
-
-function fillGlassPanel(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  pal: Palette,
-  opts?: { radius?: number; accentTop?: string; borderColor?: string },
-) {
-  const r = opts?.radius ?? 16
-  ctx.save()
-  roundedRectPath(ctx, x, y, w, h, r)
-  ctx.fillStyle = pal.panelGlass
-  ctx.fill()
-  ctx.strokeStyle = opts?.borderColor ?? pal.border
-  ctx.lineWidth = 1.5
-  ctx.stroke()
-
-  // Specular top edge highlight.
-  ctx.beginPath()
-  ctx.moveTo(x + r, y + 1.5)
-  ctx.lineTo(x + w - r, y + 1.5)
-  ctx.strokeStyle = opts?.accentTop ?? pal.panelSpecular
-  ctx.lineWidth = opts?.accentTop ? 3 : 1
-  ctx.stroke()
-  ctx.restore()
-}
-
-function drawSpotlight(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  radius: number,
-  innerColor: string,
-) {
-  if (typeof ctx.createRadialGradient !== 'function') return
-  ctx.save()
-  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius)
-  grad.addColorStop(0, innerColor)
-  grad.addColorStop(1, 'rgba(0, 0, 0, 0)')
-  ctx.fillStyle = grad
-  ctx.beginPath()
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.restore()
-}
-
-function drawStudioBackdrop(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  theme: CardTheme,
-  layout: CardLayout,
-  pal: Palette,
-) {
-  const bgGrad = ctx.createLinearGradient(0, 0, w, h)
-  bgGrad.addColorStop(0, pal.bgTop)
-  bgGrad.addColorStop(0.5, pal.bgMid)
-  bgGrad.addColorStop(1, pal.bgBottom)
-  ctx.fillStyle = bgGrad
-  ctx.fillRect(0, 0, w, h)
-
-  // Layout-themed atmospheric spotlights.
-  const isDark = theme === 'dark'
-  if (layout === 'legacy' || layout === 'achievement') {
-    drawSpotlight(ctx, w * 0.78, h * 0.18, Math.max(w, h) * 0.45, isDark ? 'rgba(245, 184, 76, 0.20)' : 'rgba(217, 130, 31, 0.12)')
-    drawSpotlight(ctx, w * 0.2, h * 0.76, Math.max(w, h) * 0.42, isDark ? 'rgba(73, 166, 235, 0.16)' : 'rgba(37, 111, 217, 0.09)')
-  } else if (layout === 'frontier' || layout === 'transformation') {
-    drawSpotlight(ctx, w * 0.76, h * 0.22, Math.max(w, h) * 0.48, isDark ? 'rgba(34, 197, 139, 0.20)' : 'rgba(5, 150, 105, 0.11)')
-    drawSpotlight(ctx, w * 0.18, h * 0.72, Math.max(w, h) * 0.44, isDark ? 'rgba(73, 166, 235, 0.17)' : 'rgba(37, 111, 217, 0.10)')
-  } else {
-    drawSpotlight(ctx, w * 0.8, h * 0.16, Math.max(w, h) * 0.48, isDark ? 'rgba(73, 166, 235, 0.24)' : 'rgba(37, 111, 217, 0.12)')
-    drawSpotlight(ctx, w * 0.18, h * 0.56, Math.max(w, h) * 0.44, isDark ? 'rgba(34, 197, 139, 0.14)' : 'rgba(5, 150, 105, 0.08)')
-    drawSpotlight(ctx, w * 0.72, h * 0.88, Math.max(w, h) * 0.36, isDark ? 'rgba(245, 184, 76, 0.12)' : 'rgba(217, 130, 31, 0.07)')
-  }
-
-  // Precision architectural drafting grid.
-  ctx.save()
-  ctx.strokeStyle = pal.grid
-  ctx.lineWidth = 1
-  const step = 48
-  for (let x = step; x < w; x += step) {
-    ctx.beginPath()
-    ctx.moveTo(x, 0)
-    ctx.lineTo(x, h)
-    ctx.stroke()
-  }
-  for (let y = step; y < h; y += step) {
-    ctx.beginPath()
-    ctx.moveTo(0, y)
-    ctx.lineTo(w, y)
-    ctx.stroke()
-  }
-  ctx.restore()
-
-  // Outer studio frame + luminous top accent beam.
-  const inset = 22
-  ctx.save()
-  roundedRectPath(ctx, inset, inset, w - inset * 2, h - inset * 2, 22)
-  ctx.strokeStyle = pal.border
-  ctx.lineWidth = 1.75
-  ctx.stroke()
-
-  const beam = ctx.createLinearGradient(inset + 24, 0, w - inset - 24, 0)
-  beam.addColorStop(0, pal.accentBlue)
-  beam.addColorStop(0.55, pal.accentGreen)
-  beam.addColorStop(1, pal.accentAmber)
-  ctx.fillStyle = beam
-  ctx.fillRect(inset + 28, inset, w - inset * 2 - 56, 4)
-  ctx.restore()
-}
-
-function drawPill(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  text: string,
-  accent: string,
-  bgColor: string,
-  mono: string,
-  fontSize: number,
-): number {
-  ctx.save()
-  ctx.font = `600 ${fontSize}px ${mono}`
-  const tw = ctx.measureText(text).width
-  const padX = Math.round(fontSize * 0.85)
-  const ph = Math.round(fontSize * 1.95)
-  const pw = tw + padX * 2
-  roundedRectPath(ctx, x, y, pw, ph, ph / 2)
-  ctx.fillStyle = bgColor
-  ctx.fill()
-  ctx.strokeStyle = accent
-  ctx.lineWidth = 1.25
-  ctx.stroke()
-  ctx.fillStyle = accent
-  ctx.fillText(text, x + padX, y + Math.round(ph * 0.68))
-  ctx.restore()
-  return pw
-}
-
-function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number): string[] {
-  const words = text.split(/\s+/).filter(Boolean)
-  const lines: string[] = []
-  let current = ''
-  for (let i = 0; i < words.length; i++) {
-    const word = words[i]
-    const test = current ? `${current} ${word}` : word
-    if (ctx.measureText(test).width <= maxWidth) {
-      current = test
-    } else {
-      if (lines.length === maxLines - 1) {
-        let truncated = current || word
-        while (truncated.length > 1 && ctx.measureText(`${truncated}…`).width > maxWidth) {
-          truncated = truncated.slice(0, -1).trimEnd()
-        }
-        lines.push(`${truncated}…`)
-        return lines
-      }
-      if (current) lines.push(current)
-      current = word
-    }
-  }
-  if (current) lines.push(current)
-  return lines.slice(0, maxLines)
-}
-
-function plural(n: number, singular: string, pluralWord = `${singular}s`): string {
-  return `${n.toLocaleString()} ${n === 1 ? singular : pluralWord}`
-}
-
-function drawStatTile(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  label: string,
-  value: string,
-  sub: string,
-  accent: string,
-  pal: Palette,
-  mono: string,
-  sans: string,
-) {
-  fillGlassPanel(ctx, x, y, w, h, pal, { radius: 14, accentTop: accent })
-
-  const compact = h <= 122
-  ctx.fillStyle = pal.textMuted
-  ctx.font = `500 ${compact ? 12 : 15}px ${mono}`
-  ctx.fillText(label.toUpperCase(), x + 18, y + (compact ? 28 : 34))
-
-  ctx.fillStyle = pal.textPrimary
-  const valSize = compact ? (value.length > 11 ? 23 : 32) : value.length > 12 ? 30 : 42
-  ctx.font = `700 ${valSize}px ${sans}`
-  const fittedVal = wrapText(ctx, value, w - 36, 1)[0] ?? value
-  ctx.fillText(fittedVal, x + 18, y + (compact ? 68 : 86))
-
-  if (sub) {
-    ctx.fillStyle = pal.textSecondary
-    ctx.font = `400 ${compact ? 12 : 14}px ${mono}`
-    const subLine = wrapText(ctx, sub, w - 36, 1)[0] ?? sub
-    ctx.fillText(subLine, x + 18, y + h - (compact ? 14 : 20))
-  }
 }
 
 function layoutBannerTitle(layout: CardLayout): string {
@@ -499,6 +246,7 @@ function applyIncludedFilter(input: CardRenderInput, included?: string[]): CardR
     headline: allow('headline') || allow('streak') ? input.headline : undefined,
     activityHeatmap:
       allow('consistency') || allow('headline') || allow('streak') ? input.activityHeatmap : undefined,
+    monthlySeries: allow('monthly') || allow('headline') || allow('consistency') ? input.monthlySeries : undefined,
     archetype: allow('archetype') ? input.archetype : undefined,
     domains: allow('domains') ? input.domains : undefined,
     transformation: allow('transformation') ? input.transformation : undefined,
@@ -510,603 +258,50 @@ function applyIncludedFilter(input: CardRenderInput, included?: string[]): CardR
   }
 }
 
-// ============================================================================
-// 3D VISUAL PRIMITIVES (Pure Canvas 2D — deterministic, crisp, zero WebGL lag)
-// ============================================================================
-
-function shadeHex(hex: string, factor: number): string {
-  const clean = hex.replace('#', '')
-  if (clean.length !== 6) return hex
-  const r = Math.min(255, Math.max(0, Math.round(parseInt(clean.slice(0, 2), 16) * factor)))
-  const g = Math.min(255, Math.max(0, Math.round(parseInt(clean.slice(2, 4), 16) * factor)))
-  const b = Math.min(255, Math.max(0, Math.round(parseInt(clean.slice(4, 6), 16) * factor)))
-  return `rgb(${r}, ${g}, ${b})`
+function prettyDomainName(raw: string): string {
+  const mapped = domainLabel(raw.toLowerCase())
+  return mapped !== raw.toLowerCase() ? mapped : raw
 }
 
-function drawIsoPrism(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  baseY: number,
-  rx: number,
-  ry: number,
-  h: number,
-  topCol: string,
-  leftCol: string,
-  rightCol: string,
-  edgeCol?: string,
-) {
-  const topY = baseY - h
-  // Left face
-  ctx.beginPath()
-  ctx.moveTo(cx - rx, topY)
-  ctx.lineTo(cx, topY + ry)
-  ctx.lineTo(cx, baseY + ry)
-  ctx.lineTo(cx - rx, baseY)
-  ctx.closePath()
-  ctx.fillStyle = leftCol
-  ctx.fill()
-
-  // Right face
-  ctx.beginPath()
-  ctx.moveTo(cx + rx, topY)
-  ctx.lineTo(cx, topY + ry)
-  ctx.lineTo(cx, baseY + ry)
-  ctx.lineTo(cx + rx, baseY)
-  ctx.closePath()
-  ctx.fillStyle = rightCol
-  ctx.fill()
-
-  // Top face
-  ctx.beginPath()
-  ctx.moveTo(cx, topY - ry)
-  ctx.lineTo(cx + rx, topY)
-  ctx.lineTo(cx, topY + ry)
-  ctx.lineTo(cx - rx, topY)
-  ctx.closePath()
-  ctx.fillStyle = topCol
-  ctx.fill()
-
-  if (edgeCol) {
-    ctx.strokeStyle = edgeCol
-    ctx.lineWidth = 0.75
-    ctx.stroke()
+function seedFromInput(input: CardRenderInput): number {
+  let h = input.year * 2654435761
+  for (let i = 0; i < input.displayName.length; i++) {
+    h = (h * 31 + input.displayName.charCodeAt(i)) >>> 0
   }
+  h = (h ^ ((input.headline?.net_xp ?? 0) * 17)) >>> 0
+  return h || 2026
 }
 
-function drawIsometricSkylinePanel(
+function fillStudioBackground(ctx: CanvasRenderingContext2D, w: number, h: number, pal: StudioPalette) {
+  const bg = ctx.createLinearGradient(0, 0, w, h)
+  bg.addColorStop(0, pal.bgTop)
+  bg.addColorStop(0.5, pal.bgMid)
+  bg.addColorStop(1, pal.bgBottom)
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, w, h)
+}
+
+function drawFooterBar(
   ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
   w: number,
   h: number,
+  padX: number,
   year: number,
-  grid: YearCalendarGrid,
-  headline: WrappedHeadline | undefined,
-  theme: CardTheme,
-  pal: Palette,
+  isStory: boolean,
+  pal: StudioPalette,
   mono: string,
+  overrideColor?: string,
 ) {
-  fillGlassPanel(ctx, x, y, w, h, pal, { radius: 18, borderColor: pal.borderStrong })
-  drawSpotlight(
-    ctx,
-    x + w * 0.52,
-    y + h * 0.52,
-    Math.min(w, h) * 0.65,
-    theme === 'dark' ? 'rgba(73, 166, 235, 0.22)' : 'rgba(37, 111, 217, 0.11)',
-  )
-
-  const compact = h < 340
-  ctx.fillStyle = pal.accentBlue
-  ctx.font = `600 ${compact ? 12 : 15}px ${mono}`
-  ctx.fillText(`${year} 3D LEARNING SKYLINE`, x + 22, y + (compact ? 28 : 34))
-
-  const badgeText = headline
-    ? `${headline.active_days} ACTIVE DAYS · ${headline.longest_streak_days}D BEST STREAK`
-    : `${grid.activeDays} ACTIVE DAYS`
-  ctx.font = `500 ${compact ? 11 : 13}px ${mono}`
-  const bw = ctx.measureText(badgeText).width
-  ctx.fillStyle = pal.textSecondary
-  ctx.fillText(badgeText, x + w - 22 - bw, y + (compact ? 28 : 34))
-
-  // Project 53 weeks × 7 days onto an isometric crystal plinth.
-  const cols = grid.weeks.length
-  const rows = 7
-  // Isometric basis vectors: col goes right-and-slightly-up, row goes down-right.
-  const usableW = w - 68
-  const spanX = cols * 0.88 + rows * 0.62
-  const unit = Math.min(usableW / Math.max(1, spanX), compact ? 9.2 : 12.6)
-  const dxCol = unit * 0.88
-  const dyCol = -unit * 0.22
-  const dxRow = unit * 0.62
-  const dyRow = unit * 0.34
-  const plinthH = compact ? 13 : 18
-
-  // Compute exact vertical bounds so neither the tallest Dec towers nor the Jan label clip.
-  const totalDx = (cols - 1) * dxCol + (rows - 1) * dxRow
-  const startX = x + (w - totalDx) / 2
-  const slopeRise = (cols - 1) * Math.abs(dyCol)
-  const bottomMargin = compact ? 16 : 20
-  const labelDrop = (rows - 1) * dyRow + plinthH + (compact ? 18 : 22)
-  const baseStartY = y + h - bottomMargin - labelDrop
-  const headerClearY = y + (compact ? 48 : 56)
-
-  // Draw architectural chamfered plinth beneath the grid.
-  const pPad = 0.75
-  const pt = (c: number, r: number): [number, number] => [
-    startX + c * dxCol + r * dxRow,
-    baseStartY + c * dyCol + r * dyRow,
-  ]
-  const p00 = pt(-pPad, -pPad)
-  const p10 = pt(cols - 1 + pPad, -pPad)
-  const p11 = pt(cols - 1 + pPad, rows - 1 + pPad)
-  const p01 = pt(-pPad, rows - 1 + pPad)
-
-  // Plinth front-left skirt (p00 -> p01)
-  ctx.beginPath()
-  ctx.moveTo(p00[0], p00[1])
-  ctx.lineTo(p01[0], p01[1])
-  ctx.lineTo(p01[0], p01[1] + plinthH)
-  ctx.lineTo(p00[0], p00[1] + plinthH)
-  ctx.closePath()
-  ctx.fillStyle = pal.plinthLeft
-  ctx.fill()
-
-  // Plinth front-right skirt (p01 -> p11)
-  ctx.beginPath()
-  ctx.moveTo(p01[0], p01[1])
-  ctx.lineTo(p11[0], p11[1])
-  ctx.lineTo(p11[0], p11[1] + plinthH)
-  ctx.lineTo(p01[0], p01[1] + plinthH)
-  ctx.closePath()
-  ctx.fillStyle = pal.plinthRight
-  ctx.fill()
-
-  // Plinth top face
-  ctx.beginPath()
-  ctx.moveTo(p00[0], p00[1])
-  ctx.lineTo(p10[0], p10[1])
-  ctx.lineTo(p11[0], p11[1])
-  ctx.lineTo(p01[0], p01[1])
-  ctx.closePath()
-  ctx.fillStyle = pal.plinthTop
-  ctx.fill()
-  ctx.strokeStyle = pal.plinthEdge
-  ctx.lineWidth = 1.5
-  ctx.stroke()
-
-  // Render towers back-to-front (painter's order: ascending row, descending col because dyCol < 0).
-  const maxAtt = Math.max(1, grid.maxAttempts)
-  const rx = unit * 0.44
-  const ry = unit * 0.24
-  const headroomAtHighestCol = Math.max(44, baseStartY - slopeRise - headerClearY - ry - 4)
-  const maxTowerH = Math.min(compact ? 116 : 138, headroomAtHighestCol)
-
-  for (let r = 0; r < rows; r++) {
-    for (let c = cols - 1; c >= 0; c--) {
-      const cell = grid.weeks[c]?.[r]
-      if (!cell || !cell.inYear) continue
-      const [cx, cy] = pt(c, r)
-      const norm = cell.attempts > 0 ? Math.pow(cell.attempts / maxAtt, 0.72) : 0
-      const towerH = cell.attempts > 0 ? Math.max(6, norm * maxTowerH) : 2.5
-
-      const baseHex = cell.inLongestStreak ? pal.accentAmber : pal.heatStops[cell.level]
-      const topCol = cell.attempts > 0 ? shadeHex(baseHex, theme === 'dark' ? 1.25 : 1.12) : baseHex
-      const leftCol = shadeHex(baseHex, theme === 'dark' ? 0.88 : 0.92)
-      const rightCol = shadeHex(baseHex, theme === 'dark' ? 0.64 : 0.78)
-      const edgeCol =
-        cell.inLongestStreak
-          ? 'rgba(255, 232, 160, 0.75)'
-          : cell.level >= 3
-            ? 'rgba(180, 235, 255, 0.4)'
-            : undefined
-
-      drawIsoPrism(ctx, cx, cy, rx, ry, towerH, topCol, leftCol, rightCol, edgeCol)
-    }
-  }
-
-  // Month anchor captions along the front plinth edge (Jan, Apr, Jul, Oct, Dec).
-  ctx.fillStyle = pal.textMuted
-  ctx.font = `500 ${compact ? 10 : 12}px ${mono}`
-  for (const m of grid.monthLabels) {
-    if (!['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'].includes(m.label)) continue
-    const [mx, my] = pt(m.weekIndex, rows + 0.35)
-    ctx.fillText(m.label.toUpperCase(), mx - 10, my + plinthH + 10)
-  }
-}
-
-function drawConsistencyCalendarPanel(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  year: number,
-  grid: YearCalendarGrid,
-  headline: WrappedHeadline | undefined,
-  pal: Palette,
-  mono: string,
-) {
-  fillGlassPanel(ctx, x, y, w, h, pal, { radius: 18 })
-
-  const compact = h < 230
-  ctx.fillStyle = pal.accentBlue
-  ctx.font = `600 ${compact ? 12 : 15}px ${mono}`
-  ctx.fillText(`${year} CONSISTENCY CALENDAR · 52 WEEKS UTC`, x + 22, y + (compact ? 26 : 32))
-
-  if (headline && (headline.consistency_pct ?? 0) > 0) {
-    const pctStr = `${headline.consistency_pct}% CONSISTENCY`
-    ctx.font = `600 ${compact ? 11 : 13}px ${mono}`
-    ctx.fillStyle = pal.accentGreen
-    ctx.fillText(pctStr, x + w - 22 - ctx.measureText(pctStr).width, y + (compact ? 26 : 32))
-  }
-
-  const cols = Math.max(52, grid.weeks.length)
-  const leftPad = compact ? 38 : 48
-  const rightPad = 22
-  const availW = w - leftPad - rightPad
-  const step = availW / cols
-  const gap = Math.max(1.5, Math.min(3.2, step * 0.22))
-  const cellSize = Math.max(4, step - gap)
-
-  const gridH = 7 * step
-  const gridTop = y + Math.round((h - gridH) / 2) + (compact ? 4 : 6)
-
-  // Month labels
-  ctx.fillStyle = pal.textMuted
-  ctx.font = `500 ${compact ? 9 : 11}px ${mono}`
-  for (const m of grid.monthLabels) {
-    const mx = x + leftPad + m.weekIndex * step
-    if (mx < x + w - 34) {
-      ctx.fillText(m.label, mx, gridTop - (compact ? 6 : 9))
-    }
-  }
-
-  // Weekday labels (Mon, Wed, Fri)
-  for (const d of [
-    { row: 1, label: 'Mon' },
-    { row: 3, label: 'Wed' },
-    { row: 5, label: 'Fri' },
-  ]) {
-    ctx.fillText(d.label, x + 16, gridTop + d.row * step + cellSize * 0.85)
-  }
-
-  // Cells
-  for (let wIdx = 0; wIdx < grid.weeks.length; wIdx++) {
-    const week = grid.weeks[wIdx]
-    for (let dIdx = 0; dIdx < week.length; dIdx++) {
-      const cell = week[dIdx]
-      if (!cell.inYear) continue
-      const cx = x + leftPad + wIdx * step
-      const cy = gridTop + dIdx * step
-      roundedRectPath(ctx, cx, cy, cellSize, cellSize, Math.max(1.5, cellSize * 0.22))
-      ctx.fillStyle = pal.heatStops[cell.level]
-      ctx.fill()
-      if (cell.inLongestStreak) {
-        ctx.strokeStyle = pal.accentAmber
-        ctx.lineWidth = Math.max(1.2, cellSize * 0.16)
-        ctx.stroke()
-      }
-    }
-  }
-
-  // Legend row at bottom
-  const legY = y + h - (compact ? 14 : 18)
-  ctx.fillStyle = pal.textMuted
-  ctx.font = `400 ${compact ? 10 : 12}px ${mono}`
-  const streakLabel =
-    headline?.longest_streak_start && headline?.longest_streak_end && headline.longest_streak_days >= 2
-      ? `BEST STREAK: ${headline.longest_streak_start} → ${headline.longest_streak_end}`
-      : 'UTC CALENDAR DAYS'
-  ctx.fillText(streakLabel, x + 22, legY)
-
-  // Heat legend swatches on bottom-right
-  const swSize = compact ? 9 : 11
-  const swGap = 4
-  const moreW = ctx.measureText('More').width
-  const lessW = ctx.measureText('Less').width
-  const swatchesW = 5 * swSize + 4 * swGap
-  let lx = x + w - 22 - moreW - 8 - swatchesW - 8 - lessW
-  ctx.fillText('Less', lx, legY)
-  lx += lessW + 8
-  for (let i = 0; i < 5; i++) {
-    roundedRectPath(ctx, lx + i * (swSize + swGap), legY - swSize + 1, swSize, swSize, 2)
-    ctx.fillStyle = pal.heatStops[i]
-    ctx.fill()
-  }
-  ctx.fillStyle = pal.textMuted
-  ctx.fillText('More', lx + swatchesW + 8, legY)
-}
-
-function draw3DPolyhedronEmblem(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  radius: number,
-  archetypeId: string,
-  theme: CardTheme,
-  pal: Palette,
-) {
-  // Choose accent hue per archetype.
-  const accentMap: Record<string, string> = {
-    proof_builder: pal.accentBlue,
-    problem_solver: pal.accentAmber,
-    foundation_architect: pal.accentGreen,
-    explorer: pal.accentCyan,
-    consistent_learner: pal.accentBlue,
-    deep_thinker: '#8b7cf6',
-    mathematical_generalist: pal.accentGreen,
-  }
-  const baseHex = accentMap[archetypeId] ?? pal.accentBlue
-
-  drawSpotlight(
-    ctx,
-    cx,
-    cy,
-    radius * 1.85,
-    theme === 'dark' ? 'rgba(73, 166, 235, 0.28)' : 'rgba(37, 111, 217, 0.14)',
-  )
-
-  // Concentric orbital rings.
-  ctx.save()
-  ctx.strokeStyle = pal.border
-  ctx.lineWidth = 1.25
-  ctx.beginPath()
-  ctx.arc(cx, cy, radius * 1.22, 0, Math.PI * 2)
-  ctx.stroke()
-  if (typeof ctx.setLineDash === 'function') {
-    ctx.setLineDash([4, 6])
-  }
-  ctx.beginPath()
-  ctx.arc(cx, cy, radius * 1.42, 0, Math.PI * 2)
-  ctx.stroke()
-  if (typeof ctx.setLineDash === 'function') {
-    ctx.setLineDash([])
-  }
-  ctx.restore()
-
-  // Procedural 3D faceted crystal solid (projected octahedron / bipyramid with directional lighting).
-  const sides = archetypeId === 'explorer' ? 6 : archetypeId === 'foundation_architect' ? 4 : 5
-  const rotY = 0.42
-  const tiltX = 0.36
-  const topPole: [number, number, number] = [0, -1.12, 0]
-  const botPole: [number, number, number] = [0, 1.12, 0]
-  const ring: [number, number, number][] = []
-  for (let i = 0; i < sides; i++) {
-    const a = (i / sides) * Math.PI * 2 + rotY
-    ring.push([Math.cos(a), 0.08 * Math.sin(a * 2), Math.sin(a)])
-  }
-
-  const project = (v: [number, number, number]): [number, number, number] => {
-    const [vx, vy, vz] = v
-    const y1 = vy * Math.cos(tiltX) - vz * Math.sin(tiltX)
-    const z1 = vy * Math.sin(tiltX) + vz * Math.cos(tiltX)
-    const scale = 3.2 / (3.2 - z1 * 0.55)
-    return [cx + vx * radius * 0.88 * scale, cy + y1 * radius * 0.88 * scale, z1]
-  }
-
-  const faces: [number[], number[], number[]][] = []
-  for (let i = 0; i < sides; i++) {
-    const next = (i + 1) % sides
-    faces.push([topPole, ring[i], ring[next]])
-    faces.push([botPole, ring[next], ring[i]])
-  }
-
-  const lightDir = [-0.45, -0.68, 0.58]
-  const projected = faces
-    .map(([a, b, c]) => {
-      const pa = project(a as [number, number, number])
-      const pb = project(b as [number, number, number])
-      const pc = project(c as [number, number, number])
-      const ux = b[0] - a[0]
-      const uy = b[1] - a[1]
-      const uz = b[2] - a[2]
-      const vx = c[0] - a[0]
-      const vy = c[1] - a[1]
-      const vz = c[2] - a[2]
-      let nx = uy * vz - uz * vy
-      let ny = uz * vx - ux * vz
-      let nz = ux * vy - uy * vx
-      const len = Math.hypot(nx, ny, nz) || 1
-      nx /= len
-      ny /= len
-      nz /= len
-      const dot = Math.max(0.18, Math.min(1, nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2] * 0.9 + 0.45))
-      const depth = (pa[2] + pb[2] + pc[2]) / 3
-      return { pa, pb, pc, dot, depth }
-    })
-    .sort((f1, f2) => f1.depth - f2.depth)
-
-  ctx.save()
-  for (const f of projected) {
-    ctx.beginPath()
-    ctx.moveTo(f.pa[0], f.pa[1])
-    ctx.lineTo(f.pb[0], f.pb[1])
-    ctx.lineTo(f.pc[0], f.pc[1])
-    ctx.closePath()
-    ctx.fillStyle = shadeHex(baseHex.startsWith('#') ? baseHex : '#49a6eb', 0.55 + f.dot * 0.78)
-    ctx.fill()
-    ctx.strokeStyle = theme === 'dark' ? 'rgba(255, 255, 255, 0.34)' : 'rgba(255, 255, 255, 0.75)'
-    ctx.lineWidth = 1.2
-    ctx.stroke()
-  }
-  ctx.restore()
-}
-
-function drawIdentityRadarChart(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  radius: number,
-  metrics: Record<string, number>,
-  theme: CardTheme,
-  pal: Palette,
-  mono: string,
-) {
-  const shortAxisLabels: Record<string, string> = {
-    proof_builder: 'PROOF',
-    problem_solver: 'SOLVER',
-    foundation_architect: 'FOUNDATION',
-    explorer: 'EXPLORER',
-    consistent_learner: 'CONSISTENCY',
-    deep_thinker: 'DEPTH',
-    mathematical_generalist: 'POLYMATH',
-  }
-  const entries = Object.entries(metrics)
-  if (entries.length < 3) return
-  const axes = entries.slice(0, 7)
-  const n = axes.length
-
-  ctx.save()
-  // Concentric polygon rings (25%, 50%, 75%, 100%).
-  for (const frac of [0.25, 0.5, 0.75, 1]) {
-    ctx.beginPath()
-    for (let i = 0; i < n; i++) {
-      const ang = -Math.PI / 2 + (i / n) * Math.PI * 2
-      const px = cx + Math.cos(ang) * radius * frac
-      const py = cy + Math.sin(ang) * radius * frac
-      if (i === 0) ctx.moveTo(px, py)
-      else ctx.lineTo(px, py)
-    }
-    ctx.closePath()
-    ctx.strokeStyle = pal.border
-    ctx.lineWidth = frac === 1 ? 1.5 : 1
-    ctx.stroke()
-  }
-
-  // Axis spokes + labels.
-  ctx.font = `600 ${radius > 130 ? 13 : 11}px ${mono}`
-  for (let i = 0; i < n; i++) {
-    const ang = -Math.PI / 2 + (i / n) * Math.PI * 2
-    const ex = cx + Math.cos(ang) * radius
-    const ey = cy + Math.sin(ang) * radius
-    ctx.beginPath()
-    ctx.moveTo(cx, cy)
-    ctx.lineTo(ex, ey)
-    ctx.strokeStyle = pal.border
-    ctx.lineWidth = 1
-    ctx.stroke()
-
-    const [key, score] = axes[i]
-    const label = shortAxisLabels[key] ?? key.replace(/_/g, ' ').toUpperCase().slice(0, 10)
-    const lx = cx + Math.cos(ang) * (radius + (radius > 130 ? 28 : 22))
-    const ly = cy + Math.sin(ang) * (radius + (radius > 130 ? 24 : 18))
-    const text = `${label} ${Math.round(score)}`
-    const tw = ctx.measureText(text).width
-    ctx.fillStyle = pal.textSecondary
-    const tx = Math.cos(ang) < -0.2 ? lx - tw : Math.cos(ang) > 0.2 ? lx : lx - tw / 2
-    ctx.fillText(text, tx, ly + 4)
-  }
-
-  // Data polygon with glowing fill.
-  ctx.beginPath()
-  const pts: [number, number][] = []
-  for (let i = 0; i < n; i++) {
-    const ang = -Math.PI / 2 + (i / n) * Math.PI * 2
-    const val = Math.max(0.14, Math.min(1, axes[i][1] / 100))
-    const px = cx + Math.cos(ang) * radius * val
-    const py = cy + Math.sin(ang) * radius * val
-    pts.push([px, py])
-    if (i === 0) ctx.moveTo(px, py)
-    else ctx.lineTo(px, py)
-  }
-  ctx.closePath()
-  ctx.fillStyle = theme === 'dark' ? 'rgba(73, 166, 235, 0.28)' : 'rgba(37, 111, 217, 0.20)'
-  ctx.fill()
-  ctx.strokeStyle = pal.accentCyan
-  ctx.lineWidth = 2.5
-  ctx.stroke()
-
-  for (const [px, py] of pts) {
-    ctx.beginPath()
-    ctx.arc(px, py, 4.5, 0, Math.PI * 2)
-    ctx.fillStyle = pal.accentBlue
-    ctx.fill()
-    ctx.strokeStyle = pal.textPrimary
-    ctx.lineWidth = 1.5
-    ctx.stroke()
-  }
-  ctx.restore()
-}
-
-function drawMetallicCrest(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  size: number,
-  tier: string,
-  pal: Palette,
-  mono: string,
-) {
-  const metal = LEAGUE_METALS[tier.toLowerCase()] ?? LEAGUE_METALS.gold
-  drawSpotlight(ctx, cx, cy, size * 1.9, metal.glow)
-
-  ctx.save()
-  // Shield / faceted hexagon emblem
-  const pts: [number, number][] = [
-    [cx, cy - size],
-    [cx + size * 0.86, cy - size * 0.42],
-    [cx + size * 0.72, cy + size * 0.52],
-    [cx, cy + size],
-    [cx - size * 0.72, cy + size * 0.52],
-    [cx - size * 0.86, cy - size * 0.42],
-  ]
-
-  // Left half (lighter bevel)
-  ctx.beginPath()
-  ctx.moveTo(cx, cy - size)
-  ctx.lineTo(cx, cy + size)
-  ctx.lineTo(pts[4][0], pts[4][1])
-  ctx.lineTo(pts[5][0], pts[5][1])
-  ctx.closePath()
-  ctx.fillStyle = metal.hi
-  ctx.fill()
-
-  // Right half (deeper metallic bevel)
-  ctx.beginPath()
-  ctx.moveTo(cx, cy - size)
-  ctx.lineTo(pts[1][0], pts[1][1])
-  ctx.lineTo(pts[2][0], pts[2][1])
-  ctx.lineTo(cx, cy + size)
-  ctx.closePath()
-  ctx.fillStyle = metal.mid
-  ctx.fill()
-
-  // Inner dark core diamond
-  ctx.beginPath()
-  ctx.moveTo(cx, cy - size * 0.62)
-  ctx.lineTo(cx + size * 0.52, cy - size * 0.24)
-  ctx.lineTo(cx + size * 0.42, cy + size * 0.34)
-  ctx.lineTo(cx, cy + size * 0.64)
-  ctx.lineTo(cx - size * 0.42, cy + size * 0.34)
-  ctx.lineTo(cx - size * 0.52, cy - size * 0.24)
-  ctx.closePath()
-  ctx.fillStyle = metal.low
-  ctx.fill()
-  ctx.strokeStyle = metal.hi
-  ctx.lineWidth = 2
-  ctx.stroke()
-
-  // Outer frame
-  ctx.beginPath()
-  pts.forEach(([px, py], i) => {
-    if (i === 0) ctx.moveTo(px, py)
-    else ctx.lineTo(px, py)
-  })
-  ctx.closePath()
-  ctx.strokeStyle = metal.hi
-  ctx.lineWidth = 2.5
-  ctx.stroke()
-
-  // Center lambda mark
-  ctx.fillStyle = '#ffffff'
-  ctx.font = `700 ${Math.round(size * 0.62)}px ${mono}`
-  const glyph = 'λ'
-  ctx.fillText(glyph, cx - ctx.measureText(glyph).width / 2, cy + Math.round(size * 0.22))
-  ctx.restore()
+  const y = h - (isStory ? 44 : 28)
+  ctx.fillStyle = overrideColor ?? pal.textMuted
+  ctx.font = `500 ${isStory ? 15 : 11}px ${mono}`
+  ctx.fillText('mathua.com/wrapped · Mastery-gated adaptive learning', padX, y)
+  const right = `λ MATHUA · ${year}`
+  ctx.fillText(right, w - padX - ctx.measureText(right).width, y)
 }
 
 // ============================================================================
-// MAIN RENDER ENTRYPOINT
+// MAIN RENDER ENTRYPOINT — ROUTES TO 9 DISTINCT ART-DIRECTED POSTERS
 // ============================================================================
 
 export async function renderWrappedCardCanvas(
@@ -1122,8 +317,12 @@ export async function renderWrappedCardCanvas(
   }
   const input = applyIncludedFilter(rawInput, options.includedSections)
   const layout: CardLayout = options.layout ?? 'year'
+  const artTheme: CardArtTheme = resolveArtTheme(options.theme)
+  const pal = STUDIO_PALETTES[artTheme]
   const visualMode: CardVisualMode = options.visualMode ?? 'skyline'
   const { width, height } = DIMENSIONS[options.format]
+  const isStory = options.format === 'story'
+
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
@@ -1132,1401 +331,2325 @@ export async function renderWrappedCardCanvas(
     throw new Error('Canvas 2D context unavailable')
   }
 
-  const pal = PALETTES[options.theme]
   const mono = getFontFamily('mono')
   const sans = getFontFamily('sans')
+  const seed = seedFromInput(input)
 
-  drawStudioBackdrop(ctx, width, height, options.theme, layout, pal)
-
-  const isStory = options.format === 'story'
-  const padX = isStory ? 68 : 56
-  const contentW = width - padX * 2
-  const dateCutoff =
-    input.isPartialYear && input.windowEnd
-      ? `THROUGH ${input.windowEnd.slice(0, 10)} UTC`
-      : `${input.year} UTC FULL YEAR`
-
-  // Header brand + layout pill.
-  const brandY = isStory ? 86 : 62
-  ctx.fillStyle = pal.accentBlue
-  ctx.font = `600 ${isStory ? 22 : 16}px ${mono}`
-  ctx.fillText(`λ MATHUA WRAPPED · ${input.year}`, padX, brandY)
-
-  const layoutTitle = layoutBannerTitle(layout).toUpperCase()
-  const pillFont = isStory ? 14 : 11
-  ctx.font = `600 ${pillFont}px ${mono}`
-  const pillW = ctx.measureText(layoutTitle).width + Math.round(pillFont * 1.7)
-  drawPill(
-    ctx,
-    width - padX - pillW,
-    brandY - (isStory ? 22 : 17),
-    layoutTitle,
-    pal.accentBlue,
-    options.theme === 'dark' ? 'rgba(73, 166, 235, 0.14)' : 'rgba(37, 111, 217, 0.10)',
-    mono,
-    pillFont,
-  )
-
-  ctx.fillStyle = pal.textMuted
-  ctx.font = `500 ${isStory ? 15 : 12}px ${mono}`
-  ctx.fillText(dateCutoff, padX, isStory ? 114 : 82)
-
-  // Learner display name (wraps up to 2 lines on Story; auto-scales cleanly on Landscape).
-  let y = isStory ? 174 : 122
-  ctx.fillStyle = pal.textPrimary
-  const baseNameSize = isStory ? 48 : 34
-  ctx.font = `700 ${baseNameSize}px ${sans}`
-  const nameMaxW = isStory ? contentW : contentW - 240
-  if (!isStory && ctx.measureText(input.displayName).width > nameMaxW) {
-    ctx.font = `700 26px ${sans}`
-  }
-  const nameLines = wrapText(ctx, input.displayName, nameMaxW, isStory ? 2 : 1)
-  const nameStep = isStory ? 56 : 38
-  for (let i = 0; i < nameLines.length; i++) {
-    ctx.fillText(nameLines[i], padX, y + i * nameStep)
-  }
-  const lastNameY = y + (nameLines.length - 1) * nameStep
-
-  const levelLine = input.archetype && layout !== 'identity'
-    ? `${input.level.toUpperCase()}  ·  ${input.archetype.title.toUpperCase()}`
-    : input.level.toUpperCase()
-
-  if (isStory) {
-    ctx.fillStyle = pal.textSecondary
-    ctx.font = `500 17px ${mono}`
-    ctx.fillText(wrapText(ctx, levelLine, contentW, 1)[0] ?? levelLine, padX, lastNameY + 30)
-    y = lastNameY + 58
-  } else {
-    ctx.fillStyle = pal.textSecondary
-    ctx.font = `500 13px ${mono}`
-    const lvlStr = wrapText(ctx, levelLine, 360, 1)[0] ?? levelLine
-    ctx.fillText(lvlStr, width - padX - ctx.measureText(lvlStr).width, lastNameY - 4)
-    y = lastNameY + 26
-  }
-
-  const safeBottom = height - (isStory ? 84 : 58)
-
-  if (layout === 'identity' && input.archetype) {
-    drawIdentityLayout(ctx, input, padX, y, contentW, safeBottom, isStory, options.theme, pal, mono, sans)
+  if (layout === 'receipt') {
+    drawReceiptPoster(ctx, input, width, height, isStory, pal, mono, sans, seed)
+  } else if (layout === 'poster') {
+    drawSwissRisographPoster(ctx, input, width, height, isStory, pal, mono, sans, seed)
+  } else if (layout === 'identity' && input.archetype) {
+    drawFoilTradingCard(ctx, input, width, height, isStory, pal, mono, sans, seed)
+  } else if (layout === 'calendar' && input.activityHeatmap && input.activityHeatmap.length > 0) {
+    drawCalendarTapestryPoster(ctx, input, width, height, isStory, pal, mono, sans, seed)
   } else if (layout === 'achievement' && collectAchievementsList(input.achievements).length > 0) {
-    drawAchievementLayout(ctx, input, padX, y, contentW, safeBottom, isStory, options.theme, pal, mono, sans)
+    drawMilestonePlaquePoster(ctx, input, width, height, isStory, pal, mono, sans, seed)
   } else if (layout === 'transformation' && input.transformation?.available) {
-    drawTransformationLayout(ctx, input, padX, y, contentW, safeBottom, isStory, options.theme, pal, mono, sans)
+    drawEvolutionArcPoster(ctx, input, width, height, isStory, pal, mono, sans, seed)
   } else if (layout === 'legacy' && hasCompetitiveData(input.competitive)) {
-    drawLegacyLayout(ctx, input, padX, y, contentW, safeBottom, isStory, options.theme, pal, mono, sans)
+    drawChampionshipBannerPoster(ctx, input, width, height, isStory, pal, mono, sans, seed)
   } else if (layout === 'frontier' && input.frontier) {
-    drawFrontierLayout(ctx, input, padX, y, contentW, safeBottom, isStory, options.theme, pal, mono, sans)
+    drawStarChartPoster(ctx, input, width, height, isStory, pal, mono, sans, seed)
   } else {
-    drawYearLayout(
-      ctx,
-      input,
-      padX,
-      y,
-      contentW,
-      safeBottom,
-      isStory,
-      options.theme,
-      visualMode,
-      pal,
-      mono,
-      sans,
-    )
+    drawLearningCityPoster(ctx, input, width, height, isStory, visualMode, pal, mono, sans, seed)
   }
 
-  // Footer watermark (discipline-agnostic).
-  const footerY = height - (isStory ? 46 : 32)
-  ctx.fillStyle = pal.textMuted
-  ctx.font = `400 ${isStory ? 16 : 12}px ${mono}`
-  ctx.fillText('mathua.com/wrapped · Mastery-gated adaptive learning', padX, footerY)
-  const rightMark = `${input.year} EDITION`
-  ctx.fillText(rightMark, width - padX - ctx.measureText(rightMark).width, footerY)
+  // Subtle physical print/film grain finish across all posters.
+  drawFilmGrain(ctx, width, height, pal.grainAlpha, seed)
 
   return canvas
 }
 
 // ============================================================================
-// LAYOUT 1: MY YEAR ON MATHUA (3D Isometric Skyline + 52-Week Calendar)
+// 1. 3D LEARNING CITY (Full-Bleed Metropolis Poster — GitHub Skyline Evolved)
 // ============================================================================
 
-function drawYearLayout(
+function drawFullBleedMetropolis(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  grid: YearCalendarGrid,
+  pal: StudioPalette,
+  mono: string,
+  compact: boolean,
+) {
+  const cols = grid.weeks.length
+  const rows = 7
+  const usableW = w - (compact ? 46 : 76)
+  const spanX = cols * 0.88 + rows * 0.64
+  const unit = Math.min(usableW / Math.max(1, spanX), compact ? 9.8 : 15.2)
+  const dxCol = unit * 0.88
+  const dyCol = -unit * 0.22
+  const dxRow = unit * 0.64
+  const dyRow = unit * 0.34
+  const plinthH = compact ? 14 : 22
+
+  const totalDx = (cols - 1) * dxCol + (rows - 1) * dxRow
+  const startX = x + (w - totalDx) / 2
+  const slopeRise = (cols - 1) * Math.abs(dyCol)
+  const labelDrop = (rows - 1) * dyRow + plinthH + (compact ? 22 : 28)
+  const baseStartY = y + h - labelDrop - 8
+  const topBound = y + (compact ? 18 : 28)
+
+  const pt = (c: number, r: number): [number, number] => [
+    startX + c * dxCol + r * dxRow,
+    baseStartY + c * dyCol + r * dyRow,
+  ]
+
+  // Atmospheric city horizon glow behind skyline
+  drawSpotlight(ctx, x + w * 0.56, baseStartY - slopeRise * 0.5 - 40, w * 0.52, hexToRgba(pal.accentPrimary, pal.isLight ? 0.16 : 0.32))
+  drawSpotlight(ctx, x + w * 0.72, baseStartY - slopeRise * 0.75 - 50, w * 0.32, hexToRgba(pal.accentWarm, pal.isLight ? 0.12 : 0.24))
+
+  // Chamfered architectural plinth with soft floor shadow
+  const pPad = 0.85
+  const p00 = pt(-pPad, -pPad)
+  const p10 = pt(cols - 1 + pPad, -pPad)
+  const p11 = pt(cols - 1 + pPad, rows - 1 + pPad)
+  const p01 = pt(-pPad, rows - 1 + pPad)
+
+  // Soft cast drop shadow beneath plinth
+  ctx.save()
+  ctx.beginPath()
+  ctx.moveTo(p00[0], p00[1] + plinthH + 14)
+  ctx.lineTo(p10[0], p10[1] + plinthH + 14)
+  ctx.lineTo(p11[0], p11[1] + plinthH + 18)
+  ctx.lineTo(p01[0], p01[1] + plinthH + 18)
+  ctx.closePath()
+  ctx.fillStyle = pal.isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(0, 0, 0, 0.52)'
+  ctx.fill()
+  ctx.restore()
+
+  // Left & right plinth skirts
+  ctx.beginPath()
+  ctx.moveTo(p00[0], p00[1])
+  ctx.lineTo(p01[0], p01[1])
+  ctx.lineTo(p01[0], p01[1] + plinthH)
+  ctx.lineTo(p00[0], p00[1] + plinthH)
+  ctx.closePath()
+  ctx.fillStyle = pal.plinthLeft
+  ctx.fill()
+
+  ctx.beginPath()
+  ctx.moveTo(p01[0], p01[1])
+  ctx.lineTo(p11[0], p11[1])
+  ctx.lineTo(p11[0], p11[1] + plinthH)
+  ctx.lineTo(p01[0], p01[1] + plinthH)
+  ctx.closePath()
+  ctx.fillStyle = pal.plinthRight
+  ctx.fill()
+
+  // Top plinth deck
+  ctx.beginPath()
+  ctx.moveTo(p00[0], p00[1])
+  ctx.lineTo(p10[0], p10[1])
+  ctx.lineTo(p11[0], p11[1])
+  ctx.lineTo(p01[0], p01[1])
+  ctx.closePath()
+  ctx.fillStyle = pal.plinthTop
+  ctx.fill()
+  ctx.strokeStyle = pal.plinthEdge
+  ctx.lineWidth = 1.8
+  ctx.stroke()
+
+  // Render towers back-to-front with illuminated windows & golden streak beams
+  const maxAtt = Math.max(1, grid.maxAttempts)
+  const rx = unit * 0.45
+  const ry = unit * 0.24
+  const headroom = Math.max(54, baseStartY - slopeRise - topBound - ry - 6)
+  const maxTowerH = Math.min(compact ? 145 : 230, headroom)
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = cols - 1; c >= 0; c--) {
+      const cell = grid.weeks[c]?.[r]
+      if (!cell || !cell.inYear) continue
+      const [cx, cy] = pt(c, r)
+      const norm = cell.attempts > 0 ? Math.pow(cell.attempts / maxAtt, 0.7) : 0
+      const towerH = cell.attempts > 0 ? Math.max(8, norm * maxTowerH) : 2.5
+
+      const baseHex = cell.inLongestStreak ? pal.accentWarm : pal.heatStops[cell.level]
+      const topCol = cell.attempts > 0 ? shadeHex(baseHex, pal.isLight ? 1.15 : 1.32) : baseHex
+      const leftCol = shadeHex(baseHex, pal.isLight ? 0.92 : 0.9)
+      const rightCol = shadeHex(baseHex, pal.isLight ? 0.76 : 0.62)
+
+      drawIsoTower(ctx, cx, cy, rx, ry, towerH, topCol, leftCol, rightCol, {
+        edgeCol: cell.inLongestStreak
+          ? 'rgba(255, 240, 180, 0.85)'
+          : cell.level >= 3
+            ? hexToRgba(pal.accentSecondary, 0.48)
+            : undefined,
+        windowCol:
+          !pal.isLight && cell.attempts > 0 && towerH > 38
+            ? cell.inLongestStreak
+              ? 'rgba(255, 248, 210, 0.75)'
+              : 'rgba(186, 242, 255, 0.55)'
+            : undefined,
+        beamCol:
+          !pal.isLight && cell.inLongestStreak && r === 0
+            ? hexToRgba(pal.accentWarm, 0.26)
+            : undefined,
+      })
+    }
+  }
+
+  // Month anchors along front rail
+  ctx.fillStyle = pal.textMuted
+  ctx.font = `600 ${compact ? 10 : 13}px ${mono}`
+  for (const m of grid.monthLabels) {
+    if (!['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'].includes(m.label)) continue
+    const [mx, my] = pt(m.weekIndex, rows + 0.45)
+    ctx.fillText(m.label.toUpperCase(), mx - 12, my + plinthH + 12)
+  }
+}
+
+function drawMiniCalendarRibbon(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  grid: YearCalendarGrid,
+  pal: StudioPalette,
+  mono: string,
+) {
+  const cols = Math.max(52, grid.weeks.length)
+  const step = w / cols
+  const gap = Math.max(1.5, step * 0.22)
+  const cellSize = Math.max(4, Math.min(step - gap, (h - 24) / 7 - gap))
+  const gridH = 7 * (cellSize + gap)
+  const topY = y + 20
+
+  ctx.fillStyle = pal.textMuted
+  ctx.font = `600 11px ${mono}`
+  for (const m of grid.monthLabels) {
+    const mx = x + m.weekIndex * step
+    if (mx < x + w - 28) ctx.fillText(m.label.toUpperCase(), mx, y + 11)
+  }
+
+  for (let wIdx = 0; wIdx < grid.weeks.length; wIdx++) {
+    const wk = grid.weeks[wIdx]
+    for (let dIdx = 0; dIdx < wk.length; dIdx++) {
+      const cell = wk[dIdx]
+      if (!cell.inYear) continue
+      const cx = x + wIdx * step
+      const cy = topY + dIdx * (cellSize + gap)
+      roundedRectPath(ctx, cx, cy, cellSize, cellSize, Math.max(1.5, cellSize * 0.22))
+      ctx.fillStyle = pal.heatStops[cell.level]
+      ctx.fill()
+      if (cell.inLongestStreak) {
+        ctx.strokeStyle = pal.accentWarm
+        ctx.lineWidth = 1.5
+        ctx.stroke()
+      }
+    }
+  }
+  return topY + gridH
+}
+
+function drawLearningCityPoster(
   ctx: CanvasRenderingContext2D,
   input: CardRenderInput,
-  padX: number,
-  startY: number,
-  contentW: number,
-  safeBottom: number,
+  w: number,
+  h: number,
   isStory: boolean,
-  theme: CardTheme,
   visualMode: CardVisualMode,
-  pal: Palette,
+  pal: StudioPalette,
   mono: string,
   sans: string,
+  seed: number,
 ) {
+  fillStudioBackground(ctx, w, h, pal)
+  if (!pal.isLight) {
+    drawStarfield(ctx, 0, 0, w, h * 0.55, seed, '#e2f1ff', isStory ? 95 : 55)
+  }
+  if (pal.holoIntensity > 0.25) {
+    drawHolographicSheen(ctx, 0, 0, w, h, pal.holoIntensity * 0.55, seed)
+  }
+
+  const padX = isStory ? 66 : 52
+  const contentW = w - padX * 2
   const heatmap = input.activityHeatmap ?? []
-  const hasHeatmap = heatmap.length > 0
-  const grid = hasHeatmap
-    ? buildYearCalendarGrid(
-        input.year,
-        heatmap,
-        input.headline?.longest_streak_start,
-        input.headline?.longest_streak_end,
-      )
-    : null
+  const grid =
+    heatmap.length > 0
+      ? buildYearCalendarGrid(
+          input.year,
+          heatmap,
+          input.headline?.longest_streak_start,
+          input.headline?.longest_streak_end,
+        )
+      : null
+
+  // Colossal architectural watermark year behind skyline
+  ctx.save()
+  ctx.fillStyle = pal.watermark
+  ctx.font = `700 ${isStory ? 310 : 190}px ${sans}`
+  const yrStr = String(input.year)
+  const yrw = ctx.measureText(yrStr).width
+  ctx.fillText(yrStr, isStory ? (w - yrw) / 2 : w - yrw - 36, isStory ? 540 : 270)
+  ctx.restore()
+
+  // Minimalist editorial top bar (NO boxed dashboard header!)
+  ctx.fillStyle = pal.accentPrimary
+  ctx.font = `600 ${isStory ? 20 : 14}px ${mono}`
+  ctx.fillText(`λ MATHUA WRAPPED · ${input.year}`, padX, isStory ? 82 : 52)
+
+  const editionTag = input.isPartialYear && input.windowEnd
+    ? `MY YEAR ON MATHUA · ${input.windowEnd.slice(0, 10)}`
+    : 'MY YEAR ON MATHUA'
+  ctx.font = `600 ${isStory ? 13 : 10}px ${mono}`
+  const etw = ctx.measureText(editionTag).width + 26
+  drawPill(
+    ctx,
+    w - padX - etw,
+    isStory ? 60 : 35,
+    editionTag,
+    pal.accentPrimary,
+    hexToRgba(pal.accentPrimary, pal.isLight ? 0.1 : 0.16),
+    mono,
+    isStory ? 13 : 10,
+  )
+
+  // Bold editorial Learner Name
+  ctx.fillStyle = pal.textPrimary
+  const nameSize = isStory ? 64 : 40
+  ctx.font = `700 ${nameSize}px ${sans}`
+  const nameMaxW = isStory ? contentW : contentW * 0.5
+  if (ctx.measureText(input.displayName).width > nameMaxW) {
+    ctx.font = `700 ${isStory ? 46 : 30}px ${sans}`
+  }
+  const nameLines = wrapText(ctx, input.displayName, nameMaxW, isStory ? 2 : 1)
+  const nameY = isStory ? 164 : 106
+  nameLines.forEach((line, i) => ctx.fillText(line, padX, nameY + i * (isStory ? 62 : 40)))
+  const afterNameY = nameY + (nameLines.length - 1) * (isStory ? 62 : 40)
+
+  const subMeta = [input.archetype?.title, input.level].filter(Boolean).join('  ·  ').toUpperCase()
+  ctx.fillStyle = pal.accentSecondary
+  ctx.font = `600 ${isStory ? 18 : 13}px ${mono}`
+  ctx.fillText(subMeta, padX, afterNameY + (isStory ? 34 : 24))
 
   if (isStory) {
-    let y = startY
-    const availH = safeBottom - y
-
+    // Full-bleed 3D Metropolis Hero!
+    let y = afterNameY + 56
     if (grid) {
-      // 1. 3D Isometric Extruded Learning Skyline Hero
-      const skylineH = availH > 1480 ? 372 : 340
-      drawIsometricSkylinePanel(ctx, padX, y, contentW, skylineH, input.year, grid, input.headline, theme, pal, mono)
-      y += skylineH + 22
+      const cityH = 610
+      drawFullBleedMetropolis(ctx, 24, y, w - 48, cityH, grid, pal, mono, false)
+      y += cityH + 14
 
-      // 2. 52-Week Consistency Calendar Panel
-      const calH = 228
-      drawConsistencyCalendarPanel(ctx, padX, y, contentW, calH, input.year, grid, input.headline, pal, mono)
-      y += calH + 24
-    } else if (input.archetype) {
-      fillGlassPanel(ctx, padX, y, contentW, 174, pal, { radius: 18, borderColor: pal.borderStrong })
-      ctx.fillStyle = pal.accentBlue
-      ctx.font = `600 16px ${mono}`
-      ctx.fillText('LEARNER IDENTITY', padX + 24, y + 36)
-      ctx.fillStyle = pal.textPrimary
-      ctx.font = `700 38px ${sans}`
-      ctx.fillText(input.archetype.title, padX + 24, y + 86)
-      ctx.fillStyle = pal.textSecondary
-      ctx.font = `400 19px ${sans}`
-      wrapText(ctx, input.archetype.tagline, contentW - 48, 2).forEach((line, idx) => {
-        ctx.fillText(line, padX + 24, y + 124 + idx * 26)
-      })
-      y += 198
+      // Hairline divider
+      ctx.fillStyle = pal.border
+      ctx.fillRect(padX, y, contentW, 1.5)
+      y += 28
     }
 
-    // 3. 4-Tile KPI Grid
+    // Hero floating editorial metrics row (Giant numerals, hairline vertical dividers — ZERO heavy boxes!)
     if (input.headline) {
-      const gap = 18
-      const tileW = Math.floor((contentW - gap) / 2)
-      const tileH = grid ? 136 : 152
-      drawStatTile(
-        ctx,
-        padX,
-        y,
-        tileW,
-        tileH,
-        'Net XP Earned',
-        input.headline.net_xp.toLocaleString(),
-        `${plural(input.headline.days_met_daily_goal, 'goal day')} met`,
-        pal.accentBlue,
-        pal,
-        mono,
-        sans,
-      )
-      drawStatTile(
-        ctx,
-        padX + tileW + gap,
-        y,
-        tileW,
-        tileH,
-        'Concepts Mastered',
-        input.headline.concepts_mastered.toLocaleString(),
-        `${plural(input.headline.total_attempts, 'attempt')} · ${input.headline.accuracy_pct}% acc`,
-        pal.accentGreen,
-        pal,
-        mono,
-        sans,
-      )
-      y += tileH + gap
-      const streakSub =
-        (input.headline.consistency_pct ?? 0) > 0
-          ? `${plural(input.headline.active_days, 'active day')} · ${input.headline.consistency_pct}% consistency`
-          : plural(input.headline.active_days, 'active UTC day')
-      drawStatTile(
-        ctx,
-        padX,
-        y,
-        tileW,
-        tileH,
-        'Longest UTC Streak',
-        `${input.headline.longest_streak_days}d`,
-        streakSub,
-        pal.accentAmber,
-        pal,
-        mono,
-        sans,
-      )
-      const hasFsrs = Boolean(input.fsrs && input.fsrs.reviews_completed > 0)
-      drawStatTile(
-        ctx,
-        padX + tileW + gap,
-        y,
-        tileW,
-        tileH,
-        hasFsrs ? 'FSRS Retention' : 'Active Solving',
-        hasFsrs ? `${input.fsrs!.retention_pct}%` : `${input.headline.active_answer_minutes}m`,
-        hasFsrs
-          ? `${input.fsrs!.reviews_completed} reviews · ${input.fsrs!.lapses_recovered} recovered`
-          : 'capped question solving time',
-        pal.accentCyan,
-        pal,
-        mono,
-        sans,
-      )
-      y += tileH + 24
+      const cols4 = [
+        { val: input.headline.net_xp.toLocaleString(), lbl: 'NET XP EARNED', sub: plural(input.headline.days_met_daily_goal, 'goal day'), col: pal.accentPrimary },
+        { val: input.headline.concepts_mastered.toLocaleString(), lbl: 'MASTERED', sub: `${input.headline.accuracy_pct}% accuracy`, col: pal.accentTertiary },
+        { val: `${input.headline.longest_streak_days}d`, lbl: 'BEST STREAK', sub: `${input.headline.active_days} active UTC days`, col: pal.accentWarm },
+      ]
+      const colW = contentW / 3
+      cols4.forEach((item, idx) => {
+        const cx = padX + idx * colW
+        if (idx > 0) {
+          ctx.fillStyle = pal.border
+          ctx.fillRect(cx - 14, y + 6, 1.5, 126)
+        }
+        ctx.fillStyle = item.col
+        ctx.font = `600 14px ${mono}`
+        ctx.fillText(item.lbl, cx, y + 20)
+        ctx.fillStyle = pal.textPrimary
+        ctx.font = `700 ${item.val.length > 6 ? 54 : 66}px ${sans}`
+        ctx.fillText(item.val, cx, y + 92)
+        ctx.fillStyle = pal.textSecondary
+        ctx.font = `400 15px ${mono}`
+        ctx.fillText(wrapText(ctx, item.sub, colW - 22, 1)[0] ?? item.sub, cx, y + 124)
+      })
+      y += 164
     }
 
-    // 4. Top Domains Spectrum Card
-    if (input.domains && input.domains.breakdown.length > 0 && y + 170 < safeBottom) {
-      const top = input.domains.breakdown.slice(0, 4)
-      const showCount = Math.min(top.length, safeBottom - y > 350 ? 4 : 3)
-      const visible = top.slice(0, showCount)
-      const panelH = 88 + visible.length * 56
-      fillGlassPanel(ctx, padX, y, contentW, panelH, pal, { radius: 18 })
-      ctx.fillStyle = pal.textMuted
-      ctx.font = `600 15px ${mono}`
-      ctx.fillText('KNOWLEDGE SPECTRUM · TOP DOMAINS', padX + 24, y + 34)
+    // Sleek 52-Week Consistency Ribbon
+    if (grid) {
+      drawGlassPanel(ctx, padX, y, contentW, 206, pal, { radius: 18 })
+      ctx.fillStyle = pal.accentPrimary
+      ctx.font = `600 14px ${mono}`
+      ctx.fillText(`${input.year} CONSISTENCY MAP · 52 WEEKS UTC`, padX + 24, y + 32)
+      if ((input.headline?.consistency_pct ?? 0) > 0) {
+        const cStr = `${input.headline!.consistency_pct}% CONSISTENCY`
+        ctx.fillStyle = pal.accentTertiary
+        ctx.fillText(cStr, padX + contentW - 24 - ctx.measureText(cStr).width, y + 32)
+      }
+      drawMiniCalendarRibbon(ctx, padX + 24, y + 48, contentW - 48, 138, grid, pal, mono)
+      y += 232
+    }
 
-      // Multi-domain proportional color ribbon
-      const ribbonY = y + 48
-      const ribbonW = contentW - 48
-      const totalWeight = Math.max(
-        1,
-        visible.reduce((acc, d) => acc + d.attempts + d.mastered_in_year * 4, 0),
-      )
-      let rx = padX + 24
-      visible.forEach((d, idx) => {
+    // Knowledge Spectrum Bar + Top 3 Domains
+    if (input.domains && input.domains.breakdown.length > 0 && y + 140 < h - 70) {
+      const top = input.domains.breakdown.slice(0, 4)
+      ctx.fillStyle = pal.textMuted
+      ctx.font = `600 14px ${mono}`
+      ctx.fillText('KNOWLEDGE SPECTRUM', padX, y + 16)
+      const totalWeight = Math.max(1, top.reduce((s, d) => s + d.attempts + d.mastered_in_year * 4, 0))
+      let rx = padX
+      top.forEach((d, idx) => {
         const segW =
-          idx === visible.length - 1
-            ? padX + 24 + ribbonW - rx
-            : Math.max(12, Math.round(((d.attempts + d.mastered_in_year * 4) / totalWeight) * ribbonW))
-        ctx.fillStyle = domainColor(d.domain, theme)
-        ctx.fillRect(rx, ribbonY, Math.max(2, segW - 3), 10)
+          idx === top.length - 1
+            ? padX + contentW - rx
+            : Math.max(20, Math.round(((d.attempts + d.mastered_in_year * 4) / totalWeight) * contentW))
+        roundedRectPath(ctx, rx, y + 30, Math.max(4, segW - 6), 16, 8)
+        ctx.fillStyle = domainColor(d.domain, pal.isLight ? 'light' : 'dark')
+        ctx.fill()
         rx += segW
       })
 
-      let dy = y + 84
-      const maxVal = Math.max(1, ...visible.map((d) => d.attempts + d.mastered_in_year * 5))
-      for (const dom of visible) {
-        const ratio = Math.max(0.08, (dom.attempts + dom.mastered_in_year * 5) / maxVal)
+      let lx = padX
+      let ly = y + 76
+      for (const d of top) {
+        const col = domainColor(d.domain, pal.isLight ? 'light' : 'dark')
+        const txt = `${domainLabel(d.domain)} · ${d.mastered_in_year}m`
+        ctx.font = `600 16px ${sans}`
+        const tw = ctx.measureText(txt).width + 36
+        if (lx + tw > padX + contentW) {
+          lx = padX
+          ly += 34
+        }
+        ctx.fillStyle = col
+        ctx.beginPath()
+        ctx.arc(lx + 6, ly - 5, 5, 0, Math.PI * 2)
+        ctx.fill()
         ctx.fillStyle = pal.textPrimary
-        ctx.font = `600 19px ${sans}`
-        ctx.fillText(domainLabel(dom.domain), padX + 24, dy + 16)
-        ctx.fillStyle = pal.textMuted
-        ctx.font = `500 15px ${mono}`
-        const meta = `${dom.mastered_in_year} mastered · ${dom.attempts} att · ${dom.accuracy_pct}%`
-        ctx.fillText(meta, padX + contentW - 24 - ctx.measureText(meta).width, dy + 16)
-        ctx.fillStyle = pal.surfaceElevated
-        roundedRectPath(ctx, padX + 24, dy + 26, contentW - 48, 9, 4)
-        ctx.fill()
-        ctx.fillStyle = domainColor(dom.domain, theme)
-        roundedRectPath(ctx, padX + 24, dy + 26, Math.round((contentW - 48) * ratio), 9, 4)
-        ctx.fill()
-        dy += 56
+        ctx.fillText(txt, lx + 18, ly)
+        lx += tw
       }
-      y += panelH + 20
     }
 
-    // 5. Competitive Standing Strip (only when visible and room permits)
-    if (input.competitive && !input.competitive.hidden_by_privacy && y + 92 <= safeBottom) {
-      const parts: string[] = []
-      if (input.competitive.annual_rank > 0) {
-        parts.push(`Rank #${input.competitive.annual_rank} (Top ${input.competitive.top_percentile}%)`)
-      }
-      if (input.competitive.peak_league_tier) {
-        parts.push(`Peak ${input.competitive.peak_league_tier.toUpperCase()} League`)
-      }
-      if (parts.length > 0) {
-        fillGlassPanel(ctx, padX, y, contentW, 88, pal, { radius: 16, accentTop: pal.accentAmber })
-        ctx.fillStyle = pal.accentAmber
-        ctx.font = `600 14px ${mono}`
-        ctx.fillText('COMPETITIVE STANDING', padX + 24, y + 32)
-        ctx.fillStyle = pal.textPrimary
-        ctx.font = `700 22px ${sans}`
-        ctx.fillText(parts.join('  ·  '), padX + 24, y + 66)
-      }
-    }
+    drawFooterBar(ctx, w, h, padX, input.year, true, pal, mono)
     return
   }
 
-  // LANDSCAPE (1200×630) — Left: KPIs + Domains; Right: Hero 3D Skyline OR 52-Week Calendar
-  const bodyH = safeBottom - startY
-  const leftW = Math.floor(contentW * 0.45)
+  // LANDSCAPE (1200×630): Left dramatic editorial stats + domain bar, Right full-bleed 3D Metropolis OR Calendar!
+  const leftW = Math.floor(contentW * 0.42)
   const rightX = padX + leftW + 24
   const rightW = contentW - leftW - 24
 
-  let ly = startY
+  let ly = afterNameY + 52
   if (input.headline) {
-    const gap = 12
-    const tileW = Math.floor((leftW - gap) / 2)
-    const tileH = 112
-    drawStatTile(
-      ctx,
-      padX,
-      ly,
-      tileW,
-      tileH,
-      'Net XP',
-      input.headline.net_xp.toLocaleString(),
-      plural(input.headline.active_days, 'active day'),
-      pal.accentBlue,
-      pal,
-      mono,
-      sans,
-    )
-    drawStatTile(
-      ctx,
-      padX + tileW + gap,
-      ly,
-      tileW,
-      tileH,
-      'Mastered',
-      input.headline.concepts_mastered.toLocaleString(),
-      `${input.headline.accuracy_pct}% acc`,
-      pal.accentGreen,
-      pal,
-      mono,
-      sans,
-    )
-    ly += tileH + gap
-    drawStatTile(
-      ctx,
-      padX,
-      ly,
-      tileW,
-      tileH,
-      'Best Streak',
-      `${input.headline.longest_streak_days}d`,
-      plural(input.headline.days_met_daily_goal, 'goal day'),
-      pal.accentAmber,
-      pal,
-      mono,
-      sans,
-    )
-    drawStatTile(
-      ctx,
-      padX + tileW + gap,
-      ly,
-      tileW,
-      tileH,
-      'Attempts',
-      input.headline.total_attempts.toLocaleString(),
-      `${input.headline.active_answer_minutes}m active`,
-      pal.accentCyan,
-      pal,
-      mono,
-      sans,
-    )
-    ly += tileH + 14
+    // Big editorial primary XP hero
+    ctx.fillStyle = pal.accentPrimary
+    ctx.font = `600 12px ${mono}`
+    ctx.fillText('NET XP EARNED', padX, ly)
+    ctx.fillStyle = pal.textPrimary
+    ctx.font = `700 68px ${sans}`
+    ctx.fillText(input.headline.net_xp.toLocaleString(), padX, ly + 66)
+    ly += 94
+
+    // 3 compact editorial columns separated by hairlines
+    const subStats = [
+      { l: 'MASTERED', v: String(input.headline.concepts_mastered), c: pal.accentTertiary },
+      { l: 'STREAK', v: `${input.headline.longest_streak_days}d`, c: pal.accentWarm },
+      { l: 'ACCURACY', v: `${input.headline.accuracy_pct}%`, c: pal.accentSecondary },
+    ]
+    const sw = leftW / 3
+    subStats.forEach((st, i) => {
+      const sx = padX + i * sw
+      if (i > 0) {
+        ctx.fillStyle = pal.border
+        ctx.fillRect(sx - 10, ly + 4, 1, 56)
+      }
+      ctx.fillStyle = st.c
+      ctx.font = `600 11px ${mono}`
+      ctx.fillText(st.l, sx, ly + 16)
+      ctx.fillStyle = pal.textPrimary
+      ctx.font = `700 32px ${sans}`
+      ctx.fillText(st.v, sx, ly + 54)
+    })
+    ly += 86
   }
 
-  if (input.domains && input.domains.breakdown.length > 0 && ly + 70 <= safeBottom) {
-    const domPanelH = safeBottom - ly
-    fillGlassPanel(ctx, padX, ly, leftW, domPanelH, pal, { radius: 14 })
+  if (input.domains && input.domains.breakdown.length > 0) {
+    const top = input.domains.breakdown.slice(0, 3)
     ctx.fillStyle = pal.textMuted
     ctx.font = `600 11px ${mono}`
-    ctx.fillText('TOP DOMAINS', padX + 16, ly + 24)
-    const top = input.domains.breakdown.slice(0, domPanelH > 140 ? 3 : 2)
-    const maxVal = Math.max(1, ...top.map((d) => d.attempts + d.mastered_in_year * 5))
-    let dy = ly + 40
-    for (const dom of top) {
-      const ratio = Math.max(0.08, (dom.attempts + dom.mastered_in_year * 5) / maxVal)
+    ctx.fillText('TOP DOMAINS', padX, ly + 8)
+    const maxV = Math.max(1, ...top.map((d) => d.attempts + d.mastered_in_year * 5))
+    let dy = ly + 26
+    for (const d of top) {
+      const ratio = Math.max(0.08, (d.attempts + d.mastered_in_year * 5) / maxV)
       ctx.fillStyle = pal.textPrimary
-      ctx.font = `600 13px ${sans}`
-      ctx.fillText(domainLabel(dom.domain), padX + 16, dy + 12)
+      ctx.font = `600 14px ${sans}`
+      ctx.fillText(domainLabel(d.domain), padX, dy + 12)
       ctx.fillStyle = pal.textMuted
-      ctx.font = `400 11px ${mono}`
-      const m = `${dom.mastered_in_year}m · ${dom.attempts}att`
-      ctx.fillText(m, padX + leftW - 16 - ctx.measureText(m).width, dy + 12)
+      ctx.font = `500 11px ${mono}`
+      const meta = `${d.mastered_in_year} mastered`
+      ctx.fillText(meta, padX + leftW - ctx.measureText(meta).width, dy + 12)
       ctx.fillStyle = pal.surfaceElevated
-      roundedRectPath(ctx, padX + 16, dy + 18, leftW - 32, 7, 3)
+      roundedRectPath(ctx, padX, dy + 18, leftW, 7, 3.5)
       ctx.fill()
-      ctx.fillStyle = domainColor(dom.domain, theme)
-      roundedRectPath(ctx, padX + 16, dy + 18, Math.round((leftW - 32) * ratio), 7, 3)
+      ctx.fillStyle = domainColor(d.domain, pal.isLight ? 'light' : 'dark')
+      roundedRectPath(ctx, padX, dy + 18, Math.round(leftW * ratio), 7, 3.5)
       ctx.fill()
-      dy += 34
+      dy += 36
     }
   }
 
-  // Right hero stage: 3D Skyline or 52-Week Calendar (or Archetype fallback if no heatmap).
   if (grid) {
     if (visualMode === 'calendar') {
-      drawConsistencyCalendarPanel(
-        ctx,
-        rightX,
-        startY,
-        rightW,
-        bodyH,
-        input.year,
-        grid,
-        input.headline,
-        pal,
-        mono,
-      )
+      drawGlassPanel(ctx, rightX, 118, rightW, h - 178, pal, { radius: 20, borderColor: pal.borderStrong })
+      ctx.fillStyle = pal.accentPrimary
+      ctx.font = `600 13px ${mono}`
+      ctx.fillText(`${input.year} 52-WEEK CONSISTENCY MAP`, rightX + 24, 152)
+      if ((input.headline?.consistency_pct ?? 0) > 0) {
+        const cs = `${input.headline!.consistency_pct}% CONSISTENCY`
+        ctx.fillStyle = pal.accentTertiary
+        ctx.fillText(cs, rightX + rightW - 24 - ctx.measureText(cs).width, 152)
+      }
+      drawMiniCalendarRibbon(ctx, rightX + 24, 210, rightW - 48, 220, grid, pal, mono)
+      ctx.fillStyle = pal.textMuted
+      ctx.font = `500 12px ${mono}`
+      const streakTxt = input.headline?.longest_streak_start
+        ? `BEST STREAK: ${input.headline.longest_streak_start} → ${input.headline.longest_streak_end}`
+        : `${grid.activeDays} ACTIVE UTC DAYS`
+      ctx.fillText(streakTxt, rightX + 24, h - 84)
     } else {
-      drawIsometricSkylinePanel(
-        ctx,
-        rightX,
-        startY,
-        rightW,
-        bodyH,
-        input.year,
-        grid,
-        input.headline,
-        theme,
-        pal,
-        mono,
-      )
+      drawFullBleedMetropolis(ctx, rightX - 10, 90, rightW + 24, h - 138, grid, pal, mono, true)
     }
-  } else if (input.archetype) {
-    fillGlassPanel(ctx, rightX, startY, rightW, bodyH, pal, { radius: 18, borderColor: pal.borderStrong })
-    draw3DPolyhedronEmblem(ctx, rightX + rightW / 2, startY + 118, 66, input.archetype.id, theme, pal)
-    ctx.fillStyle = pal.accentBlue
-    ctx.font = `600 13px ${mono}`
-    ctx.fillText('LEARNER IDENTITY', rightX + 24, startY + 230)
-    ctx.fillStyle = pal.textPrimary
-    ctx.font = `700 32px ${sans}`
-    ctx.fillText(input.archetype.title, rightX + 24, startY + 272)
-    ctx.fillStyle = pal.textSecondary
-    ctx.font = `400 16px ${sans}`
-    wrapText(ctx, input.archetype.tagline, rightW - 48, 3).forEach((line, idx) => {
-      ctx.fillText(line, rightX + 24, startY + 306 + idx * 24)
-    })
   }
+
+  drawFooterBar(ctx, w, h, padX, input.year, false, pal, mono)
 }
 
 // ============================================================================
-// LAYOUT 2: MY LEARNER IDENTITY (3D Polyhedron + 7-Axis Radar)
+// 2. YEAR IN PIXELS (Dedicated Consistency Tapestry & Monthly Momentum Wave)
 // ============================================================================
 
-function drawIdentityLayout(
+function drawCalendarTapestryPoster(
   ctx: CanvasRenderingContext2D,
   input: CardRenderInput,
-  padX: number,
-  startY: number,
-  contentW: number,
-  safeBottom: number,
+  w: number,
+  h: number,
   isStory: boolean,
-  theme: CardTheme,
-  pal: Palette,
+  pal: StudioPalette,
   mono: string,
   sans: string,
+  seed: number,
 ) {
-  const arch = input.archetype!
+  fillStudioBackground(ctx, w, h, pal)
+  drawSpotlight(ctx, w * 0.25, h * 0.2, w * 0.65, hexToRgba(pal.accentPrimary, pal.isLight ? 0.14 : 0.28))
+  drawSpotlight(ctx, w * 0.8, h * 0.72, w * 0.55, hexToRgba(pal.accentWarm, pal.isLight ? 0.10 : 0.20))
+  if (pal.holoIntensity > 0.25) {
+    drawHolographicSheen(ctx, 0, 0, w, h, pal.holoIntensity * 0.45, seed)
+  }
+
+  const grid = buildYearCalendarGrid(
+    input.year,
+    input.activityHeatmap ?? [],
+    input.headline?.longest_streak_start,
+    input.headline?.longest_streak_end,
+  )
+  const padX = isStory ? 66 : 52
+  const contentW = w - padX * 2
+
+  ctx.fillStyle = pal.accentPrimary
+  ctx.font = `600 ${isStory ? 18 : 13}px ${mono}`
+  ctx.fillText(`λ MATHUA WRAPPED · YEAR IN PIXELS · ${input.year}`, padX, isStory ? 84 : 50)
+
+  const activeDays = input.headline?.active_days ?? grid.activeDays
+  const consistency = input.headline?.consistency_pct ?? Math.round((activeDays / 365) * 1000) / 10
+  const streak = input.headline?.longest_streak_days ?? 0
 
   if (isStory) {
-    let y = startY
-    // Hero card with 3D Polyhedron Emblem
-    const heroH = 440
-    fillGlassPanel(ctx, padX, y, contentW, heroH, pal, { radius: 20, borderColor: pal.borderStrong })
-    draw3DPolyhedronEmblem(ctx, padX + contentW - 155, y + 175, 92, arch.id, theme, pal)
-
-    const textMaxW = contentW - 315
-    ctx.fillStyle = pal.accentBlue
-    ctx.font = `600 17px ${mono}`
-    ctx.fillText(arch.is_light_fallback ? 'EARLY IDENTITY' : `${input.year} LEARNER IDENTITY`, padX + 28, y + 48)
-
+    // Massive typographic hero: "157" bleeding bold
     ctx.fillStyle = pal.textPrimary
-    ctx.font = `700 54px ${sans}`
-    const titleLines = wrapText(ctx, arch.title, textMaxW, 2)
-    titleLines.forEach((line, i) => {
-      ctx.fillText(line, padX + 28, y + 114 + i * 62)
-    })
+    ctx.font = `700 184px ${sans}`
+    const bigNum = String(activeDays)
+    ctx.fillText(bigNum, padX - 6, 266)
+    const numW = ctx.measureText(bigNum).width
 
-    const tagY = y + 114 + titleLines.length * 62 + 10
+    ctx.fillStyle = pal.accentSecondary
+    ctx.font = `700 34px ${sans}`
+    ctx.fillText('ACTIVE UTC DAYS', padX + numW + 24, 198)
     ctx.fillStyle = pal.textSecondary
-    ctx.font = `400 23px ${sans}`
-    wrapText(ctx, arch.tagline, textMaxW, 3).forEach((line, idx) => {
-      ctx.fillText(line, padX + 28, tagY + idx * 32)
-    })
+    ctx.font = `500 22px ${mono}`
+    ctx.fillText(`${consistency}% OF ${input.year}`, padX + numW + 24, 236)
+    ctx.fillStyle = pal.accentWarm
+    ctx.fillText(`${streak}-DAY PEAK STREAK`, padX + numW + 24, 268)
 
+    ctx.fillStyle = pal.textSecondary
+    ctx.font = `600 26px ${sans}`
+    ctx.fillText(input.displayName, padX, 326)
+
+    // Luminous 3D-Beveled 52-Week Gem Calendar
+    const calY = 374
+    const calH = 408
+    drawGlassPanel(ctx, padX, calY, contentW, calH, pal, { radius: 24, borderColor: pal.borderStrong })
     ctx.fillStyle = pal.textMuted
-    ctx.font = `400 16px ${mono}`
-    wrapText(ctx, `Basis: ${arch.evidence}`, contentW - 56, 2).forEach((line, idx) => {
-      ctx.fillText(line, padX + 28, y + heroH - 54 + idx * 24)
-    })
-    y += heroH + 24
-
-    if (arch.secondary_strengths && arch.secondary_strengths.length > 0) {
-      let sx = padX
-      ctx.fillStyle = pal.textMuted
-      ctx.font = `600 15px ${mono}`
-      const lbl = 'SECONDARY STRENGTHS'
-      ctx.fillText(lbl, sx, y + 24)
-      sx += ctx.measureText(lbl).width + 18
-      for (const strength of arch.secondary_strengths.slice(0, 3)) {
-        const pw = drawPill(
-          ctx,
-          sx,
-          y + 2,
-          strength.toUpperCase(),
-          pal.accentGreen,
-          theme === 'dark' ? 'rgba(34, 197, 139, 0.14)' : 'rgba(5, 150, 105, 0.10)',
-          mono,
-          14,
-        )
-        sx += pw + 12
-      }
-      y += 58
+    ctx.font = `600 14px ${mono}`
+    ctx.fillText('52-WEEK UTC CONSISTENCY TAPESTRY', padX + 28, calY + 38)
+    if (input.headline?.longest_streak_start) {
+      const sTag = `GOLD STREAK · ${input.headline.longest_streak_start} → ${input.headline.longest_streak_end}`
+      ctx.fillStyle = pal.accentWarm
+      ctx.fillText(sTag, padX + contentW - 28 - ctx.measureText(sTag).width, calY + 38)
     }
 
-    // 7-Axis Identity Radar Panel
-    if (arch.supporting_metrics && Object.keys(arch.supporting_metrics).length >= 3) {
-      const radarH = Math.min(530, safeBottom - y - 220)
-      if (radarH >= 360) {
-        fillGlassPanel(ctx, padX, y, contentW, radarH, pal, { radius: 20 })
-        ctx.fillStyle = pal.textMuted
-        ctx.font = `600 15px ${mono}`
-        ctx.fillText('ARCHETYPE DIMENSION RADAR', padX + 26, y + 34)
-        drawIdentityRadarChart(
-          ctx,
-          padX + contentW / 2,
-          y + radarH / 2 + 16,
-          Math.min(176, radarH * 0.35),
-          arch.supporting_metrics,
-          theme,
-          pal,
-          mono,
-        )
-        y += radarH + 22
-      }
+    const cols = Math.max(52, grid.weeks.length)
+    const innerPadL = 58
+    const innerPadR = 28
+    const step = (contentW - innerPadL - innerPadR) / cols
+    const gap = Math.max(2, step * 0.2)
+    const cellSz = Math.max(6, step - gap)
+    const gridTop = calY + 96
+    const rowStep = 34
 
-      // Top dimension bars in remaining space
-      const entries = Object.entries(arch.supporting_metrics)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 4)
-      const rem = safeBottom - y
-      if (rem >= 180) {
-        const count = Math.min(entries.length, Math.floor((rem - 40) / 52))
-        fillGlassPanel(ctx, padX, y, contentW, 44 + count * 52, pal, { radius: 18 })
-        ctx.fillStyle = pal.textMuted
-        ctx.font = `600 14px ${mono}`
-        ctx.fillText('TOP DIMENSION SCORES', padX + 24, y + 30)
-        let by = y + 52
-        for (const [k, score] of entries.slice(0, count)) {
-          const name = k === 'mathematical_generalist'
-            ? 'The Polymath'
-            : k.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-          ctx.fillStyle = pal.textPrimary
-          ctx.font = `600 18px ${sans}`
-          ctx.fillText(name, padX + 24, by + 14)
-          ctx.fillStyle = pal.accentCyan
-          ctx.font = `600 15px ${mono}`
-          const sTxt = `${Math.round(score)}/100`
-          ctx.fillText(sTxt, padX + contentW - 24 - ctx.measureText(sTxt).width, by + 14)
-          ctx.fillStyle = pal.surfaceElevated
-          roundedRectPath(ctx, padX + 24, by + 24, contentW - 48, 9, 4)
-          ctx.fill()
-          ctx.fillStyle = pal.accentBlue
-          roundedRectPath(ctx, padX + 24, by + 24, Math.round((contentW - 48) * Math.max(0.05, score / 100)), 9, 4)
-          ctx.fill()
-          by += 52
+    ctx.fillStyle = pal.textMuted
+    ctx.font = `600 12px ${mono}`
+    for (const m of grid.monthLabels) {
+      const mx = padX + innerPadL + m.weekIndex * step
+      if (mx < padX + contentW - 36) ctx.fillText(m.label.toUpperCase(), mx, gridTop - 16)
+    }
+    for (const d of [
+      { row: 1, label: 'MON' },
+      { row: 3, label: 'WED' },
+      { row: 5, label: 'FRI' },
+    ]) {
+      ctx.fillText(d.label, padX + 20, gridTop + d.row * rowStep + cellSz * 0.85)
+    }
+
+    for (let wi = 0; wi < grid.weeks.length; wi++) {
+      const wk = grid.weeks[wi]
+      for (let di = 0; di < wk.length; di++) {
+        const c = wk[di]
+        if (!c.inYear) continue
+        const cx = padX + innerPadL + wi * step
+        const cy = gridTop + di * rowStep
+        if (c.inLongestStreak && !pal.isLight) {
+          drawSpotlight(ctx, cx + cellSz / 2, cy + cellSz / 2, cellSz * 1.4, hexToRgba(pal.accentWarm, 0.35))
+        }
+        roundedRectPath(ctx, cx, cy, cellSz, Math.min(24, cellSz * 1.65), 4)
+        ctx.fillStyle = pal.heatStops[c.level]
+        ctx.fill()
+        if (c.level >= 2) {
+          // Specular top bevel highlight on active gems
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.22)'
+          ctx.fillRect(cx + 2, cy + 1.5, cellSz - 4, 2)
+        }
+        if (c.inLongestStreak) {
+          ctx.strokeStyle = pal.accentWarm
+          ctx.lineWidth = 2
+          ctx.stroke()
         }
       }
     }
+
+    // Heat scale legend
+    const legY = calY + calH - 26
+    ctx.fillStyle = pal.textMuted
+    ctx.font = `500 13px ${mono}`
+    ctx.fillText('LESS', padX + contentW - 196, legY)
+    for (let i = 0; i < 5; i++) {
+      roundedRectPath(ctx, padX + contentW - 148 + i * 18, legY - 11, 13, 13, 3)
+      ctx.fillStyle = pal.heatStops[i]
+      ctx.fill()
+    }
+    ctx.fillStyle = pal.textMuted
+    ctx.fillText('MORE', padX + contentW - 56, legY)
+
+    // Generative Smooth Monthly Momentum Wave Panel
+    const waveY = calY + calH + 30
+    const waveH = 440
+    drawGlassPanel(ctx, padX, waveY, contentW, waveH, pal, { radius: 24 })
+    ctx.fillStyle = pal.accentPrimary
+    ctx.font = `600 14px ${mono}`
+    ctx.fillText('MONTHLY MOMENTUM WAVE · VERIFIED ATTEMPTS', padX + 28, waveY + 38)
+
+    const series =
+      input.monthlySeries && input.monthlySeries.length > 0
+        ? input.monthlySeries
+        : Array.from({ length: 12 }, (_, i) => ({
+            month: i + 1,
+            label: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i],
+            attempts: 0,
+            correct: 0,
+            net_xp: 0,
+            mastered: 0,
+            active_days: 0,
+          }))
+
+    const maxAtt = Math.max(1, ...series.map((m) => m.attempts))
+    const chartL = padX + 44
+    const chartR = padX + contentW - 44
+    const chartTop = waveY + 96
+    const chartBot = waveY + waveH - 68
+    const pts: [number, number, WrappedMonthlyPoint][] = series.map((m, idx) => {
+      const px = chartL + (idx / Math.max(1, series.length - 1)) * (chartR - chartL)
+      const py = chartBot - (m.attempts / maxAtt) * (chartBot - chartTop)
+      return [px, py, m]
+    })
+
+    // Smooth filled gradient wave under curve
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(chartL, chartBot)
+    pts.forEach(([px, py], i) => {
+      if (i === 0) ctx.lineTo(px, py)
+      else {
+        const [prevX, prevY] = pts[i - 1]
+        const midX = (prevX + px) / 2
+        ctx.quadraticCurveTo(prevX, prevY, midX, (prevY + py) / 2)
+        if (i === pts.length - 1) ctx.lineTo(px, py)
+      }
+    })
+    ctx.lineTo(chartR, chartBot)
+    ctx.closePath()
+    const fillG = ctx.createLinearGradient(0, chartTop, 0, chartBot)
+    fillG.addColorStop(0, hexToRgba(pal.accentPrimary, pal.isLight ? 0.34 : 0.45))
+    fillG.addColorStop(1, hexToRgba(pal.accentPrimary, 0.02))
+    ctx.fillStyle = fillG
+    ctx.fill()
+
+    // Glowing wave stroke
+    ctx.beginPath()
+    pts.forEach(([px, py], i) => {
+      if (i === 0) ctx.moveTo(px, py)
+      else {
+        const [prevX, prevY] = pts[i - 1]
+        const midX = (prevX + px) / 2
+        ctx.quadraticCurveTo(prevX, prevY, midX, (prevY + py) / 2)
+        if (i === pts.length - 1) ctx.lineTo(px, py)
+      }
+    })
+    ctx.strokeStyle = pal.accentSecondary
+    ctx.lineWidth = 4
+    ctx.stroke()
+
+    // Peak node + month labels
+    let peak = pts[0]
+    for (const p of pts) {
+      if (p[2].attempts > peak[2].attempts) peak = p
+      ctx.fillStyle = pal.textMuted
+      ctx.font = `500 13px ${mono}`
+      const lbl = p[2].label.toUpperCase()
+      ctx.fillText(lbl, p[0] - ctx.measureText(lbl).width / 2, chartBot + 32)
+    }
+    if (peak && peak[2].attempts > 0) {
+      drawSpotlight(ctx, peak[0], peak[1], 36, hexToRgba(pal.accentWarm, 0.45))
+      ctx.beginPath()
+      ctx.arc(peak[0], peak[1], 7, 0, Math.PI * 2)
+      ctx.fillStyle = pal.accentWarm
+      ctx.fill()
+      ctx.fillStyle = pal.textPrimary
+      ctx.font = `700 16px ${mono}`
+      const pkTxt = `PEAK ${peak[2].label.toUpperCase()} · ${peak[2].attempts} ATT`
+      ctx.fillText(pkTxt, Math.min(chartR - ctx.measureText(pkTxt).width, Math.max(chartL, peak[0] - 70)), peak[1] - 18)
+    }
+    ctx.restore()
+
+    // Bottom rhythm telemetry bar
+    const botY = waveY + waveH + 38
+    if (input.headline) {
+      const items = [
+        { k: 'TOTAL ATTEMPTS', v: input.headline.total_attempts.toLocaleString(), c: pal.accentPrimary },
+        { k: 'GOAL DAYS MET', v: String(input.headline.days_met_daily_goal), c: pal.accentTertiary },
+        { k: 'ACTIVE SOLVING', v: `${input.headline.active_answer_minutes}m`, c: pal.accentWarm },
+      ]
+      const cw = contentW / 3
+      items.forEach((it, idx) => {
+        const ix = padX + idx * cw
+        ctx.fillStyle = it.c
+        ctx.font = `600 14px ${mono}`
+        ctx.fillText(it.k, ix, botY + 20)
+        ctx.fillStyle = pal.textPrimary
+        ctx.font = `700 52px ${sans}`
+        ctx.fillText(it.v, ix, botY + 80)
+      })
+    }
+
+    drawFooterBar(ctx, w, h, padX, input.year, true, pal, mono)
     return
   }
 
-  // Landscape Identity Layout
-  const bodyH = safeBottom - startY
-  const hasRadar = Boolean(arch.supporting_metrics && Object.keys(arch.supporting_metrics).length >= 3)
-  const leftW = hasRadar ? Math.floor(contentW * 0.56) : contentW
-  fillGlassPanel(ctx, padX, startY, leftW, bodyH, pal, { radius: 18, borderColor: pal.borderStrong })
-  draw3DPolyhedronEmblem(ctx, padX + leftW - 92, startY + 96, 56, arch.id, theme, pal)
-
-  ctx.fillStyle = pal.accentBlue
-  ctx.font = `600 13px ${mono}`
-  ctx.fillText(arch.is_light_fallback ? 'EARLY IDENTITY' : `${input.year} LEARNER IDENTITY`, padX + 24, startY + 36)
-
+  // LANDSCAPE Year in Pixels
   ctx.fillStyle = pal.textPrimary
-  ctx.font = `700 38px ${sans}`
-  wrapText(ctx, arch.title, leftW - 200, 2).forEach((line, i) => {
-    ctx.fillText(line, padX + 24, startY + 84 + i * 44)
-  })
-
+  ctx.font = `700 94px ${sans}`
+  ctx.fillText(String(activeDays), padX, 146)
+  const nw = ctx.measureText(String(activeDays)).width
+  ctx.fillStyle = pal.accentSecondary
+  ctx.font = `700 24px ${sans}`
+  ctx.fillText('ACTIVE UTC DAYS', padX + nw + 18, 108)
   ctx.fillStyle = pal.textSecondary
-  ctx.font = `400 17px ${sans}`
-  wrapText(ctx, arch.tagline, leftW - 48, 3).forEach((line, i) => {
-    ctx.fillText(line, padX + 24, startY + 184 + i * 24)
-  })
+  ctx.font = `500 15px ${mono}`
+  ctx.fillText(`${consistency}% OF ${input.year}  ·  ${streak}-DAY PEAK STREAK  ·  ${input.displayName.toUpperCase()}`, padX + nw + 18, 138)
 
-  if (arch.secondary_strengths && arch.secondary_strengths.length > 0) {
-    let sx = padX + 24
-    for (const s of arch.secondary_strengths.slice(0, 2)) {
-      const pw = drawPill(
-        ctx,
-        sx,
-        startY + bodyH - 96,
-        s.toUpperCase(),
-        pal.accentGreen,
-        theme === 'dark' ? 'rgba(34, 197, 139, 0.14)' : 'rgba(5, 150, 105, 0.10)',
-        mono,
-        11,
-      )
-      sx += pw + 10
-    }
+  drawGlassPanel(ctx, padX, 178, contentW, 386, pal, { radius: 22, borderColor: pal.borderStrong })
+  drawMiniCalendarRibbon(ctx, padX + 30, 214, contentW - 60, 286, grid, pal, mono)
+  ctx.fillStyle = pal.accentWarm
+  ctx.font = `600 13px ${mono}`
+  if (input.headline?.longest_streak_start) {
+    ctx.fillText(`HIGHLIGHTED PEAK STREAK: ${input.headline.longest_streak_start} → ${input.headline.longest_streak_end}`, padX + 30, 536)
   }
-
-  ctx.fillStyle = pal.textMuted
-  ctx.font = `400 13px ${mono}`
-  wrapText(ctx, `Basis: ${arch.evidence}`, leftW - 48, 2).forEach((line, i) => {
-    ctx.fillText(line, padX + 24, startY + bodyH - 42 + i * 18)
-  })
-
-  if (hasRadar && arch.supporting_metrics) {
-    const rightX = padX + leftW + 22
-    const rightW = contentW - leftW - 22
-    fillGlassPanel(ctx, rightX, startY, rightW, bodyH, pal, { radius: 18 })
-    ctx.fillStyle = pal.textMuted
-    ctx.font = `600 12px ${mono}`
-    ctx.fillText('IDENTITY RADAR', rightX + 20, startY + 28)
-    drawIdentityRadarChart(
-      ctx,
-      rightX + rightW / 2,
-      startY + bodyH / 2 + 12,
-      Math.min(118, bodyH * 0.31),
-      arch.supporting_metrics,
-      theme,
-      pal,
-      mono,
-    )
-  }
+  drawFooterBar(ctx, w, h, padX, input.year, false, pal, mono)
 }
 
 // ============================================================================
-// LAYOUT 3: MY GREATEST ACHIEVEMENT (3D Metallic Crest + Milestone Wall)
+// 3. THE LEARNING RECEIPT (Viral Physical Thermal Paper Slip + Barcode!)
 // ============================================================================
 
-function drawAchievementLayout(
+function drawSerratedReceiptPaper(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  toothW = 20,
+  toothH = 11,
+) {
+  const teeth = Math.max(8, Math.floor(w / toothW))
+  const step = w / teeth
+
+  // Drop shadow behind floating receipt
+  ctx.save()
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.36)'
+  ctx.fillRect(x + 12, y + 18, w, h - 12)
+  ctx.restore()
+
+  ctx.save()
+  ctx.beginPath()
+  // Top serrated edge
+  ctx.moveTo(x, y + toothH)
+  for (let i = 0; i < teeth; i++) {
+    ctx.lineTo(x + i * step + step / 2, y)
+    ctx.lineTo(x + (i + 1) * step, y + toothH)
+  }
+  ctx.lineTo(x + w, y + h - toothH)
+  // Bottom serrated edge
+  for (let i = teeth; i > 0; i--) {
+    ctx.lineTo(x + i * step - step / 2, y + h)
+    ctx.lineTo(x + (i - 1) * step, y + h - toothH)
+  }
+  ctx.closePath()
+
+  const paperGrad = ctx.createLinearGradient(x, y, x + w, y + h)
+  paperGrad.addColorStop(0, '#fbf8f0')
+  paperGrad.addColorStop(0.5, '#f4efe2')
+  paperGrad.addColorStop(1, '#ede6d6')
+  ctx.fillStyle = paperGrad
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(120, 110, 92, 0.25)'
+  ctx.lineWidth = 1.5
+  ctx.stroke()
+  ctx.restore()
+}
+
+function drawReceiptBarcode(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  seed: number,
+  caption: string,
+  mono: string,
+) {
+  const rand = seededRand(seed)
+  ctx.save()
+  ctx.fillStyle = '#18181b'
+  let cx = x
+  while (cx < x + w - 4) {
+    const barW = rand() > 0.62 ? 5 : rand() > 0.3 ? 3 : 1.5
+    const gap = rand() > 0.55 ? 4 : 2
+    if (cx + barW <= x + w) {
+      ctx.fillRect(cx, y, barW, h)
+    }
+    cx += barW + gap
+  }
+  ctx.font = `500 14px ${mono}`
+  const tw = ctx.measureText(caption).width
+  ctx.fillText(caption, x + (w - tw) / 2, y + h + 22)
+  ctx.restore()
+}
+
+function drawReceiptPoster(
   ctx: CanvasRenderingContext2D,
   input: CardRenderInput,
-  padX: number,
-  startY: number,
-  contentW: number,
-  safeBottom: number,
+  w: number,
+  h: number,
   isStory: boolean,
-  theme: CardTheme,
-  pal: Palette,
+  pal: StudioPalette,
   mono: string,
   sans: string,
+  seed: number,
 ) {
-  const items = collectAchievementsList(input.achievements)
-  const hero = items[0]
-  let y = startY
+  // Rich contrasting backdrop behind the physical thermal receipt!
+  fillStudioBackground(ctx, w, h, pal)
+  drawSpotlight(ctx, w * 0.5, h * 0.45, Math.max(w, h) * 0.6, hexToRgba(pal.accentPrimary, 0.24))
+  drawGenerativeFlowField(ctx, 0, 0, w, h, seed, pal.accentPrimary, pal.accentSecondary, 18)
 
-  if (hero) {
-    const heroH = isStory ? 360 : 158
-    fillGlassPanel(ctx, padX, y, contentW, heroH, pal, {
-      radius: 20,
-      accentTop: pal.accentAmber,
-      borderColor: theme === 'dark' ? 'rgba(245, 184, 76, 0.45)' : 'rgba(217, 130, 31, 0.45)',
+  const ink = '#17171b'
+  const inkMuted = '#57534e'
+  const dashLine = (rx: number, ry: number, rw: number) => {
+    ctx.save()
+    ctx.strokeStyle = '#78716c'
+    ctx.lineWidth = 1.5
+    if (typeof ctx.setLineDash === 'function') ctx.setLineDash([6, 6])
+    ctx.beginPath()
+    ctx.moveTo(rx, ry)
+    ctx.lineTo(rx + rw, ry)
+    ctx.stroke()
+    if (typeof ctx.setLineDash === 'function') ctx.setLineDash([])
+    ctx.restore()
+  }
+
+  const drawRow = (rx: number, rw: number, y: number, left: string, right: string, size: number, bold = false) => {
+    ctx.fillStyle = ink
+    ctx.font = `${bold ? '700' : '500'} ${size}px ${mono}`
+    const rwText = ctx.measureText(right).width
+    const fittedLeft = wrapText(ctx, left, rw - rwText - 18, 1)[0] ?? left
+    ctx.fillText(fittedLeft, rx, y)
+    ctx.fillText(right, rx + rw - rwText, y)
+  }
+
+  if (isStory) {
+    const recW = 820
+    const recH = 1660
+    const recX = (w - recW) / 2
+    const recY = 120
+    drawSerratedReceiptPaper(ctx, recX, recY, recW, recH, 24, 14)
+
+    const px = recX + 58
+    const pw = recW - 116
+    let y = recY + 92
+
+    // Receipt Store Header
+    ctx.fillStyle = ink
+    ctx.font = `700 44px ${sans}`
+    const title = 'λ MATHUA RECEIPT'
+    ctx.fillText(title, recX + (recW - ctx.measureText(title).width) / 2, y)
+    y += 38
+
+    ctx.fillStyle = inkMuted
+    ctx.font = `500 18px ${mono}`
+    const sub = `${input.year} ANNUAL KNOWLEDGE STATEMENT`
+    ctx.fillText(sub, recX + (recW - ctx.measureText(sub).width) / 2, y)
+    y += 38
+    dashLine(px, y, pw)
+    y += 38
+
+    drawRow(px, pw, y, `ORDER #MTH-${input.year}`, input.windowEnd ? input.windowEnd.slice(0, 10) : `${input.year}-12-31`, 18)
+    y += 32
+    drawRow(px, pw, y, `LEARNER: ${input.displayName.toUpperCase()}`, input.level.toUpperCase(), 18, true)
+    if (input.archetype) {
+      y += 32
+      drawRow(px, pw, y, `IDENTITY: ${input.archetype.title.toUpperCase()}`, 'VERIFIED', 17)
+    }
+    y += 32
+    dashLine(px, y, pw)
+    y += 36
+
+    // Itemized Domains Section
+    drawRow(px, pw, y, 'QTY  SUBJECT / DOMAIN', 'MAST / ATT', 16, true)
+    y += 36
+    const doms = input.domains?.breakdown.slice(0, 6) ?? []
+    doms.forEach((d, idx) => {
+      const qty = String(idx + 1).padStart(2, '0')
+      drawRow(px, pw, y, `${qty}   ${domainLabel(d.domain).toUpperCase()}`, `${d.mastered_in_year}M / ${d.attempts}A`, 20)
+      y += 40
     })
-    const crestR = isStory ? 74 : 46
-    const crestX = padX + (isStory ? contentW - 122 : 76)
-    const crestY = y + heroH / 2
-    drawMetallicCrest(ctx, crestX, crestY, crestR, 'gold', pal, mono)
 
-    const tx = isStory ? padX + 28 : padX + 150
-    const tw = isStory ? contentW - 260 : contentW - 180
-    ctx.fillStyle = pal.accentAmber
-    ctx.font = `600 ${isStory ? 18 : 13}px ${mono}`
-    ctx.fillText(hero.title.toUpperCase(), tx, y + (isStory ? 52 : 34))
+    y += 8
+    dashLine(px, y, pw)
+    y += 40
+
+    // Core Telemetry Items
+    if (input.headline) {
+      drawRow(px, pw, y, 'ACTIVE UTC DAYS', `${input.headline.active_days} DAYS`, 20)
+      y += 38
+      drawRow(px, pw, y, 'LONGEST STREAK', `${input.headline.longest_streak_days} DAYS`, 20)
+      y += 38
+      drawRow(px, pw, y, 'VERIFIED ACCURACY', `${input.headline.accuracy_pct}%`, 20)
+      y += 38
+      drawRow(px, pw, y, 'ACTIVE SOLVING TIME', `${input.headline.active_answer_minutes} MIN`, 20)
+      y += 38
+    }
+    if (input.fsrs && input.fsrs.reviews_completed > 0) {
+      drawRow(px, pw, y, 'FSRS-6 RETENTION', `${input.fsrs.retention_pct}% (${input.fsrs.reviews_completed} REV)`, 20)
+      y += 38
+    }
+    if (input.proofs && input.proofs.reasoning_solved > 0) {
+      drawRow(px, pw, y, 'REASONING LAB PROOFS', `${input.proofs.reasoning_solved} SOLVED`, 20)
+      y += 38
+    }
+    if (input.competitive && !input.competitive.hidden_by_privacy && input.competitive.annual_rank > 0) {
+      drawRow(px, pw, y, 'COHORT STANDING', `RANK #${input.competitive.annual_rank}`, 20)
+      y += 38
+    }
+
+    y += 12
+    dashLine(px, y, pw)
+    y += 48
+
+    // Big Grand Total
+    drawRow(px, pw, y, 'CONCEPTS MASTERED', String(input.headline?.concepts_mastered ?? 0), 26, true)
+    y += 46
+    drawRow(px, pw, y, 'TOTAL NET XP', (input.headline?.net_xp ?? 0).toLocaleString(), 32, true)
+    y += 46
+    dashLine(px, y, pw)
+    y += 44
+
+    ctx.fillStyle = inkMuted
+    ctx.font = `500 17px ${mono}`
+    const thanks = 'THANK YOU FOR LEARNING WITH MATHUA!'
+    ctx.fillText(thanks, recX + (recW - ctx.measureText(thanks).width) / 2, y)
+
+    // Deterministic Barcode near bottom of receipt
+    const bcY = recY + recH - 178
+    drawReceiptBarcode(
+      ctx,
+      px + 48,
+      bcY,
+      pw - 96,
+      92,
+      seed,
+      `MTH-${input.year}-${String(input.headline?.net_xp ?? 0).padStart(6, '0')}-${String(input.headline?.active_days ?? 0).padStart(3, '0')}`,
+      mono,
+    )
+
+    drawFooterBar(ctx, w, h, 66, input.year, true, pal, mono)
+    return
+  }
+
+  // LANDSCAPE Receipt: Floating thermal receipt on left, editorial summary & barcode seal on right
+  const recW = 540
+  const recH = 540
+  const recX = 64
+  const recY = 44
+  drawSerratedReceiptPaper(ctx, recX, recY, recW, recH, 18, 10)
+
+  const px = recX + 36
+  const pw = recW - 72
+  let y = recY + 58
+  ctx.fillStyle = ink
+  ctx.font = `700 28px ${sans}`
+  ctx.fillText('λ MATHUA RECEIPT', px, y)
+  ctx.fillStyle = inkMuted
+  ctx.font = `500 13px ${mono}`
+  ctx.fillText(`${input.year} STATEMENT · ${input.displayName.toUpperCase()}`, px, y + 24)
+  y += 42
+  dashLine(px, y, pw)
+  y += 28
+  for (const d of (input.domains?.breakdown ?? []).slice(0, 4)) {
+    drawRow(px, pw, y, domainLabel(d.domain).toUpperCase(), `${d.mastered_in_year}M / ${d.attempts}A`, 14)
+    y += 28
+  }
+  y += 6
+  dashLine(px, y, pw)
+  y += 30
+  if (input.headline) {
+    drawRow(px, pw, y, 'ACTIVE DAYS / STREAK', `${input.headline.active_days}D / ${input.headline.longest_streak_days}D`, 14)
+    y += 26
+    drawRow(px, pw, y, 'ACCURACY', `${input.headline.accuracy_pct}%`, 14)
+    y += 26
+    drawRow(px, pw, y, 'TOTAL NET XP', input.headline.net_xp.toLocaleString(), 20, true)
+  }
+  drawReceiptBarcode(ctx, px + 24, recY + recH - 114, pw - 48, 56, seed, `MTH-${input.year}-VERIFIED`, mono)
+
+  // Right editorial callout
+  const rx = recX + recW + 52
+  const rw = w - rx - 52
+  ctx.fillStyle = pal.accentPrimary
+  ctx.font = `600 14px ${mono}`
+  ctx.fillText(`λ MATHUA WRAPPED · ${input.year}`, rx, 118)
+  ctx.fillStyle = pal.textPrimary
+  ctx.font = `700 54px ${sans}`
+  wrapText(ctx, input.displayName, rw, 2).forEach((line, i) => ctx.fillText(line, rx, 184 + i * 58))
+  if (input.archetype) {
+    ctx.fillStyle = pal.accentWarm
+    ctx.font = `600 20px ${mono}`
+    ctx.fillText(input.archetype.title.toUpperCase(), rx, 310)
+    ctx.fillStyle = pal.textSecondary
+    ctx.font = `400 18px ${sans}`
+    wrapText(ctx, input.archetype.tagline, rw, 3).forEach((line, i) => ctx.fillText(line, rx, 348 + i * 26))
+  }
+  drawFooterBar(ctx, w, h, rx, input.year, false, pal, mono)
+}
+
+// ============================================================================
+// 4. COLLECTOR'S FOIL CARD (Graded Holographic Trading Card — Identity!)
+// ============================================================================
+
+function draw3DCrystalSolid(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  archetypeId: string,
+  pal: StudioPalette,
+) {
+  const accentMap: Record<string, string> = {
+    proof_builder: pal.accentPrimary,
+    problem_solver: pal.accentWarm,
+    foundation_architect: pal.accentTertiary,
+    explorer: pal.accentSecondary,
+    consistent_learner: pal.accentPrimary,
+    deep_thinker: '#a855f7',
+    mathematical_generalist: pal.accentTertiary,
+  }
+  const baseHex = accentMap[archetypeId] ?? pal.accentPrimary
+  drawSpotlight(ctx, cx, cy, radius * 2.1, hexToRgba(baseHex, pal.isLight ? 0.22 : 0.42))
+
+  // Concentric precision rings
+  ctx.save()
+  ctx.strokeStyle = hexToRgba(pal.accentSecondary, 0.38)
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  ctx.arc(cx, cy, radius * 1.24, 0, Math.PI * 2)
+  ctx.stroke()
+  if (typeof ctx.setLineDash === 'function') ctx.setLineDash([5, 7])
+  ctx.beginPath()
+  ctx.arc(cx, cy, radius * 1.48, 0, Math.PI * 2)
+  ctx.stroke()
+  if (typeof ctx.setLineDash === 'function') ctx.setLineDash([])
+  ctx.restore()
+
+  const sides = archetypeId === 'explorer' ? 6 : archetypeId === 'foundation_architect' ? 4 : 5
+  const rotY = 0.44
+  const tiltX = 0.34
+  const topPole: [number, number, number] = [0, -1.16, 0]
+  const botPole: [number, number, number] = [0, 1.16, 0]
+  const ring: [number, number, number][] = []
+  for (let i = 0; i < sides; i++) {
+    const a = (i / sides) * Math.PI * 2 + rotY
+    ring.push([Math.cos(a), 0.1 * Math.sin(a * 2), Math.sin(a)])
+  }
+
+  const project = (v: [number, number, number]): [number, number, number] => {
+    const [vx, vy, vz] = v
+    const y1 = vy * Math.cos(tiltX) - vz * Math.sin(tiltX)
+    const z1 = vy * Math.sin(tiltX) + vz * Math.cos(tiltX)
+    const scale = 3.2 / (3.2 - z1 * 0.55)
+    return [cx + vx * radius * 0.9 * scale, cy + y1 * radius * 0.9 * scale, z1]
+  }
+
+  const faces: [number[], number[], number[]][] = []
+  for (let i = 0; i < sides; i++) {
+    const next = (i + 1) % sides
+    faces.push([topPole, ring[i], ring[next]])
+    faces.push([botPole, ring[next], ring[i]])
+  }
+
+  const lightDir = [-0.45, -0.7, 0.55]
+  const projected = faces
+    .map(([a, b, c]) => {
+      const pa = project(a as [number, number, number])
+      const pb = project(b as [number, number, number])
+      const pc = project(c as [number, number, number])
+      const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2]
+      const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]
+      let nx = uy * vz - uz * vy
+      let ny = uz * vx - ux * vz
+      let nz = ux * vy - uy * vx
+      const len = Math.hypot(nx, ny, nz) || 1
+      nx /= len; ny /= len; nz /= len
+      const dot = Math.max(0.2, Math.min(1, nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2] * 0.9 + 0.45))
+      return { pa, pb, pc, dot, depth: (pa[2] + pb[2] + pc[2]) / 3 }
+    })
+    .sort((f1, f2) => f1.depth - f2.depth)
+
+  ctx.save()
+  for (const f of projected) {
+    ctx.beginPath()
+    ctx.moveTo(f.pa[0], f.pa[1])
+    ctx.lineTo(f.pb[0], f.pb[1])
+    ctx.lineTo(f.pc[0], f.pc[1])
+    ctx.closePath()
+    ctx.fillStyle = shadeHex(baseHex.startsWith('#') ? baseHex : '#49a6eb', 0.5 + f.dot * 0.85)
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'
+    ctx.lineWidth = 1.4
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
+function drawMiniRadar(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  metrics: Record<string, number>,
+  pal: StudioPalette,
+  mono: string,
+) {
+  const shortLabels: Record<string, string> = {
+    proof_builder: 'PROOF',
+    problem_solver: 'SOLVER',
+    foundation_architect: 'FOUND.',
+    explorer: 'EXPLORE',
+    consistent_learner: 'STREAK',
+    deep_thinker: 'DEPTH',
+    mathematical_generalist: 'POLY',
+  }
+  const axes = Object.entries(metrics).slice(0, 7)
+  if (axes.length < 3) return
+  const n = axes.length
+
+  ctx.save()
+  for (const frac of [0.33, 0.66, 1]) {
+    ctx.beginPath()
+    for (let i = 0; i < n; i++) {
+      const ang = -Math.PI / 2 + (i / n) * Math.PI * 2
+      const px = cx + Math.cos(ang) * radius * frac
+      const py = cy + Math.sin(ang) * radius * frac
+      if (i === 0) ctx.moveTo(px, py)
+      else ctx.lineTo(px, py)
+    }
+    ctx.closePath()
+    ctx.strokeStyle = pal.border
+    ctx.lineWidth = 1.2
+    ctx.stroke()
+  }
+
+  ctx.font = `600 ${radius > 100 ? 12 : 10}px ${mono}`
+  const pts: [number, number][] = []
+  for (let i = 0; i < n; i++) {
+    const ang = -Math.PI / 2 + (i / n) * Math.PI * 2
+    const [k, score] = axes[i]
+    const val = Math.max(0.15, Math.min(1, score / 100))
+    pts.push([cx + Math.cos(ang) * radius * val, cy + Math.sin(ang) * radius * val])
+    const lx = cx + Math.cos(ang) * (radius + 20)
+    const ly = cy + Math.sin(ang) * (radius + 16)
+    const lbl = shortLabels[k] ?? k.slice(0, 6).toUpperCase()
+    const tw = ctx.measureText(lbl).width
+    ctx.fillStyle = pal.textSecondary
+    ctx.fillText(lbl, Math.cos(ang) < -0.2 ? lx - tw : Math.cos(ang) > 0.2 ? lx : lx - tw / 2, ly + 4)
+  }
+
+  ctx.beginPath()
+  pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)))
+  ctx.closePath()
+  ctx.fillStyle = hexToRgba(pal.accentPrimary, 0.34)
+  ctx.fill()
+  ctx.strokeStyle = pal.accentSecondary
+  ctx.lineWidth = 2.5
+  ctx.stroke()
+  ctx.restore()
+}
+
+function drawFoilTradingCard(
+  ctx: CanvasRenderingContext2D,
+  input: CardRenderInput,
+  w: number,
+  h: number,
+  isStory: boolean,
+  pal: StudioPalette,
+  mono: string,
+  sans: string,
+  seed: number,
+) {
+  const arch = input.archetype!
+  fillStudioBackground(ctx, w, h, pal)
+
+  // Outer graded collectible foil card frame
+  const m = isStory ? 44 : 26
+  const cw = w - m * 2
+  const ch = h - m * 2
+
+  ctx.save()
+  roundedRectPath(ctx, m, m, cw, ch, 34)
+  // Prismatic holographic outer frame gradient!
+  const foilBorder = ctx.createLinearGradient(m, m, m + cw, m + ch)
+  foilBorder.addColorStop(0.0, '#ff6ec7')
+  foilBorder.addColorStop(0.25, '#818cf8')
+  foilBorder.addColorStop(0.5, '#22d3ee')
+  foilBorder.addColorStop(0.75, '#34d399')
+  foilBorder.addColorStop(1.0, '#facc15')
+  ctx.strokeStyle = foilBorder
+  ctx.lineWidth = isStory ? 12 : 8
+  ctx.stroke()
+
+  // Clip inner card interior to apply shimmering foil sheen cleanly
+  roundedRectPath(ctx, m + 6, m + 6, cw - 12, ch - 12, 28)
+  ctx.fillStyle = pal.isLight ? '#fdfcff' : '#0c0a1d'
+  ctx.fill()
+  ctx.clip()
+  drawHolographicSheen(ctx, m, m, cw, ch, pal.isLight ? 0.24 : 0.42, seed)
+  ctx.restore()
+
+  const rarity =
+    input.competitive && !input.competitive.hidden_by_privacy && input.competitive.annual_rank > 0
+      ? `MYTHIC · RANK #${input.competitive.annual_rank}`
+      : arch.is_light_fallback
+        ? 'RARE · EARLY EDITION'
+        : `FOIL · ${input.year} EDITION`
+
+  const px = m + (isStory ? 48 : 36)
+  const pw = cw - (isStory ? 96 : 72)
+
+  if (isStory) {
+    // Trading Card Top Title Bar
+    ctx.fillStyle = pal.accentSecondary
+    ctx.font = `700 17px ${mono}`
+    ctx.fillText(`λ MATHUA COLLECTIBLE · NO. ${String(seed % 999).padStart(3, '0')}`, px, m + 58)
+    ctx.font = `700 14px ${mono}`
+    const rw = ctx.measureText(rarity).width + 28
+    drawPill(ctx, m + cw - 48 - rw, m + 36, rarity, pal.accentWarm, hexToRgba(pal.accentWarm, 0.18), mono, 14)
 
     ctx.fillStyle = pal.textPrimary
-    ctx.font = `700 ${isStory ? 54 : 34}px ${sans}`
-    const valLines = wrapText(ctx, hero.value, tw, isStory ? 2 : 1)
-    valLines.forEach((line, i) => {
-      ctx.fillText(line, tx, y + (isStory ? 124 : 78) + i * 60)
-    })
-
-    const detailY = y + (isStory ? 132 + valLines.length * 60 : 112)
+    ctx.font = `700 62px ${sans}`
+    const titleLines = wrapText(ctx, arch.title, pw, 2)
+    titleLines.forEach((line, i) => ctx.fillText(line, px, m + 128 + i * 64))
+    const afterTitleY = m + 128 + (titleLines.length - 1) * 64
     ctx.fillStyle = pal.textSecondary
-    ctx.font = `400 ${isStory ? 22 : 15}px ${sans}`
-    wrapText(ctx, hero.detail, tw, 2).forEach((line, idx) => {
-      ctx.fillText(line, tx, detailY + idx * (isStory ? 30 : 21))
+    ctx.font = `600 22px ${mono}`
+    ctx.fillText(`${input.displayName.toUpperCase()}  ·  ${input.level.toUpperCase()}`, px, afterTitleY + 38)
+
+    // Recessed Holographic Artwork Window with 3D Crystal Emblem!
+    const winY = afterTitleY + 62
+    const winH = 520
+    drawGlassPanel(ctx, px, winY, pw, winH, pal, {
+      radius: 22,
+      borderColor: pal.accentSecondary,
+      fill: pal.isLight ? 'rgba(240, 245, 255, 0.72)' : 'rgba(10, 8, 28, 0.78)',
+    })
+    drawStarfield(ctx, px + 10, winY + 10, pw - 20, winH - 20, seed + 7, '#ffffff', 55)
+    draw3DCrystalSolid(ctx, px + pw / 2, winY + winH / 2 - 14, 152, arch.id, pal)
+
+    // Tagline banner floating inside bottom of artwork window
+    ctx.fillStyle = pal.textPrimary
+    ctx.font = `500 22px ${sans}`
+    const tagLines = wrapText(ctx, arch.tagline, pw - 64, 2)
+    tagLines.forEach((line, i) => {
+      const tw = ctx.measureText(line).width
+      ctx.fillText(line, px + (pw - tw) / 2, winY + winH - 52 + i * 28)
     })
 
-    if (hero.date && isStory) {
-      drawPill(
-        ctx,
-        tx,
-        y + heroH - 58,
-        `VERIFIED ${hero.date} UTC`,
-        pal.accentAmber,
-        theme === 'dark' ? 'rgba(245, 184, 76, 0.14)' : 'rgba(217, 130, 31, 0.10)',
-        mono,
-        14,
-      )
+    // Lower Card Stats Area: Left 7-Axis Radar, Right RPG Attack/Power Bars!
+    const statsY = winY + winH + 34
+    const statsH = 440
+    const leftW = Math.floor(pw * 0.48)
+    const rightX = px + leftW + 24
+    const rightW = pw - leftW - 24
+
+    drawGlassPanel(ctx, px, statsY, leftW, statsH, pal, { radius: 20 })
+    ctx.fillStyle = pal.textMuted
+    ctx.font = `600 13px ${mono}`
+    ctx.fillText('IDENTITY RADAR', px + 20, statsY + 30)
+    if (arch.supporting_metrics) {
+      drawMiniRadar(ctx, px + leftW / 2, statsY + statsH / 2 + 14, 118, arch.supporting_metrics, pal, mono)
     }
-    y += heroH + (isStory ? 26 : 16)
+
+    drawGlassPanel(ctx, rightX, statsY, rightW, statsH, pal, { radius: 20 })
+    ctx.fillStyle = pal.textMuted
+    ctx.font = `600 13px ${mono}`
+    ctx.fillText('POWER RATINGS', rightX + 22, statsY + 30)
+
+    const powers = [
+      { lbl: 'NET XP', val: (input.headline?.net_xp ?? 0).toLocaleString(), pct: Math.min(1, (input.headline?.net_xp ?? 0) / 10000), col: pal.accentPrimary },
+      { lbl: 'ACCURACY', val: `${input.headline?.accuracy_pct ?? 0}%`, pct: (input.headline?.accuracy_pct ?? 0) / 100, col: pal.accentTertiary },
+      { lbl: 'CONSISTENCY', val: `${input.headline?.active_days ?? 0}d`, pct: Math.min(1, (input.headline?.active_days ?? 0) / 180), col: pal.accentWarm },
+      { lbl: 'FSRS RECALL', val: `${input.fsrs?.retention_pct ?? 0}%`, pct: (input.fsrs?.retention_pct ?? 0) / 100, col: pal.accentSecondary },
+      { lbl: 'MASTERED', val: String(input.headline?.concepts_mastered ?? 0), pct: Math.min(1, (input.headline?.concepts_mastered ?? 0) / 25), col: '#a855f7' },
+    ]
+    let py = statsY + 66
+    for (const p of powers) {
+      ctx.fillStyle = pal.textSecondary
+      ctx.font = `600 14px ${mono}`
+      ctx.fillText(p.lbl, rightX + 22, py)
+      ctx.fillStyle = pal.textPrimary
+      ctx.font = `700 18px ${sans}`
+      ctx.fillText(p.val, rightX + rightW - 22 - ctx.measureText(p.val).width, py)
+      ctx.fillStyle = pal.surfaceElevated
+      roundedRectPath(ctx, rightX + 22, py + 12, rightW - 44, 10, 5)
+      ctx.fill()
+      ctx.fillStyle = p.col
+      roundedRectPath(ctx, rightX + 22, py + 12, Math.max(10, Math.round((rightW - 44) * Math.max(0.08, p.pct))), 10, 5)
+      ctx.fill()
+      py += 72
+    }
+
+    // Secondary strengths & engraved serial footer
+    const footTop = statsY + statsH + 28
+    if (arch.secondary_strengths && arch.secondary_strengths.length > 0) {
+      let sx = px
+      for (const s of arch.secondary_strengths.slice(0, 3)) {
+        const spw = drawPill(ctx, sx, footTop, `✦ ${s.toUpperCase()}`, pal.accentTertiary, hexToRgba(pal.accentTertiary, 0.16), mono, 14)
+        sx += spw + 12
+      }
+    }
+    ctx.fillStyle = pal.textMuted
+    ctx.font = `500 15px ${mono}`
+    ctx.fillText(wrapText(ctx, `BASIS: ${arch.evidence}`, pw, 1)[0] ?? arch.evidence, px, m + ch - 78)
+    ctx.fillStyle = pal.accentSecondary
+    ctx.fillText(`MTH-${input.year}-FIRST-EDITION`, px, m + ch - 40)
+    const wm = 'mathua.com/wrapped · Mastery-gated adaptive learning'
+    ctx.fillStyle = pal.textMuted
+    ctx.font = `400 14px ${mono}`
+    ctx.fillText(wm, m + cw - 48 - ctx.measureText(wm).width, m + ch - 40)
+    return
   }
 
-  const rest = items.slice(1, isStory ? 7 : 5)
-  const gap = isStory ? 18 : 12
-  const tileW = Math.floor((contentW - gap) / 2)
-  const rows = Math.max(1, Math.ceil(rest.length / 2))
-  const availH = safeBottom - y
-  const tileH = isStory ? Math.min(186, Math.floor((availH - gap * (rows - 1)) / rows)) : Math.min(112, Math.floor((availH - gap * (rows - 1)) / rows))
-
-  rest.forEach((item, idx) => {
-    const col = idx % 2
-    const row = Math.floor(idx / 2)
-    const accent = idx % 3 === 0 ? pal.accentBlue : idx % 3 === 1 ? pal.accentGreen : pal.accentAmber
-    drawStatTile(
-      ctx,
-      padX + col * (tileW + gap),
-      y + row * (tileH + gap),
-      tileW,
-      tileH,
-      item.title,
-      item.value,
-      item.date ? `${item.date} · ${item.detail}` : item.detail,
-      accent,
-      pal,
-      mono,
-      sans,
-    )
+  // LANDSCAPE Collector's Foil Card
+  const winW = 360
+  drawGlassPanel(ctx, px, m + 36, winW, ch - 72, pal, {
+    radius: 20,
+    borderColor: pal.accentSecondary,
+    fill: pal.isLight ? 'rgba(240, 245, 255, 0.72)' : 'rgba(10, 8, 28, 0.8)',
   })
+  drawStarfield(ctx, px + 10, m + 46, winW - 20, ch - 92, seed + 7, '#ffffff', 40)
+  draw3DCrystalSolid(ctx, px + winW / 2, m + ch / 2 - 20, 118, arch.id, pal)
+  ctx.fillStyle = pal.accentWarm
+  ctx.font = `700 12px ${mono}`
+  ctx.fillText(rarity, px + (winW - ctx.measureText(rarity).width) / 2, m + ch - 62)
+
+  const rx = px + winW + 36
+  const rw = m + cw - 36 - rx
+  ctx.fillStyle = pal.accentSecondary
+  ctx.font = `600 13px ${mono}`
+  ctx.fillText(`λ MATHUA COLLECTIBLE · ${input.year} EDITION`, rx, m + 58)
+  ctx.fillStyle = pal.textPrimary
+  ctx.font = `700 46px ${sans}`
+  ctx.fillText(wrapText(ctx, arch.title, rw, 1)[0] ?? arch.title, rx, m + 114)
+  ctx.fillStyle = pal.textSecondary
+  ctx.font = `600 16px ${mono}`
+  ctx.fillText(`${input.displayName.toUpperCase()} · ${input.level.toUpperCase()}`, rx, m + 148)
+  ctx.font = `400 18px ${sans}`
+  wrapText(ctx, arch.tagline, rw, 2).forEach((line, i) => ctx.fillText(line, rx, m + 190 + i * 26))
+
+  if (arch.supporting_metrics) {
+    drawMiniRadar(ctx, rx + rw - 135, m + ch - 180, 92, arch.supporting_metrics, pal, mono)
+  }
+  const miniStats = [
+    `NET XP: ${(input.headline?.net_xp ?? 0).toLocaleString()}`,
+    `MASTERED: ${input.headline?.concepts_mastered ?? 0}`,
+    `ACCURACY: ${input.headline?.accuracy_pct ?? 0}%`,
+    `STREAK: ${input.headline?.longest_streak_days ?? 0} DAYS`,
+  ]
+  ctx.font = `600 15px ${mono}`
+  miniStats.forEach((s, i) => {
+    ctx.fillStyle = i % 2 === 0 ? pal.textPrimary : pal.accentPrimary
+    ctx.fillText(s, rx, m + 286 + i * 34)
+  })
+  ctx.fillStyle = pal.textMuted
+  ctx.font = `400 12px ${mono}`
+  ctx.fillText('mathua.com/wrapped · Mastery-gated adaptive learning', rx, m + ch - 34)
 }
 
 // ============================================================================
-// LAYOUT 4: MY LEARNING TRANSFORMATION (3D Rising Before→After Columns)
+// 5. SWISS EDITORIAL PRINT (Museum Risograph Art Print with Halftone Overprints!)
 // ============================================================================
 
-function drawTransformationLayout(
+function drawSwissRisographPoster(
   ctx: CanvasRenderingContext2D,
   input: CardRenderInput,
-  padX: number,
-  startY: number,
-  contentW: number,
-  safeBottom: number,
+  w: number,
+  h: number,
   isStory: boolean,
-  theme: CardTheme,
-  pal: Palette,
+  pal: StudioPalette,
   mono: string,
   sans: string,
+  seed: number,
+) {
+  // Always honor Swiss risograph editorial contrast (adapting gracefully to the chosen color world)
+  fillStudioBackground(ctx, w, h, pal)
+  const padX = isStory ? 64 : 50
+  const contentW = w - padX * 2
+
+  // Risograph ink colors
+  const inkA = pal.accentPrimary
+  const inkB = pal.accentSecondary
+  const inkC = pal.accentTertiary
+  const inkD = pal.accentWarm
+
+  // Colossal bleeding "2026" Swiss typography with subtle 2-plate risograph offset!
+  const yrStr = String(input.year)
+  const yrFont = isStory ? 330 : 210
+  ctx.save()
+  ctx.font = `700 ${yrFont}px ${sans}`
+  ctx.fillStyle = hexToRgba(inkB, pal.isLight ? 0.28 : 0.32)
+  ctx.fillText(yrStr, padX - 8 + 7, isStory ? 286 + 6 : 186 + 4)
+  ctx.fillStyle = inkA
+  ctx.fillText(yrStr, padX - 8, isStory ? 286 : 186)
+  ctx.restore()
+
+  // Swiss hairline rules
+  const ruleY = isStory ? 320 : 212
+  ctx.fillStyle = pal.textPrimary
+  ctx.fillRect(padX, ruleY, contentW, 4)
+
+  ctx.fillStyle = pal.textPrimary
+  ctx.font = `700 ${isStory ? 20 : 14}px ${mono}`
+  ctx.fillText('λ MATHUA ARCHIVE · EDITION 01', padX, ruleY + (isStory ? 36 : 26))
+  const rightMeta = `${input.displayName.toUpperCase()} // ${input.level.toUpperCase()}`
+  ctx.fillText(rightMeta, padX + contentW - ctx.measureText(rightMeta).width, ruleY + (isStory ? 36 : 26))
+
+  ctx.fillStyle = pal.borderStrong
+  ctx.fillRect(padX, ruleY + (isStory ? 54 : 38), contentW, 1.5)
+
+  // Overlapping Risograph Halftone Domain Circles (Multiply-style overprint art!)
+  const doms = (input.domains?.breakdown ?? []).slice(0, 4)
+  const circleColors = [inkA, inkB, inkC, inkD]
+
+  if (isStory) {
+    const artTop = ruleY + 86
+    const artH = 660
+    const cx0 = w * 0.5
+    const cy0 = artTop + artH * 0.48
+    const maxW = Math.max(1, ...(doms.map((d) => d.attempts + d.mastered_in_year * 5)))
+
+    const offsets: [number, number][] = [
+      [-120, -40],
+      [115, -18],
+      [-55, 130],
+      [135, 125],
+    ]
+
+    doms.forEach((d, idx) => {
+      const ratio = Math.max(0.36, Math.sqrt((d.attempts + d.mastered_in_year * 5) / maxW))
+      const r = Math.round(ratio * 215)
+      const [ox, oy] = offsets[idx] ?? [0, 0]
+      const col = circleColors[idx % circleColors.length]
+
+      // Translucent ink disc + risograph halftone overlay
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(cx0 + ox, cy0 + oy, r, 0, Math.PI * 2)
+      ctx.fillStyle = hexToRgba(col, pal.isLight ? 0.24 : 0.28)
+      ctx.fill()
+      drawHalftoneCircle(ctx, cx0 + ox, cy0 + oy, r * 0.92, hexToRgba(col, pal.isLight ? 0.55 : 0.5), 11)
+      ctx.strokeStyle = col
+      ctx.lineWidth = 2.5
+      ctx.stroke()
+      ctx.restore()
+    })
+
+    // Editorial figure callout tags over/beside artwork
+    let ly = artTop + 28
+    doms.forEach((d, idx) => {
+      const col = circleColors[idx % circleColors.length]
+      ctx.fillStyle = col
+      ctx.font = `700 15px ${mono}`
+      ctx.fillText(`0${idx + 1} · ${domainLabel(d.domain).toUpperCase()} (${d.mastered_in_year}M)`, padX, ly)
+      ly += 28
+    })
+
+    // Asymmetric Swiss 4-Figure Data Grid
+    const gridY = artTop + artH + 24
+    ctx.fillStyle = pal.textPrimary
+    ctx.fillRect(padX, gridY, contentW, 4)
+
+    const figs = [
+      { fig: 'FIG. 01', lbl: 'NET XP EARNED', val: (input.headline?.net_xp ?? 0).toLocaleString(), col: inkA },
+      { fig: 'FIG. 02', lbl: 'CONCEPTS MASTERED', val: String(input.headline?.concepts_mastered ?? 0), col: inkB },
+      { fig: 'FIG. 03', lbl: 'ACTIVE UTC DAYS', val: `${input.headline?.active_days ?? 0}d`, col: inkC },
+      { fig: 'FIG. 04', lbl: 'PEAK STREAK', val: `${input.headline?.longest_streak_days ?? 0}d`, col: inkD },
+    ]
+    const colW = contentW / 2
+    figs.forEach((f, idx) => {
+      const col = idx % 2
+      const row = Math.floor(idx / 2)
+      const fx = padX + col * colW
+      const fy = gridY + 34 + row * 214
+      if (col === 1) {
+        ctx.fillStyle = pal.border
+        ctx.fillRect(fx - 20, fy - 12, 1.5, 180)
+      }
+      if (row === 1) {
+        ctx.fillStyle = pal.border
+        ctx.fillRect(padX, fy - 24, contentW, 1.5)
+      }
+      ctx.fillStyle = f.col
+      ctx.font = `700 16px ${mono}`
+      ctx.fillText(`${f.fig} — ${f.lbl}`, fx, fy + 16)
+      ctx.fillStyle = pal.textPrimary
+      ctx.font = `700 84px ${sans}`
+      ctx.fillText(f.val, fx, fy + 114)
+    })
+
+    if (input.archetype) {
+      const archY = gridY + 476
+      ctx.fillStyle = pal.textPrimary
+      ctx.fillRect(padX, archY, contentW, 2)
+      ctx.fillStyle = inkA
+      ctx.font = `700 16px ${mono}`
+      ctx.fillText('ARCHETYPE CLASSIFICATION', padX, archY + 36)
+      ctx.fillStyle = pal.textPrimary
+      ctx.font = `700 44px ${sans}`
+      ctx.fillText(input.archetype.title, padX, archY + 92)
+    }
+
+    drawFooterBar(ctx, w, h, padX, input.year, true, pal, mono)
+    return
+  }
+
+  // LANDSCAPE Swiss Editorial Print
+  const leftW = Math.floor(contentW * 0.5)
+  const rightX = padX + leftW + 30
+  const rightW = contentW - leftW - 30
+  const maxW = Math.max(1, ...doms.map((d) => d.attempts + d.mastered_in_year * 5))
+  const cOffsets: [number, number][] = [
+    [-70, -25],
+    [65, -10],
+    [-20, 68],
+    [76, 62],
+  ]
+  const cx0 = rightX + rightW / 2
+  const cy0 = 415
+  doms.forEach((d, idx) => {
+    const ratio = Math.max(0.4, Math.sqrt((d.attempts + d.mastered_in_year * 5) / maxW))
+    const r = Math.round(ratio * 110)
+    const [ox, oy] = cOffsets[idx] ?? [0, 0]
+    const col = circleColors[idx % circleColors.length]
+    ctx.beginPath()
+    ctx.arc(cx0 + ox, cy0 + oy, r, 0, Math.PI * 2)
+    ctx.fillStyle = hexToRgba(col, 0.25)
+    ctx.fill()
+    drawHalftoneCircle(ctx, cx0 + ox, cy0 + oy, r * 0.9, hexToRgba(col, 0.5), 9)
+  })
+
+  const figsL = [
+    { fig: 'FIG. 01 · NET XP', val: (input.headline?.net_xp ?? 0).toLocaleString(), col: inkA },
+    { fig: 'FIG. 02 · MASTERED', val: String(input.headline?.concepts_mastered ?? 0), col: inkB },
+    { fig: 'FIG. 03 · ACTIVE DAYS', val: `${input.headline?.active_days ?? 0}d`, col: inkC },
+    { fig: 'FIG. 04 · PEAK STREAK', val: `${input.headline?.longest_streak_days ?? 0}d`, col: inkD },
+  ]
+  const cw2 = leftW / 2
+  figsL.forEach((f, idx) => {
+    const fx = padX + (idx % 2) * cw2
+    const fy = 286 + Math.floor(idx / 2) * 134
+    ctx.fillStyle = f.col
+    ctx.font = `700 12px ${mono}`
+    ctx.fillText(f.fig, fx, fy)
+    ctx.fillStyle = pal.textPrimary
+    ctx.font = `700 56px ${sans}`
+    ctx.fillText(f.val, fx, fy + 64)
+  })
+
+  drawFooterBar(ctx, w, h, padX, input.year, false, pal, mono)
+}
+
+// ============================================================================
+// 6. HALL OF MILESTONES (Obsidian & Molten Gold Championship Plaque)
+// ============================================================================
+
+function drawMetallicCrest(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  tier: string,
+  mono: string,
+) {
+  const metal = LEAGUE_METALS[tier.toLowerCase()] ?? LEAGUE_METALS.gold
+  drawSpotlight(ctx, cx, cy, size * 2.2, metal.glow)
+
+  ctx.save()
+  const pts: [number, number][] = [
+    [cx, cy - size],
+    [cx + size * 0.88, cy - size * 0.4],
+    [cx + size * 0.72, cy + size * 0.54],
+    [cx, cy + size],
+    [cx - size * 0.72, cy + size * 0.54],
+    [cx - size * 0.88, cy - size * 0.4],
+  ]
+
+  ctx.beginPath()
+  ctx.moveTo(cx, cy - size)
+  ctx.lineTo(cx, cy + size)
+  ctx.lineTo(pts[4][0], pts[4][1])
+  ctx.lineTo(pts[5][0], pts[5][1])
+  ctx.closePath()
+  ctx.fillStyle = metal.hi
+  ctx.fill()
+
+  ctx.beginPath()
+  ctx.moveTo(cx, cy - size)
+  ctx.lineTo(pts[1][0], pts[1][1])
+  ctx.lineTo(pts[2][0], pts[2][1])
+  ctx.lineTo(cx, cy + size)
+  ctx.closePath()
+  ctx.fillStyle = metal.mid
+  ctx.fill()
+
+  ctx.beginPath()
+  ctx.moveTo(cx, cy - size * 0.62)
+  ctx.lineTo(cx + size * 0.54, cy - size * 0.24)
+  ctx.lineTo(cx + size * 0.42, cy + size * 0.34)
+  ctx.lineTo(cx, cy + size * 0.64)
+  ctx.lineTo(cx - size * 0.42, cy + size * 0.34)
+  ctx.lineTo(cx - size * 0.54, cy - size * 0.24)
+  ctx.closePath()
+  ctx.fillStyle = metal.low
+  ctx.fill()
+  ctx.strokeStyle = metal.hi
+  ctx.lineWidth = 2.2
+  ctx.stroke()
+
+  ctx.beginPath()
+  pts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)))
+  ctx.closePath()
+  ctx.strokeStyle = metal.hi
+  ctx.lineWidth = 2.6
+  ctx.stroke()
+
+  ctx.fillStyle = '#ffffff'
+  ctx.font = `700 ${Math.round(size * 0.64)}px ${mono}`
+  ctx.fillText('λ', cx - ctx.measureText('λ').width / 2, cy + Math.round(size * 0.22))
+  ctx.restore()
+}
+
+function drawMilestonePlaquePoster(
+  ctx: CanvasRenderingContext2D,
+  input: CardRenderInput,
+  w: number,
+  h: number,
+  isStory: boolean,
+  pal: StudioPalette,
+  mono: string,
+  sans: string,
+  seed: number,
+) {
+  fillStudioBackground(ctx, w, h, pal)
+  const items = collectAchievementsList(input.achievements)
+  const hero = items[0]
+  const padX = isStory ? 68 : 54
+  const contentW = w - padX * 2
+
+  // Radiating geometric championship sun-rays behind crest!
+  const rayCx = isStory ? w / 2 : 168
+  const rayCy = isStory ? 440 : h / 2 - 14
+  ctx.save()
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2
+    ctx.beginPath()
+    ctx.moveTo(rayCx, rayCy)
+    ctx.lineTo(rayCx + Math.cos(a) * Math.max(w, h) * 0.55, rayCy + Math.sin(a) * Math.max(w, h) * 0.55)
+    ctx.strokeStyle = hexToRgba(pal.accentWarm, pal.isLight ? 0.08 : 0.11)
+    ctx.lineWidth = i % 2 === 0 ? 2 : 1
+    ctx.stroke()
+  }
+  ctx.restore()
+
+  if (pal.holoIntensity > 0.25) {
+    drawHolographicSheen(ctx, 0, 0, w, h, pal.holoIntensity * 0.4, seed)
+  }
+
+  // Engraved metallic outer double-border plaque frame
+  const inset = isStory ? 32 : 22
+  roundedRectPath(ctx, inset, inset, w - inset * 2, h - inset * 2, 20)
+  ctx.strokeStyle = hexToRgba(pal.accentWarm, 0.55)
+  ctx.lineWidth = 2
+  ctx.stroke()
+  roundedRectPath(ctx, inset + 8, inset + 8, w - (inset + 8) * 2, h - (inset + 8) * 2, 16)
+  ctx.strokeStyle = hexToRgba(pal.accentWarm, 0.22)
+  ctx.lineWidth = 1
+  ctx.stroke()
+
+  if (isStory) {
+    ctx.fillStyle = pal.accentWarm
+    ctx.font = `600 18px ${mono}`
+    const topStr = `λ MATHUA HALL OF MILESTONES · ${input.year}`
+    ctx.fillText(topStr, (w - ctx.measureText(topStr).width) / 2, 108)
+
+    ctx.fillStyle = pal.textPrimary
+    ctx.font = `700 42px ${sans}`
+    const nm = input.displayName
+    ctx.fillText(nm, (w - ctx.measureText(nm).width) / 2, 168)
+
+    // Centerpiece 3D Gold Crest
+    drawMetallicCrest(ctx, w / 2, 410, 128, 'gold', mono)
+
+    // Hero Breakthrough Statement
+    let y = 608
+    if (hero) {
+      ctx.fillStyle = pal.accentWarm
+      ctx.font = `700 18px ${mono}`
+      const hTitle = hero.title.toUpperCase()
+      ctx.fillText(hTitle, (w - ctx.measureText(hTitle).width) / 2, y)
+      y += 66
+
+      ctx.fillStyle = pal.textPrimary
+      ctx.font = `700 62px ${sans}`
+      const valLines = wrapText(ctx, hero.value, contentW, 2)
+      valLines.forEach((line, i) => {
+        ctx.fillText(line, (w - ctx.measureText(line).width) / 2, y + i * 68)
+      })
+      y += valLines.length * 68 + 14
+
+      ctx.fillStyle = pal.textSecondary
+      ctx.font = `400 23px ${sans}`
+      wrapText(ctx, hero.detail, contentW - 60, 2).forEach((line, i) => {
+        ctx.fillText(line, (w - ctx.measureText(line).width) / 2, y + i * 32)
+      })
+      y += 86
+    }
+
+    // Engraved divider + Clean Editorial Milestone Ledger (NO identical rounded boxes!)
+    ctx.fillStyle = hexToRgba(pal.accentWarm, 0.5)
+    ctx.fillRect(padX, y, contentW, 2)
+    y += 38
+
+    const rest = items.slice(1, 7)
+    for (const item of rest) {
+      if (y > h - 120) break
+      const valDisplay = item.domain && item.value.toLowerCase() === item.domain.toLowerCase()
+        ? prettyDomainName(item.domain)
+        : item.value
+      ctx.fillStyle = pal.accentWarm
+      ctx.font = `600 14px ${mono}`
+      ctx.fillText(item.title.toUpperCase(), padX, y)
+      if (item.date) {
+        ctx.fillStyle = pal.textMuted
+        ctx.fillText(item.date, padX + contentW - ctx.measureText(item.date).width, y)
+      }
+      ctx.fillStyle = pal.textPrimary
+      ctx.font = `700 32px ${sans}`
+      ctx.fillText(wrapText(ctx, valDisplay, contentW, 1)[0] ?? valDisplay, padX, y + 40)
+      ctx.fillStyle = pal.textSecondary
+      ctx.font = `400 17px ${sans}`
+      ctx.fillText(wrapText(ctx, item.detail, contentW, 1)[0] ?? item.detail, padX, y + 68)
+      ctx.fillStyle = pal.border
+      ctx.fillRect(padX, y + 86, contentW, 1)
+      y += 116
+    }
+
+    drawFooterBar(ctx, w, h, padX, input.year, true, pal, mono)
+    return
+  }
+
+  // LANDSCAPE Hall of Milestones
+  drawMetallicCrest(ctx, 168, h / 2 - 14, 96, 'gold', mono)
+  const rx = 310
+  const rw = w - rx - 58
+  ctx.fillStyle = pal.accentWarm
+  ctx.font = `600 13px ${mono}`
+  ctx.fillText(`λ MATHUA HALL OF MILESTONES · ${input.year} · ${input.displayName.toUpperCase()}`, rx, 76)
+  if (hero) {
+    ctx.fillStyle = pal.textMuted
+    ctx.font = `600 13px ${mono}`
+    ctx.fillText(hero.title.toUpperCase(), rx, 118)
+    ctx.fillStyle = pal.textPrimary
+    ctx.font = `700 44px ${sans}`
+    ctx.fillText(wrapText(ctx, hero.value, rw, 1)[0] ?? hero.value, rx, 170)
+    ctx.fillStyle = pal.textSecondary
+    ctx.font = `400 18px ${sans}`
+    ctx.fillText(wrapText(ctx, hero.detail, rw, 1)[0] ?? hero.detail, rx, 204)
+  }
+  ctx.fillStyle = hexToRgba(pal.accentWarm, 0.45)
+  ctx.fillRect(rx, 234, rw, 1.5)
+
+  const restL = items.slice(1, 5)
+  const colW = rw / 2
+  restL.forEach((item, idx) => {
+    const cx = rx + (idx % 2) * colW
+    const cy = 278 + Math.floor(idx / 2) * 134
+    const valDisplay = item.domain && item.value.toLowerCase() === item.domain.toLowerCase()
+      ? prettyDomainName(item.domain)
+      : item.value
+    ctx.fillStyle = pal.accentWarm
+    ctx.font = `600 11px ${mono}`
+    ctx.fillText(item.title.toUpperCase(), cx, cy)
+    ctx.fillStyle = pal.textPrimary
+    ctx.font = `700 28px ${sans}`
+    ctx.fillText(wrapText(ctx, valDisplay, colW - 22, 1)[0] ?? valDisplay, cx, cy + 36)
+    ctx.fillStyle = pal.textMuted
+    ctx.font = `400 13px ${mono}`
+    ctx.fillText(wrapText(ctx, item.date || item.detail, colW - 22, 1)[0] ?? '', cx, cy + 62)
+  })
+  drawFooterBar(ctx, w, h, rx, input.year, false, pal, mono)
+}
+
+// ============================================================================
+// 7. EVOLUTION ARC (Generative Flow-Field + 3D Rising Glass Monoliths)
+// ============================================================================
+
+function drawEvolutionArcPoster(
+  ctx: CanvasRenderingContext2D,
+  input: CardRenderInput,
+  w: number,
+  h: number,
+  isStory: boolean,
+  pal: StudioPalette,
+  mono: string,
+  sans: string,
+  seed: number,
 ) {
   const tr = input.transformation!
   const metrics = (tr.metrics ?? []).slice(0, 4)
+  fillStudioBackground(ctx, w, h, pal)
+  drawGenerativeFlowField(ctx, 0, h * 0.08, w, h * 0.72, seed + 13, pal.accentPrimary, pal.accentTertiary, 32)
+  drawSpotlight(ctx, w * 0.76, h * 0.28, w * 0.55, hexToRgba(pal.accentTertiary, pal.isLight ? 0.14 : 0.28))
 
-  const draw3DRisingStage = (sx: number, sy: number, sw: number, sh: number) => {
-    fillGlassPanel(ctx, sx, sy, sw, sh, pal, { radius: 18, borderColor: pal.borderStrong })
-    drawSpotlight(
-      ctx,
-      sx + sw * 0.55,
-      sy + sh * 0.45,
-      Math.min(sw, sh) * 0.65,
-      theme === 'dark' ? 'rgba(34, 197, 139, 0.22)' : 'rgba(5, 150, 105, 0.11)',
-    )
-    ctx.fillStyle = pal.accentGreen
-    ctx.font = `600 ${isStory ? 15 : 12}px ${mono}`
-    ctx.fillText(
-      `${(tr.baseline_label ?? 'START').toUpperCase()}  →  ${(tr.end_label ?? 'END').toUpperCase()}`,
-      sx + 22,
-      sy + (isStory ? 34 : 26),
-    )
+  const padX = isStory ? 68 : 54
+  const contentW = w - padX * 2
 
+  ctx.fillStyle = pal.accentTertiary
+  ctx.font = `600 ${isStory ? 18 : 13}px ${mono}`
+  ctx.fillText(`λ EVOLUTION ARC · ${(tr.baseline_label ?? 'START').toUpperCase()} → ${(tr.end_label ?? 'END').toUpperCase()}`, padX, isStory ? 84 : 52)
+  ctx.fillStyle = pal.textPrimary
+  ctx.font = `700 ${isStory ? 56 : 38}px ${sans}`
+  ctx.fillText(input.displayName, padX, isStory ? 156 : 100)
+
+  const drawMonoliths = (sx: number, sy: number, sw: number, sh: number) => {
     const count = Math.max(1, metrics.length)
-    const slotW = (sw - 48) / count
-    const baseY = sy + sh - (isStory ? 62 : 44)
-    const maxBarH = sh - (isStory ? 150 : 112)
-    const rx = Math.min(28, slotW * 0.17)
-    const ry = rx * 0.46
+    const slotW = sw / count
+    const baseY = sy + sh - (isStory ? 56 : 38)
+    const maxBarH = sh - (isStory ? 136 : 92)
+    const rx = Math.min(36, slotW * 0.18)
+    const ry = rx * 0.44
 
     metrics.forEach((m, i) => {
-      const center = sx + 24 + slotW * i + slotW / 2
+      const center = sx + slotW * i + slotW / 2
       const peak = Math.max(1, m.start_val, m.end_val, m.unit === 'pct' ? 100 : 1)
-      const hStart = Math.max(12, (m.start_val / peak) * maxBarH)
-      const hEnd = Math.max(14, (m.end_val / peak) * maxBarH)
+      const hStart = Math.max(16, (m.start_val / peak) * maxBarH)
+      const hEnd = Math.max(18, (m.end_val / peak) * maxBarH)
 
-      // Start 3D prism (muted slate-blue)
-      const startHex = theme === 'dark' ? '#3a4b66' : '#9eb0c9'
-      drawIsoPrism(
-        ctx,
-        center - rx * 1.15,
-        baseY,
-        rx,
-        ry,
-        hStart,
-        shadeHex(startHex, 1.18),
-        startHex,
-        shadeHex(startHex, 0.72),
-      )
+      const startHex = pal.isLight ? '#94a3b8' : '#334155'
+      drawIsoTower(ctx, center - rx * 1.15, baseY, rx, ry, hStart, shadeHex(startHex, 1.2), startHex, shadeHex(startHex, 0.7))
 
-      // End 3D prism (luminous emerald or amber if negative)
-      const endHex = m.delta >= 0 ? pal.accentGreen : pal.accentAmber
-      drawIsoPrism(
-        ctx,
-        center + rx * 1.15,
-        baseY,
-        rx,
-        ry,
-        hEnd,
-        shadeHex(endHex, 1.24),
-        endHex,
-        shadeHex(endHex, 0.7),
-        'rgba(255, 255, 255, 0.4)',
-      )
+      const endHex = m.delta >= 0 ? pal.accentTertiary : pal.accentWarm
+      drawIsoTower(ctx, center + rx * 1.15, baseY, rx, ry, hEnd, shadeHex(endHex, 1.26), endHex, shadeHex(endHex, 0.68), {
+        edgeCol: 'rgba(255, 255, 255, 0.5)',
+        beamCol: !pal.isLight ? hexToRgba(endHex, 0.25) : undefined,
+      })
 
-      // Floating delta pill above end column
       const fmt = (v: number) => (m.unit === 'pct' ? `${v.toFixed(1)}%` : String(Math.round(v)))
       const dStr = `${m.delta >= 0 ? '+' : ''}${fmt(m.delta)}`
-      ctx.font = `700 ${isStory ? 16 : 12}px ${mono}`
+      ctx.font = `700 ${isStory ? 28 : 18}px ${sans}`
       ctx.fillStyle = endHex
-      ctx.fillText(dStr, center + rx * 1.15 - ctx.measureText(dStr).width / 2, baseY - hEnd - ry - 10)
+      ctx.fillText(dStr, center + rx * 1.15 - ctx.measureText(dStr).width / 2, baseY - hEnd - ry - 14)
 
-      // Metric short label below
       ctx.fillStyle = pal.textSecondary
-      ctx.font = `500 ${isStory ? 13 : 10}px ${mono}`
+      ctx.font = `600 ${isStory ? 14 : 11}px ${mono}`
       const shortLbl = m.label.split(' ').slice(0, 2).join(' ').toUpperCase()
       ctx.fillText(shortLbl, center - ctx.measureText(shortLbl).width / 2, baseY + (isStory ? 34 : 24))
     })
   }
 
   if (isStory) {
-    let y = startY
-    const stageH = 420
-    draw3DRisingStage(padX, y, contentW, stageH)
-    y += stageH + 26
-
-    const gap = 18
-    const availH = safeBottom - y
-    const rowH = Math.min(182, Math.floor((availH - gap * Math.max(0, metrics.length - 1)) / Math.max(1, metrics.length)))
+    drawMonoliths(padX, 220, contentW, 560)
+    let y = 840
     for (const m of metrics) {
-      const accent = m.delta >= 0 ? pal.accentGreen : pal.accentAmber
-      fillGlassPanel(ctx, padX, y, contentW, rowH, pal, { radius: 16, accentTop: accent })
       const fmt = (v: number) => (m.unit === 'pct' ? `${v.toFixed(1)}%` : String(Math.round(v)))
       const deltaStr = `${m.delta >= 0 ? '+' : ''}${fmt(m.delta)}`
-
+      const col = m.delta >= 0 ? pal.accentTertiary : pal.accentWarm
+      ctx.fillStyle = pal.border
+      ctx.fillRect(padX, y, contentW, 1.5)
       ctx.fillStyle = pal.textMuted
       ctx.font = `600 16px ${mono}`
-      ctx.fillText(m.label.toUpperCase(), padX + 24, y + 38)
-
+      ctx.fillText(m.label.toUpperCase(), padX, y + 38)
       ctx.fillStyle = pal.textPrimary
-      ctx.font = `700 44px ${sans}`
-      ctx.fillText(`${fmt(m.start_val)}  →  ${fmt(m.end_val)}`, padX + 24, y + Math.min(104, rowH - 28))
-
-      ctx.font = `600 20px ${mono}`
-      const pw = ctx.measureText(deltaStr).width + 34
-      drawPill(
-        ctx,
-        padX + contentW - 24 - pw,
-        y + Math.round(rowH / 2) - 20,
-        deltaStr,
-        accent,
-        theme === 'dark' ? 'rgba(34, 197, 139, 0.14)' : 'rgba(5, 150, 105, 0.10)',
-        mono,
-        20,
-      )
-      y += rowH + gap
+      ctx.font = `700 62px ${sans}`
+      ctx.fillText(`${fmt(m.start_val)}  →  ${fmt(m.end_val)}`, padX, y + 114)
+      ctx.fillStyle = col
+      ctx.font = `700 54px ${sans}`
+      ctx.fillText(deltaStr, padX + contentW - ctx.measureText(deltaStr).width, y + 112)
+      y += 196
     }
+    drawFooterBar(ctx, w, h, padX, input.year, true, pal, mono)
     return
   }
 
-  // Landscape Transformation: Left 3D rising prisms, Right stacked delta cards
-  const bodyH = safeBottom - startY
-  const leftW = Math.floor(contentW * 0.49)
-  const rightX = padX + leftW + 22
-  const rightW = contentW - leftW - 22
-  draw3DRisingStage(padX, startY, leftW, bodyH)
-
-  const gap = 12
-  const rowH = Math.floor((bodyH - gap * Math.max(0, metrics.length - 1)) / Math.max(1, metrics.length))
-  let ry = startY
+  const leftW = Math.floor(contentW * 0.5)
+  drawMonoliths(padX, 134, leftW, h - 180)
+  const rx = padX + leftW + 36
+  const rw = contentW - leftW - 36
+  let ry = 148
   for (const m of metrics) {
-    const accent = m.delta >= 0 ? pal.accentGreen : pal.accentAmber
-    fillGlassPanel(ctx, rightX, ry, rightW, rowH, pal, { radius: 14, accentTop: accent })
     const fmt = (v: number) => (m.unit === 'pct' ? `${v.toFixed(1)}%` : String(Math.round(v)))
     const deltaStr = `${m.delta >= 0 ? '+' : ''}${fmt(m.delta)}`
-
+    const col = m.delta >= 0 ? pal.accentTertiary : pal.accentWarm
     ctx.fillStyle = pal.textMuted
     ctx.font = `600 12px ${mono}`
-    ctx.fillText(m.label.toUpperCase(), rightX + 18, ry + 26)
-
+    ctx.fillText(m.label.toUpperCase(), rx, ry)
     ctx.fillStyle = pal.textPrimary
-    ctx.font = `700 28px ${sans}`
-    ctx.fillText(`${fmt(m.start_val)}  →  ${fmt(m.end_val)}`, rightX + 18, ry + rowH - 20)
-
-    ctx.fillStyle = accent
-    ctx.font = `700 20px ${mono}`
-    ctx.fillText(deltaStr, rightX + rightW - 18 - ctx.measureText(deltaStr).width, ry + rowH - 22)
-    ry += rowH + gap
+    ctx.font = `700 34px ${sans}`
+    ctx.fillText(`${fmt(m.start_val)} → ${fmt(m.end_val)}`, rx, ry + 40)
+    ctx.fillStyle = col
+    ctx.font = `700 28px ${mono}`
+    ctx.fillText(deltaStr, rx + rw - ctx.measureText(deltaStr).width, ry + 38)
+    ctx.fillStyle = pal.border
+    ctx.fillRect(rx, ry + 56, rw, 1)
+    ry += 98
   }
+  drawFooterBar(ctx, w, h, padX, input.year, false, pal, mono)
 }
 
 // ============================================================================
-// LAYOUT 5: MY COMPETITIVE LEGACY (3D Metallic Crest + Titles + Timeline)
+// 8. CHAMPIONSHIP BANNER (Dynamic League-Metal Banner + Crown Reign Timeline)
 // ============================================================================
 
-function drawLegacyLayout(
+function drawChampionshipBannerPoster(
   ctx: CanvasRenderingContext2D,
   input: CardRenderInput,
-  padX: number,
-  startY: number,
-  contentW: number,
-  safeBottom: number,
+  w: number,
+  h: number,
   isStory: boolean,
-  theme: CardTheme,
-  pal: Palette,
+  pal: StudioPalette,
   mono: string,
   sans: string,
+  seed: number,
 ) {
   const c = input.competitive!
   const tier = c.peak_league_tier || 'gold'
+  const metal = LEAGUE_METALS[tier.toLowerCase()] ?? LEAGUE_METALS.gold
+
+  fillStudioBackground(ctx, w, h, pal)
+  drawSpotlight(ctx, w * 0.5, h * 0.25, w * 0.72, metal.glow)
+  if (pal.holoIntensity > 0.2) {
+    drawHolographicSheen(ctx, 0, 0, w, h, pal.holoIntensity * 0.45, seed)
+  }
+
+  // Colossal watermark rank behind championship banner!
+  ctx.save()
+  ctx.fillStyle = hexToRgba(metal.mid, pal.isLight ? 0.14 : 0.11)
+  ctx.font = `700 ${isStory ? 440 : 280}px ${sans}`
+  const wm = c.annual_rank > 0 ? `#${c.annual_rank}` : tier.slice(0, 3).toUpperCase()
+  ctx.fillText(wm, w - ctx.measureText(wm).width - 28, isStory ? 560 : 340)
+  ctx.restore()
+
+  const padX = isStory ? 68 : 54
+  const contentW = w - padX * 2
+
+  ctx.fillStyle = metal.hi
+  ctx.font = `600 ${isStory ? 18 : 13}px ${mono}`
+  ctx.fillText(`λ CHAMPIONSHIP BANNER · ${input.year} · ${tier.toUpperCase()} TIER`, padX, isStory ? 84 : 52)
+  ctx.fillStyle = pal.textPrimary
+  ctx.font = `700 ${isStory ? 54 : 38}px ${sans}`
+  ctx.fillText(input.displayName, padX, isStory ? 152 : 100)
 
   if (isStory) {
-    let y = startY
-    // Hero Crest Panel
-    const heroH = 290
-    fillGlassPanel(ctx, padX, y, contentW, heroH, pal, { radius: 20, accentTop: pal.accentAmber })
-    drawMetallicCrest(ctx, padX + 112, y + heroH / 2, 74, tier, pal, mono)
-
-    const tx = padX + 224
-    ctx.fillStyle = pal.accentAmber
-    ctx.font = `600 17px ${mono}`
-    ctx.fillText(`${input.year} COMPETITIVE STANDING`, tx, y + 54)
+    drawMetallicCrest(ctx, padX + 124, 344, 108, tier, mono)
+    const tx = padX + 272
+    ctx.fillStyle = metal.hi
+    ctx.font = `700 20px ${mono}`
+    ctx.fillText(`${input.year} STANDING`, tx, 286)
     ctx.fillStyle = pal.textPrimary
-    ctx.font = `700 54px ${sans}`
-    const heroVal = c.annual_rank > 0 ? `Rank #${c.annual_rank}` : `${tier.toUpperCase()} LEAGUE`
-    ctx.fillText(heroVal, tx, y + 124)
-
-    const heroSub = [
-      c.annual_rank > 0 ? `Top ${c.top_percentile}% of ${c.cohort_size.toLocaleString()} learners` : null,
-      c.peak_league_tier ? `Peak ${c.peak_league_tier.toUpperCase()} Tier` : null,
-    ]
-      .filter(Boolean)
-      .join('  ·  ')
+    ctx.font = `700 94px ${sans}`
+    ctx.fillText(c.annual_rank > 0 ? `#${c.annual_rank}` : tier.toUpperCase(), tx, 384)
     ctx.fillStyle = pal.textSecondary
-    ctx.font = `500 20px ${sans}`
-    ctx.fillText(wrapText(ctx, heroSub, contentW - 252, 1)[0] ?? heroSub, tx, y + 168)
+    ctx.font = `500 22px ${mono}`
+    ctx.fillText(
+      c.annual_rank > 0 ? `TOP ${c.top_percentile}% OF ${c.cohort_size} LEARNERS` : `${c.league_weeks_competed} WEEKS COMPETED`,
+      tx,
+      428,
+    )
 
-    if (c.tracking_started_at) {
-      ctx.fillStyle = pal.textMuted
-      ctx.font = `400 15px ${mono}`
-      ctx.fillText(`Daily UTC snapshots tracked since ${c.tracking_started_at.slice(0, 10)}`, tx, y + 216)
-    }
-    y += heroH + 22
+    // Clean 4-column metallic reign metrics
+    let y = 528
+    ctx.fillStyle = hexToRgba(metal.mid, 0.5)
+    ctx.fillRect(padX, y, contentW, 2)
+    y += 38
 
-    // Metric tiles
-    const gap = 18
-    const tileW = Math.floor((contentW - gap) / 2)
-    const tileH = 148
-    const tiles: { label: string; value: string; sub: string; accent: string }[] = []
-    if (c.league_weeks_competed > 0) {
-      tiles.push({
-        label: 'Weekly Leagues',
-        value: `${c.league_weeks_competed}w`,
-        sub: `${c.league_promotions} promotions · ${c.league_podiums} podiums`,
-        accent: pal.accentBlue,
-      })
-    }
-    if (c.best_week_xp > 0) {
-      tiles.push({
-        label: 'Best Week XP',
-        value: c.best_week_xp.toLocaleString(),
-        sub: c.best_week_key ? `Week of ${c.best_week_key}` : '',
-        accent: pal.accentCyan,
-      })
-    }
-    if (c.tracked_snapshot_days > 0) {
-      tiles.push({
-        label: 'Cumulative #1',
-        value: `${c.days_at_rank_1}d`,
-        sub: `${c.consecutive_days_at_rank_1 ?? 0}d longest consecutive reign`,
-        accent: pal.accentAmber,
-      })
-      tiles.push({
-        label: 'Cumulative Top-10',
-        value: `${c.days_in_top_10}d`,
-        sub: `${c.consecutive_days_in_top_10 ?? 0}d consecutive (${c.tracked_snapshot_days}d tracked)`,
-        accent: pal.accentGreen,
-      })
-    }
-    tiles.slice(0, 4).forEach((t, idx) => {
-      const col = idx % 2
-      const row = Math.floor(idx / 2)
-      drawStatTile(ctx, padX + col * (tileW + gap), y + row * (tileH + gap), tileW, tileH, t.label, t.value, t.sub, t.accent, pal, mono, sans)
+    const metrics = [
+      { l: 'LEAGUE WEEKS', v: `${c.league_weeks_competed}w`, s: `${c.league_podiums} podiums` },
+      { l: 'BEST WEEK XP', v: c.best_week_xp.toLocaleString(), s: c.best_week_key || 'peak week' },
+      { l: 'DAYS AT #1', v: `${c.days_at_rank_1}d`, s: `${c.consecutive_days_at_rank_1 ?? 0}d streak` },
+      { l: 'TOP-10 DAYS', v: `${c.days_in_top_10}d`, s: `${c.tracked_snapshot_days}d tracked` },
+    ]
+    const cw2 = contentW / 2
+    metrics.forEach((m, i) => {
+      const mx = padX + (i % 2) * cw2
+      const my = y + Math.floor(i / 2) * 144
+      ctx.fillStyle = metal.hi
+      ctx.font = `600 14px ${mono}`
+      ctx.fillText(m.l, mx, my + 16)
+      ctx.fillStyle = pal.textPrimary
+      ctx.font = `700 60px ${sans}`
+      ctx.fillText(m.v, mx, my + 82)
+      ctx.fillStyle = pal.textSecondary
+      ctx.font = `400 16px ${mono}`
+      ctx.fillText(m.s, mx, my + 112)
     })
-    y += Math.ceil(Math.min(4, tiles.length) / 2) * (tileH + gap) + 18
+    y += 316
 
-    // Permanent Earned Titles
-    if (c.titles && c.titles.length > 0 && y + 140 < safeBottom) {
-      const visibleTitles = c.titles.slice(0, 5)
-      const tPanelH = 56 + visibleTitles.length * 46
-      fillGlassPanel(ctx, padX, y, contentW, tPanelH, pal, { radius: 18 })
-      ctx.fillStyle = pal.accentBlue
+    // Permanent Earned Title Championship Ribbons
+    if (c.titles && c.titles.length > 0) {
+      ctx.fillStyle = metal.hi
+      ctx.font = `700 16px ${mono}`
+      ctx.fillText('PERMANENT EARNED TITLES', padX, y)
+      y += 28
+      for (const t of c.titles.slice(0, 4)) {
+        drawGlassPanel(ctx, padX, y, contentW, 68, pal, {
+          radius: 14,
+          borderColor: hexToRgba(metal.mid, 0.55),
+          accentTop: metal.hi,
+        })
+        ctx.fillStyle = pal.textPrimary
+        ctx.font = `700 24px ${sans}`
+        ctx.fillText(`✦  ${t.label}`, padX + 24, y + 43)
+        ctx.fillStyle = metal.hi
+        ctx.font = `600 17px ${mono}`
+        const pk = `${t.period_key}${t.shared_tie ? ' · SHARED #1' : ''}`
+        ctx.fillText(pk, padX + contentW - 24 - ctx.measureText(pk).width, y + 42)
+        y += 84
+      }
+      y += 18
+    }
+
+    // Glowing Leadership Timeline Track
+    if (c.leadership_timeline && c.leadership_timeline.length > 0 && y + 140 < h - 80) {
+      ctx.fillStyle = pal.textMuted
       ctx.font = `600 15px ${mono}`
-      ctx.fillText('PERMANENT EARNED TITLES', padX + 24, y + 34)
-      let ty = y + 66
-      for (const t of visibleTitles) {
-        const line = `${t.label}  ·  ${t.period_key}${t.shared_tie ? ' (shared #1)' : ''}`
+      ctx.fillText('LEADERSHIP TIMELINE', padX, y)
+      y += 30
+      const lineX = padX + 12
+      const events = c.leadership_timeline.slice(0, 4)
+      ctx.strokeStyle = hexToRgba(metal.mid, 0.6)
+      ctx.lineWidth = 2.5
+      ctx.beginPath()
+      ctx.moveTo(lineX, y + 8)
+      ctx.lineTo(lineX, y + (events.length - 1) * 58 + 8)
+      ctx.stroke()
+
+      events.forEach((ev, idx) => {
+        const ey = y + idx * 58
+        ctx.beginPath()
+        ctx.arc(lineX, ey + 8, 6, 0, Math.PI * 2)
+        ctx.fillStyle = metal.hi
+        ctx.fill()
+        ctx.fillStyle = metal.hi
+        ctx.font = `600 15px ${mono}`
+        ctx.fillText(ev.date, padX + 36, ey + 13)
         ctx.fillStyle = pal.textPrimary
         ctx.font = `600 20px ${sans}`
-        ctx.fillText(`✦  ${wrapText(ctx, line, contentW - 72, 1)[0] ?? line}`, padX + 24, ty)
-        ty += 46
-      }
-      y += tPanelH + 20
+        ctx.fillText(wrapText(ctx, `${ev.title} — ${ev.detail}`, contentW - 170, 1)[0] ?? ev.title, padX + 160, ey + 13)
+      })
     }
 
-    // Leadership timeline strip
-    if (c.leadership_timeline && c.leadership_timeline.length > 0 && y + 120 <= safeBottom) {
-      const events = c.leadership_timeline.slice(0, 4)
-      const tlH = Math.min(safeBottom - y, 52 + events.length * 42)
-      fillGlassPanel(ctx, padX, y, contentW, tlH, pal, { radius: 18 })
-      ctx.fillStyle = pal.textMuted
-      ctx.font = `600 14px ${mono}`
-      ctx.fillText('LEADERSHIP TIMELINE', padX + 24, y + 32)
-      let ey = y + 60
-      for (const ev of events) {
-        if (ey > y + tlH - 14) break
-        ctx.fillStyle = pal.accentAmber
-        ctx.font = `600 15px ${mono}`
-        ctx.fillText(ev.date, padX + 24, ey)
-        ctx.fillStyle = pal.textPrimary
-        ctx.font = `500 17px ${sans}`
-        const desc = `${ev.title} — ${ev.detail}`
-        ctx.fillText(wrapText(ctx, desc, contentW - 175, 1)[0] ?? desc, padX + 148, ey)
-        ey += 40
-      }
-    }
+    drawFooterBar(ctx, w, h, padX, input.year, true, pal, mono)
     return
   }
 
-  // Landscape Legacy Layout
-  const bodyH = safeBottom - startY
-  const leftW = Math.floor(contentW * 0.47)
-  const rightX = padX + leftW + 22
-  const rightW = contentW - leftW - 22
-
-  // Left: Crest + Annual Standing + KPIs
-  const heroH = 166
-  fillGlassPanel(ctx, padX, startY, leftW, heroH, pal, { radius: 16, accentTop: pal.accentAmber })
-  drawMetallicCrest(ctx, padX + 70, startY + heroH / 2, 46, tier, pal, mono)
-  ctx.fillStyle = pal.accentAmber
-  ctx.font = `600 12px ${mono}`
-  ctx.fillText('COMPETITIVE LEGACY', padX + 136, startY + 42)
+  // LANDSCAPE Championship Banner
+  drawMetallicCrest(ctx, 146, 280, 82, tier, mono)
   ctx.fillStyle = pal.textPrimary
-  ctx.font = `700 36px ${sans}`
-  ctx.fillText(c.annual_rank > 0 ? `Rank #${c.annual_rank}` : `${tier.toUpperCase()}`, padX + 136, startY + 88)
-  ctx.fillStyle = pal.textSecondary
-  ctx.font = `500 14px ${mono}`
-  const sub = c.annual_rank > 0 ? `Top ${c.top_percentile}% of ${c.cohort_size}` : `${c.league_weeks_competed} weeks`
-  ctx.fillText(sub, padX + 136, startY + 120)
-
-  const tileY = startY + heroH + 14
-  const tileH = bodyH - heroH - 14
-  const tileW = Math.floor((leftW - 12) / 2)
-  drawStatTile(
-    ctx,
-    padX,
-    tileY,
-    tileW,
-    tileH,
-    'Peak League',
-    tier.toUpperCase(),
-    `${c.league_weeks_competed}w · ${c.league_podiums} podiums`,
-    pal.accentBlue,
-    pal,
-    mono,
-    sans,
-  )
-  drawStatTile(
-    ctx,
-    padX + tileW + 12,
-    tileY,
-    tileW,
-    tileH,
-    c.tracked_snapshot_days > 0 ? 'Top-10 Days' : 'Best Week',
-    c.tracked_snapshot_days > 0 ? `${c.days_in_top_10}d` : c.best_week_xp.toLocaleString(),
-    c.tracked_snapshot_days > 0 ? `${c.days_at_rank_1}d at #1` : c.best_week_key || 'XP',
-    pal.accentGreen,
-    pal,
-    mono,
-    sans,
+  ctx.font = `700 74px ${sans}`
+  ctx.fillText(c.annual_rank > 0 ? `#${c.annual_rank}` : tier.toUpperCase(), 266, 276)
+  ctx.fillStyle = metal.hi
+  ctx.font = `600 16px ${mono}`
+  ctx.fillText(
+    `${tier.toUpperCase()} LEAGUE · ${c.days_at_rank_1}D AT #1 · ${c.days_in_top_10}D TOP-10`,
+    266,
+    314,
   )
 
-  // Right: Permanent Titles + Timeline
-  fillGlassPanel(ctx, rightX, startY, rightW, bodyH, pal, { radius: 16 })
-  ctx.fillStyle = pal.accentBlue
-  ctx.font = `600 13px ${mono}`
-  ctx.fillText('PERMANENT TITLES & MILESTONES', rightX + 20, startY + 30)
-  let ry = startY + 62
-  for (const t of (c.titles ?? []).slice(0, 4)) {
-    const label = `${t.label} · ${t.period_key}${t.shared_tie ? ' (shared #1)' : ''}`
-    drawPill(
-      ctx,
-      rightX + 20,
-      ry - 18,
-      wrapText(ctx, label, rightW - 60, 1)[0] ?? label,
-      pal.accentBlue,
-      theme === 'dark' ? 'rgba(73, 166, 235, 0.14)' : 'rgba(37, 111, 217, 0.10)',
-      mono,
-      12,
-    )
-    ry += 38
+  let ty = 376
+  for (const t of (c.titles ?? []).slice(0, 3)) {
+    const lbl = `✦ ${t.label.toUpperCase()} · ${t.period_key}`
+    drawPill(ctx, padX, ty, lbl, metal.hi, hexToRgba(metal.mid, 0.2), mono, 13)
+    ty += 46
   }
-  if (c.leadership_timeline && c.leadership_timeline.length > 0 && ry + 40 < safeBottom) {
-    ry += 8
-    ctx.fillStyle = pal.textMuted
-    ctx.font = `600 11px ${mono}`
-    ctx.fillText('LEADERSHIP TIMELINE', rightX + 20, ry)
-    ry += 22
-    for (const ev of c.leadership_timeline.slice(0, 3)) {
-      if (ry > safeBottom - 16) break
-      ctx.fillStyle = pal.accentAmber
-      ctx.font = `600 11px ${mono}`
-      ctx.fillText(ev.date, rightX + 20, ry)
-      ctx.fillStyle = pal.textSecondary
-      ctx.font = `400 13px ${sans}`
-      ctx.fillText(wrapText(ctx, ev.title, rightW - 125, 1)[0] ?? ev.title, rightX + 106, ry)
-      ry += 24
-    }
-  }
+  drawFooterBar(ctx, w, h, padX, input.year, false, pal, mono)
 }
 
 // ============================================================================
-// LAYOUT 6: MY NEXT FRONTIER (3D Prerequisite Constellation DAG)
+// 9. STAR CHART (Deep-Space Astronomical Observatory Frontier Poster!)
 // ============================================================================
 
-function drawFrontierConstellation(
+function drawStarChartPoster(
   ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
+  input: CardRenderInput,
   w: number,
   h: number,
-  frontier: WrappedFrontierRecommendation,
-  theme: CardTheme,
-  pal: Palette,
+  isStory: boolean,
+  pal: StudioPalette,
   mono: string,
   sans: string,
+  seed: number,
 ) {
-  fillGlassPanel(ctx, x, y, w, h, pal, { radius: 18, borderColor: pal.borderStrong })
-  const fx = x + w * 0.62
-  const fy = y + h * 0.5
-  drawSpotlight(
-    ctx,
-    fx,
-    fy,
-    Math.min(w, h) * 0.52,
-    theme === 'dark' ? 'rgba(34, 197, 139, 0.28)' : 'rgba(5, 150, 105, 0.15)',
-  )
+  const fr = input.frontier!
+  const frTitle = fr.domain ? prettyDomainName(fr.domain) : fr.domain_label
+  fillStudioBackground(ctx, w, h, pal)
 
-  ctx.fillStyle = pal.accentGreen
-  ctx.font = `600 ${h > 350 ? 15 : 12}px ${mono}`
-  ctx.fillText('PREREQUISITE CONSTELLATION · DAG-VERIFIED', x + 22, y + (h > 350 ? 34 : 26))
+  // Deep astronomical starfield + equatorial coordinate arcs
+  drawStarfield(ctx, 0, 0, w, h, seed + 29, pal.isLight ? pal.accentPrimary : '#e0f2fe', isStory ? 160 : 90)
+  const fx = isStory ? w * 0.56 : w * 0.68
+  const fy = isStory ? 620 : h * 0.48
+  drawSpotlight(ctx, fx, fy, isStory ? 380 : 240, hexToRgba(pal.accentTertiary, pal.isLight ? 0.18 : 0.34))
+  drawSpotlight(ctx, fx - 140, fy + 80, isStory ? 260 : 160, hexToRgba(pal.accentPrimary, pal.isLight ? 0.14 : 0.24))
 
-  // Left mastered foundation nodes
-  const prettyDomain = (raw: string) => {
-    const mapped = domainLabel(raw.toLowerCase())
-    return mapped !== raw.toLowerCase() ? mapped : raw
-  }
-  const frontierTitle = frontier.domain ? domainLabel(frontier.domain) : frontier.domain_label
-  const prereqs =
-    frontier.supporting_domains && frontier.supporting_domains.length > 0
-      ? frontier.supporting_domains.slice(0, 3).map(prettyDomain)
-      : ['Core Foundations']
-  const leftX = x + w * 0.19
-  const prereqCoords: [number, number, string][] = prereqs.map((lbl, idx) => {
-    const spread = prereqs.length === 1 ? 0 : (idx / (prereqs.length - 1) - 0.5) * (h * 0.54)
-    return [leftX, fy + spread, lbl]
-  })
-
-  // Right unlocked satellite concepts
-  const satellites = frontier.ready_concepts.slice(0, 3)
-  const satX = x + w * 0.87
-  const satCoords: [number, number, string][] = satellites.map((rc, idx) => {
-    const spread = satellites.length === 1 ? 0 : (idx / (satellites.length - 1) - 0.5) * (h * 0.54)
-    return [satX, fy + spread, rc.label]
-  })
-
-  // Luminous curved directed arcs from prerequisites -> Frontier node
+  // Concentric astronomical declination rings
   ctx.save()
-  for (const [px, py] of prereqCoords) {
+  ctx.strokeStyle = hexToRgba(pal.accentSecondary, pal.isLight ? 0.16 : 0.18)
+  ctx.lineWidth = 1.2
+  for (const r of isStory ? [110, 210, 320, 440] : [75, 145, 220]) {
+    ctx.beginPath()
+    ctx.arc(fx, fy, r, 0, Math.PI * 2)
+    ctx.stroke()
+  }
+  // Crosshair meridian lines
+  if (typeof ctx.setLineDash === 'function') ctx.setLineDash([4, 8])
+  ctx.beginPath()
+  ctx.moveTo(fx, isStory ? 180 : 60)
+  ctx.lineTo(fx, isStory ? 1040 : h - 60)
+  ctx.moveTo(isStory ? 60 : w * 0.36, fy)
+  ctx.lineTo(w - 40, fy)
+  ctx.stroke()
+  if (typeof ctx.setLineDash === 'function') ctx.setLineDash([])
+  ctx.restore()
+
+  const padX = isStory ? 68 : 54
+  const contentW = w - padX * 2
+
+  ctx.fillStyle = pal.accentTertiary
+  ctx.font = `600 ${isStory ? 18 : 13}px ${mono}`
+  ctx.fillText(`λ OBSERVATORY STAR CHART · RA ${input.year}.12 · DAG-VERIFIED`, padX, isStory ? 84 : 52)
+  ctx.fillStyle = pal.textPrimary
+  ctx.font = `700 ${isStory ? 46 : 34}px ${sans}`
+  ctx.fillText(input.displayName, padX, isStory ? 148 : 98)
+
+  // Draw constellation prerequisite stars -> Frontier Star -> Unlocked Satellite Stars
+  const prereqs = (fr.supporting_domains?.length ? fr.supporting_domains : ['Core Foundations'])
+    .slice(0, 3)
+    .map(prettyDomainName)
+  const sats = fr.ready_concepts.slice(0, 3)
+
+  const prereqPts: [number, number, string][] = prereqs.map((lbl, idx) => {
+    const spread = prereqs.length === 1 ? 0 : (idx / (prereqs.length - 1) - 0.5) * (isStory ? 340 : 220)
+    return [isStory ? 210 : w * 0.48, fy + spread, lbl]
+  })
+  const satPts: [number, number, string][] = sats.map((rc, idx) => {
+    const spread = sats.length === 1 ? 0 : (idx / (sats.length - 1) - 0.5) * (isStory ? 320 : 210)
+    return [isStory ? 880 : w * 0.88, fy + spread, rc.label]
+  })
+
+  // Constellation edges
+  ctx.save()
+  for (const [px, py] of prereqPts) {
     ctx.beginPath()
     ctx.moveTo(px, py)
     ctx.quadraticCurveTo((px + fx) / 2, py * 0.6 + fy * 0.4, fx, fy)
-    ctx.strokeStyle = pal.accentBlue
-    ctx.lineWidth = 2.5
+    ctx.strokeStyle = pal.accentPrimary
+    ctx.lineWidth = 2.6
     ctx.stroke()
   }
-  // Dashed unlock arcs from Frontier node -> ready concepts
-  if (typeof ctx.setLineDash === 'function') ctx.setLineDash([6, 6])
-  for (const [sx, sy] of satCoords) {
+  if (typeof ctx.setLineDash === 'function') ctx.setLineDash([7, 7])
+  for (const [sx, sy] of satPts) {
     ctx.beginPath()
     ctx.moveTo(fx, fy)
     ctx.quadraticCurveTo((fx + sx) / 2, fy * 0.5 + sy * 0.5, sx, sy)
-    ctx.strokeStyle = pal.accentGreen
-    ctx.lineWidth = 2
+    ctx.strokeStyle = pal.accentTertiary
+    ctx.lineWidth = 2.2
     ctx.stroke()
   }
   if (typeof ctx.setLineDash === 'function') ctx.setLineDash([])
   ctx.restore()
 
-  const drawLitSphere = (cx: number, cy: number, r: number, color: string) => {
-    ctx.save()
+  const drawStarNode = (cx: number, cy: number, r: number, color: string, flare = false) => {
+    drawSpotlight(ctx, cx, cy, r * 2.6, hexToRgba(color, 0.45))
+    if (flare) {
+      ctx.save()
+      ctx.strokeStyle = '#ffffff'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(cx - r * 1.9, cy)
+      ctx.lineTo(cx + r * 1.9, cy)
+      ctx.moveTo(cx, cy - r * 1.9)
+      ctx.lineTo(cx, cy + r * 1.9)
+      ctx.stroke()
+      ctx.restore()
+    }
     ctx.beginPath()
     ctx.arc(cx, cy, r, 0, Math.PI * 2)
-    if (typeof ctx.createRadialGradient === 'function') {
-      const grad = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r)
-      grad.addColorStop(0, '#ffffff')
-      grad.addColorStop(0.35, color)
-      grad.addColorStop(1, shadeHex(color.startsWith('#') ? color : '#22c58b', 0.45))
-      ctx.fillStyle = grad
-    } else {
-      ctx.fillStyle = color
-    }
+    ctx.fillStyle = color
     ctx.fill()
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'
-    ctx.lineWidth = 1.5
-    ctx.stroke()
-    ctx.restore()
+    ctx.beginPath()
+    ctx.arc(cx - r * 0.25, cy - r * 0.25, r * 0.4, 0, Math.PI * 2)
+    ctx.fillStyle = '#ffffff'
+    ctx.fill()
   }
 
-  // Draw prerequisite spheres + labels
-  const nodeR = h > 350 ? 22 : 16
-  ctx.font = `600 ${h > 350 ? 15 : 11}px ${sans}`
-  for (const [px, py, lbl] of prereqCoords) {
-    drawLitSphere(px, py, nodeR, pal.accentBlue)
+  // Prerequisite stars
+  ctx.font = `600 ${isStory ? 18 : 12}px ${sans}`
+  for (const [px, py, lbl] of prereqPts) {
+    drawStarNode(px, py, isStory ? 18 : 12, pal.accentPrimary)
     ctx.fillStyle = pal.textPrimary
-    const short = wrapText(ctx, lbl, w * 0.28, 1)[0] ?? lbl
-    ctx.fillText(short, Math.max(x + 16, px - ctx.measureText(short).width / 2), py + nodeR + 20)
+    ctx.fillText(lbl, px - ctx.measureText(lbl).width / 2, py + (isStory ? 40 : 28))
   }
 
-  // Draw center Frontier 3D star sphere + orbital ring
-  const heroR = h > 350 ? 38 : 28
-  ctx.save()
-  ctx.strokeStyle = pal.accentGreen
-  ctx.lineWidth = 1.5
-  ctx.beginPath()
-  ctx.arc(fx, fy, heroR + 14, 0, Math.PI * 2)
-  ctx.stroke()
-  ctx.restore()
-  drawLitSphere(fx, fy, heroR, pal.accentGreen)
-
+  // Hero Next Frontier Star
+  drawStarNode(fx, fy, isStory ? 34 : 24, pal.accentTertiary, true)
   ctx.fillStyle = pal.textPrimary
-  ctx.font = `700 ${h > 350 ? 22 : 15}px ${sans}`
-  const fLabel = wrapText(ctx, frontierTitle, w * 0.38, 1)[0] ?? frontierTitle
-  ctx.fillText(fLabel, fx - ctx.measureText(fLabel).width / 2, fy + heroR + 34)
+  ctx.font = `700 ${isStory ? 30 : 20}px ${sans}`
+  ctx.fillText(frTitle, fx - ctx.measureText(frTitle).width / 2, fy + (isStory ? 74 : 52))
 
-  // Draw unlocked satellite nodes
-  const satR = h > 350 ? 13 : 10
-  ctx.font = `500 ${h > 350 ? 13 : 10}px ${mono}`
-  for (const [sx, sy, lbl] of satCoords) {
-    drawLitSphere(sx, sy, satR, pal.accentCyan)
+  // Satellite unlocked stars
+  ctx.font = `500 ${isStory ? 14 : 11}px ${mono}`
+  for (const [sx, sy, lbl] of satPts) {
+    drawStarNode(sx, sy, isStory ? 11 : 8, pal.accentSecondary)
     ctx.fillStyle = pal.textSecondary
-    const short = wrapText(ctx, lbl, w * 0.24, 1)[0] ?? lbl
-    ctx.fillText(short, Math.min(x + w - 16 - ctx.measureText(short).width, sx - ctx.measureText(short).width / 2), sy + satR + 17)
+    const short = wrapText(ctx, lbl, isStory ? 210 : 150, 1)[0] ?? lbl
+    ctx.fillText(short, Math.min(w - 30 - ctx.measureText(short).width, sx - ctx.measureText(short).width / 2), sy + (isStory ? 30 : 22))
   }
-}
 
-function drawFrontierLayout(
-  ctx: CanvasRenderingContext2D,
-  input: CardRenderInput,
-  padX: number,
-  startY: number,
-  contentW: number,
-  safeBottom: number,
-  isStory: boolean,
-  theme: CardTheme,
-  pal: Palette,
-  mono: string,
-  sans: string,
-) {
-  const fr = input.frontier!
-  const frLabel = fr.domain ? domainLabel(fr.domain) : fr.domain_label
   if (isStory) {
-    let y = startY
-    const mapH = 440
-    drawFrontierConstellation(ctx, padX, y, contentW, mapH, fr, theme, pal, mono, sans)
-    y += mapH + 24
-
-    const boxH = 310
-    fillGlassPanel(ctx, padX, y, contentW, boxH, pal, {
-      radius: 20,
-      accentTop: pal.accentGreen,
-      borderColor: theme === 'dark' ? 'rgba(34, 197, 139, 0.45)' : 'rgba(5, 150, 105, 0.45)',
-    })
-    ctx.fillStyle = pal.accentGreen
-    ctx.font = `600 17px ${mono}`
-    ctx.fillText('NEXT FRONTIER · REACHABLE FROM MASTERED PREREQUISITES', padX + 26, y + 44)
+    // Bottom Editorial Observatory Readout
+    let y = 1090
+    ctx.fillStyle = pal.accentTertiary
+    ctx.font = `700 18px ${mono}`
+    ctx.fillText('NEXT REACHABLE FRONTIER', padX, y)
     ctx.fillStyle = pal.textPrimary
-    ctx.font = `700 52px ${sans}`
-    ctx.fillText(wrapText(ctx, frLabel, contentW - 52, 1)[0] ?? frLabel, padX + 26, y + 114)
+    ctx.font = `700 80px ${sans}`
+    ctx.fillText(wrapText(ctx, frTitle, contentW, 1)[0] ?? frTitle, padX, y + 86)
     ctx.fillStyle = pal.textSecondary
-    ctx.font = `400 23px ${sans}`
-    wrapText(ctx, fr.explanation, contentW - 52, 3).forEach((line, idx) => {
-      ctx.fillText(line, padX + 26, y + 162 + idx * 32)
-    })
-    ctx.fillStyle = pal.textMuted
-    ctx.font = `500 16px ${mono}`
-    ctx.fillText(wrapText(ctx, fr.evidence, contentW - 52, 1)[0] ?? fr.evidence, padX + 26, y + boxH - 26)
-    y += boxH + 24
+    ctx.font = `400 26px ${sans}`
+    wrapText(ctx, fr.explanation, contentW, 3).forEach((line, i) => ctx.fillText(line, padX, y + 144 + i * 36))
 
-    if (fr.ready_concepts.length > 0 && y + 120 <= safeBottom) {
-      const visible = fr.ready_concepts.slice(0, 3)
-      const listH = Math.min(safeBottom - y, 60 + visible.length * 68)
-      fillGlassPanel(ctx, padX, y, contentW, listH, pal, { radius: 18 })
-      ctx.fillStyle = pal.textMuted
-      ctx.font = `600 15px ${mono}`
-      ctx.fillText('UNLOCKED CONCEPTS READY NOW', padX + 24, y + 34)
-      let cy = y + 72
-      for (const rc of visible) {
-        if (cy > y + listH - 12) break
-        ctx.fillStyle = pal.textPrimary
-        ctx.font = `600 23px ${sans}`
-        ctx.fillText(`→  ${rc.label}`, padX + 24, cy)
-        if (rc.prereq_labels && rc.prereq_labels.length > 0) {
-          ctx.fillStyle = pal.textMuted
-          ctx.font = `400 14px ${mono}`
-          ctx.fillText(`Built on: ${rc.prereq_labels.join(', ')}`, padX + 58, cy + 22)
-        }
-        cy += 64
+    y += 280
+    ctx.fillStyle = pal.border
+    ctx.fillRect(padX, y, contentW, 1.5)
+    y += 40
+    ctx.fillStyle = pal.accentSecondary
+    ctx.font = `600 16px ${mono}`
+    ctx.fillText('UNLOCKED TARGET CONCEPTS', padX, y)
+    y += 46
+    for (const rc of sats) {
+      ctx.fillStyle = pal.textPrimary
+      ctx.font = `700 28px ${sans}`
+      ctx.fillText(`✦  ${wrapText(ctx, rc.label, contentW - 36, 1)[0] ?? rc.label}`, padX, y)
+      if (rc.prereq_labels?.length) {
+        ctx.fillStyle = pal.textMuted
+        ctx.font = `400 15px ${mono}`
+        ctx.fillText(`PREREQUISITES: ${rc.prereq_labels.join(' · ')}`, padX + 36, y + 26)
       }
+      y += 78
     }
+    drawFooterBar(ctx, w, h, padX, input.year, true, pal, mono)
     return
   }
 
-  // Landscape Frontier: Left recommendation + concepts, Right 3D Constellation
-  const bodyH = safeBottom - startY
-  const leftW = Math.floor(contentW * 0.49)
-  const rightX = padX + leftW + 22
-  const rightW = contentW - leftW - 22
-
-  fillGlassPanel(ctx, padX, startY, leftW, bodyH, pal, { radius: 18, accentTop: pal.accentGreen })
-  ctx.fillStyle = pal.accentGreen
-  ctx.font = `600 12px ${mono}`
-  ctx.fillText('NEXT FRONTIER (DAG-VERIFIED)', padX + 22, startY + 34)
+  // LANDSCAPE Observatory Left Readout
+  const lw = w * 0.4
+  ctx.fillStyle = pal.accentTertiary
+  ctx.font = `700 13px ${mono}`
+  ctx.fillText('NEXT FRONTIER', padX, 174)
   ctx.fillStyle = pal.textPrimary
-  ctx.font = `700 36px ${sans}`
-  ctx.fillText(wrapText(ctx, frLabel, leftW - 44, 1)[0] ?? frLabel, padX + 22, startY + 82)
+  ctx.font = `700 54px ${sans}`
+  ctx.fillText(wrapText(ctx, frTitle, lw, 1)[0] ?? frTitle, padX, 236)
   ctx.fillStyle = pal.textSecondary
-  ctx.font = `400 16px ${sans}`
-  wrapText(ctx, fr.explanation, leftW - 44, 3).forEach((line, idx) => {
-    ctx.fillText(line, padX + 22, startY + 118 + idx * 23)
-  })
-  ctx.fillStyle = pal.textMuted
-  ctx.font = `400 12px ${mono}`
-  ctx.fillText(wrapText(ctx, fr.evidence, leftW - 44, 1)[0] ?? fr.evidence, padX + 22, startY + 206)
-
-  if (fr.ready_concepts.length > 0) {
-    ctx.fillStyle = pal.textMuted
-    ctx.font = `600 11px ${mono}`
-    ctx.fillText('UNLOCKED CONCEPTS READY NOW', padX + 22, startY + 244)
-    let cy = startY + 274
-    for (const rc of fr.ready_concepts.slice(0, 3)) {
-      if (cy > safeBottom - 16) break
-      ctx.fillStyle = pal.textPrimary
-      ctx.font = `600 17px ${sans}`
-      ctx.fillText(`→ ${wrapText(ctx, rc.label, leftW - 60, 1)[0] ?? rc.label}`, padX + 22, cy)
-      cy += 32
-    }
+  ctx.font = `400 18px ${sans}`
+  wrapText(ctx, fr.explanation, lw, 3).forEach((line, i) => ctx.fillText(line, padX, 276 + i * 26))
+  let cy = 386
+  for (const rc of sats) {
+    ctx.fillStyle = pal.textPrimary
+    ctx.font = `600 17px ${sans}`
+    ctx.fillText(`✦ ${wrapText(ctx, rc.label, lw - 20, 1)[0] ?? rc.label}`, padX, cy)
+    cy += 34
   }
-
-  drawFrontierConstellation(ctx, rightX, startY, rightW, bodyH, fr, theme, pal, mono, sans)
+  drawFooterBar(ctx, w, h, padX, input.year, false, pal, mono)
 }
 
 // ============================================================================
 // EXPORT & NATIVE SHARE HELPERS
 // ============================================================================
+
+function buildCardFilename(input: CardRenderInput, options: CardRenderOptions): string {
+  const layout = options.layout ?? 'year'
+  const themeKey = resolveArtTheme(options.theme)
+  const modeSuffix =
+    layout === 'year' && options.format === 'landscape' ? `-${options.visualMode ?? 'skyline'}` : ''
+  return `mathua-wrapped-${input.year}-${layout}-${options.format}${modeSuffix}-${themeKey}.png`
+}
 
 export async function exportWrappedCardBlob(
   input: CardRenderInput,
@@ -2542,13 +2665,6 @@ export async function exportWrappedCardBlob(
       resolve(blob)
     }, 'image/png')
   })
-}
-
-function buildCardFilename(input: CardRenderInput, options: CardRenderOptions): string {
-  const layout = options.layout ?? 'year'
-  const modeSuffix =
-    layout === 'year' && options.format === 'landscape' ? `-${options.visualMode ?? 'skyline'}` : ''
-  return `mathua-wrapped-${input.year}-${layout}-${options.format}${modeSuffix}-${options.theme}.png`
 }
 
 export async function downloadWrappedCardPng(

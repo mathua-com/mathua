@@ -254,8 +254,10 @@ describe('WrappedDeck learner experience', () => {
     render(<WrappedDeck payload={makeFullPayload()} share={DEFAULT_SHARE} />)
     expect(screen.getByText(/52-Week UTC Calendar/)).toBeTruthy()
     expect(screen.getByText(/3D Learning Skyline/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'My Year on Mathua' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'My Learner Identity' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /3D Learning City/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /The Learning Receipt/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Swiss Editorial Print/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Holographic Foil/ })).toBeTruthy()
   })
 
   it('gracefully omits empty chapters for Light tier without zeroed-out screens', () => {
@@ -427,17 +429,22 @@ describe('Canvas 2D share-card renderer', () => {
       closePath: vi.fn(),
       stroke: vi.fn(),
       fill: vi.fn(),
+      clip: vi.fn(),
       arc: vi.fn(),
       roundRect: vi.fn(),
       setLineDash: vi.fn(),
       save: vi.fn(),
       restore: vi.fn(),
+      globalAlpha: 1,
       measureText: vi.fn((text: string) => ({ width: text.length * 14 })),
       fillText: vi.fn((text: string) => {
         drawnText.push(String(text))
       }),
       createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
       createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+      createPattern: vi.fn(() => null),
+      createImageData: vi.fn((w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) })),
+      putImageData: vi.fn(),
     }
     const origCreate = document.createElement.bind(document)
     const spy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
@@ -452,31 +459,43 @@ describe('Canvas 2D share-card renderer', () => {
     return { drawnText, fontsUsed, restore: () => spy.mockRestore() }
   }
 
-  it('renders all 6 layouts in story and landscape using vendored fonts and hides unavailable layouts', async () => {
+  it('renders all 9 collectible layouts across 5 color worlds and hides unavailable layouts', async () => {
     const { drawnText, fontsUsed, restore } = mockCanvas()
     try {
       const payload = makeFullPayload()
       const input = cardInputFromPayload(payload)
       const layouts = availableCardLayouts(input)
-      expect(layouts.map((l) => l.id)).toEqual(['year', 'identity', 'achievement', 'transformation', 'legacy', 'frontier'])
+      expect(layouts.map((l) => l.id)).toEqual([
+        'year',
+        'calendar',
+        'receipt',
+        'identity',
+        'poster',
+        'achievement',
+        'transformation',
+        'legacy',
+        'frontier',
+      ])
 
-      for (const layout of layouts) {
-        const story = await renderWrappedCardCanvas(input, { format: 'story', theme: 'dark', layout: layout.id })
+      const themes = ['obsidian', 'holographic', 'risograph', 'solar', 'gallery'] as const
+      for (let i = 0; i < layouts.length; i++) {
+        const layout = layouts[i]
+        const theme = themes[i % themes.length]
+        const story = await renderWrappedCardCanvas(input, { format: 'story', theme, layout: layout.id })
         expect(story.width).toBe(1080)
         expect(story.height).toBe(1920)
         const landscape = await renderWrappedCardCanvas(input, {
           format: 'landscape',
-          theme: 'light',
+          theme,
           layout: layout.id,
           visualMode: 'skyline',
         })
         expect(landscape.width).toBe(1200)
         expect(landscape.height).toBe(630)
       }
-      // Landscape calendar mode renders the 52-week consistency calendar cleanly.
       const calCard = await renderWrappedCardCanvas(input, {
         format: 'landscape',
-        theme: 'dark',
+        theme: 'obsidian',
         layout: 'year',
         visualMode: 'calendar',
       })
@@ -485,14 +504,14 @@ describe('Canvas 2D share-card renderer', () => {
 
       expect(fontsUsed.some((f) => f.includes('Space Grotesk'))).toBe(true)
       expect(fontsUsed.some((f) => f.includes('JetBrains Mono'))).toBe(true)
-      expect(drawnText.some((t) => t.includes('MY YEAR ON MATHUA'))).toBe(true)
-      expect(drawnText.some((t) => t.includes('3D LEARNING SKYLINE'))).toBe(true)
-      expect(drawnText.some((t) => t.includes('CONSISTENCY CALENDAR'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('MATHUA RECEIPT'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('YEAR IN PIXELS'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('MATHUA ARCHIVE'))).toBe(true)
       expect(drawnText.some((t) => t.includes('Mastery-gated adaptive learning'))).toBe(true)
       expect(drawnText.some((t) => t.includes('The Proof Builder'))).toBe(true)
       expect(drawnText.some((t) => t.includes('Real Analysis'))).toBe(true)
 
-      // Hidden privacy removes the Leaderboard Legacy layout completely.
+      // Hidden privacy removes the Championship Banner (legacy) layout completely.
       const hiddenInput = cardInputFromPayload(
         makeFullPayload({ competitive: { ...payload.competitive, hidden_by_privacy: true } }),
       )

@@ -11,13 +11,14 @@ import { domainColor, domainLabel } from '../../../lib/graphDomains'
 import { useTheme } from '../../../hooks/useTheme'
 import { getPublicWrappedShare, type WrappedPublicShare } from '../../../lib/wrappedApi'
 import {
+  CARD_THEME_OPTIONS,
   availableCardLayouts,
   cardInputFromPublicShare,
   collectAchievementsList,
   downloadWrappedCardPng,
+  type CardArtTheme,
   type CardFormat,
   type CardLayout,
-  type CardTheme,
   type CardVisualMode,
 } from '../../../lib/wrappedCardCanvas'
 
@@ -31,6 +32,7 @@ function WrappedShareContent() {
   const [loading, setLoading] = useState(true)
   const [exporting, setExporting] = useState(false)
   const [layout, setLayout] = useState<CardLayout>('year')
+  const [cardTheme, setCardTheme] = useState<CardArtTheme>(theme === 'light' ? 'gallery' : 'obsidian')
   const [visualMode, setVisualMode] = useState<CardVisualMode>('skyline')
 
   useEffect(() => {
@@ -70,7 +72,6 @@ function WrappedShareContent() {
     if (!cardInput) return
     setExporting(true)
     try {
-      const cardTheme: CardTheme = theme === 'light' ? 'light' : 'dark'
       await downloadWrappedCardPng(cardInput, { format, theme: cardTheme, layout, visualMode })
     } finally {
       setExporting(false)
@@ -269,6 +270,22 @@ function WrappedShareContent() {
                   ))}
                 </div>
               )}
+              <div className="flex flex-wrap gap-1.5">
+                {CARD_THEME_OPTIONS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setCardTheme(t.id)}
+                    className={`border px-2.5 py-1 font-mono text-[11px] ${
+                      cardTheme === t.id
+                        ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                        : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
               {layout === 'year' && share.activity_heatmap && share.activity_heatmap.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {(['skyline', 'calendar'] as CardVisualMode[]).map((mode) => (

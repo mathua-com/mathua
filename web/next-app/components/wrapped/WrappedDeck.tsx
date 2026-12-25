@@ -27,6 +27,7 @@ import {
   type WrappedShareState,
 } from '../../lib/wrappedApi'
 import {
+  CARD_THEME_OPTIONS,
   availableCardLayouts,
   canNativeShareFiles,
   cardInputFromPayload,
@@ -34,9 +35,9 @@ import {
   downloadWrappedCardPng,
   renderWrappedCardCanvas,
   shareWrappedCardNative,
+  type CardArtTheme,
   type CardFormat,
   type CardLayout,
-  type CardTheme,
   type CardVisualMode,
 } from '../../lib/wrappedCardCanvas'
 
@@ -88,7 +89,7 @@ export default function WrappedDeck({
   )
   const [chapterIdx, setChapterIdx] = useState(0)
   const [cardFormat, setCardFormat] = useState<CardFormat>('story')
-  const [cardTheme, setCardTheme] = useState<CardTheme>(theme === 'light' ? 'light' : 'dark')
+  const [cardTheme, setCardTheme] = useState<CardArtTheme>(theme === 'light' ? 'gallery' : 'obsidian')
   const [visualMode, setVisualMode] = useState<CardVisualMode>('skyline')
   const [previewUrl, setPreviewUrl] = useState<string>('')
   const [exporting, setExporting] = useState(false)
@@ -115,7 +116,7 @@ export default function WrappedDeck({
   const [cardLayout, setCardLayout] = useState<CardLayout>('year')
 
   useEffect(() => {
-    setCardTheme(theme === 'light' ? 'light' : 'dark')
+    setCardTheme(theme === 'light' ? 'gallery' : 'obsidian')
   }, [theme])
 
   useEffect(() => {
@@ -832,25 +833,57 @@ export default function WrappedDeck({
 
           {layoutOptions.length > 0 && (
             <div className="space-y-1.5">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Card layout</p>
+              <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
+                Card edition ({layoutOptions.length} designs)
+              </p>
               <div className="flex flex-wrap gap-1.5">
                 {layoutOptions.map((opt) => (
                   <button
                     key={opt.id}
                     type="button"
                     onClick={() => setCardLayout(opt.id)}
-                    className={`border px-2.5 py-1 font-mono text-[11px] ${
+                    className={`border px-2.5 py-1.5 font-mono text-[11px] flex items-center gap-1.5 ${
                       cardLayout === opt.id
                         ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
                         : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
                     }`}
                   >
-                    {opt.label}
+                    <span>{opt.label}</span>
+                    <span className="text-[9px] uppercase text-mathua-muted">{opt.styleTag}</span>
                   </button>
                 ))}
               </div>
             </div>
           )}
+
+          <div className="space-y-1.5">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Color world</p>
+            <div className="flex flex-wrap gap-1.5">
+              {CARD_THEME_OPTIONS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setCardTheme(t.id)}
+                  className={`inline-flex items-center gap-2 border px-2.5 py-1.5 font-mono text-[11px] ${
+                    cardTheme === t.id
+                      ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                      : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
+                  }`}
+                >
+                  <span className="inline-flex items-center -space-x-1" aria-hidden="true">
+                    {t.swatch.map((col, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-block h-2.5 w-2.5 rounded-full border border-mathua-border"
+                        style={{ backgroundColor: col }}
+                      />
+                    ))}
+                  </span>
+                  <span>{t.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
 
           <div className="flex flex-wrap gap-2">
             {(['story', 'landscape'] as CardFormat[]).map((fmt) => (
@@ -865,20 +898,6 @@ export default function WrappedDeck({
                 }`}
               >
                 {fmt === 'story' ? 'Vertical 1080×1920' : 'Landscape 1200×630'}
-              </button>
-            ))}
-            {(['dark', 'light'] as CardTheme[]).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setCardTheme(t)}
-                className={`border px-3 py-1.5 font-mono text-xs ${
-                  cardTheme === t
-                    ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
-                    : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
-                }`}
-              >
-                {t === 'dark' ? 'Dark card' : 'Light card'}
               </button>
             ))}
           </div>
