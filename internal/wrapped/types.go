@@ -78,12 +78,22 @@ type CohortStats struct {
 	SortedRankedXPs []int `json:"sorted_ranked_xps,omitempty"`
 }
 
+// AvatarDicebearPick mirrors the learner's DiceBear avatar selection stored in student settings.
+type AvatarDicebearPick struct {
+	Style string `json:"style"`
+	Seed  string `json:"seed"`
+}
+
 // IdentitySummary holds display-only learner metadata for the recap.
 type IdentitySummary struct {
-	DisplayName        string `json:"display_name"`
-	Username           string `json:"username,omitempty"`
-	Level              string `json:"level"`
-	LeaderboardPrivacy string `json:"leaderboard_privacy"`
+	DisplayName        string              `json:"display_name"`
+	Username           string              `json:"username,omitempty"`
+	Level              string              `json:"level"`
+	LeaderboardPrivacy string              `json:"leaderboard_privacy"`
+	AvatarURL          string              `json:"avatar_url,omitempty"`
+	AvatarDicebear     *AvatarDicebearPick `json:"avatar_dicebear,omitempty"`
+	AvatarPreset       *int                `json:"avatar_preset,omitempty"`
+	LeagueTier         string              `json:"league_tier,omitempty"`
 }
 
 // HeadlineStats are the primary verified activity figures for the year.
@@ -382,6 +392,10 @@ type PublicSharePayload struct {
 	WindowEnd        string                  `json:"window_end"`
 	DisplayName      string                  `json:"display_name"`
 	Level            string                  `json:"level"`
+	AvatarURL        string                  `json:"avatar_url,omitempty"`
+	AvatarDicebear   *AvatarDicebearPick     `json:"avatar_dicebear,omitempty"`
+	AvatarPreset     *int                    `json:"avatar_preset,omitempty"`
+	LeagueTier       string                  `json:"league_tier,omitempty"`
 	Anonymous        bool                    `json:"anonymous"`
 	ApprovedSections []string                `json:"approved_sections"`
 	Headline         *HeadlineStats          `json:"headline,omitempty"`

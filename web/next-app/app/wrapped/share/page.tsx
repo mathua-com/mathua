@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import AppShell from '../../../components/app-shell'
 import Footer from '../../../components/Footer'
+import LeagueAvatar from '../../../components/LeagueAvatar'
 import Loading from '../../../components/Loading'
 import ConsistencyCalendar from '../../../components/wrapped/ConsistencyCalendar'
 import { domainColor, domainLabel } from '../../../lib/graphDomains'
@@ -16,6 +17,7 @@ import {
   cardInputFromPublicShare,
   collectAchievementsList,
   downloadWrappedCardPng,
+  resolveAvatarFrameTier,
   type CardArtTheme,
   type CardFormat,
   type CardLayout,
@@ -97,13 +99,26 @@ function WrappedShareContent() {
         ) : (
           <div className="space-y-6">
             <header className="border border-mathua-border bg-mathua-surface p-6 sm:p-8">
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-mathua-blue">
-                λ Mathua Wrapped · {share.year} · Shared Summary
-              </p>
-              <h1 className="mt-2 font-serif text-3xl text-mathua-primary">{share.display_name}</h1>
-              <p className="mt-1 font-mono text-xs text-mathua-muted">
-                {share.level} · UTC {share.window_start.slice(0, 10)} to {share.window_end.slice(0, 10)}
-              </p>
+              <div className="flex items-center gap-4">
+                <LeagueAvatar
+                  tier={resolveAvatarFrameTier(share.league_tier || share.competitive?.peak_league_tier, share.level)}
+                  weeklyXp={Math.max(1, share.headline?.net_xp ?? 1)}
+                  seed={share.display_name}
+                  name={share.display_name}
+                  size={60}
+                  url={cardInput?.avatarUrl}
+                  preset={cardInput?.avatarPreset ?? undefined}
+                />
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-mathua-blue">
+                    λ Mathua Wrapped · {share.year} · Shared Summary
+                  </p>
+                  <h1 className="mt-1.5 font-serif text-3xl text-mathua-primary">{share.display_name}</h1>
+                  <p className="mt-1 font-mono text-xs text-mathua-muted">
+                    {share.level} · UTC {share.window_start.slice(0, 10)} to {share.window_end.slice(0, 10)}
+                  </p>
+                </div>
+              </div>
 
               {share.archetype && (
                 <div className="mt-5 border border-mathua-blue bg-mathua-blue-faint p-4">
@@ -286,7 +301,7 @@ function WrappedShareContent() {
                   </button>
                 ))}
               </div>
-              {layout === 'year' && share.activity_heatmap && share.activity_heatmap.length > 0 && (
+              {(layout === 'year' || layout === 'studio') && share.activity_heatmap && share.activity_heatmap.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {(['skyline', 'calendar'] as CardVisualMode[]).map((mode) => (
                     <button

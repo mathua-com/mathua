@@ -621,3 +621,561 @@ export function wrapText(
 export function plural(n: number, singular: string, pluralWord = `${singular}s`): string {
   return `${n.toLocaleString()} ${n === 1 ? singular : pluralWord}`
 }
+
+// ============================================================================
+// SCULPTED 3D LEAGUE / LEVEL AVATAR FRAME (Canvas 2D port of LeagueAvatar.tsx)
+// ============================================================================
+
+export type AvatarFrameTier = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond'
+
+interface FrameMetalPalette {
+  hi: string
+  lit: string
+  mid: string
+  deep: string
+  rim: string
+  glowA: string
+  glowB?: string
+  accent?: string
+  violet?: string
+  violetHi?: string
+}
+
+// Exact sRGB tokens matching app/globals.css (.dark league palette for crisp studio punch).
+const FRAME_METALS: Record<AvatarFrameTier, FrameMetalPalette> = {
+  bronze: {
+    hi: '#FFE6CC',
+    lit: '#EC9F65',
+    mid: '#B7622C',
+    deep: '#5A2A0D',
+    rim: '#2B1103',
+    glowA: 'rgba(226, 154, 99, 0.34)',
+  },
+  silver: {
+    hi: '#FFFFFF',
+    lit: '#E6EFFA',
+    mid: '#9BA9BE',
+    deep: '#485568',
+    rim: '#1F2630',
+    glowA: 'rgba(200, 214, 232, 0.32)',
+  },
+  gold: {
+    hi: '#FFFBE2',
+    lit: '#FCD562',
+    mid: '#D49312',
+    deep: '#6F4300',
+    rim: '#361F00',
+    glowA: 'rgba(252, 213, 98, 0.44)',
+  },
+  platinum: {
+    hi: '#FFFFFF',
+    lit: '#DFF3FF',
+    mid: '#85BBE4',
+    deep: '#2E5272',
+    rim: '#15283B',
+    accent: '#7CE8FF',
+    glowA: 'rgba(124, 232, 255, 0.40)',
+  },
+  diamond: {
+    hi: '#FFFFFF',
+    lit: '#B5FAFF',
+    mid: '#32D0E8',
+    deep: '#0D5674',
+    rim: '#072638',
+    violet: '#A17EFF',
+    violetHi: '#E5DBFF',
+    glowA: 'rgba(100, 235, 255, 0.48)',
+    glowB: 'rgba(161, 126, 255, 0.56)',
+  },
+}
+
+const AVATAR_FALLBACK_PALETTES: { bg: string; fg: string }[] = [
+  { bg: '#5865F2', fg: '#ffffff' },
+  { bg: '#57F287', fg: '#23272A' },
+  { bg: '#FEE75C', fg: '#23272A' },
+  { bg: '#EB459E', fg: '#ffffff' },
+  { bg: '#ED4245', fg: '#ffffff' },
+  { bg: '#2CC9A7', fg: '#23272A' },
+  { bg: '#FAA61A', fg: '#23272A' },
+  { bg: '#80848E', fg: '#ffffff' },
+]
+
+export function resolveAvatarFrameTier(leagueTier?: string | null, level?: string | null): AvatarFrameTier {
+  const lt = (leagueTier ?? '').trim().toLowerCase()
+  if (lt === 'bronze' || lt === 'silver' || lt === 'gold' || lt === 'platinum' || lt === 'diamond') {
+    return lt
+  }
+  const lv = (level ?? '').trim().toLowerCase()
+  if (lv.includes('grandmaster') || lv.includes('master')) return 'diamond'
+  if (lv.includes('adept') || lv.includes('scholar')) return 'platinum'
+  if (lv.includes('journeyman') || lv.includes('practitioner')) return 'gold'
+  if (lv.includes('apprentice') || lv.includes('explorer')) return 'silver'
+  return 'bronze'
+}
+
+const avatarImgCache = new Map<string, HTMLImageElement | null>()
+
+export async function loadAvatarImage(url?: string): Promise<HTMLImageElement | null> {
+  if (!url || typeof window === 'undefined' || typeof Image === 'undefined') return null
+  if (avatarImgCache.has(url)) return avatarImgCache.get(url) ?? null
+  return new Promise<HTMLImageElement | null>((resolve) => {
+    let settled = false
+    const done = (img: HTMLImageElement | null) => {
+      if (settled) return
+      settled = true
+      avatarImgCache.set(url, img)
+      resolve(img)
+    }
+    const timer = setTimeout(() => done(null), 1800)
+    try {
+      const img = new Image()
+      img.crossOrigin = 'anonymous'
+      img.onload = () => {
+        clearTimeout(timer)
+        done(img.naturalWidth > 0 ? img : null)
+      }
+      img.onerror = () => {
+        clearTimeout(timer)
+        done(null)
+      }
+      img.src = url
+    } catch {
+      clearTimeout(timer)
+      done(null)
+    }
+  })
+}
+
+export interface Draw3DAvatarOptions {
+  displayName: string
+  tier: AvatarFrameTier
+  image?: HTMLImageElement | null
+  preset?: number | null
+  monoFont: string
+  badgeText?: string
+  monochrome?: boolean
+}
+
+function drawPolygon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  sides: number,
+  radius: number,
+  rotDeg: number,
+) {
+  ctx.beginPath()
+  for (let i = 0; i < sides; i++) {
+    const a = ((rotDeg + (i * 360) / sides - 90) * Math.PI) / 180
+    const px = cx + radius * Math.cos(a)
+    const py = cy + radius * Math.sin(a)
+    if (i === 0) ctx.moveTo(px, py)
+    else ctx.lineTo(px, py)
+  }
+  ctx.closePath()
+}
+
+function drawMetallicOrb(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  m: FrameMetalPalette,
+) {
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, Math.PI * 2)
+  if (typeof ctx.createRadialGradient === 'function') {
+    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.08, x, y, r)
+    g.addColorStop(0, '#ffffff')
+    g.addColorStop(0.45, m.lit)
+    g.addColorStop(1, m.deep)
+    ctx.fillStyle = g
+  } else {
+    ctx.fillStyle = m.lit
+  }
+  ctx.fill()
+  ctx.strokeStyle = m.rim
+  ctx.lineWidth = Math.max(0.8, r * 0.22)
+  ctx.stroke()
+  ctx.restore()
+}
+
+function drawFourPointStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number, fill: string) {
+  const k = s * 0.24
+  ctx.save()
+  ctx.beginPath()
+  ctx.moveTo(cx, cy - s)
+  ctx.lineTo(cx + k, cy - k)
+  ctx.lineTo(cx + s, cy)
+  ctx.lineTo(cx + k, cy + k)
+  ctx.lineTo(cx, cy + s)
+  ctx.lineTo(cx - k, cy + k)
+  ctx.lineTo(cx - s, cy)
+  ctx.lineTo(cx - k, cy - k)
+  ctx.closePath()
+  ctx.fillStyle = fill
+  ctx.fill()
+  ctx.restore()
+}
+
+function drawRotatedEllipseArc(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  rotDeg: number,
+  startAng: number,
+  endAng: number,
+  stroke: string | CanvasGradient,
+  lineWidth: number,
+  alpha = 1,
+) {
+  ctx.save()
+  ctx.globalAlpha = alpha
+  ctx.translate(cx, cy)
+  ctx.rotate((rotDeg * Math.PI) / 180)
+  ctx.scale(1, ry / Math.max(1, rx))
+  ctx.beginPath()
+  ctx.arc(0, 0, rx, startAng, endAng)
+  ctx.strokeStyle = stroke
+  ctx.lineWidth = lineWidth
+  ctx.stroke()
+  ctx.restore()
+}
+
+// Renders Mathua's exact sculpted 3D LeagueAvatar frame + circular profile picture
+// cleanly in Canvas 2D with zero picture overlap (all frame geometry lives in the outer gutter).
+export function draw3DLeagueAvatar(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  imgR: number,
+  opts: Draw3DAvatarOptions,
+) {
+  const m = FRAME_METALS[opts.tier]
+  const gutter = Math.max(8, imgR * 0.46)
+  const outerR = imgR + gutter
+
+  // 0. Radiant tier aura behind avatar
+  if (!opts.monochrome) {
+    drawSpotlight(ctx, cx, cy, outerR * 1.65, m.glowA)
+    if (m.glowB) {
+      drawSpotlight(ctx, cx + outerR * 0.2, cy + outerR * 0.2, outerR * 1.45, m.glowB)
+    }
+  }
+
+  // Metallic linear gradients spanning the frame diameter
+  const ringGrad = ctx.createLinearGradient(cx - outerR, cy - outerR, cx + outerR, cy + outerR)
+  if (opts.tier === 'diamond' && m.violet) {
+    ringGrad.addColorStop(0, m.hi)
+    ringGrad.addColorStop(0.35, m.lit)
+    ringGrad.addColorStop(0.68, m.violet)
+    ringGrad.addColorStop(1, m.mid)
+  } else {
+    ringGrad.addColorStop(0, m.hi)
+    ringGrad.addColorStop(0.3, m.lit)
+    ringGrad.addColorStop(0.65, m.deep)
+    ringGrad.addColorStop(1, m.lit)
+  }
+  const revGrad = ctx.createLinearGradient(cx + outerR, cy + outerR, cx - outerR, cy - outerR)
+  if (opts.tier === 'diamond' && m.violetHi) {
+    revGrad.addColorStop(0, m.violetHi)
+    revGrad.addColorStop(0.5, m.mid)
+    revGrad.addColorStop(1, m.hi)
+  } else {
+    revGrad.addColorStop(0, m.hi)
+    revGrad.addColorStop(0.45, m.mid)
+    revGrad.addColorStop(1, m.deep)
+  }
+
+  // 1. Back 3D Armillary Rings (Silver & Gold) behind the avatar sphere!
+  const armRx = imgR + gutter * 0.88
+  const armRy = imgR + gutter * 0.16
+  if (!opts.monochrome) {
+    if (opts.tier === 'silver') {
+      drawRotatedEllipseArc(ctx, cx, cy, armRx, armRy, -28, Math.PI, Math.PI * 2, m.deep, gutter * 0.16, 0.78)
+    } else if (opts.tier === 'gold') {
+      drawRotatedEllipseArc(ctx, cx, cy, armRx + gutter * 0.04, armRy + gutter * 0.02, 26, Math.PI, Math.PI * 2, m.deep, gutter * 0.17, 0.78)
+      drawRotatedEllipseArc(ctx, cx, cy, armRx + gutter * 0.04, armRy + gutter * 0.02, -26, Math.PI, Math.PI * 2, m.deep, gutter * 0.17, 0.78)
+    }
+  }
+
+  // 2. Circular Profile Picture (loaded image or deterministic Avatar.tsx palette + initial)
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(cx, cy, imgR, 0, Math.PI * 2)
+  ctx.closePath()
+  ctx.clip()
+
+  if (opts.image && opts.image.naturalWidth > 0) {
+    const iw = opts.image.naturalWidth
+    const ih = opts.image.naturalHeight
+    const side = Math.min(iw, ih)
+    const sx = (iw - side) / 2
+    const sy = (ih - side) / 2
+    ctx.drawImage(opts.image, sx, sy, side, side, cx - imgR, cy - imgR, imgR * 2, imgR * 2)
+  } else {
+    let h = 0
+    for (let i = 0; i < opts.displayName.length; i++) {
+      h = (h * 31 + opts.displayName.charCodeAt(i)) >>> 0
+    }
+    const fallbackPal =
+      typeof opts.preset === 'number'
+        ? AVATAR_FALLBACK_PALETTES[Math.abs(opts.preset) % AVATAR_FALLBACK_PALETTES.length]
+        : AVATAR_FALLBACK_PALETTES[h % AVATAR_FALLBACK_PALETTES.length]
+    ctx.fillStyle = opts.monochrome ? '#18181b' : fallbackPal.bg
+    ctx.fillRect(cx - imgR, cy - imgR, imgR * 2, imgR * 2)
+
+    const initial = (Array.from(opts.displayName.trim())[0] ?? '?').toUpperCase()
+    ctx.fillStyle = opts.monochrome ? '#fbf8f0' : fallbackPal.fg
+    ctx.font = `700 ${Math.round(imgR * 0.92)}px ${opts.monoFont}`
+    const tw = ctx.measureText(initial).width
+    ctx.fillText(initial, cx - tw / 2, cy + Math.round(imgR * 0.32))
+  }
+  ctx.restore()
+
+  // Monochrome receipt stamp ring
+  if (opts.monochrome) {
+    ctx.save()
+    ctx.strokeStyle = '#18181b'
+    ctx.lineWidth = 2.5
+    ctx.beginPath()
+    ctx.arc(cx, cy, imgR + 4, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.lineWidth = 1.2
+    ctx.beginPath()
+    ctx.arc(cx, cy, imgR + 8, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.restore()
+    return
+  }
+
+  // 3. Foreground Sculpted 3D Metallic Frame in the outer gutter
+  const r1 = imgR + gutter * 0.22
+  const r2 = imgR + gutter * 0.50
+
+  ctx.save()
+  if (opts.tier === 'bronze') {
+    // Compass ring + 36 ticks + top pointer + bottom orb
+    ctx.beginPath()
+    ctx.arc(cx, cy, r2, 0, Math.PI * 2)
+    ctx.strokeStyle = m.rim
+    ctx.lineWidth = gutter * 0.36
+    ctx.stroke()
+    ctx.strokeStyle = ringGrad
+    ctx.lineWidth = gutter * 0.26
+    ctx.stroke()
+
+    ctx.beginPath()
+    ctx.arc(cx, cy, r1, 0, Math.PI * 2)
+    ctx.strokeStyle = revGrad
+    ctx.lineWidth = gutter * 0.11
+    ctx.stroke()
+
+    for (let i = 0; i < 36; i++) {
+      const ang = (i * 10 - 90) * (Math.PI / 180)
+      const major = i % 3 === 0
+      const aR = r2 - gutter * (major ? 0.16 : 0.09)
+      const bR = r2 + gutter * (major ? 0.14 : 0.08)
+      ctx.beginPath()
+      ctx.moveTo(cx + aR * Math.cos(ang), cy + aR * Math.sin(ang))
+      ctx.lineTo(cx + bR * Math.cos(ang), cy + bR * Math.sin(ang))
+      ctx.strokeStyle = major ? m.hi : m.lit
+      ctx.lineWidth = major ? 1.5 : 0.85
+      ctx.globalAlpha = major ? 0.92 : 0.52
+      ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+    // Top compass pointer triangle
+    ctx.beginPath()
+    ctx.moveTo(cx, cy - r2 - gutter * 0.30)
+    ctx.lineTo(cx - gutter * 0.17, cy - r2 - gutter * 0.03)
+    ctx.lineTo(cx + gutter * 0.17, cy - r2 - gutter * 0.03)
+    ctx.closePath()
+    ctx.fillStyle = ringGrad
+    ctx.fill()
+    ctx.strokeStyle = m.rim
+    ctx.lineWidth = 1
+    ctx.stroke()
+    drawMetallicOrb(ctx, cx, cy + r2 + gutter * 0.14, gutter * 0.14, m)
+  } else if (opts.tier === 'silver') {
+    ctx.beginPath()
+    ctx.arc(cx, cy, r2, 0, Math.PI * 2)
+    ctx.strokeStyle = m.rim
+    ctx.lineWidth = gutter * 0.30
+    ctx.stroke()
+    ctx.strokeStyle = ringGrad
+    ctx.lineWidth = gutter * 0.22
+    ctx.stroke()
+
+    ctx.beginPath()
+    ctx.arc(cx, cy, r1, 0, Math.PI * 2)
+    ctx.strokeStyle = revGrad
+    ctx.lineWidth = gutter * 0.10
+    ctx.stroke()
+
+    // Specular highlight arc
+    ctx.beginPath()
+    ctx.arc(cx, cy, r2, (-125 * Math.PI) / 180, (-65 * Math.PI) / 180)
+    ctx.strokeStyle = '#ffffff'
+    ctx.lineWidth = gutter * 0.10
+    ctx.stroke()
+
+    drawMetallicOrb(ctx, cx, cy - r2, gutter * 0.15, m)
+    drawMetallicOrb(ctx, cx, cy + r2, gutter * 0.12, m)
+
+    // Front 3D tilted armillary ring wrapping over bottom half
+    drawRotatedEllipseArc(ctx, cx, cy, armRx, armRy, -28, 0, Math.PI, m.rim, gutter * 0.22)
+    drawRotatedEllipseArc(ctx, cx, cy, armRx, armRy, -28, 0, Math.PI, ringGrad, gutter * 0.14)
+  } else if (opts.tier === 'gold') {
+    const rOuter = r2 + gutter * 0.15
+    const rCore = r2 - gutter * 0.07
+    ctx.beginPath()
+    ctx.arc(cx, cy, rOuter, 0, Math.PI * 2)
+    ctx.strokeStyle = m.rim
+    ctx.lineWidth = gutter * 0.15
+    ctx.stroke()
+    ctx.strokeStyle = ringGrad
+    ctx.lineWidth = gutter * 0.09
+    ctx.stroke()
+
+    ctx.beginPath()
+    ctx.arc(cx, cy, rCore, 0, Math.PI * 2)
+    ctx.strokeStyle = m.rim
+    ctx.lineWidth = gutter * 0.28
+    ctx.stroke()
+    ctx.strokeStyle = ringGrad
+    ctx.lineWidth = gutter * 0.21
+    ctx.stroke()
+
+    // 12 studded perimeter spheres
+    for (let i = 0; i < 12; i++) {
+      const ang = (i * 30 - 90) * (Math.PI / 180)
+      drawMetallicOrb(ctx, cx + rCore * Math.cos(ang), cy + rCore * Math.sin(ang), gutter * 0.075, m)
+    }
+    // Dual golden moons on outer track
+    const ma = (-55 * Math.PI) / 180
+    const mb = (125 * Math.PI) / 180
+    drawMetallicOrb(ctx, cx + rOuter * Math.cos(ma), cy + rOuter * Math.sin(ma), gutter * 0.16, m)
+    drawMetallicOrb(ctx, cx + rOuter * Math.cos(mb), cy + rOuter * Math.sin(mb), gutter * 0.13, m)
+
+    // Crossed front 3D dual armillary gimbal rings!
+    drawRotatedEllipseArc(ctx, cx, cy, armRx + gutter * 0.04, armRy + gutter * 0.02, 26, 0, Math.PI, m.rim, gutter * 0.22)
+    drawRotatedEllipseArc(ctx, cx, cy, armRx + gutter * 0.04, armRy + gutter * 0.02, 26, 0, Math.PI, ringGrad, gutter * 0.14)
+    drawRotatedEllipseArc(ctx, cx, cy, armRx + gutter * 0.04, armRy + gutter * 0.02, -26, 0, Math.PI, m.rim, gutter * 0.22)
+    drawRotatedEllipseArc(ctx, cx, cy, armRx + gutter * 0.04, armRy + gutter * 0.02, -26, 0, Math.PI, revGrad, gutter * 0.14)
+  } else if (opts.tier === 'platinum') {
+    const rCore = imgR + gutter * 0.28
+    const rPoly = imgR + gutter * 0.74
+    ctx.beginPath()
+    ctx.arc(cx, cy, rCore, 0, Math.PI * 2)
+    ctx.strokeStyle = m.rim
+    ctx.lineWidth = gutter * 0.25
+    ctx.stroke()
+    ctx.strokeStyle = ringGrad
+    ctx.lineWidth = gutter * 0.18
+    ctx.stroke()
+
+    // Dual counter-rotated beveled hexagons
+    drawPolygon(ctx, cx, cy, 6, rPoly, 0)
+    ctx.strokeStyle = m.rim
+    ctx.lineWidth = gutter * 0.23
+    ctx.stroke()
+    ctx.strokeStyle = ringGrad
+    ctx.lineWidth = gutter * 0.15
+    ctx.stroke()
+
+    drawPolygon(ctx, cx, cy, 6, rPoly, 30)
+    ctx.strokeStyle = m.rim
+    ctx.lineWidth = gutter * 0.19
+    ctx.stroke()
+    ctx.strokeStyle = revGrad
+    ctx.lineWidth = gutter * 0.12
+    ctx.stroke()
+    if (m.accent) {
+      ctx.strokeStyle = m.accent
+      ctx.lineWidth = gutter * 0.07
+      ctx.stroke()
+    }
+    for (let i = 0; i < 6; i++) {
+      const ang = (i * 60 - 90) * (Math.PI / 180)
+      drawMetallicOrb(ctx, cx + rPoly * Math.cos(ang), cy + rPoly * Math.sin(ang), gutter * 0.12, m)
+    }
+  } else {
+    // Diamond: 4D Polytope Crystal Gyroscope (dual counter-rotated octagons + 8 diamond gems + twin stars)
+    const rCore = imgR + gutter * 0.28
+    const rPoly = imgR + gutter * 0.80
+    ctx.beginPath()
+    ctx.arc(cx, cy, rCore, 0, Math.PI * 2)
+    ctx.strokeStyle = m.rim
+    ctx.lineWidth = gutter * 0.27
+    ctx.stroke()
+    ctx.strokeStyle = ringGrad
+    ctx.lineWidth = gutter * 0.20
+    ctx.stroke()
+
+    drawPolygon(ctx, cx, cy, 8, rPoly, 0)
+    ctx.strokeStyle = m.rim
+    ctx.lineWidth = gutter * 0.23
+    ctx.stroke()
+    ctx.strokeStyle = ringGrad
+    ctx.lineWidth = gutter * 0.15
+    ctx.stroke()
+
+    drawPolygon(ctx, cx, cy, 8, rPoly, 22.5)
+    ctx.strokeStyle = m.rim
+    ctx.lineWidth = gutter * 0.19
+    ctx.stroke()
+    ctx.strokeStyle = revGrad
+    ctx.lineWidth = gutter * 0.12
+    ctx.stroke()
+
+    // 8 faceted diamond vertex gems
+    const gemHalf = gutter * 0.16
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * 45 - 90) * (Math.PI / 180)
+      const gx = cx + rPoly * Math.cos(ang)
+      const gy = cy + rPoly * Math.sin(ang)
+      ctx.beginPath()
+      ctx.moveTo(gx, gy - gemHalf * 1.18)
+      ctx.lineTo(gx + gemHalf, gy)
+      ctx.lineTo(gx, gy + gemHalf * 1.18)
+      ctx.lineTo(gx - gemHalf, gy)
+      ctx.closePath()
+      ctx.fillStyle = i % 2 === 0 ? m.hi : (m.violetHi ?? m.lit)
+      ctx.fill()
+      ctx.strokeStyle = m.rim
+      ctx.lineWidth = 1
+      ctx.stroke()
+    }
+    // Twin 4-point diamond stars
+    drawFourPointStar(ctx, cx - outerR * 0.72, cy - outerR * 0.72, gutter * 0.28, m.hi)
+    drawFourPointStar(ctx, cx + outerR * 0.72, cy + outerR * 0.72, gutter * 0.24, m.hi)
+  }
+  ctx.restore()
+
+  // Optional tiny floating level/tier pill centered at bottom rim
+  if (opts.badgeText) {
+    const label = opts.badgeText.toUpperCase()
+    const fontSz = Math.max(10, Math.round(imgR * 0.22))
+    ctx.save()
+    ctx.font = `700 ${fontSz}px ${opts.monoFont}`
+    const tw = ctx.measureText(label).width
+    const pw = tw + fontSz * 1.4
+    const ph = fontSz * 1.7
+    const bx = cx - pw / 2
+    const by = cy + outerR - ph * 0.45
+    roundedRectPath(ctx, bx, by, pw, ph, ph / 2)
+    ctx.fillStyle = m.rim
+    ctx.fill()
+    ctx.strokeStyle = m.lit
+    ctx.lineWidth = 1.4
+    ctx.stroke()
+    ctx.fillStyle = m.hi
+    ctx.fillText(label, bx + fontSz * 0.7, by + ph * 0.7)
+    ctx.restore()
+  }
+}
+

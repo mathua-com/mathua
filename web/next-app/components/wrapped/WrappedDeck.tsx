@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import LeagueAvatar from '../LeagueAvatar'
 import ConsistencyCalendar from './ConsistencyCalendar'
 import WrappedSkyline3D from './WrappedSkyline3D'
 import {
@@ -18,6 +19,9 @@ import {
   SunMoon,
   Trophy,
 } from '../icons'
+import { getSettings } from '../../lib/api'
+import { getUserInfo } from '../../lib/auth'
+import { dicebearUrl, isDicebearStyle, resolveAvatar } from '../../lib/dicebear'
 import { domainColor, domainLabel } from '../../lib/graphDomains'
 import { useTheme } from '../../hooks/useTheme'
 import {
@@ -34,6 +38,7 @@ import {
   collectAchievementsList,
   downloadWrappedCardPng,
   renderWrappedCardCanvas,
+  resolveAvatarFrameTier,
   shareWrappedCardNative,
   type CardArtTheme,
   type CardFormat,
@@ -107,10 +112,65 @@ export default function WrappedDeck({
   const [shareBusy, setShareBusy] = useState(false)
   const [shareError, setShareError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [liveAvatar, setLiveAvatar] = useState<{ url?: string; preset?: number | null; leagueTier?: string | null }>({})
+
+  useEffect(() => {
+    if (readOnlyPreview) return
+    let active = true
+    const user = typeof getUserInfo === 'function' ? getUserInfo() : null
+    if (user) {
+      setLiveAvatar((prev) => ({
+        ...prev,
+        url: prev.url || user.avatar_url || undefined,
+        leagueTier: prev.leagueTier || user.league_tier || null,
+      }))
+    }
+    if (typeof getSettings === 'function') {
+      getSettings()
+        .then((settings) => {
+          if (!active || !settings) return
+          const res = resolveAvatar(user, settings)
+          setLiveAvatar((prev) => ({
+            url: res.url || prev.url,
+            preset: res.preset ?? prev.preset,
+            leagueTier: prev.leagueTier,
+          }))
+        })
+        .catch(() => {})
+    }
+    return () => {
+      active = false
+    }
+  }, [readOnlyPreview])
+
+  const payloadAvatarUrl = useMemo(() => {
+    if (liveAvatar.url) return liveAvatar.url
+    if (payload.identity.avatar_url) return payload.identity.avatar_url
+    const db = payload.identity.avatar_dicebear
+    if (db && isDicebearStyle(db.style) && db.seed) return dicebearUrl(db.style, db.seed)
+    return undefined
+  }, [liveAvatar.url, payload.identity.avatar_url, payload.identity.avatar_dicebear])
+
+  const effectiveFrameTier = useMemo(
+    () =>
+      resolveAvatarFrameTier(
+        payload.competitive.hidden_by_privacy
+          ? undefined
+          : liveAvatar.leagueTier || payload.identity.league_tier || payload.competitive.peak_league_tier,
+        payload.identity.level,
+      ),
+    [
+      payload.competitive.hidden_by_privacy,
+      payload.competitive.peak_league_tier,
+      payload.identity.league_tier,
+      payload.identity.level,
+      liveAvatar.leagueTier,
+    ],
+  )
 
   const filteredCardInput = useMemo(
-    () => cardInputFromPayload(payload, shareState.approved_sections),
-    [payload, shareState.approved_sections],
+    () => cardInputFromPayload(payload, shareState.approved_sections, liveAvatar),
+    [payload, shareState.approved_sections, liveAvatar],
   )
   const layoutOptions = useMemo(() => availableCardLayouts(filteredCardInput), [filteredCardInput])
   const [cardLayout, setCardLayout] = useState<CardLayout>('year')
@@ -308,17 +368,28 @@ export default function WrappedDeck({
       {/* Header banner */}
       <div className="border border-mathua-border bg-mathua-surface p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-mathua-blue">
-              λ Mathua Wrapped · {payload.year} · {payload.eligibility === 'light' ? 'Quick Recap' : 'Full Edition'}
-            </p>
-            <h1 className="mt-2 font-serif text-2xl sm:text-3xl text-mathua-primary">
-              {payload.identity.display_name}
-            </h1>
-            <p className="mt-1 font-mono text-xs text-mathua-muted">
-              {payload.identity.level} · UTC window {payload.window_start.slice(0, 10)} to {payload.window_end.slice(0, 10)}
-              {payload.is_partial_year ? ' (partial year snapshot)' : ''}
-            </p>
+          <div className="flex items-center gap-4">
+            <LeagueAvatar
+              tier={effectiveFrameTier}
+              weeklyXp={Math.max(1, payload.headline.net_xp)}
+              seed={payload.identity.username || payload.identity.display_name}
+              name={payload.identity.display_name}
+              size={62}
+              url={payloadAvatarUrl}
+              preset={liveAvatar.preset ?? payload.identity.avatar_preset ?? undefined}
+            />
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-mathua-blue">
+                λ Mathua Wrapped · {payload.year} · {payload.eligibility === 'light' ? 'Quick Recap' : 'Full Edition'}
+              </p>
+              <h1 className="mt-1.5 font-serif text-2xl sm:text-3xl text-mathua-primary">
+                {payload.identity.display_name}
+              </h1>
+              <p className="mt-1 font-mono text-xs text-mathua-muted">
+                {payload.identity.level} · UTC window {payload.window_start.slice(0, 10)} to {payload.window_end.slice(0, 10)}
+                {payload.is_partial_year ? ' (partial year snapshot)' : ''}
+              </p>
+            </div>
           </div>
           {payload.archetype && (
             <div className="border border-mathua-blue bg-mathua-blue-faint px-3.5 py-2">
@@ -902,7 +973,7 @@ export default function WrappedDeck({
             ))}
           </div>
 
-          {cardLayout === 'year' && cardFormat === 'landscape' && (filteredCardInput.activityHeatmap?.length ?? 0) > 0 && (
+          {(cardLayout === 'year' || cardLayout === 'studio') && cardFormat === 'landscape' && (filteredCardInput.activityHeatmap?.length ?? 0) > 0 && (
             <div className="space-y-1.5">
               <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Landscape visual</p>
               <div className="flex flex-wrap gap-2">

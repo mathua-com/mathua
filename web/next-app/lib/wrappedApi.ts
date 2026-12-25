@@ -3,11 +3,20 @@ import { authedFetch } from './auth'
 
 export type WrappedEligibility = 'full' | 'light' | 'ineligible'
 
+export interface WrappedAvatarDicebear {
+  style: string
+  seed: string
+}
+
 export interface WrappedIdentity {
   display_name: string
   username?: string
   level: string
   leaderboard_privacy: 'named' | 'anonymous' | 'hidden' | string
+  avatar_url?: string
+  avatar_dicebear?: WrappedAvatarDicebear
+  avatar_preset?: number | null
+  league_tier?: string
 }
 
 export interface WrappedHeadline {
@@ -304,6 +313,10 @@ export interface WrappedPublicShare {
   window_end: string
   display_name: string
   level: string
+  avatar_url?: string
+  avatar_dicebear?: WrappedAvatarDicebear
+  avatar_preset?: number | null
+  league_tier?: string
   anonymous: boolean
   approved_sections: string[]
   headline?: WrappedHeadline

@@ -255,6 +255,7 @@ describe('WrappedDeck learner experience', () => {
     expect(screen.getByText(/52-Week UTC Calendar/)).toBeTruthy()
     expect(screen.getByText(/3D Learning Skyline/)).toBeTruthy()
     expect(screen.getByRole('button', { name: /3D Learning City/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Classic Bento Studio/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /The Learning Receipt/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Swiss Editorial Print/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Holographic Foil/ })).toBeTruthy()
@@ -426,6 +427,7 @@ describe('Canvas 2D share-card renderer', () => {
       moveTo: vi.fn(),
       lineTo: vi.fn(),
       quadraticCurveTo: vi.fn(),
+      bezierCurveTo: vi.fn(),
       closePath: vi.fn(),
       stroke: vi.fn(),
       fill: vi.fn(),
@@ -433,6 +435,10 @@ describe('Canvas 2D share-card renderer', () => {
       arc: vi.fn(),
       roundRect: vi.fn(),
       setLineDash: vi.fn(),
+      translate: vi.fn(),
+      rotate: vi.fn(),
+      scale: vi.fn(),
+      drawImage: vi.fn(),
       save: vi.fn(),
       restore: vi.fn(),
       globalAlpha: 1,
@@ -459,7 +465,7 @@ describe('Canvas 2D share-card renderer', () => {
     return { drawnText, fontsUsed, restore: () => spy.mockRestore() }
   }
 
-  it('renders all 9 collectible layouts across 5 color worlds and hides unavailable layouts', async () => {
+  it('renders all 10 collectible layouts across 5 color worlds and hides unavailable layouts', async () => {
     const { drawnText, fontsUsed, restore } = mockCanvas()
     try {
       const payload = makeFullPayload()
@@ -467,6 +473,7 @@ describe('Canvas 2D share-card renderer', () => {
       const layouts = availableCardLayouts(input)
       expect(layouts.map((l) => l.id)).toEqual([
         'year',
+        'studio',
         'calendar',
         'receipt',
         'identity',
@@ -478,13 +485,15 @@ describe('Canvas 2D share-card renderer', () => {
       ])
 
       const themes = ['obsidian', 'holographic', 'risograph', 'solar', 'gallery'] as const
+      const tiers = ['bronze', 'silver', 'gold', 'platinum', 'diamond'] as const
       for (let i = 0; i < layouts.length; i++) {
         const layout = layouts[i]
         const theme = themes[i % themes.length]
-        const story = await renderWrappedCardCanvas(input, { format: 'story', theme, layout: layout.id })
+        const themedInput = { ...input, leagueTier: tiers[i % tiers.length] }
+        const story = await renderWrappedCardCanvas(themedInput, { format: 'story', theme, layout: layout.id })
         expect(story.width).toBe(1080)
         expect(story.height).toBe(1920)
-        const landscape = await renderWrappedCardCanvas(input, {
+        const landscape = await renderWrappedCardCanvas(themedInput, {
           format: 'landscape',
           theme,
           layout: layout.id,
@@ -496,7 +505,7 @@ describe('Canvas 2D share-card renderer', () => {
       const calCard = await renderWrappedCardCanvas(input, {
         format: 'landscape',
         theme: 'obsidian',
-        layout: 'year',
+        layout: 'studio',
         visualMode: 'calendar',
       })
       expect(calCard.width).toBe(1200)
@@ -504,6 +513,7 @@ describe('Canvas 2D share-card renderer', () => {
 
       expect(fontsUsed.some((f) => f.includes('Space Grotesk'))).toBe(true)
       expect(fontsUsed.some((f) => f.includes('JetBrains Mono'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('CLASSIC STUDIO EDITION'))).toBe(true)
       expect(drawnText.some((t) => t.includes('MATHUA RECEIPT'))).toBe(true)
       expect(drawnText.some((t) => t.includes('YEAR IN PIXELS'))).toBe(true)
       expect(drawnText.some((t) => t.includes('MATHUA ARCHIVE'))).toBe(true)

@@ -482,6 +482,16 @@ func ComputeLearnerPayload(
 		frontier, fsrsSummary, proofSummary, assessSummary, compSummary,
 	)
 
+	avatarDicebear, avatarPreset := parseAvatarSettings(raw.Student.Settings)
+	leagueTier := ""
+	if !hidden {
+		if compSummary.PeakLeagueTier != "" {
+			leagueTier = compSummary.PeakLeagueTier
+		} else if t := strings.TrimSpace(strings.ToLower(raw.Student.League)); t != "" {
+			leagueTier = t
+		}
+	}
+
 	payload := Payload{
 		Year:               year,
 		CalculationVersion: CalculationVersion,
@@ -496,6 +506,10 @@ func ComputeLearnerPayload(
 			Username:           raw.Student.Username,
 			Level:              levels.Compute(raw.TotalMasteredAllTime),
 			LeaderboardPrivacy: privacy,
+			AvatarURL:          strings.TrimSpace(raw.Student.AvatarURL),
+			AvatarDicebear:     avatarDicebear,
+			AvatarPreset:       avatarPreset,
+			LeagueTier:         leagueTier,
 		},
 		Headline:        headline,
 		MonthlySeries:   months,
@@ -1887,6 +1901,14 @@ func BuildPublicSharePayload(p Payload, approvedSections []string, studentID str
 		Anonymous:        anon,
 		ApprovedSections: approved,
 	}
+	if !anon {
+		pub.AvatarURL = p.Identity.AvatarURL
+		pub.AvatarDicebear = p.Identity.AvatarDicebear
+		pub.AvatarPreset = p.Identity.AvatarPreset
+	}
+	if !p.Competitive.HiddenByPrivacy && p.Identity.LeagueTier != "" {
+		pub.LeagueTier = p.Identity.LeagueTier
+	}
 
 	if allowed["headline"] || allowed["streak"] {
 		h := p.Headline
@@ -2030,7 +2052,53 @@ func conceptLabel(dag *concepts.DAG, conceptID string) string {
 	return conceptID
 }
 
+func parseAvatarSettings(settingsJSON string) (*AvatarDicebearPick, *int) {
+	if strings.TrimSpace(settingsJSON) == "" {
+		return nil, nil
+	}
+	var parsed struct {
+		AvatarDicebear *AvatarDicebearPick `json:"avatar_dicebear"`
+		AvatarPreset   *int                `json:"avatar_preset"`
+	}
+	if err := json.Unmarshal([]byte(settingsJSON), &parsed); err != nil {
+		return nil, nil
+	}
+	var db *AvatarDicebearPick
+	if parsed.AvatarDicebear != nil && strings.TrimSpace(parsed.AvatarDicebear.Style) != "" && strings.TrimSpace(parsed.AvatarDicebear.Seed) != "" {
+		db = parsed.AvatarDicebear
+	}
+	return db, parsed.AvatarPreset
+}
+
+var domainDisplayOverrides = map[string]string{
+	"calc1":                        "Calculus I",
+	"calc2":                        "Calculus II",
+	"calc3":                        "Calculus III",
+	"linear_algebra":               "Linear Algebra",
+	"probability_theory":           "Probability Theory",
+	"real_analysis":                "Real Analysis",
+	"complex_analysis":             "Complex Analysis",
+	"complex_numbers":              "Complex Numbers",
+	"abstract_algebra":             "Abstract Algebra",
+	"differential_equations":       "Differential Equations",
+	"differential_geometry":        "Differential Geometry",
+	"algebraic_geometry":           "Algebraic Geometry",
+	"discrete_math":                "Discrete Mathematics",
+	"number_theory":                "Number Theory",
+	"numerical_analysis":           "Numerical Analysis",
+	"data_structures_algorithms":   "Data Structures & Algorithms",
+	"classical_mechanics":          "Classical Mechanics",
+	"continuum_fluid_mechanics":    "Continuum & Fluid Mechanics",
+	"actuarial_math":               "Actuarial Mathematics",
+	"category_theory":              "Category Theory",
+	"precalculus":                  "Precalculus",
+}
+
 func formatDomainLabel(domain string) string {
+	key := strings.ToLower(strings.TrimSpace(domain))
+	if label, ok := domainDisplayOverrides[key]; ok {
+		return label
+	}
 	parts := strings.Split(strings.ReplaceAll(domain, "-", "_"), "_")
 	for i, p := range parts {
 		if len(p) > 0 {
