@@ -499,6 +499,82 @@ func authMigrate(db *sql.DB) error {
 			"ALTER TABLE operation_process_samples ADD COLUMN db_latency_max_ms DOUBLE PRECISION NOT NULL DEFAULT 0",
 			"ALTER TABLE operation_process_samples ADD COLUMN db_pool_utilization_permille BIGINT NOT NULL DEFAULT 0",
 		},
+		// v13 Mathua Wrapped campaigns/snapshots and forward-looking leaderboard
+		// history, titles and records.
+		13: {
+			`CREATE TABLE IF NOT EXISTS wrapped_campaigns (
+				year INTEGER PRIMARY KEY,
+				status TEXT NOT NULL DEFAULT 'draft',
+				calculation_version INTEGER NOT NULL DEFAULT 1,
+				window_start INTEGER NOT NULL,
+				window_end INTEGER NOT NULL,
+				frozen_at INTEGER NOT NULL DEFAULT 0,
+				frozen_by TEXT NOT NULL DEFAULT '',
+				published_at INTEGER NOT NULL DEFAULT 0,
+				published_by TEXT NOT NULL DEFAULT '',
+				cohort_stats_json TEXT NOT NULL DEFAULT '{}',
+				updated_at INTEGER NOT NULL
+			)`,
+			`CREATE TABLE IF NOT EXISTS wrapped_snapshots (
+				year INTEGER NOT NULL,
+				student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+				calculation_version INTEGER NOT NULL DEFAULT 1,
+				eligibility TEXT NOT NULL DEFAULT 'ineligible',
+				is_guest INTEGER NOT NULL DEFAULT 0,
+				annual_xp INTEGER NOT NULL DEFAULT 0,
+				annual_rank INTEGER NOT NULL DEFAULT 0,
+				cohort_size INTEGER NOT NULL DEFAULT 0,
+				payload_json TEXT NOT NULL DEFAULT '{}',
+				share_token TEXT NOT NULL DEFAULT '',
+				share_enabled INTEGER NOT NULL DEFAULT 0,
+				share_approved_sections TEXT NOT NULL DEFAULT '[]',
+				computed_at INTEGER NOT NULL,
+				updated_at INTEGER NOT NULL,
+				PRIMARY KEY (year, student_id)
+			)`,
+			`CREATE UNIQUE INDEX IF NOT EXISTS idx_wrapped_snapshots_share_token ON wrapped_snapshots(share_token) WHERE share_token != ''`,
+			`CREATE INDEX IF NOT EXISTS idx_wrapped_snapshots_year_rank ON wrapped_snapshots(year, annual_rank)`,
+			`CREATE TABLE IF NOT EXISTS leaderboard_snapshots (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				board_kind TEXT NOT NULL,
+				period_key TEXT NOT NULL,
+				snapshot_date TEXT NOT NULL,
+				student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+				rank INTEGER NOT NULL,
+				xp INTEGER NOT NULL DEFAULT 0,
+				tied_count INTEGER NOT NULL DEFAULT 1,
+				captured_at INTEGER NOT NULL,
+				UNIQUE(board_kind, period_key, snapshot_date, student_id)
+			)`,
+			`CREATE INDEX IF NOT EXISTS idx_leaderboard_snapshots_student ON leaderboard_snapshots(student_id, board_kind, snapshot_date DESC)`,
+			`CREATE INDEX IF NOT EXISTS idx_leaderboard_snapshots_board ON leaderboard_snapshots(board_kind, period_key, snapshot_date, rank)`,
+			`CREATE TABLE IF NOT EXISTS leaderboard_titles (
+				id TEXT PRIMARY KEY,
+				student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+				title_key TEXT NOT NULL,
+				label TEXT NOT NULL,
+				board_kind TEXT NOT NULL,
+				period_key TEXT NOT NULL,
+				rank INTEGER NOT NULL DEFAULT 1,
+				xp INTEGER NOT NULL DEFAULT 0,
+				shared_tie INTEGER NOT NULL DEFAULT 0,
+				awarded_at INTEGER NOT NULL,
+				UNIQUE(student_id, title_key, period_key)
+			)`,
+			`CREATE INDEX IF NOT EXISTS idx_leaderboard_titles_student ON leaderboard_titles(student_id, awarded_at DESC)`,
+			`CREATE TABLE IF NOT EXISTS leaderboard_records (
+				record_key TEXT PRIMARY KEY,
+				scope TEXT NOT NULL DEFAULT 'global',
+				student_id TEXT NOT NULL DEFAULT '',
+				board_kind TEXT NOT NULL DEFAULT '',
+				period_key TEXT NOT NULL DEFAULT '',
+				metric_value INTEGER NOT NULL DEFAULT 0,
+				detail_json TEXT NOT NULL DEFAULT '{}',
+				recorded_at INTEGER NOT NULL,
+				updated_at INTEGER NOT NULL
+			)`,
+			`CREATE INDEX IF NOT EXISTS idx_leaderboard_records_student ON leaderboard_records(student_id, scope)`,
+		},
 	}
 	for v := 1; v <= len(dataMigrations); v++ {
 		if err := runOnceSQLite(db, v, dataMigrations[v]); err != nil {
@@ -1908,6 +1984,10 @@ func (s *SQLiteStore) DeleteAccount(studentID string) error {
 		{"DELETE FROM direct_messages WHERE thread_id IN (SELECT id FROM direct_threads WHERE student_id = ?)", []interface{}{studentID}},
 		{"DELETE FROM direct_threads WHERE student_id = ?", []interface{}{studentID}},
 		{"DELETE FROM entitlements WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM wrapped_snapshots WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM leaderboard_snapshots WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM leaderboard_titles WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM leaderboard_records WHERE student_id = ?", []interface{}{studentID}},
 		// Contributor status is evidence, not learner progress. Keep the record for
 		// audit, detach it from the deleted account and revoke it so a future GitHub
 		// login cannot inherit it automatically.

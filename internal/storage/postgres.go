@@ -1429,6 +1429,91 @@ CREATE TABLE IF NOT EXISTS infra_billing_records (
     imported_at  BIGINT NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_infra_billing_period ON infra_billing_records(period_start, period_end);
+
+-- Mathua Wrapped campaigns and frozen per-learner snapshots.
+CREATE TABLE IF NOT EXISTS wrapped_campaigns (
+    year                INTEGER PRIMARY KEY,
+    status              TEXT NOT NULL DEFAULT 'draft',
+    calculation_version INTEGER NOT NULL DEFAULT 1,
+    window_start        BIGINT NOT NULL,
+    window_end          BIGINT NOT NULL,
+    frozen_at           BIGINT NOT NULL DEFAULT 0,
+    frozen_by           TEXT NOT NULL DEFAULT '',
+    published_at        BIGINT NOT NULL DEFAULT 0,
+    published_by        TEXT NOT NULL DEFAULT '',
+    cohort_stats_json   TEXT NOT NULL DEFAULT '{}',
+    updated_at          BIGINT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS wrapped_snapshots (
+    year                    INTEGER NOT NULL,
+    student_id              TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    calculation_version     INTEGER NOT NULL DEFAULT 1,
+    eligibility             TEXT NOT NULL DEFAULT 'ineligible',
+    is_guest                INTEGER NOT NULL DEFAULT 0,
+    annual_xp               INTEGER NOT NULL DEFAULT 0,
+    annual_rank             INTEGER NOT NULL DEFAULT 0,
+    cohort_size             INTEGER NOT NULL DEFAULT 0,
+    payload_json            TEXT NOT NULL DEFAULT '{}',
+    share_token             TEXT NOT NULL DEFAULT '',
+    share_enabled           INTEGER NOT NULL DEFAULT 0,
+    share_approved_sections TEXT NOT NULL DEFAULT '[]',
+    computed_at             BIGINT NOT NULL,
+    updated_at              BIGINT NOT NULL,
+    PRIMARY KEY (year, student_id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_wrapped_snapshots_share_token
+    ON wrapped_snapshots(share_token) WHERE share_token != '';
+CREATE INDEX IF NOT EXISTS idx_wrapped_snapshots_year_rank
+    ON wrapped_snapshots(year, annual_rank);
+
+-- Forward-looking periodic leaderboard snapshots, permanent titles and records.
+CREATE TABLE IF NOT EXISTS leaderboard_snapshots (
+    id            BIGSERIAL PRIMARY KEY,
+    board_kind    TEXT NOT NULL,
+    period_key    TEXT NOT NULL,
+    snapshot_date TEXT NOT NULL,
+    student_id    TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    rank          INTEGER NOT NULL,
+    xp            INTEGER NOT NULL DEFAULT 0,
+    tied_count    INTEGER NOT NULL DEFAULT 1,
+    captured_at   BIGINT NOT NULL,
+    UNIQUE(board_kind, period_key, snapshot_date, student_id)
+);
+CREATE INDEX IF NOT EXISTS idx_leaderboard_snapshots_student
+    ON leaderboard_snapshots(student_id, board_kind, snapshot_date DESC);
+CREATE INDEX IF NOT EXISTS idx_leaderboard_snapshots_board
+    ON leaderboard_snapshots(board_kind, period_key, snapshot_date, rank);
+
+CREATE TABLE IF NOT EXISTS leaderboard_titles (
+    id          TEXT PRIMARY KEY,
+    student_id  TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    title_key   TEXT NOT NULL,
+    label       TEXT NOT NULL,
+    board_kind  TEXT NOT NULL,
+    period_key  TEXT NOT NULL,
+    rank        INTEGER NOT NULL DEFAULT 1,
+    xp          INTEGER NOT NULL DEFAULT 0,
+    shared_tie  INTEGER NOT NULL DEFAULT 0,
+    awarded_at  BIGINT NOT NULL,
+    UNIQUE(student_id, title_key, period_key)
+);
+CREATE INDEX IF NOT EXISTS idx_leaderboard_titles_student
+    ON leaderboard_titles(student_id, awarded_at DESC);
+
+CREATE TABLE IF NOT EXISTS leaderboard_records (
+    record_key   TEXT PRIMARY KEY,
+    scope        TEXT NOT NULL DEFAULT 'global',
+    student_id   TEXT NOT NULL DEFAULT '',
+    board_kind   TEXT NOT NULL DEFAULT '',
+    period_key   TEXT NOT NULL DEFAULT '',
+    metric_value BIGINT NOT NULL DEFAULT 0,
+    detail_json  TEXT NOT NULL DEFAULT '{}',
+    recorded_at  BIGINT NOT NULL,
+    updated_at   BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_leaderboard_records_student
+    ON leaderboard_records(student_id, scope);
 `
 
 func envPositiveInt(name string, fallback, maxVal int) int {
@@ -1522,7 +1607,7 @@ func (s *PostgresStore) ReadDBStats() (sql.DBStats, bool) {
 const (
 	pgSchemaBaselineVersion = 0
 	pgMigrationLockKey      = "mathua:postgres:migrations"
-	pgDataMigrationCount    = 12
+	pgDataMigrationCount    = 13
 )
 
 func (s *PostgresStore) Migrate() error {
@@ -2031,6 +2116,82 @@ func pgAuthMigrateData(db *sql.DB) error {
 			"ALTER TABLE operation_process_samples ADD COLUMN IF NOT EXISTS db_latency_p95_ms DOUBLE PRECISION NOT NULL DEFAULT 0",
 			"ALTER TABLE operation_process_samples ADD COLUMN IF NOT EXISTS db_latency_max_ms DOUBLE PRECISION NOT NULL DEFAULT 0",
 			"ALTER TABLE operation_process_samples ADD COLUMN IF NOT EXISTS db_pool_utilization_permille BIGINT NOT NULL DEFAULT 0",
+		},
+		// v13 Mathua Wrapped campaigns/snapshots and forward-looking leaderboard
+		// history, titles and records.
+		13: {
+			`CREATE TABLE IF NOT EXISTS wrapped_campaigns (
+				year INTEGER PRIMARY KEY,
+				status TEXT NOT NULL DEFAULT 'draft',
+				calculation_version INTEGER NOT NULL DEFAULT 1,
+				window_start BIGINT NOT NULL,
+				window_end BIGINT NOT NULL,
+				frozen_at BIGINT NOT NULL DEFAULT 0,
+				frozen_by TEXT NOT NULL DEFAULT '',
+				published_at BIGINT NOT NULL DEFAULT 0,
+				published_by TEXT NOT NULL DEFAULT '',
+				cohort_stats_json TEXT NOT NULL DEFAULT '{}',
+				updated_at BIGINT NOT NULL
+			)`,
+			`CREATE TABLE IF NOT EXISTS wrapped_snapshots (
+				year INTEGER NOT NULL,
+				student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+				calculation_version INTEGER NOT NULL DEFAULT 1,
+				eligibility TEXT NOT NULL DEFAULT 'ineligible',
+				is_guest INTEGER NOT NULL DEFAULT 0,
+				annual_xp INTEGER NOT NULL DEFAULT 0,
+				annual_rank INTEGER NOT NULL DEFAULT 0,
+				cohort_size INTEGER NOT NULL DEFAULT 0,
+				payload_json TEXT NOT NULL DEFAULT '{}',
+				share_token TEXT NOT NULL DEFAULT '',
+				share_enabled INTEGER NOT NULL DEFAULT 0,
+				share_approved_sections TEXT NOT NULL DEFAULT '[]',
+				computed_at BIGINT NOT NULL,
+				updated_at BIGINT NOT NULL,
+				PRIMARY KEY (year, student_id)
+			)`,
+			`CREATE UNIQUE INDEX IF NOT EXISTS idx_wrapped_snapshots_share_token ON wrapped_snapshots(share_token) WHERE share_token != ''`,
+			`CREATE INDEX IF NOT EXISTS idx_wrapped_snapshots_year_rank ON wrapped_snapshots(year, annual_rank)`,
+			`CREATE TABLE IF NOT EXISTS leaderboard_snapshots (
+				id BIGSERIAL PRIMARY KEY,
+				board_kind TEXT NOT NULL,
+				period_key TEXT NOT NULL,
+				snapshot_date TEXT NOT NULL,
+				student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+				rank INTEGER NOT NULL,
+				xp INTEGER NOT NULL DEFAULT 0,
+				tied_count INTEGER NOT NULL DEFAULT 1,
+				captured_at BIGINT NOT NULL,
+				UNIQUE(board_kind, period_key, snapshot_date, student_id)
+			)`,
+			`CREATE INDEX IF NOT EXISTS idx_leaderboard_snapshots_student ON leaderboard_snapshots(student_id, board_kind, snapshot_date DESC)`,
+			`CREATE INDEX IF NOT EXISTS idx_leaderboard_snapshots_board ON leaderboard_snapshots(board_kind, period_key, snapshot_date, rank)`,
+			`CREATE TABLE IF NOT EXISTS leaderboard_titles (
+				id TEXT PRIMARY KEY,
+				student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+				title_key TEXT NOT NULL,
+				label TEXT NOT NULL,
+				board_kind TEXT NOT NULL,
+				period_key TEXT NOT NULL,
+				rank INTEGER NOT NULL DEFAULT 1,
+				xp INTEGER NOT NULL DEFAULT 0,
+				shared_tie INTEGER NOT NULL DEFAULT 0,
+				awarded_at BIGINT NOT NULL,
+				UNIQUE(student_id, title_key, period_key)
+			)`,
+			`CREATE INDEX IF NOT EXISTS idx_leaderboard_titles_student ON leaderboard_titles(student_id, awarded_at DESC)`,
+			`CREATE TABLE IF NOT EXISTS leaderboard_records (
+				record_key TEXT PRIMARY KEY,
+				scope TEXT NOT NULL DEFAULT 'global',
+				student_id TEXT NOT NULL DEFAULT '',
+				board_kind TEXT NOT NULL DEFAULT '',
+				period_key TEXT NOT NULL DEFAULT '',
+				metric_value BIGINT NOT NULL DEFAULT 0,
+				detail_json TEXT NOT NULL DEFAULT '{}',
+				recorded_at BIGINT NOT NULL,
+				updated_at BIGINT NOT NULL
+			)`,
+			`CREATE INDEX IF NOT EXISTS idx_leaderboard_records_student ON leaderboard_records(student_id, scope)`,
 		},
 	}
 	if len(dataMigrations) != pgDataMigrationCount {
@@ -3420,6 +3581,10 @@ func (s *PostgresStore) DeleteAccount(studentID string) error {
 		{"DELETE FROM direct_messages WHERE thread_id IN (SELECT id FROM direct_threads WHERE student_id = $1)", []interface{}{studentID}},
 		{"DELETE FROM direct_threads WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM entitlements WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM wrapped_snapshots WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM leaderboard_snapshots WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM leaderboard_titles WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM leaderboard_records WHERE student_id = $1", []interface{}{studentID}},
 		// Contributor status is evidence, not learner progress. Keep the record for
 		// audit, detach it from the deleted account and revoke it so a future GitHub
 		// login cannot inherit it automatically.
