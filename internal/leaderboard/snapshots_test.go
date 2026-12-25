@@ -2,6 +2,8 @@ package leaderboard
 
 import (
 	"context"
+	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -94,5 +96,79 @@ func TestSnapshotRunner_CapturesTiesAndSharesRankOneTitles(t *testing.T) {
 	}
 	if caraSnaps[0].Rank != 3 {
 		t.Fatalf("Cara rank = %d, want 3 after #1 tie", caraSnaps[0].Rank)
+	}
+}
+
+func TestSnapshotRunner_ConcurrentAndRepeatIdempotency(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "concurrent_snaps.db")
+	store, err := storage.NewSQLiteStore(dbPath)
+	if err != nil {
+		t.Fatalf("NewSQLiteStore: %v", err)
+	}
+	defer store.Close()
+
+	u1, _ := store.CreateUser("Ada", "ada_conc", "h1")
+	u2, _ := store.CreateUser("Emmy", "emmy_conc", "h2")
+	prevWeekAt := time.Date(2026, 12, 16, 10, 0, 0, 0, time.UTC)
+	curWeekAt := time.Date(2026, 12, 23, 10, 0, 0, 0, time.UTC)
+	_, _ = store.RecordXPEventsBatch([]storage.XPEvent{
+		{StudentID: u1.ID, Amount: 400, Reason: "study", EventKey: "c1", CreatedAt: prevWeekAt},
+		{StudentID: u2.ID, Amount: 400, Reason: "study", EventKey: "c2", CreatedAt: prevWeekAt},
+		{StudentID: u1.ID, Amount: 150, Reason: "study", EventKey: "c3", CreatedAt: curWeekAt},
+		{StudentID: u2.ID, Amount: 100, Reason: "study", EventKey: "c4", CreatedAt: curWeekAt},
+	})
+	_ = store.AwardXP(u1.ID, 550, "study", "ct1")
+	_ = store.AwardXP(u2.ID, 500, "study", "ct2")
+
+	runAt := time.Date(2026, 12, 25, 14, 0, 0, 0, time.UTC)
+	const workers = 6
+	var wg sync.WaitGroup
+	errs := make(chan error, workers)
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			runner := NewSnapshotRunner(store, func() time.Time { return runAt })
+			if _, err := runner.RunOnce(context.Background()); err != nil {
+				errs <- err
+			}
+		}()
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Fatalf("concurrent RunOnce error: %v", err)
+	}
+
+	// Verify exact row counts: 1 snapshot per board (weekly, monthly, all_time) for u1 -> 3 rows total, zero duplicates.
+	snaps, err := store.ListStudentLeaderboardSnapshots(u1.ID, "", time.Time{}, time.Time{})
+	if err != nil {
+		t.Fatalf("ListStudentLeaderboardSnapshots: %v", err)
+	}
+	if len(snaps) != 3 {
+		t.Fatalf("expected exactly 3 snapshots (weekly, monthly, all_time) after %d concurrent runs, got %d", workers, len(snaps))
+	}
+
+	// Verify zero duplicate titles per (student_id, title_key, period_key).
+	titles, err := store.ListStudentLeaderboardTitles(u1.ID)
+	if err != nil {
+		t.Fatalf("ListStudentLeaderboardTitles: %v", err)
+	}
+	seen := map[string]bool{}
+	for _, title := range titles {
+		key := title.TitleKey + ":" + title.PeriodKey
+		if seen[key] {
+			t.Fatalf("duplicate title awarded under concurrency: %+v", title)
+		}
+		seen[key] = true
+	}
+
+	// A follow-up sequential run on the same UTC day inserts 0 rows and awards 0 titles.
+	res, err := NewSnapshotRunner(store, func() time.Time { return runAt }).RunOnce(context.Background())
+	if err != nil {
+		t.Fatalf("repeat RunOnce: %v", err)
+	}
+	if res.SnapshotsInserted != 0 || res.TitlesAwarded != 0 || res.InstrumentationSet {
+		t.Fatalf("repeat RunOnce was not strictly idempotent: %+v", res)
 	}
 }

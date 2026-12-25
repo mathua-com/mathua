@@ -155,6 +155,7 @@ type WrappedStore interface {
 	SaveWrappedSnapshot(s WrappedSnapshot) (*WrappedSnapshot, error)
 	UpdateWrappedShare(year int, studentID string, enabled bool, shareToken string, approvedSections []string) (*WrappedSnapshot, error)
 	WrappedCampaignCoverage(year, currentVersion int) (*WrappedCampaignCoverage, error)
+	CountCorruptWrappedPayloads(year int) (int, error)
 	LoadWrappedRawActivity(studentID string, windowStart, windowEnd time.Time) (*WrappedRawActivity, error)
 	LoadWrappedCohort(windowStart, windowEnd time.Time) ([]WrappedCohortRow, error)
 }
@@ -221,6 +222,12 @@ func (s *SQLiteStore) WrappedCampaignCoverage(year, currentVersion int) (*Wrappe
 }
 func (s *PostgresStore) WrappedCampaignCoverage(year, currentVersion int) (*WrappedCampaignCoverage, error) {
 	return s.Wrapped().WrappedCampaignCoverage(year, currentVersion)
+}
+func (s *SQLiteStore) CountCorruptWrappedPayloads(year int) (int, error) {
+	return s.Wrapped().CountCorruptWrappedPayloads(year)
+}
+func (s *PostgresStore) CountCorruptWrappedPayloads(year int) (int, error) {
+	return s.Wrapped().CountCorruptWrappedPayloads(year)
 }
 func (s *SQLiteStore) LoadWrappedRawActivity(studentID string, windowStart, windowEnd time.Time) (*WrappedRawActivity, error) {
 	return s.Wrapped().LoadWrappedRawActivity(studentID, windowStart, windowEnd)
@@ -527,6 +534,27 @@ func (a wrappedAccess) WrappedCampaignCoverage(year, currentVersion int) (*Wrapp
 	return cov, nil
 }
 
+func (a wrappedAccess) CountCorruptWrappedPayloads(year int) (int, error) {
+	rows, err := a.readDB.Query(a.rebind(`
+		SELECT payload_json FROM wrapped_snapshots WHERE year = ?
+	`), year)
+	if err != nil {
+		return 0, fmt.Errorf("scan wrapped payload health: %w", err)
+	}
+	defer rows.Close()
+	corrupt := 0
+	for rows.Next() {
+		var raw string
+		if err := rows.Scan(&raw); err != nil {
+			return corrupt, err
+		}
+		if strings.TrimSpace(raw) == "" || !json.Valid([]byte(raw)) {
+			corrupt++
+		}
+	}
+	return corrupt, rows.Err()
+}
+
 // LoadWrappedCohort aggregates annual XP and attempt activity across registered,
 // non-staff accounts inside [windowStart, windowEnd). Unclaimed guests and staff
 // (role != 'student') are excluded from cohort percentile denominators.
@@ -548,6 +576,12 @@ func (a wrappedAccess) LoadWrappedCohort(windowStart, windowEnd time.Time) ([]Wr
 		FROM students s
 		WHERE `+rankedStudentWhere+`
 		  AND COALESCE(s.role, 'student') = 'student'
+		  AND NOT EXISTS (
+			  SELECT 1 FROM leaderboard_corrections lc
+			  WHERE lc.active = 1 AND lc.correction_type = 'disqualify_account'
+			    AND lc.student_id = s.id
+			    AND (lc.board_kind = '' OR lc.board_kind = 'annual')
+		  )
 	`), startNS, endNS, startISO, endISO)
 	if err != nil {
 		return nil, fmt.Errorf("load wrapped cohort xp: %w", err)

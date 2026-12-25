@@ -1601,16 +1601,19 @@ CREATE INDEX IF NOT EXISTS idx_leaderboard_snapshots_board
     ON leaderboard_snapshots(board_kind, period_key, snapshot_date, rank);
 
 CREATE TABLE IF NOT EXISTS leaderboard_titles (
-    id          TEXT PRIMARY KEY,
-    student_id  TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
-    title_key   TEXT NOT NULL,
-    label       TEXT NOT NULL,
-    board_kind  TEXT NOT NULL,
-    period_key  TEXT NOT NULL,
-    rank        INTEGER NOT NULL DEFAULT 1,
-    xp          INTEGER NOT NULL DEFAULT 0,
-    shared_tie  INTEGER NOT NULL DEFAULT 0,
-    awarded_at  INTEGER NOT NULL,
+    id            TEXT PRIMARY KEY,
+    student_id    TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    title_key     TEXT NOT NULL,
+    label         TEXT NOT NULL,
+    board_kind    TEXT NOT NULL,
+    period_key    TEXT NOT NULL,
+    rank          INTEGER NOT NULL DEFAULT 1,
+    xp            INTEGER NOT NULL DEFAULT 0,
+    shared_tie    INTEGER NOT NULL DEFAULT 0,
+    awarded_at    INTEGER NOT NULL,
+    revoked_at    INTEGER NOT NULL DEFAULT 0,
+    revoked_by    TEXT NOT NULL DEFAULT '',
+    revoke_reason TEXT NOT NULL DEFAULT '',
     UNIQUE(student_id, title_key, period_key)
 );
 CREATE INDEX IF NOT EXISTS idx_leaderboard_titles_student
@@ -1629,4 +1632,26 @@ CREATE TABLE IF NOT EXISTS leaderboard_records (
 );
 CREATE INDEX IF NOT EXISTS idx_leaderboard_records_student
     ON leaderboard_records(student_id, scope);
+
+-- Audited historical leaderboard corrections (disqualifications and record
+-- adjustments). Stores original_json alongside corrected_json so published
+-- history and corrected standings stay explicitly distinguishable.
+CREATE TABLE IF NOT EXISTS leaderboard_corrections (
+    id              TEXT PRIMARY KEY,
+    correction_type TEXT NOT NULL,
+    board_kind      TEXT NOT NULL DEFAULT '',
+    period_key      TEXT NOT NULL DEFAULT '',
+    student_id      TEXT NOT NULL DEFAULT '',
+    record_key      TEXT NOT NULL DEFAULT '',
+    original_json   TEXT NOT NULL DEFAULT '{}',
+    corrected_json  TEXT NOT NULL DEFAULT '{}',
+    reason          TEXT NOT NULL,
+    created_by      TEXT NOT NULL,
+    created_at      INTEGER NOT NULL,
+    active          INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS idx_leaderboard_corrections_student
+    ON leaderboard_corrections(student_id, active);
+CREATE INDEX IF NOT EXISTS idx_leaderboard_corrections_created
+    ON leaderboard_corrections(created_at DESC);
 `

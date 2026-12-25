@@ -54,7 +54,11 @@ func (s *Server) loadOrMaterializeWrapped(
 		if err != nil {
 			return nil, wrapped.Payload{}, err
 		}
-		if existing != nil && existing.CalculationVersion >= camp.CalculationVersion {
+		// If a guest viewed Wrapped and subsequently adopted their account via
+		// AdoptGuestAsUser, refresh once so is_guest flips to false and cohort
+		// rank/share links unlock cleanly without duplicating events.
+		adoptedUpgrade := existing != nil && existing.IsGuest && s.registeredAccount(studentID)
+		if existing != nil && existing.CalculationVersion >= camp.CalculationVersion && !adoptedUpgrade {
 			payload, err := wrapped.ParsePayload(existing.PayloadJSON)
 			if err == nil {
 				return existing, payload, nil
@@ -438,16 +442,49 @@ func (s *Server) handleAdminWrapped(w http.ResponseWriter, r *http.Request) {
 	}
 
 	lbHistory := map[string]any{
-		"started_at": "",
-		"records":    []storage.LeaderboardRecordRow{},
+		"started_at":  "",
+		"records":     []storage.LeaderboardRecordRow{},
+		"titles":      []storage.LeaderboardTitleRow{},
+		"corrections": []storage.LeaderboardCorrectionRow{},
 	}
+	revokedTitlesCount := 0
+	correctionsCount := 0
+	startedAtSet := false
 	if ls, ok := s.leaderboardHistoryStore(); ok {
 		if rec, err := ls.GetLeaderboardRecord(storage.LeaderboardRecordInstrumentationStart); err == nil && rec != nil && !rec.RecordedAt.IsZero() {
 			lbHistory["started_at"] = rec.RecordedAt.UTC().Format(time.RFC3339)
+			startedAtSet = true
 		}
 		if recs, err := ls.ListGlobalLeaderboardRecords(); err == nil {
 			lbHistory["records"] = recs
 		}
+		if titles, err := ls.ListAllLeaderboardTitles(50); err == nil {
+			lbHistory["titles"] = titles
+			for _, t := range titles {
+				if !t.RevokedAt.IsZero() {
+					revokedTitlesCount++
+				}
+			}
+		}
+		if corrs, err := ls.ListLeaderboardCorrections(50); err == nil {
+			lbHistory["corrections"] = corrs
+			correctionsCount = len(corrs)
+		}
+	}
+
+	corruptPayloads, _ := ws.CountCorruptWrappedPayloads(year)
+	warnings := make([]string, 0)
+	if !startedAtSet {
+		warnings = append(warnings, "Daily leaderboard rank snapshot instrumentation has not run yet; historical rank durations prior to start are omitted.")
+	}
+	if coverage.StaleVersionRows > 0 {
+		warnings = append(warnings, strconv.Itoa(coverage.StaleVersionRows)+" learner snapshot(s) are behind campaign version v"+strconv.Itoa(currentVersion)+" and will refresh on read or regeneration.")
+	}
+	if corruptPayloads > 0 {
+		warnings = append(warnings, strconv.Itoa(corruptPayloads)+" snapshot(s) have invalid payload JSON and should be regenerated.")
+	}
+	if camp == nil {
+		warnings = append(warnings, "Campaign for "+strconv.Itoa(year)+" has not been frozen yet; learners see the pre-release coming-soon state.")
 	}
 
 	writeJSON(w, map[string]any{
@@ -457,6 +494,15 @@ func (s *Server) handleAdminWrapped(w http.ResponseWriter, r *http.Request) {
 		"coverage":            coverage,
 		"cohort":              cohortSummary,
 		"leaderboard_history": lbHistory,
+		"health": map[string]any{
+			"stale_version_rows":     coverage.StaleVersionRows,
+			"corrupt_payload_rows":   corruptPayloads,
+			"missing_instrumentation": !startedAtSet,
+			"revoked_titles_count":   revokedTitlesCount,
+			"corrections_count":      correctionsCount,
+			"active_share_links":     coverage.SharedCount,
+			"integrity_warnings":     warnings,
+		},
 	})
 }
 
@@ -760,6 +806,321 @@ func (s *Server) handleAdminLeaderboardSnapshot(w http.ResponseWriter, r *http.R
 		log.Printf("admin leaderboard snapshot audit: %v", aerr)
 	}
 	writeJSON(w, res)
+}
+
+func (s *Server) resolveAdminTargetStudentID(studentID, query string) string {
+	studentID = strings.TrimSpace(studentID)
+	if studentID != "" {
+		return studentID
+	}
+	q := strings.TrimSpace(query)
+	if q == "" {
+		return ""
+	}
+	if st, err := s.repo.FindByUsername(strings.ToLower(q)); err == nil && st != nil {
+		return st.ID
+	}
+	if st, err := s.repo.FindByEmail(strings.ToLower(q)); err == nil && st != nil {
+		return st.ID
+	}
+	return q
+}
+
+// POST /api/admin/wrapped/regenerate
+// Recomputes one learner's snapshot for a frozen campaign while preserving
+// existing share settings and logging before/after metadata to admin_audit.
+func (s *Server) handleAdminWrappedRegenerate(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	ws, ok := s.wrappedStore()
+	if !ok {
+		writeError(w, "wrapped store unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	var req struct {
+		Year      int    `json:"year"`
+		StudentID string `json:"student_id"`
+		Query     string `json:"q"`
+		Reason    string `json:"reason"`
+	}
+	if err := decodeJSON(w, r, &req); err != nil {
+		writeError(w, "invalid request", http.StatusBadRequest)
+		return
+	}
+	year := req.Year
+	if year == 0 {
+		year = defaultWrappedYear
+	}
+	if year < 2024 || year > 2100 {
+		writeError(w, "year must be between 2024 and 2100", http.StatusBadRequest)
+		return
+	}
+	studentID := s.resolveAdminTargetStudentID(req.StudentID, req.Query)
+	if studentID == "" {
+		writeError(w, "student_id or q is required", http.StatusBadRequest)
+		return
+	}
+	camp, err := ws.GetWrappedCampaign(year)
+	if err != nil {
+		writeError(w, "failed to load wrapped campaign", http.StatusInternalServerError)
+		return
+	}
+	if camp == nil || camp.FrozenAt.IsZero() {
+		writeError(w, "freeze the campaign before regenerating snapshots", http.StatusConflict)
+		return
+	}
+
+	prev, err := ws.GetWrappedSnapshot(year, studentID)
+	if err != nil {
+		writeError(w, "failed to load existing snapshot", http.StatusInternalServerError)
+		return
+	}
+	beforeMeta := map[string]any{"existed": prev != nil}
+	if prev != nil {
+		beforeMeta["calculation_version"] = prev.CalculationVersion
+		beforeMeta["eligibility"] = prev.Eligibility
+		beforeMeta["annual_xp"] = prev.AnnualXP
+		beforeMeta["annual_rank"] = prev.AnnualRank
+		beforeMeta["computed_at"] = formatOptionalTime(prev.ComputedAt)
+	}
+	beforeJSON, _ := json.Marshal(beforeMeta)
+
+	saved, payload, err := s.loadOrMaterializeWrapped(ws, camp, studentID, true)
+	if errors.Is(err, sql.ErrNoRows) {
+		writeError(w, "learner not found", http.StatusNotFound)
+		return
+	}
+	if err != nil {
+		log.Printf("admin wrapped regenerate (%d, %s): %v", year, studentID, err)
+		writeError(w, "failed to regenerate snapshot", http.StatusInternalServerError)
+		return
+	}
+
+	afterMeta := map[string]any{
+		"year":                year,
+		"student_id":          studentID,
+		"calculation_version": saved.CalculationVersion,
+		"eligibility":         saved.Eligibility,
+		"annual_xp":           saved.AnnualXP,
+		"annual_rank":         saved.AnnualRank,
+		"computed_at":         formatOptionalTime(saved.ComputedAt),
+		"reason":              strings.TrimSpace(req.Reason),
+	}
+	afterJSON, _ := json.Marshal(afterMeta)
+	a := actorFrom(r)
+	if _, aerr := s.repo.RecordAdminAudit(storage.AdminAuditRecord{
+		ActorID:    a.ID,
+		Action:     "wrapped.regenerate",
+		EntityType: "wrapped_snapshot",
+		EntityID:   strconv.Itoa(year) + ":" + studentID,
+		BeforeJSON: string(beforeJSON),
+		AfterJSON:  string(afterJSON),
+	}); aerr != nil {
+		log.Printf("admin wrapped regenerate audit: %v", aerr)
+	}
+
+	writeJSON(w, map[string]any{
+		"year":                year,
+		"student_id":          studentID,
+		"calculation_version": saved.CalculationVersion,
+		"eligibility":         saved.Eligibility,
+		"annual_xp":           saved.AnnualXP,
+		"annual_rank":         saved.AnnualRank,
+		"computed_at":         formatOptionalTime(saved.ComputedAt),
+		"wrapped":             payload,
+	})
+}
+
+// POST /api/admin/wrapped/titles/revoke
+// Soft-revokes a permanent leaderboard title so it stops displaying in recaps
+// and share cards while remaining auditable.
+func (s *Server) handleAdminWrappedTitleRevoke(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	ls, ok := s.leaderboardHistoryStore()
+	if !ok {
+		writeError(w, "leaderboard history store unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	var req struct {
+		TitleID string `json:"title_id"`
+		Reason  string `json:"reason"`
+	}
+	if err := decodeJSON(w, r, &req); err != nil {
+		writeError(w, "invalid request", http.StatusBadRequest)
+		return
+	}
+	req.TitleID = strings.TrimSpace(req.TitleID)
+	req.Reason = strings.TrimSpace(req.Reason)
+	if req.TitleID == "" || req.Reason == "" {
+		writeError(w, "title_id and reason are required", http.StatusBadRequest)
+		return
+	}
+
+	a := actorFrom(r)
+	now := time.Now().UTC()
+	revoked, err := ls.RevokeLeaderboardTitle(req.TitleID, a.ID, req.Reason, now)
+	if errors.Is(err, sql.ErrNoRows) {
+		writeError(w, "title not found", http.StatusNotFound)
+		return
+	}
+	if err != nil {
+		writeError(w, "failed to revoke title", http.StatusInternalServerError)
+		return
+	}
+	afterJSON, _ := json.Marshal(revoked)
+	if _, aerr := s.repo.RecordAdminAudit(storage.AdminAuditRecord{
+		ActorID:    a.ID,
+		Action:     "leaderboard.title_revoke",
+		EntityType: "leaderboard_title",
+		EntityID:   req.TitleID,
+		BeforeJSON: `{"revoked":false}`,
+		AfterJSON:  string(afterJSON),
+	}); aerr != nil {
+		log.Printf("admin title revoke audit: %v", aerr)
+	}
+	writeJSON(w, map[string]any{"title": revoked})
+}
+
+// POST /api/admin/wrapped/leaderboard-corrections
+// Records an explicit, audited correction (account disqualification or published
+// record adjustment) while keeping original_json distinct from corrected_json.
+func (s *Server) handleAdminLeaderboardCorrections(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	ls, ok := s.leaderboardHistoryStore()
+	if !ok {
+		writeError(w, "leaderboard history store unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	var req struct {
+		CorrectionType string `json:"correction_type"`
+		BoardKind      string `json:"board_kind"`
+		PeriodKey      string `json:"period_key"`
+		StudentID      string `json:"student_id"`
+		Query          string `json:"q"`
+		RecordKey      string `json:"record_key"`
+		CorrectedValue *int64 `json:"corrected_value"`
+		Reason         string `json:"reason"`
+	}
+	if err := decodeJSON(w, r, &req); err != nil {
+		writeError(w, "invalid request", http.StatusBadRequest)
+		return
+	}
+	req.CorrectionType = strings.TrimSpace(req.CorrectionType)
+	req.Reason = strings.TrimSpace(req.Reason)
+	if req.Reason == "" {
+		writeError(w, "reason is required", http.StatusBadRequest)
+		return
+	}
+	switch req.CorrectionType {
+	case "disqualify_account", "record_correction", "ranking_note":
+	default:
+		writeError(w, "correction_type must be disqualify_account, record_correction or ranking_note", http.StatusBadRequest)
+		return
+	}
+
+	targetSID := s.resolveAdminTargetStudentID(req.StudentID, req.Query)
+	if req.CorrectionType == "disqualify_account" && targetSID == "" {
+		writeError(w, "student_id or q is required for disqualify_account", http.StatusBadRequest)
+		return
+	}
+	if req.CorrectionType == "record_correction" && (strings.TrimSpace(req.RecordKey) == "" || req.CorrectedValue == nil) {
+		writeError(w, "record_key and corrected_value are required for record_correction", http.StatusBadRequest)
+		return
+	}
+
+	a := actorFrom(r)
+	now := time.Now().UTC()
+
+	originalObj := map[string]any{}
+	correctedObj := map[string]any{
+		"correction_type": req.CorrectionType,
+		"board_kind":      strings.TrimSpace(req.BoardKind),
+		"period_key":      strings.TrimSpace(req.PeriodKey),
+	}
+
+	if req.CorrectionType == "record_correction" {
+		recKey := strings.TrimSpace(req.RecordKey)
+		prevRec, err := ls.GetLeaderboardRecord(recKey)
+		if err != nil {
+			writeError(w, "failed to load record", http.StatusInternalServerError)
+			return
+		}
+		if prevRec != nil {
+			originalObj["record"] = prevRec
+		}
+		detail, _ := json.Marshal(map[string]any{
+			"corrected_by": a.ID,
+			"reason":       req.Reason,
+			"corrected_at": now.Format(time.RFC3339),
+		})
+		if err := ls.UpsertLeaderboardRecord(storage.LeaderboardRecordRow{
+			RecordKey:   recKey,
+			Scope:       "global",
+			StudentID:   targetSID,
+			BoardKind:   strings.TrimSpace(req.BoardKind),
+			PeriodKey:   strings.TrimSpace(req.PeriodKey),
+			MetricValue: *req.CorrectedValue,
+			DetailJSON:  string(detail),
+			RecordedAt:  now,
+			UpdatedAt:   now,
+		}); err != nil {
+			writeError(w, "failed to apply record correction", http.StatusInternalServerError)
+			return
+		}
+		correctedObj["record_key"] = recKey
+		correctedObj["metric_value"] = *req.CorrectedValue
+		correctedObj["student_id"] = targetSID
+	} else if req.CorrectionType == "disqualify_account" {
+		originalObj["student_id"] = targetSID
+		if snaps, serr := ls.ListStudentLeaderboardSnapshots(targetSID, strings.TrimSpace(req.BoardKind), time.Time{}, time.Time{}); serr == nil {
+			originalObj["published_snapshot_count"] = len(snaps)
+		}
+		correctedObj["student_id"] = targetSID
+		correctedObj["excluded_from_standings"] = true
+	}
+
+	origBytes, _ := json.Marshal(originalObj)
+	corrBytes, _ := json.Marshal(correctedObj)
+
+	saved, err := ls.RecordLeaderboardCorrection(storage.LeaderboardCorrectionRow{
+		CorrectionType: req.CorrectionType,
+		BoardKind:      strings.TrimSpace(req.BoardKind),
+		PeriodKey:      strings.TrimSpace(req.PeriodKey),
+		StudentID:      targetSID,
+		RecordKey:      strings.TrimSpace(req.RecordKey),
+		OriginalJSON:   string(origBytes),
+		CorrectedJSON:  string(corrBytes),
+		Reason:         req.Reason,
+		CreatedBy:      a.ID,
+		CreatedAt:      now,
+		Active:         true,
+	})
+	if err != nil {
+		writeError(w, "failed to record leaderboard correction", http.StatusInternalServerError)
+		return
+	}
+
+	afterJSON, _ := json.Marshal(saved)
+	if _, aerr := s.repo.RecordAdminAudit(storage.AdminAuditRecord{
+		ActorID:    a.ID,
+		Action:     "leaderboard.correction",
+		EntityType: "leaderboard_correction",
+		EntityID:   saved.ID,
+		BeforeJSON: string(origBytes),
+		AfterJSON:  string(afterJSON),
+	}); aerr != nil {
+		log.Printf("admin leaderboard correction audit: %v", aerr)
+	}
+
+	writeJSON(w, map[string]any{"correction": saved})
 }
 
 func campaignStatusOrPending(c *storage.WrappedCampaign) string {

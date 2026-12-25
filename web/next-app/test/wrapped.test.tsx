@@ -8,6 +8,9 @@ import {
   getAdminWrapped,
   previewAdminWrapped,
   publishAdminWrapped,
+  recordAdminLeaderboardCorrection,
+  regenerateAdminWrapped,
+  revokeAdminWrappedTitle,
   runAdminLeaderboardSnapshot,
   updateWrappedShare,
   type AdminWrappedOverview,
@@ -22,6 +25,9 @@ vi.mock('../lib/wrappedApi', async (importOriginal) => ({
   freezeAdminWrapped: vi.fn(),
   publishAdminWrapped: vi.fn(),
   previewAdminWrapped: vi.fn(),
+  regenerateAdminWrapped: vi.fn(),
+  revokeAdminWrappedTitle: vi.fn(),
+  recordAdminLeaderboardCorrection: vi.fn(),
   runAdminLeaderboardSnapshot: vi.fn(),
 }))
 
@@ -628,10 +634,90 @@ describe('AdminWrappedPage monitoring and controls', () => {
     await screen.findByText(/15 snapshot rows inserted/)
 
     // Preview learner
-    fireEvent.change(screen.getByPlaceholderText(/Student ID, username or email/i), { target: { value: 'ada' } })
+    fireEvent.change(screen.getByLabelText(/Learner ID, username or email/i), { target: { value: 'ada' } })
     fireEvent.click(screen.getByRole('button', { name: /Preview learner/i }))
     await waitFor(() => expect(previewAdminWrapped).toHaveBeenCalledWith(2026, 'ada'))
     await screen.findByText(/Previewing student stu-ada/)
     expect(screen.getByText('The Proof Builder')).toBeTruthy()
+  })
+
+  it('supports per-learner regeneration, title revocation, leaderboard corrections and health warnings', async () => {
+    const ov = makeOverview('published')
+    ov.health = {
+      stale_version_rows: 2,
+      corrupt_payload_rows: 0,
+      missing_instrumentation: false,
+      revoked_titles_count: 1,
+      corrections_count: 1,
+      active_share_links: 9,
+      integrity_warnings: ['2 learner snapshot(s) are behind campaign version v2'],
+    }
+    vi.mocked(getAdminWrapped).mockResolvedValue(ov)
+    vi.mocked(regenerateAdminWrapped).mockResolvedValue({
+      year: 2026,
+      student_id: 'stu-ada',
+      calculation_version: 2,
+      eligibility: 'full',
+      annual_xp: 2450,
+      annual_rank: 4,
+      computed_at: '2026-12-25T14:00:00Z',
+      wrapped: makeFullPayload(),
+    })
+    vi.mocked(revokeAdminWrappedTitle).mockResolvedValue({
+      title: {
+        id: 'weekly_champion:2026-12-14:stu-bad',
+        student_id: 'stu-bad',
+        title_key: 'weekly_champion',
+        label: 'Weekly Champion',
+        board_kind: 'weekly',
+        period_key: '2026-12-14',
+        rank: 1,
+        xp: 900,
+        shared_tie: false,
+        awarded_at: '2026-12-21T00:00:00Z',
+        revoked_at: '2026-12-25T14:05:00Z',
+        revoked_by: 'admin-1',
+        revoke_reason: 'Bot abuse',
+      },
+    })
+    vi.mocked(recordAdminLeaderboardCorrection).mockResolvedValue({
+      correction: {
+        id: 'lbc_1',
+        correction_type: 'disqualify_account',
+        board_kind: 'weekly',
+        student_id: 'stu-bad',
+        original_json: '{}',
+        corrected_json: '{"excluded_from_standings":true}',
+        reason: 'Confirmed abuse',
+        created_by: 'admin-1',
+        created_at: '2026-12-25T14:06:00Z',
+        active: true,
+      },
+    })
+
+    render(<AdminWrappedPage />)
+    await screen.findByText(/2 learner snapshot\(s\) are behind campaign version v2/)
+
+    // Per-learner regeneration
+    fireEvent.change(screen.getByLabelText('Learner to regenerate'), { target: { value: 'ada' } })
+    fireEvent.change(screen.getByLabelText('Regeneration reason'), { target: { value: 'Recompute v2' } })
+    fireEvent.click(screen.getByRole('button', { name: /Regenerate snapshot/i }))
+    await waitFor(() => expect(regenerateAdminWrapped).toHaveBeenCalledWith({ year: 2026, q: 'ada', reason: 'Recompute v2' }))
+
+    // Revoke title
+    fireEvent.change(screen.getByLabelText('Title ID to revoke'), { target: { value: 'weekly_champion:2026-12-14:stu-bad' } })
+    fireEvent.change(screen.getByLabelText('Title revocation reason'), { target: { value: 'Bot abuse' } })
+    fireEvent.click(screen.getByRole('button', { name: /Revoke title/i }))
+    await waitFor(() => expect(revokeAdminWrappedTitle).toHaveBeenCalledWith('weekly_champion:2026-12-14:stu-bad', 'Bot abuse'))
+
+    // Record correction
+    fireEvent.change(screen.getByLabelText('Correction target student'), { target: { value: 'stu-bad' } })
+    fireEvent.change(screen.getByLabelText('Correction reason'), { target: { value: 'Confirmed abuse' } })
+    fireEvent.click(screen.getByRole('button', { name: /Apply correction/i }))
+    await waitFor(() =>
+      expect(recordAdminLeaderboardCorrection).toHaveBeenCalledWith(
+        expect.objectContaining({ correction_type: 'disqualify_account', q: 'stu-bad', reason: 'Confirmed abuse' }),
+      ),
+    )
   })
 })

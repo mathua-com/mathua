@@ -247,7 +247,7 @@ func TestWrappedEndpoints_EndToEndAdminLearnerGuestAndShare(t *testing.T) {
 		t.Fatalf("expected recorded leaderboard history after snapshot run, got %+v", histOut)
 	}
 
-	// 9. Verify admin overview, preview, versioned re-freeze, audit logs, hidden privacy, ResetProgress & DeleteAccount.
+	// 9. Verify admin overview, preview, regenerate, title revoke, corrections, versioned re-freeze, audit logs, hidden privacy, guest adoption, ResetProgress & DeleteAccount.
 	ovRec := doJSONReq(t, mux, http.MethodGet, "/api/admin/wrapped?year=2026", adminTok, nil)
 	if ovRec.Code != http.StatusOK {
 		t.Fatalf("admin wrapped overview = %d: %s", ovRec.Code, ovRec.Body.String())
@@ -260,7 +260,87 @@ func TestWrappedEndpoints_EndToEndAdminLearnerGuestAndShare(t *testing.T) {
 		t.Fatal("admin preview must never expose learner share_token")
 	}
 
-	// Re-freeze bumps calculation_version from 1 to 2.
+	// Per-learner snapshot regeneration preserves share link and logs wrapped.regenerate.
+	regenRec := doJSONReq(t, mux, http.MethodPost, "/api/admin/wrapped/regenerate", adminTok, map[string]any{
+		"year":   2026,
+		"q":      "ada",
+		"reason": "QA verification",
+	})
+	if regenRec.Code != http.StatusOK {
+		t.Fatalf("admin regenerate = %d: %s", regenRec.Code, regenRec.Body.String())
+	}
+	if afterRegenPub := doJSONReq(t, mux, http.MethodGet, "/api/wrapped/share/"+rotOut.Token, "", nil); afterRegenPub.Code != http.StatusOK {
+		t.Fatalf("share link should survive per-learner regeneration, got %d", afterRegenPub.Code)
+	}
+
+	// Soft-revoke a leaderboard title and verify it disappears from learner history.
+	allTitles, err := store.ListAllLeaderboardTitles(20)
+	if err != nil || len(allTitles) == 0 {
+		t.Fatalf("expected awarded titles after snapshot run, got %d (err=%v)", len(allTitles), err)
+	}
+	revRec := doJSONReq(t, mux, http.MethodPost, "/api/admin/wrapped/titles/revoke", adminTok, map[string]any{
+		"title_id": allTitles[0].ID,
+		"reason":   "test revocation audit",
+	})
+	if revRec.Code != http.StatusOK {
+		t.Fatalf("admin revoke title = %d: %s", revRec.Code, revRec.Body.String())
+	}
+	activeAfterRevoke, _ := store.ListStudentLeaderboardTitles(allTitles[0].StudentID)
+	for _, tItem := range activeAfterRevoke {
+		if tItem.ID == allTitles[0].ID {
+			t.Fatalf("revoked title %q still returned to learner", tItem.ID)
+		}
+	}
+
+	// Record audited leaderboard correction (disqualify_account) preserving original vs corrected distinction.
+	corrRec := doJSONReq(t, mux, http.MethodPost, "/api/admin/wrapped/leaderboard-corrections", adminTok, map[string]any{
+		"correction_type": "disqualify_account",
+		"board_kind":      "all_time",
+		"q":               "ada",
+		"reason":          "audit test disqualification",
+	})
+	if corrRec.Code != http.StatusOK {
+		t.Fatalf("admin leaderboard correction = %d: %s", corrRec.Code, corrRec.Body.String())
+	}
+	standingsAfterDisq, err := store.ComputeBoardStandings("all_time", time.Time{}, time.Time{}, 20)
+	if err != nil {
+		t.Fatalf("ComputeBoardStandings after disqualify: %v", err)
+	}
+	for _, stRow := range standingsAfterDisq {
+		if stRow.StudentID == learner.ID {
+			t.Fatalf("disqualified learner %s still present in corrected all_time standings", learner.ID)
+		}
+	}
+
+	// Guest adopting via SignupWithGuest upgrades cached guest Wrapped snapshot without duplicating events.
+	adoptedTok, adoptedUser, err := authSvc.SignupWithGuest("Adopted Guest", "adopted_guest", "Password123!", guest.ID)
+	if err != nil {
+		t.Fatalf("SignupWithGuest: %v", err)
+	}
+	if adoptedUser.ID != guest.ID {
+		t.Fatalf("expected guest ID preserved on adoption: got %q want %q", adoptedUser.ID, guest.ID)
+	}
+	adoptedWrapRec := doJSONReq(t, mux, http.MethodGet, "/api/wrapped?year=2026", adoptedTok, nil)
+	if adoptedWrapRec.Code != http.StatusOK {
+		t.Fatalf("adopted guest wrapped = %d: %s", adoptedWrapRec.Code, adoptedWrapRec.Body.String())
+	}
+	var adoptedResp struct {
+		Wrapped struct {
+			IsGuest  bool `json:"is_guest"`
+			Headline struct {
+				TotalAttempts int `json:"total_attempts"`
+			} `json:"headline"`
+		} `json:"wrapped"`
+		Share struct {
+			CanShareLink bool `json:"can_share_link"`
+		} `json:"share"`
+	}
+	_ = json.Unmarshal(adoptedWrapRec.Body.Bytes(), &adoptedResp)
+	if adoptedResp.Wrapped.IsGuest || !adoptedResp.Share.CanShareLink || adoptedResp.Wrapped.Headline.TotalAttempts != 1 {
+		t.Fatalf("adopted guest wrapped did not cleanly upgrade without duplicating events: %+v", adoptedResp)
+	}
+
+	// Re-freeze bumps calculation_version from 2 to 3.
 	refRec := doJSONReq(t, mux, http.MethodPost, "/api/admin/wrapped/freeze", adminTok, map[string]any{
 		"year":     2026,
 		"refreeze": true,
@@ -278,7 +358,7 @@ func TestWrappedEndpoints_EndToEndAdminLearnerGuestAndShare(t *testing.T) {
 		t.Fatalf("refreeze calculation_version = %d, want 3 (CalculationVersion=2 bumped by refreeze)", refOut.Campaign.CalculationVersion)
 	}
 
-	// Admin audit log recorded wrapped.freeze, wrapped.publish and leaderboard.snapshot_run.
+	// Admin audit log recorded every Wrapped & leaderboard mutation.
 	auditEvents, err := store.ListAdminAudit(50, 0)
 	if err != nil {
 		t.Fatalf("ListAdminAudit: %v", err)
@@ -287,7 +367,10 @@ func TestWrappedEndpoints_EndToEndAdminLearnerGuestAndShare(t *testing.T) {
 	for _, ev := range auditEvents {
 		seenActions[ev.Action] = true
 	}
-	for _, want := range []string{"wrapped.freeze", "wrapped.publish", "leaderboard.snapshot_run"} {
+	for _, want := range []string{
+		"wrapped.freeze", "wrapped.publish", "wrapped.regenerate",
+		"leaderboard.snapshot_run", "leaderboard.title_revoke", "leaderboard.correction",
+	} {
 		if !seenActions[want] {
 			t.Fatalf("expected admin_audit action %q to be logged; saw %v", want, seenActions)
 		}

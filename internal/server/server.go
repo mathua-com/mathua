@@ -1232,6 +1232,9 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/admin/wrapped/freeze", s.logRequest(cors(s.writeLimiter.writeMiddleware(s.requirePermission(admin.ContentManage, s.handleAdminWrappedFreeze)))))
 	mux.HandleFunc("/api/admin/wrapped/publish", s.logRequest(cors(s.writeLimiter.writeMiddleware(s.requirePermission(admin.ContentManage, s.handleAdminWrappedPublish)))))
 	mux.HandleFunc("/api/admin/wrapped/preview", s.logRequest(cors(s.requirePermission(admin.UsersRead, s.handleAdminWrappedPreview))))
+	mux.HandleFunc("/api/admin/wrapped/regenerate", s.logRequest(cors(s.writeLimiter.writeMiddleware(s.requirePermission(admin.ContentManage, s.handleAdminWrappedRegenerate)))))
+	mux.HandleFunc("/api/admin/wrapped/titles/revoke", s.logRequest(cors(s.writeLimiter.writeMiddleware(s.requirePermission(admin.ContentManage, s.handleAdminWrappedTitleRevoke)))))
+	mux.HandleFunc("/api/admin/wrapped/leaderboard-corrections", s.logRequest(cors(s.writeLimiter.writeMiddleware(s.requirePermission(admin.ContentManage, s.handleAdminLeaderboardCorrections)))))
 	mux.HandleFunc("/api/admin/wrapped/leaderboard-snapshot", s.logRequest(cors(s.writeLimiter.writeMiddleware(s.requirePermission(admin.ContentManage, s.handleAdminLeaderboardSnapshot)))))
 	// FIRe status and dry-run are inspection. Activation changes scheduling for
 	// real learners, so the handlers additionally require the owner role.

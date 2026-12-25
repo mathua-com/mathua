@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -96,7 +97,7 @@ func TestWrappedStore_CampaignSnapshotLifecycleAndResetVsDelete(t *testing.T) {
 		t.Fatalf("frozen wrapped snapshot should survive ResetProgress: err=%v snap=%+v", err, afterReset)
 	}
 
-	// Record leaderboard history & title and verify DeleteAccount removes all of them.
+	// Record leaderboard history, title, record and correction and verify DeleteAccount removes all 5 tables cleanly.
 	if _, err := store.RecordLeaderboardSnapshots([]LeaderboardSnapshotRow{
 		{BoardKind: "all_time", PeriodKey: "all_time", SnapshotDate: "2026-12-25", StudentID: st.ID, Rank: 1, XP: 450, TiedCount: 1},
 	}); err != nil {
@@ -108,17 +109,31 @@ func TestWrappedStore_CampaignSnapshotLifecycleAndResetVsDelete(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("AwardLeaderboardTitle: %v", err)
 	}
+	if err := store.UpsertLeaderboardRecord(LeaderboardRecordRow{
+		RecordKey: "student:best:" + st.ID, Scope: "student", StudentID: st.ID, MetricValue: 450,
+	}); err != nil {
+		t.Fatalf("UpsertLeaderboardRecord: %v", err)
+	}
+	if _, err := store.RecordLeaderboardCorrection(LeaderboardCorrectionRow{
+		CorrectionType: "ranking_note", StudentID: st.ID, Reason: "audit note", CreatedBy: "owner-1", Active: true,
+	}); err != nil {
+		t.Fatalf("RecordLeaderboardCorrection: %v", err)
+	}
 
 	if err := store.DeleteAccount(st.ID); err != nil {
 		t.Fatalf("DeleteAccount: %v", err)
 	}
-	afterDelete, err := store.GetWrappedSnapshot(2026, st.ID)
-	if err != nil || afterDelete != nil {
-		t.Fatalf("wrapped snapshot survived DeleteAccount: err=%v snap=%+v", err, afterDelete)
-	}
-	titlesAfter, err := store.ListStudentLeaderboardTitles(st.ID)
-	if err != nil || len(titlesAfter) != 0 {
-		t.Fatalf("leaderboard titles survived DeleteAccount: err=%v titles=%+v", err, titlesAfter)
+	for _, tbl := range []string{
+		"wrapped_snapshots", "leaderboard_snapshots", "leaderboard_titles",
+		"leaderboard_records", "leaderboard_corrections",
+	} {
+		var count int
+		if err := store.db.QueryRow("SELECT COUNT(*) FROM "+tbl+" WHERE student_id = ?", st.ID).Scan(&count); err != nil {
+			t.Fatalf("count %s after DeleteAccount: %v", tbl, err)
+		}
+		if count != 0 {
+			t.Fatalf("table %s still has %d row(s) for deleted student %s", tbl, count, st.ID)
+		}
 	}
 }
 
@@ -157,5 +172,38 @@ func TestLeaderboardHistory_CompetitionRankingAndSharedTitles(t *testing.T) {
 	}
 	if standings[2].Rank != 3 || standings[2].TiedCount != 1 {
 		t.Fatalf("expected Cara at rank 3 after tie, got %+v", standings[2])
+	}
+}
+
+func TestPostgresWrappedSchemaAndRebindParity(t *testing.T) {
+	if pgDataMigrationCount != 14 {
+		t.Fatalf("pgDataMigrationCount = %d, want 14", pgDataMigrationCount)
+	}
+	requiredDDL := []string{
+		"CREATE TABLE IF NOT EXISTS wrapped_campaigns",
+		"CREATE TABLE IF NOT EXISTS wrapped_snapshots",
+		"idx_wrapped_snapshots_share_token",
+		"CREATE TABLE IF NOT EXISTS leaderboard_snapshots",
+		"CREATE TABLE IF NOT EXISTS leaderboard_titles",
+		"revoked_at",
+		"revoked_by",
+		"revoke_reason",
+		"CREATE TABLE IF NOT EXISTS leaderboard_records",
+		"CREATE TABLE IF NOT EXISTS leaderboard_corrections",
+	}
+	for _, needle := range requiredDDL {
+		if !strings.Contains(pgSchema, needle) {
+			t.Errorf("pgSchema missing %q", needle)
+		}
+		if !strings.Contains(schema, needle) {
+			t.Errorf("SQLite schema missing %q", needle)
+		}
+	}
+
+	// Verify rebindDollars converts ? placeholders sequentially to $1..$N without leaving raw ?.
+	sample := "SELECT id FROM leaderboard_titles WHERE student_id = ? AND revoked_at = 0 AND board_kind = ? LIMIT ?"
+	rebound := rebindDollars(sample)
+	if strings.Contains(rebound, "?") || !strings.Contains(rebound, "$1") || !strings.Contains(rebound, "$2") || !strings.Contains(rebound, "$3") {
+		t.Fatalf("rebindDollars failed: %q", rebound)
 	}
 }

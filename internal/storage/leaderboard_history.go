@@ -30,17 +30,40 @@ type LeaderboardSnapshotRow struct {
 
 // LeaderboardTitleRow is one permanently earned competitive title. Ties at #1
 // share the title explicitly (SharedTie = true) rather than dropping co-leaders.
+// Soft-revoked titles set RevokedAt/RevokedBy/RevokeReason and are hidden from
+// learner recaps while remaining auditable.
 type LeaderboardTitleRow struct {
-	ID        string    `json:"id"`
-	StudentID string    `json:"student_id"`
-	TitleKey  string    `json:"title_key"`
-	Label     string    `json:"label"`
-	BoardKind string    `json:"board_kind"`
-	PeriodKey string    `json:"period_key"`
-	Rank      int       `json:"rank"`
-	XP        int       `json:"xp"`
-	SharedTie bool      `json:"shared_tie"`
-	AwardedAt time.Time `json:"awarded_at"`
+	ID           string    `json:"id"`
+	StudentID    string    `json:"student_id"`
+	TitleKey     string    `json:"title_key"`
+	Label        string    `json:"label"`
+	BoardKind    string    `json:"board_kind"`
+	PeriodKey    string    `json:"period_key"`
+	Rank         int       `json:"rank"`
+	XP           int       `json:"xp"`
+	SharedTie    bool      `json:"shared_tie"`
+	AwardedAt    time.Time `json:"awarded_at"`
+	RevokedAt    time.Time `json:"revoked_at,omitempty"`
+	RevokedBy    string    `json:"revoked_by,omitempty"`
+	RevokeReason string    `json:"revoke_reason,omitempty"`
+}
+
+// LeaderboardCorrectionRow records an audited historical leaderboard correction
+// (disqualifying a fraudulent account or correcting a published record) while
+// explicitly preserving original_json alongside corrected_json.
+type LeaderboardCorrectionRow struct {
+	ID             string    `json:"id"`
+	CorrectionType string    `json:"correction_type"` // disqualify_account | record_correction | ranking_note
+	BoardKind      string    `json:"board_kind,omitempty"`
+	PeriodKey      string    `json:"period_key,omitempty"`
+	StudentID      string    `json:"student_id,omitempty"`
+	RecordKey      string    `json:"record_key,omitempty"`
+	OriginalJSON   string    `json:"original_json"`
+	CorrectedJSON  string    `json:"corrected_json"`
+	Reason         string    `json:"reason"`
+	CreatedBy      string    `json:"created_by"`
+	CreatedAt      time.Time `json:"created_at"`
+	Active         bool      `json:"active"`
 }
 
 // LeaderboardRecordRow holds a global or per-student record or instrumentation
@@ -79,6 +102,10 @@ type LeaderboardHistoryStore interface {
 	GetLeaderboardRecord(recordKey string) (*LeaderboardRecordRow, error)
 	ListGlobalLeaderboardRecords() ([]LeaderboardRecordRow, error)
 	ListStudentLeaderboardTitles(studentID string) ([]LeaderboardTitleRow, error)
+	ListAllLeaderboardTitles(limit int) ([]LeaderboardTitleRow, error)
+	RevokeLeaderboardTitle(titleID, actorID, reason string, revokedAt time.Time) (*LeaderboardTitleRow, error)
+	RecordLeaderboardCorrection(c LeaderboardCorrectionRow) (*LeaderboardCorrectionRow, error)
+	ListLeaderboardCorrections(limit int) ([]LeaderboardCorrectionRow, error)
 	ListStudentLeaderboardSnapshots(studentID, boardKind string, since, until time.Time) ([]LeaderboardSnapshotRow, error)
 	ListTop10DayCountsByStudent(boardKind string) (map[string]int, error)
 	ListRank1DatesByStudent(boardKind string) (map[string][]string, error)
@@ -147,6 +174,30 @@ func (s *SQLiteStore) ListStudentLeaderboardTitles(studentID string) ([]Leaderbo
 }
 func (s *PostgresStore) ListStudentLeaderboardTitles(studentID string) ([]LeaderboardTitleRow, error) {
 	return s.LeaderboardHistory().ListStudentLeaderboardTitles(studentID)
+}
+func (s *SQLiteStore) ListAllLeaderboardTitles(limit int) ([]LeaderboardTitleRow, error) {
+	return s.LeaderboardHistory().ListAllLeaderboardTitles(limit)
+}
+func (s *PostgresStore) ListAllLeaderboardTitles(limit int) ([]LeaderboardTitleRow, error) {
+	return s.LeaderboardHistory().ListAllLeaderboardTitles(limit)
+}
+func (s *SQLiteStore) RevokeLeaderboardTitle(titleID, actorID, reason string, revokedAt time.Time) (*LeaderboardTitleRow, error) {
+	return s.LeaderboardHistory().RevokeLeaderboardTitle(titleID, actorID, reason, revokedAt)
+}
+func (s *PostgresStore) RevokeLeaderboardTitle(titleID, actorID, reason string, revokedAt time.Time) (*LeaderboardTitleRow, error) {
+	return s.LeaderboardHistory().RevokeLeaderboardTitle(titleID, actorID, reason, revokedAt)
+}
+func (s *SQLiteStore) RecordLeaderboardCorrection(c LeaderboardCorrectionRow) (*LeaderboardCorrectionRow, error) {
+	return s.LeaderboardHistory().RecordLeaderboardCorrection(c)
+}
+func (s *PostgresStore) RecordLeaderboardCorrection(c LeaderboardCorrectionRow) (*LeaderboardCorrectionRow, error) {
+	return s.LeaderboardHistory().RecordLeaderboardCorrection(c)
+}
+func (s *SQLiteStore) ListLeaderboardCorrections(limit int) ([]LeaderboardCorrectionRow, error) {
+	return s.LeaderboardHistory().ListLeaderboardCorrections(limit)
+}
+func (s *PostgresStore) ListLeaderboardCorrections(limit int) ([]LeaderboardCorrectionRow, error) {
+	return s.LeaderboardHistory().ListLeaderboardCorrections(limit)
 }
 func (s *SQLiteStore) ListStudentLeaderboardSnapshots(studentID, boardKind string, since, until time.Time) ([]LeaderboardSnapshotRow, error) {
 	return s.LeaderboardHistory().ListStudentLeaderboardSnapshots(studentID, boardKind, since, until)
@@ -409,29 +460,156 @@ func (a leaderboardHistoryAccess) ListGlobalLeaderboardRecords() ([]LeaderboardR
 
 func (a leaderboardHistoryAccess) ListStudentLeaderboardTitles(studentID string) ([]LeaderboardTitleRow, error) {
 	rows, err := a.readDB.Query(a.rebind(`
-		SELECT id, student_id, title_key, label, board_kind, period_key, rank, xp, shared_tie, awarded_at
+		SELECT id, student_id, title_key, label, board_kind, period_key, rank, xp, shared_tie, awarded_at,
+		       revoked_at, revoked_by, revoke_reason
 		FROM leaderboard_titles
-		WHERE student_id = ?
+		WHERE student_id = ? AND revoked_at = 0
 		ORDER BY awarded_at DESC, period_key DESC, id ASC
 	`), studentID)
 	if err != nil {
 		return nil, fmt.Errorf("list student leaderboard titles: %w", err)
 	}
 	defer rows.Close()
+	return scanLeaderboardTitles(rows)
+}
+
+func (a leaderboardHistoryAccess) ListAllLeaderboardTitles(limit int) ([]LeaderboardTitleRow, error) {
+	if limit <= 0 || limit > 200 {
+		limit = 50
+	}
+	rows, err := a.readDB.Query(a.rebind(`
+		SELECT id, student_id, title_key, label, board_kind, period_key, rank, xp, shared_tie, awarded_at,
+		       revoked_at, revoked_by, revoke_reason
+		FROM leaderboard_titles
+		ORDER BY awarded_at DESC, id ASC
+		LIMIT ?
+	`), limit)
+	if err != nil {
+		return nil, fmt.Errorf("list all leaderboard titles: %w", err)
+	}
+	defer rows.Close()
+	return scanLeaderboardTitles(rows)
+}
+
+func scanLeaderboardTitles(rows *sql.Rows) ([]LeaderboardTitleRow, error) {
 	out := make([]LeaderboardTitleRow, 0)
 	for rows.Next() {
 		var (
-			t         LeaderboardTitleRow
-			sharedInt int
-			awardedNS int64
+			t                    LeaderboardTitleRow
+			sharedInt            int
+			awardedNS, revokedNS int64
 		)
 		if err := rows.Scan(&t.ID, &t.StudentID, &t.TitleKey, &t.Label, &t.BoardKind,
-			&t.PeriodKey, &t.Rank, &t.XP, &sharedInt, &awardedNS); err != nil {
+			&t.PeriodKey, &t.Rank, &t.XP, &sharedInt, &awardedNS,
+			&revokedNS, &t.RevokedBy, &t.RevokeReason); err != nil {
 			return nil, fmt.Errorf("scan leaderboard title: %w", err)
 		}
 		t.SharedTie = sharedInt != 0
 		t.AwardedAt = unixNanoToTime(awardedNS)
+		if revokedNS > 0 {
+			t.RevokedAt = unixNanoToTime(revokedNS)
+		}
 		out = append(out, t)
+	}
+	return out, rows.Err()
+}
+
+func (a leaderboardHistoryAccess) RevokeLeaderboardTitle(titleID, actorID, reason string, revokedAt time.Time) (*LeaderboardTitleRow, error) {
+	titleID = strings.TrimSpace(titleID)
+	if titleID == "" {
+		return nil, fmt.Errorf("revoke leaderboard title: title_id is required")
+	}
+	if revokedAt.IsZero() {
+		revokedAt = time.Now().UTC()
+	}
+	res, err := a.db.Exec(a.rebind(`
+		UPDATE leaderboard_titles
+		SET revoked_at = ?, revoked_by = ?, revoke_reason = ?
+		WHERE id = ?
+	`), revokedAt.UTC().UnixNano(), strings.TrimSpace(actorID), strings.TrimSpace(reason), titleID)
+	if err != nil {
+		return nil, fmt.Errorf("revoke leaderboard title %q: %w", titleID, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return nil, sql.ErrNoRows
+	}
+	rows, err := a.readDB.Query(a.rebind(`
+		SELECT id, student_id, title_key, label, board_kind, period_key, rank, xp, shared_tie, awarded_at,
+		       revoked_at, revoked_by, revoke_reason
+		FROM leaderboard_titles
+		WHERE id = ?
+	`), titleID)
+	if err != nil {
+		return nil, fmt.Errorf("reload revoked title: %w", err)
+	}
+	defer rows.Close()
+	items, err := scanLeaderboardTitles(rows)
+	if err != nil || len(items) == 0 {
+		return nil, err
+	}
+	return &items[0], nil
+}
+
+func (a leaderboardHistoryAccess) RecordLeaderboardCorrection(c LeaderboardCorrectionRow) (*LeaderboardCorrectionRow, error) {
+	if strings.TrimSpace(c.CorrectionType) == "" || strings.TrimSpace(c.Reason) == "" {
+		return nil, fmt.Errorf("record leaderboard correction: correction_type and reason are required")
+	}
+	if c.CreatedAt.IsZero() {
+		c.CreatedAt = time.Now().UTC()
+	}
+	if strings.TrimSpace(c.ID) == "" {
+		c.ID = fmt.Sprintf("lbc_%d_%s", c.CreatedAt.UTC().UnixNano(), c.CorrectionType)
+	}
+	if strings.TrimSpace(c.OriginalJSON) == "" {
+		c.OriginalJSON = "{}"
+	}
+	if strings.TrimSpace(c.CorrectedJSON) == "" {
+		c.CorrectedJSON = "{}"
+	}
+	_, err := a.db.Exec(a.rebind(`
+		INSERT INTO leaderboard_corrections
+			(id, correction_type, board_kind, period_key, student_id, record_key,
+			 original_json, corrected_json, reason, created_by, created_at, active)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`), c.ID, c.CorrectionType, c.BoardKind, c.PeriodKey, c.StudentID, c.RecordKey,
+		c.OriginalJSON, c.CorrectedJSON, c.Reason, c.CreatedBy, c.CreatedAt.UTC().UnixNano(), boolToInt(c.Active))
+	if err != nil {
+		return nil, fmt.Errorf("record leaderboard correction: %w", err)
+	}
+	out := c
+	return &out, nil
+}
+
+func (a leaderboardHistoryAccess) ListLeaderboardCorrections(limit int) ([]LeaderboardCorrectionRow, error) {
+	if limit <= 0 || limit > 200 {
+		limit = 50
+	}
+	rows, err := a.readDB.Query(a.rebind(`
+		SELECT id, correction_type, board_kind, period_key, student_id, record_key,
+		       original_json, corrected_json, reason, created_by, created_at, active
+		FROM leaderboard_corrections
+		ORDER BY created_at DESC, id ASC
+		LIMIT ?
+	`), limit)
+	if err != nil {
+		return nil, fmt.Errorf("list leaderboard corrections: %w", err)
+	}
+	defer rows.Close()
+	out := make([]LeaderboardCorrectionRow, 0)
+	for rows.Next() {
+		var (
+			c         LeaderboardCorrectionRow
+			createdNS int64
+			activeInt int
+		)
+		if err := rows.Scan(&c.ID, &c.CorrectionType, &c.BoardKind, &c.PeriodKey,
+			&c.StudentID, &c.RecordKey, &c.OriginalJSON, &c.CorrectedJSON,
+			&c.Reason, &c.CreatedBy, &createdNS, &activeInt); err != nil {
+			return nil, fmt.Errorf("scan leaderboard correction: %w", err)
+		}
+		c.CreatedAt = unixNanoToTime(createdNS)
+		c.Active = activeInt != 0
+		out = append(out, c)
 	}
 	return out, rows.Err()
 }
@@ -554,18 +732,30 @@ func (a leaderboardHistoryAccess) ComputeBoardStandings(boardKind string, start,
 			JOIN xp_events e ON e.student_id = s.id AND e.created_at >= ? AND e.created_at < ?
 			WHERE `+rankedStudentWhere+`
 			  AND COALESCE(s.role, 'student') = 'student'
+			  AND NOT EXISTS (
+				  SELECT 1 FROM leaderboard_corrections lc
+				  WHERE lc.active = 1 AND lc.correction_type = 'disqualify_account'
+				    AND lc.student_id = s.id
+				    AND (lc.board_kind = '' OR lc.board_kind = ?)
+			  )
 			GROUP BY s.id, s.name, s.username, s.xp_total, s.created_at
 			HAVING SUM(e.amount) > 0
 			ORDER BY xp DESC, s.xp_total DESC, s.created_at ASC, s.id ASC
-		`), start.UTC().UnixNano(), end.UTC().UnixNano())
+		`), start.UTC().UnixNano(), end.UTC().UnixNano(), boardKind)
 	case "all_time":
-		rows, err = a.readDB.Query(`
+		rows, err = a.readDB.Query(a.rebind(`
 			SELECT s.id, s.name, COALESCE(s.username, ''), s.xp_total AS xp
 			FROM students s
-			WHERE s.xp_total > 0 AND ` + rankedStudentWhere + `
+			WHERE s.xp_total > 0 AND `+rankedStudentWhere+`
 			  AND COALESCE(s.role, 'student') = 'student'
+			  AND NOT EXISTS (
+				  SELECT 1 FROM leaderboard_corrections lc
+				  WHERE lc.active = 1 AND lc.correction_type = 'disqualify_account'
+				    AND lc.student_id = s.id
+				    AND (lc.board_kind = '' OR lc.board_kind = ?)
+			  )
 			ORDER BY s.xp_total DESC, s.created_at ASC, s.id ASC
-		`)
+		`), boardKind)
 	default:
 		return nil, fmt.Errorf("compute standings: unsupported board_kind %q", boardKind)
 	}

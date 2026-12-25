@@ -371,6 +371,47 @@ export interface AdminLeaderboardRecord {
   updated_at: string
 }
 
+export interface AdminLeaderboardTitle {
+  id: string
+  student_id: string
+  title_key: string
+  label: string
+  board_kind: string
+  period_key: string
+  rank: number
+  xp: number
+  shared_tie: boolean
+  awarded_at: string
+  revoked_at?: string
+  revoked_by?: string
+  revoke_reason?: string
+}
+
+export interface AdminLeaderboardCorrection {
+  id: string
+  correction_type: 'disqualify_account' | 'record_correction' | 'ranking_note' | string
+  board_kind?: string
+  period_key?: string
+  student_id?: string
+  record_key?: string
+  original_json: string
+  corrected_json: string
+  reason: string
+  created_by: string
+  created_at: string
+  active: boolean
+}
+
+export interface AdminWrappedHealth {
+  stale_version_rows: number
+  corrupt_payload_rows: number
+  missing_instrumentation: boolean
+  revoked_titles_count: number
+  corrections_count: number
+  active_share_links: number
+  integrity_warnings: string[]
+}
+
 export interface AdminWrappedOverview {
   year: number
   campaign: WrappedCampaignMeta | null
@@ -380,7 +421,10 @@ export interface AdminWrappedOverview {
   leaderboard_history: {
     started_at: string
     records: AdminLeaderboardRecord[]
+    titles?: AdminLeaderboardTitle[]
+    corrections?: AdminLeaderboardCorrection[]
   }
+  health?: AdminWrappedHealth
 }
 
 export interface AdminLeaderboardSnapshotResult {
@@ -499,4 +543,64 @@ export async function runAdminLeaderboardSnapshot(): Promise<AdminLeaderboardSna
   })
   if (!res.ok) throw await readAPIError(res, 'Could not run leaderboard snapshot')
   return (await res.json()) as AdminLeaderboardSnapshotResult
+}
+
+export async function regenerateAdminWrapped(params: {
+  year: number
+  q: string
+  reason?: string
+}): Promise<{
+  year: number
+  student_id: string
+  calculation_version: number
+  eligibility: string
+  annual_xp: number
+  annual_rank: number
+  computed_at: string
+  wrapped: WrappedPayload
+}> {
+  const res = await authedFetch(`${API_BASE}/api/admin/wrapped/regenerate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  })
+  if (!res.ok) throw await readAPIError(res, 'Could not regenerate learner snapshot')
+  return (await res.json()) as {
+    year: number
+    student_id: string
+    calculation_version: number
+    eligibility: string
+    annual_xp: number
+    annual_rank: number
+    computed_at: string
+    wrapped: WrappedPayload
+  }
+}
+
+export async function revokeAdminWrappedTitle(titleId: string, reason: string): Promise<{ title: AdminLeaderboardTitle }> {
+  const res = await authedFetch(`${API_BASE}/api/admin/wrapped/titles/revoke`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title_id: titleId, reason }),
+  })
+  if (!res.ok) throw await readAPIError(res, 'Could not revoke leaderboard title')
+  return (await res.json()) as { title: AdminLeaderboardTitle }
+}
+
+export async function recordAdminLeaderboardCorrection(params: {
+  correction_type: 'disqualify_account' | 'record_correction' | 'ranking_note'
+  board_kind?: string
+  period_key?: string
+  q?: string
+  record_key?: string
+  corrected_value?: number
+  reason: string
+}): Promise<{ correction: AdminLeaderboardCorrection }> {
+  const res = await authedFetch(`${API_BASE}/api/admin/wrapped/leaderboard-corrections`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  })
+  if (!res.ok) throw await readAPIError(res, 'Could not record leaderboard correction')
+  return (await res.json()) as { correction: AdminLeaderboardCorrection }
 }

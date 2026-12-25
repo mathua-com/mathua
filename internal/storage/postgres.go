@@ -1486,16 +1486,19 @@ CREATE INDEX IF NOT EXISTS idx_leaderboard_snapshots_board
     ON leaderboard_snapshots(board_kind, period_key, snapshot_date, rank);
 
 CREATE TABLE IF NOT EXISTS leaderboard_titles (
-    id          TEXT PRIMARY KEY,
-    student_id  TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
-    title_key   TEXT NOT NULL,
-    label       TEXT NOT NULL,
-    board_kind  TEXT NOT NULL,
-    period_key  TEXT NOT NULL,
-    rank        INTEGER NOT NULL DEFAULT 1,
-    xp          INTEGER NOT NULL DEFAULT 0,
-    shared_tie  INTEGER NOT NULL DEFAULT 0,
-    awarded_at  BIGINT NOT NULL,
+    id            TEXT PRIMARY KEY,
+    student_id    TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    title_key     TEXT NOT NULL,
+    label         TEXT NOT NULL,
+    board_kind    TEXT NOT NULL,
+    period_key    TEXT NOT NULL,
+    rank          INTEGER NOT NULL DEFAULT 1,
+    xp            INTEGER NOT NULL DEFAULT 0,
+    shared_tie    INTEGER NOT NULL DEFAULT 0,
+    awarded_at    BIGINT NOT NULL,
+    revoked_at    BIGINT NOT NULL DEFAULT 0,
+    revoked_by    TEXT NOT NULL DEFAULT '',
+    revoke_reason TEXT NOT NULL DEFAULT '',
     UNIQUE(student_id, title_key, period_key)
 );
 CREATE INDEX IF NOT EXISTS idx_leaderboard_titles_student
@@ -1514,6 +1517,25 @@ CREATE TABLE IF NOT EXISTS leaderboard_records (
 );
 CREATE INDEX IF NOT EXISTS idx_leaderboard_records_student
     ON leaderboard_records(student_id, scope);
+
+CREATE TABLE IF NOT EXISTS leaderboard_corrections (
+    id              TEXT PRIMARY KEY,
+    correction_type TEXT NOT NULL,
+    board_kind      TEXT NOT NULL DEFAULT '',
+    period_key      TEXT NOT NULL DEFAULT '',
+    student_id      TEXT NOT NULL DEFAULT '',
+    record_key      TEXT NOT NULL DEFAULT '',
+    original_json   TEXT NOT NULL DEFAULT '{}',
+    corrected_json  TEXT NOT NULL DEFAULT '{}',
+    reason          TEXT NOT NULL,
+    created_by      TEXT NOT NULL,
+    created_at      BIGINT NOT NULL,
+    active          INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS idx_leaderboard_corrections_student
+    ON leaderboard_corrections(student_id, active);
+CREATE INDEX IF NOT EXISTS idx_leaderboard_corrections_created
+    ON leaderboard_corrections(created_at DESC);
 `
 
 func envPositiveInt(name string, fallback, maxVal int) int {
@@ -1607,7 +1629,7 @@ func (s *PostgresStore) ReadDBStats() (sql.DBStats, bool) {
 const (
 	pgSchemaBaselineVersion = 0
 	pgMigrationLockKey      = "mathua:postgres:migrations"
-	pgDataMigrationCount    = 13
+	pgDataMigrationCount    = 14
 )
 
 func (s *PostgresStore) Migrate() error {
@@ -2192,6 +2214,29 @@ func pgAuthMigrateData(db *sql.DB) error {
 				updated_at BIGINT NOT NULL
 			)`,
 			`CREATE INDEX IF NOT EXISTS idx_leaderboard_records_student ON leaderboard_records(student_id, scope)`,
+		},
+		// v14 Soft-revocation fields on leaderboard_titles and audited
+		// leaderboard_corrections table for disqualifications and record fixes.
+		14: {
+			`ALTER TABLE leaderboard_titles ADD COLUMN IF NOT EXISTS revoked_at BIGINT NOT NULL DEFAULT 0`,
+			`ALTER TABLE leaderboard_titles ADD COLUMN IF NOT EXISTS revoked_by TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE leaderboard_titles ADD COLUMN IF NOT EXISTS revoke_reason TEXT NOT NULL DEFAULT ''`,
+			`CREATE TABLE IF NOT EXISTS leaderboard_corrections (
+				id TEXT PRIMARY KEY,
+				correction_type TEXT NOT NULL,
+				board_kind TEXT NOT NULL DEFAULT '',
+				period_key TEXT NOT NULL DEFAULT '',
+				student_id TEXT NOT NULL DEFAULT '',
+				record_key TEXT NOT NULL DEFAULT '',
+				original_json TEXT NOT NULL DEFAULT '{}',
+				corrected_json TEXT NOT NULL DEFAULT '{}',
+				reason TEXT NOT NULL,
+				created_by TEXT NOT NULL,
+				created_at BIGINT NOT NULL,
+				active INTEGER NOT NULL DEFAULT 1
+			)`,
+			`CREATE INDEX IF NOT EXISTS idx_leaderboard_corrections_student ON leaderboard_corrections(student_id, active)`,
+			`CREATE INDEX IF NOT EXISTS idx_leaderboard_corrections_created ON leaderboard_corrections(created_at DESC)`,
 		},
 	}
 	if len(dataMigrations) != pgDataMigrationCount {
@@ -3585,6 +3630,7 @@ func (s *PostgresStore) DeleteAccount(studentID string) error {
 		{"DELETE FROM leaderboard_snapshots WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM leaderboard_titles WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM leaderboard_records WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM leaderboard_corrections WHERE student_id = $1", []interface{}{studentID}},
 		// Contributor status is evidence, not learner progress. Keep the record for
 		// audit, detach it from the deleted account and revoke it so a future GitHub
 		// login cannot inherit it automatically.

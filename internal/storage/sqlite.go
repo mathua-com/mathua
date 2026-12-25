@@ -575,6 +575,29 @@ func authMigrate(db *sql.DB) error {
 			)`,
 			`CREATE INDEX IF NOT EXISTS idx_leaderboard_records_student ON leaderboard_records(student_id, scope)`,
 		},
+		// v14 Soft-revocation fields on leaderboard_titles and audited
+		// leaderboard_corrections table for disqualifications and record fixes.
+		14: {
+			`ALTER TABLE leaderboard_titles ADD COLUMN revoked_at INTEGER NOT NULL DEFAULT 0`,
+			`ALTER TABLE leaderboard_titles ADD COLUMN revoked_by TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE leaderboard_titles ADD COLUMN revoke_reason TEXT NOT NULL DEFAULT ''`,
+			`CREATE TABLE IF NOT EXISTS leaderboard_corrections (
+				id TEXT PRIMARY KEY,
+				correction_type TEXT NOT NULL,
+				board_kind TEXT NOT NULL DEFAULT '',
+				period_key TEXT NOT NULL DEFAULT '',
+				student_id TEXT NOT NULL DEFAULT '',
+				record_key TEXT NOT NULL DEFAULT '',
+				original_json TEXT NOT NULL DEFAULT '{}',
+				corrected_json TEXT NOT NULL DEFAULT '{}',
+				reason TEXT NOT NULL,
+				created_by TEXT NOT NULL,
+				created_at INTEGER NOT NULL,
+				active INTEGER NOT NULL DEFAULT 1
+			)`,
+			`CREATE INDEX IF NOT EXISTS idx_leaderboard_corrections_student ON leaderboard_corrections(student_id, active)`,
+			`CREATE INDEX IF NOT EXISTS idx_leaderboard_corrections_created ON leaderboard_corrections(created_at DESC)`,
+		},
 	}
 	for v := 1; v <= len(dataMigrations); v++ {
 		if err := runOnceSQLite(db, v, dataMigrations[v]); err != nil {
@@ -1988,6 +2011,7 @@ func (s *SQLiteStore) DeleteAccount(studentID string) error {
 		{"DELETE FROM leaderboard_snapshots WHERE student_id = ?", []interface{}{studentID}},
 		{"DELETE FROM leaderboard_titles WHERE student_id = ?", []interface{}{studentID}},
 		{"DELETE FROM leaderboard_records WHERE student_id = ?", []interface{}{studentID}},
+		{"DELETE FROM leaderboard_corrections WHERE student_id = ?", []interface{}{studentID}},
 		// Contributor status is evidence, not learner progress. Keep the record for
 		// audit, detach it from the deleted account and revoke it so a future GitHub
 		// login cannot inherit it automatically.

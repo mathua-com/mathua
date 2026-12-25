@@ -12,6 +12,9 @@ import {
   getAdminWrapped,
   previewAdminWrapped,
   publishAdminWrapped,
+  recordAdminLeaderboardCorrection,
+  regenerateAdminWrapped,
+  revokeAdminWrappedTitle,
   runAdminLeaderboardSnapshot,
   type AdminLeaderboardSnapshotResult,
   type AdminWrappedOverview,
@@ -23,6 +26,11 @@ function formatTimestamp(value?: string): string {
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) return value
   return parsed.toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
+}
+
+function isRevokedTimestamp(value?: string): boolean {
+  if (!value) return false
+  return !value.startsWith('0001-01-01')
 }
 
 export default function AdminWrappedPage() {
@@ -40,6 +48,20 @@ export default function AdminWrappedPage() {
   const [previewLoading, setPreviewLoading] = useState(false)
   const [previewError, setPreviewError] = useState('')
   const [previewResult, setPreviewResult] = useState<{ student_id: string; wrapped: WrappedPayload } | null>(null)
+
+  const [regenQuery, setRegenQuery] = useState('')
+  const [regenReason, setRegenReason] = useState('')
+
+  const [revokeTitleId, setRevokeTitleId] = useState('')
+  const [revokeReason, setRevokeReason] = useState('')
+
+  const [corrType, setCorrType] = useState<'disqualify_account' | 'record_correction' | 'ranking_note'>('disqualify_account')
+  const [corrBoard, setCorrBoard] = useState('weekly')
+  const [corrPeriod, setCorrPeriod] = useState('')
+  const [corrQuery, setCorrQuery] = useState('')
+  const [corrRecordKey, setCorrRecordKey] = useState('')
+  const [corrValue, setCorrValue] = useState('')
+  const [corrReason, setCorrReason] = useState('')
 
   const load = useCallback(async (targetYear: number) => {
     setLoading(true)
@@ -61,7 +83,7 @@ export default function AdminWrappedPage() {
 
   const canManage = can('content.manage')
   const campaign = overview?.campaign ?? null
-  const isFrozen = campaign !== null && (campaign.status === 'frozen' || campaign.status === 'published')
+  const isFrozen = campaign !== null && (campaign.status === 'frozen' || campaign.status === 'published' || Boolean(campaign.frozen_at))
   const isPublished = campaign?.status === 'published'
 
   const handleFreeze = async (refreeze: boolean) => {
@@ -92,7 +114,7 @@ export default function AdminWrappedPage() {
       setStatusMessage(
         nextPublished
           ? `Mathua Wrapped ${year} is now published for learners.`
-          : `Mathua Wrapped ${year} was unpublished and returned to frozen state.`
+          : `Mathua Wrapped ${year} was unpublished and returned to draft state.`
       )
       await load(year)
     } catch (e) {
@@ -112,6 +134,89 @@ export default function AdminWrappedPage() {
       setStatusMessage(
         `Recorded ${res.snapshots_inserted} leaderboard snapshots for ${res.snapshot_date} and awarded ${res.titles_awarded} title(s).`
       )
+      await load(year)
+    } catch (e) {
+      setError(getErrorMessage(e))
+    } finally {
+      setBusyAction(null)
+    }
+  }
+
+  const handleRegenerate = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!regenQuery.trim()) {
+      setError('Enter a student ID, username or email to regenerate.')
+      return
+    }
+    setBusyAction('regenerate')
+    setError('')
+    setStatusMessage('')
+    try {
+      const res = await regenerateAdminWrapped({
+        year,
+        q: regenQuery.trim(),
+        reason: regenReason.trim(),
+      })
+      setRegenQuery('')
+      setRegenReason('')
+      setStatusMessage(
+        `Regenerated ${year} snapshot for ${res.student_id} at v${res.calculation_version} (tier ${res.eligibility}, ${res.annual_xp} XP).`
+      )
+      await load(year)
+    } catch (e) {
+      setError(getErrorMessage(e))
+    } finally {
+      setBusyAction(null)
+    }
+  }
+
+  const handleRevokeTitle = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!revokeTitleId.trim() || !revokeReason.trim()) {
+      setError('Both title ID and revocation reason are required.')
+      return
+    }
+    setBusyAction('revoke')
+    setError('')
+    setStatusMessage('')
+    try {
+      const res = await revokeAdminWrappedTitle(revokeTitleId.trim(), revokeReason.trim())
+      setRevokeTitleId('')
+      setRevokeReason('')
+      setStatusMessage(`Revoked title ${res.title.id} (${res.title.label}). It is now hidden from recaps and share cards.`)
+      await load(year)
+    } catch (e) {
+      setError(getErrorMessage(e))
+    } finally {
+      setBusyAction(null)
+    }
+  }
+
+  const handleCorrection = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!corrReason.trim()) {
+      setError('A correction reason is required.')
+      return
+    }
+    setBusyAction('correction')
+    setError('')
+    setStatusMessage('')
+    try {
+      const parsedVal = corrType === 'record_correction' && corrValue.trim() !== '' ? Number(corrValue) : undefined
+      const res = await recordAdminLeaderboardCorrection({
+        correction_type: corrType,
+        board_kind: corrBoard.trim(),
+        period_key: corrPeriod.trim(),
+        q: corrQuery.trim() || undefined,
+        record_key: corrRecordKey.trim() || undefined,
+        corrected_value: parsedVal,
+        reason: corrReason.trim(),
+      })
+      setCorrQuery('')
+      setCorrRecordKey('')
+      setCorrValue('')
+      setCorrReason('')
+      setStatusMessage(`Recorded audited correction ${res.correction.id} (${res.correction.correction_type}).`)
       await load(year)
     } catch (e) {
       setError(getErrorMessage(e))
@@ -143,6 +248,10 @@ export default function AdminWrappedPage() {
   const selectableYears = Array.from(
     new Set([2026, 2025, ...(overview?.campaigns.map((c) => c.year) ?? [])])
   ).sort((a, b) => b - a)
+
+  const titles = overview?.leaderboard_history.titles ?? []
+  const corrections = overview?.leaderboard_history.corrections ?? []
+  const health = overview?.health
 
   return (
     <AdminShell>
@@ -189,6 +298,7 @@ export default function AdminWrappedPage() {
 
         {!loading && overview && (
           <div className="space-y-6">
+            {/* Campaign status & controls */}
             <section className="border border-mathua-border bg-mathua-surface p-5" aria-labelledby="campaign-heading">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -277,12 +387,51 @@ export default function AdminWrappedPage() {
                   </div>
                 ) : (
                   <p className="font-mono text-[11px] text-mathua-muted">
-                    Read-only access: freezing, publishing and snapshot runs require content.manage.
+                    Read-only access: freezing, publishing, regeneration and corrections require content.manage.
                   </p>
                 )}
               </div>
             </section>
 
+            {/* Health & integrity diagnostics */}
+            {health && (
+              <section className="border border-mathua-border bg-mathua-surface p-5" aria-labelledby="health-heading">
+                <h2 id="health-heading" className="font-mono text-xs uppercase tracking-wider text-mathua-muted">
+                  Integrity &amp; health visibility
+                </h2>
+                <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
+                  <div className="border border-mathua-border bg-mathua-bg p-3">
+                    <dt className="font-mono text-[10px] uppercase text-mathua-muted">Corrupt payloads</dt>
+                    <dd className="mt-1 font-mono text-lg text-mathua-primary">{health.corrupt_payload_rows}</dd>
+                  </div>
+                  <div className="border border-mathua-border bg-mathua-bg p-3">
+                    <dt className="font-mono text-[10px] uppercase text-mathua-muted">Stale snapshots</dt>
+                    <dd className="mt-1 font-mono text-lg text-mathua-primary">{health.stale_version_rows}</dd>
+                  </div>
+                  <div className="border border-mathua-border bg-mathua-bg p-3">
+                    <dt className="font-mono text-[10px] uppercase text-mathua-muted">Active share links</dt>
+                    <dd className="mt-1 font-mono text-lg text-mathua-primary">{health.active_share_links}</dd>
+                  </div>
+                  <div className="border border-mathua-border bg-mathua-bg p-3">
+                    <dt className="font-mono text-[10px] uppercase text-mathua-muted">Revoked titles</dt>
+                    <dd className="mt-1 font-mono text-lg text-mathua-primary">{health.revoked_titles_count}</dd>
+                  </div>
+                  <div className="border border-mathua-border bg-mathua-bg p-3">
+                    <dt className="font-mono text-[10px] uppercase text-mathua-muted">Corrections logged</dt>
+                    <dd className="mt-1 font-mono text-lg text-mathua-primary">{health.corrections_count}</dd>
+                  </div>
+                </dl>
+                {health.integrity_warnings.length > 0 && (
+                  <ul className="mt-3 space-y-1.5 border border-mathua-yellow bg-mathua-bg p-3 font-mono text-[11px] text-mathua-yellow">
+                    {health.integrity_warnings.map((w) => (
+                      <li key={w}>• {w}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
+
+            {/* Snapshot coverage & cohort benchmarks */}
             <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <div className="border border-mathua-border bg-mathua-surface p-5">
                 <h2 className="font-mono text-xs uppercase tracking-wider text-mathua-muted">
@@ -359,11 +508,47 @@ export default function AdminWrappedPage() {
               </div>
             </section>
 
-            <section className="border border-mathua-border bg-mathua-surface p-5" aria-labelledby="leaderboard-history-heading">
+            {/* Per-learner snapshot regeneration */}
+            {canManage && (
+              <section className="border border-mathua-border bg-mathua-surface p-5" aria-labelledby="regen-heading">
+                <h2 id="regen-heading" className="font-mono text-xs uppercase tracking-wider text-mathua-muted">
+                  Per-learner snapshot regeneration
+                </h2>
+                <p className="mt-1 text-xs text-mathua-secondary">
+                  Recomputes one learner&apos;s {overview.year} snapshot while preserving existing share links and logging previous metadata to the audit log.
+                </p>
+                <form onSubmit={(e) => void handleRegenerate(e)} className="mt-3 flex flex-wrap gap-2">
+                  <input
+                    value={regenQuery}
+                    onChange={(e) => setRegenQuery(e.target.value)}
+                    placeholder="Student ID, username or email"
+                    aria-label="Learner to regenerate"
+                    className="min-w-[220px] flex-1 border border-mathua-border bg-mathua-code px-3 h-10 font-mono text-xs text-mathua-primary"
+                  />
+                  <input
+                    value={regenReason}
+                    onChange={(e) => setRegenReason(e.target.value)}
+                    placeholder="Reason (optional, logged to audit)"
+                    aria-label="Regeneration reason"
+                    className="min-w-[220px] flex-1 border border-mathua-border bg-mathua-code px-3 h-10 font-mono text-xs text-mathua-primary"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!isFrozen || busyAction !== null}
+                    className="border border-mathua-blue px-4 h-10 font-mono text-xs text-mathua-blue hover:bg-mathua-blue-faint disabled:opacity-40"
+                  >
+                    {busyAction === 'regenerate' ? 'Regenerating...' : 'Regenerate snapshot'}
+                  </button>
+                </form>
+              </section>
+            )}
+
+            {/* Leaderboard history, title revocation & audited corrections */}
+            <section className="border border-mathua-border bg-mathua-surface p-5 space-y-5" aria-labelledby="leaderboard-history-heading">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <h2 id="leaderboard-history-heading" className="font-mono text-xs uppercase tracking-wider text-mathua-muted">
-                    Leaderboard history &amp; permanent titles
+                    Leaderboard history, titles &amp; audited corrections
                   </h2>
                   <p className="mt-2 font-mono text-xs text-mathua-primary">
                     Snapshot instrumentation started:{' '}
@@ -391,13 +576,13 @@ export default function AdminWrappedPage() {
               </div>
 
               {snapshotResult && (
-                <p className="mt-3 border border-mathua-border bg-mathua-bg px-3 py-2 font-mono text-[11px] text-mathua-secondary">
+                <p className="border border-mathua-border bg-mathua-bg px-3 py-2 font-mono text-[11px] text-mathua-secondary">
                   Last manual run ({snapshotResult.snapshot_date}): {snapshotResult.snapshots_inserted} snapshot rows inserted, {snapshotResult.titles_awarded} titles awarded.
                 </p>
               )}
 
               {overview.leaderboard_history.records.length > 0 && (
-                <div className="mt-4 overflow-x-auto">
+                <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left font-mono text-xs">
                     <thead>
                       <tr className="border-b border-mathua-border text-[10px] uppercase text-mathua-muted">
@@ -424,8 +609,175 @@ export default function AdminWrappedPage() {
                   </table>
                 </div>
               )}
+
+              {/* Earned & revoked titles */}
+              {titles.length > 0 && (
+                <div className="border-t border-mathua-border pt-4 space-y-2">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-mathua-muted">
+                    Permanent titles (active &amp; revoked)
+                  </h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-left font-mono text-xs">
+                      <thead>
+                        <tr className="border-b border-mathua-border text-[10px] uppercase text-mathua-muted">
+                          <th className="py-2 pr-3">Title ID</th>
+                          <th className="py-2 pr-3">Label</th>
+                          <th className="py-2 pr-3">Period</th>
+                          <th className="py-2 pr-3">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {titles.slice(0, 15).map((t) => {
+                          const revoked = isRevokedTimestamp(t.revoked_at)
+                          return (
+                            <tr key={t.id} className="border-b border-mathua-border text-mathua-secondary">
+                              <td className="py-2 pr-3 text-mathua-primary">{t.id}</td>
+                              <td className="py-2 pr-3">{t.label}{t.shared_tie ? ' (shared #1)' : ''}</td>
+                              <td className="py-2 pr-3">{t.period_key}</td>
+                              <td className="py-2 pr-3">
+                                {revoked ? (
+                                  <span className="text-mathua-red">Revoked ({t.revoke_reason})</span>
+                                ) : (
+                                  <span className="text-mathua-green">Active</span>
+                                )}
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* Soft-revoke title form */}
+              {canManage && (
+                <div className="border-t border-mathua-border pt-4 space-y-2">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-mathua-muted">
+                    Revoke invalid or malicious title
+                  </h3>
+                  <form onSubmit={(e) => void handleRevokeTitle(e)} className="flex flex-wrap gap-2">
+                    <input
+                      value={revokeTitleId}
+                      onChange={(e) => setRevokeTitleId(e.target.value)}
+                      placeholder="Title ID (e.g. weekly_champion:2026-12-14:...)"
+                      aria-label="Title ID to revoke"
+                      className="min-w-[240px] flex-1 border border-mathua-border bg-mathua-code px-3 h-9 font-mono text-xs text-mathua-primary"
+                    />
+                    <input
+                      value={revokeReason}
+                      onChange={(e) => setRevokeReason(e.target.value)}
+                      placeholder="Revocation reason (required)"
+                      aria-label="Title revocation reason"
+                      className="min-w-[220px] flex-1 border border-mathua-border bg-mathua-code px-3 h-9 font-mono text-xs text-mathua-primary"
+                    />
+                    <button
+                      type="submit"
+                      disabled={busyAction !== null}
+                      className="border border-mathua-red px-3 h-9 font-mono text-xs text-mathua-red hover:bg-mathua-red hover:text-white disabled:opacity-50"
+                    >
+                      {busyAction === 'revoke' ? 'Revoking...' : 'Revoke title'}
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {/* Audited historical leaderboard corrections */}
+              {canManage && (
+                <div className="border-t border-mathua-border pt-4 space-y-2">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-mathua-muted">
+                    Record audited leaderboard correction
+                  </h3>
+                  <form onSubmit={(e) => void handleCorrection(e)} className="grid gap-2 sm:grid-cols-3">
+                    <select
+                      value={corrType}
+                      onChange={(e) => setCorrType(e.target.value as 'disqualify_account' | 'record_correction' | 'ranking_note')}
+                      aria-label="Correction type"
+                      className="border border-mathua-border bg-mathua-code px-3 h-9 font-mono text-xs text-mathua-primary"
+                    >
+                      <option value="disqualify_account">Disqualify account</option>
+                      <option value="record_correction">Record correction</option>
+                      <option value="ranking_note">Ranking note</option>
+                    </select>
+                    <input
+                      value={corrBoard}
+                      onChange={(e) => setCorrBoard(e.target.value)}
+                      placeholder="Board (weekly, monthly, annual, all_time)"
+                      aria-label="Correction board"
+                      className="border border-mathua-border bg-mathua-code px-3 h-9 font-mono text-xs text-mathua-primary"
+                    />
+                    <input
+                      value={corrPeriod}
+                      onChange={(e) => setCorrPeriod(e.target.value)}
+                      placeholder="Period key (optional)"
+                      aria-label="Correction period"
+                      className="border border-mathua-border bg-mathua-code px-3 h-9 font-mono text-xs text-mathua-primary"
+                    />
+                    <input
+                      value={corrQuery}
+                      onChange={(e) => setCorrQuery(e.target.value)}
+                      placeholder="Student ID, username or email"
+                      aria-label="Correction target student"
+                      className="border border-mathua-border bg-mathua-code px-3 h-9 font-mono text-xs text-mathua-primary"
+                    />
+                    {corrType === 'record_correction' && (
+                      <>
+                        <input
+                          value={corrRecordKey}
+                          onChange={(e) => setCorrRecordKey(e.target.value)}
+                          placeholder="Record key (e.g. best_weekly_xp)"
+                          aria-label="Record key"
+                          className="border border-mathua-border bg-mathua-code px-3 h-9 font-mono text-xs text-mathua-primary"
+                        />
+                        <input
+                          value={corrValue}
+                          onChange={(e) => setCorrValue(e.target.value)}
+                          placeholder="Corrected numeric value"
+                          aria-label="Corrected value"
+                          className="border border-mathua-border bg-mathua-code px-3 h-9 font-mono text-xs text-mathua-primary"
+                        />
+                      </>
+                    )}
+                    <input
+                      value={corrReason}
+                      onChange={(e) => setCorrReason(e.target.value)}
+                      placeholder="Audit reason (required)"
+                      aria-label="Correction reason"
+                      className="sm:col-span-2 border border-mathua-border bg-mathua-code px-3 h-9 font-mono text-xs text-mathua-primary"
+                    />
+                    <button
+                      type="submit"
+                      disabled={busyAction !== null}
+                      className="border border-mathua-blue px-3 h-9 font-mono text-xs text-mathua-blue hover:bg-mathua-blue-faint disabled:opacity-50"
+                    >
+                      {busyAction === 'correction' ? 'Saving...' : 'Apply correction'}
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {corrections.length > 0 && (
+                <div className="border-t border-mathua-border pt-4 space-y-2">
+                  <h3 className="font-mono text-[11px] uppercase tracking-wider text-mathua-muted">
+                    Recorded corrections (original vs. corrected)
+                  </h3>
+                  <ul className="space-y-2">
+                    {corrections.slice(0, 10).map((c) => (
+                      <li key={c.id} className="border border-mathua-border bg-mathua-bg p-3 font-mono text-[11px] text-mathua-secondary space-y-1">
+                        <div className="flex flex-wrap justify-between gap-2 text-mathua-primary">
+                          <span>{c.correction_type} · {c.board_kind || 'all boards'} {c.period_key ? `(${c.period_key})` : ''}</span>
+                          <span className="text-mathua-muted">{formatTimestamp(c.created_at)} by {c.created_by}</span>
+                        </div>
+                        <p>Reason: {c.reason}</p>
+                        <p className="text-mathua-muted">Original: {c.original_json} → Corrected: {c.corrected_json}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </section>
 
+            {/* Learner QA preview */}
             <section className="border border-mathua-border bg-mathua-surface p-5" aria-labelledby="qa-preview-heading">
               <h2 id="qa-preview-heading" className="font-mono text-xs uppercase tracking-wider text-mathua-muted">
                 Learner QA preview
