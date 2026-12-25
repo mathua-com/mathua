@@ -94,8 +94,9 @@ export default function WrappedDeck({
   )
   const [chapterIdx, setChapterIdx] = useState(0)
   const [cardFormat, setCardFormat] = useState<CardFormat>('story')
-  const [cardTheme, setCardTheme] = useState<CardArtTheme>(theme === 'light' ? 'paper' : 'ink')
+  const [cardTheme, setCardTheme] = useState<CardArtTheme>(theme === 'light' ? 'chalk' : 'carbon')
   const [visualMode, setVisualMode] = useState<CardVisualMode>('skyline')
+  const [customCaption, setCustomCaption] = useState('')
   const [previewUrl, setPreviewUrl] = useState<string>('')
   const [exporting, setExporting] = useState(false)
   const [exportStatus, setExportStatus] = useState('')
@@ -176,7 +177,7 @@ export default function WrappedDeck({
   const [cardLayout, setCardLayout] = useState<CardLayout>('year')
 
   useEffect(() => {
-    setCardTheme(theme === 'light' ? 'paper' : 'ink')
+    setCardTheme(theme === 'light' ? 'chalk' : 'carbon')
   }, [theme])
 
   useEffect(() => {
@@ -198,6 +199,7 @@ export default function WrappedDeck({
       layout: cardLayout,
       visualMode,
       includedSections: shareState.approved_sections,
+      customCaption: customCaption.trim() || undefined,
     })
       .then((canvas) => {
         if (cancelled) return
@@ -225,6 +227,7 @@ export default function WrappedDeck({
     cardLayout,
     visualMode,
     shareState.approved_sections,
+    customCaption,
   ])
 
   useEffect(() => {
@@ -288,6 +291,7 @@ export default function WrappedDeck({
         layout: cardLayout,
         visualMode,
         includedSections: shareState.approved_sections,
+        customCaption: customCaption.trim() || undefined,
       })
       setExportStatus('PNG card downloaded.')
     } catch (e) {
@@ -308,6 +312,7 @@ export default function WrappedDeck({
         layout: cardLayout,
         visualMode,
         includedSections: shareState.approved_sections,
+        customCaption: customCaption.trim() || undefined,
       })
       setExportStatus(
         outcome === 'shared'
@@ -389,6 +394,11 @@ export default function WrappedDeck({
                 {payload.identity.level} · UTC window {payload.window_start.slice(0, 10)} to {payload.window_end.slice(0, 10)}
                 {payload.is_partial_year ? ' (partial year snapshot)' : ''}
               </p>
+              {payload.personal_headline && (
+                <p className="mt-2 text-sm text-mathua-secondary max-w-[58ch]">
+                  {payload.personal_headline}
+                </p>
+              )}
             </div>
           </div>
           {payload.archetype && (
@@ -496,6 +506,13 @@ export default function WrappedDeck({
                   <p className="mt-1 text-xs text-mathua-muted">
                     Mastered on {payload.mastery.comeback.mastered_at_date} after {payload.mastery.comeback.misses_before} earlier misses.
                   </p>
+                </div>
+              )}
+              {payload.study_rhythm && (
+                <div className="border border-mathua-border bg-mathua-bg p-4">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-blue">Study rhythm</p>
+                  <p className="mt-1 font-serif text-xl text-mathua-primary">{payload.study_rhythm.chronotype}</p>
+                  <p className="mt-1 text-xs text-mathua-muted">{payload.study_rhythm.chronotype_detail}</p>
                 </div>
               )}
             </div>
@@ -957,7 +974,7 @@ export default function WrappedDeck({
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {(['story', 'landscape'] as CardFormat[]).map((fmt) => (
+            {(['story', 'carousel', 'landscape'] as CardFormat[]).map((fmt) => (
               <button
                 key={fmt}
                 type="button"
@@ -968,9 +985,24 @@ export default function WrappedDeck({
                     : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
                 }`}
               >
-                {fmt === 'story' ? 'Vertical 1080×1920' : 'Landscape 1200×630'}
+                {fmt === 'story' ? 'Story 1080×1920' : fmt === 'carousel' ? '4:5 Feed 1080×1350' : 'Landscape 1200×630'}
               </button>
             ))}
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="wrapped-custom-caption" className="block font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
+              Personal card line (optional)
+            </label>
+            <input
+              id="wrapped-custom-caption"
+              type="text"
+              maxLength={90}
+              value={customCaption}
+              onChange={(e) => setCustomCaption(e.target.value)}
+              placeholder={payload.personal_headline || 'Add a short line for your exported card'}
+              className="w-full border border-mathua-border bg-mathua-bg px-3 py-1.5 font-mono text-xs text-mathua-primary placeholder:text-mathua-muted"
+            />
           </div>
 
           {(cardLayout === 'year' || cardLayout === 'studio') && cardFormat === 'landscape' && (filteredCardInput.activityHeatmap?.length ?? 0) > 0 && (
@@ -1006,7 +1038,7 @@ export default function WrappedDeck({
                   src={previewUrl}
                   alt={`Live preview of ${layoutOptions.find((l) => l.id === cardLayout)?.label ?? 'Wrapped'} card`}
                   className={
-                    cardFormat === 'story'
+                    cardFormat === 'story' || cardFormat === 'carousel'
                       ? 'max-h-[420px] w-auto border border-mathua-border'
                       : 'w-full h-auto border border-mathua-border'
                   }

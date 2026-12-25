@@ -34,7 +34,7 @@ function WrappedShareContent() {
   const [loading, setLoading] = useState(true)
   const [exporting, setExporting] = useState(false)
   const [layout, setLayout] = useState<CardLayout>('year')
-  const [cardTheme, setCardTheme] = useState<CardArtTheme>(theme === 'light' ? 'paper' : 'ink')
+  const [cardTheme, setCardTheme] = useState<CardArtTheme>(theme === 'light' ? 'chalk' : 'carbon')
   const [visualMode, setVisualMode] = useState<CardVisualMode>('skyline')
 
   useEffect(() => {
@@ -328,6 +328,14 @@ function WrappedShareContent() {
                     className="border border-mathua-blue px-3.5 py-2 font-mono text-xs text-mathua-blue hover:bg-mathua-blue-faint disabled:opacity-50"
                   >
                     Download 1200×630 PNG
+                  </button>
+                  <button
+                    type="button"
+                    disabled={exporting}
+                    onClick={() => void exportCard('carousel')}
+                    className="border border-mathua-border px-3.5 py-2 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50"
+                  >
+                    Download 1080×1350 PNG (4:5)
                   </button>
                   <button
                     type="button"

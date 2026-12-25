@@ -1413,6 +1413,9 @@ func (s *Server) handleConfig(w http.ResponseWriter, r *http.Request) {
 	cfg["approvals_enabled"] = s.approvals != nil
 	cfg["course_import_enabled"] = s.documents != nil && s.extractions != nil && s.courseMapperStore() != nil
 	cfg["jobs_enabled"] = s.jobsEnabled && s.jobQueue != nil
+	wrappedFeaturedYear, wrappedPublishedYears := s.wrappedNavConfig()
+	cfg["wrapped_featured_year"] = wrappedFeaturedYear
+	cfg["wrapped_published_years"] = wrappedPublishedYears
 	// The price list is public because the pricing page is public. Keeping it
 	// here means the page, the checkout and the tests read one set of numbers.
 	cfg["plus_pricing"] = billing.PlusPriceList()

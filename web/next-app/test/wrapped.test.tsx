@@ -2,7 +2,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import WrappedDeck from '../components/wrapped/WrappedDeck'
 import AdminWrappedPage from '../app/admin/wrapped/page'
-import { availableCardLayouts, cardInputFromPayload, renderWrappedCardCanvas } from '../lib/wrappedCardCanvas'
+import {
+  STUDIO_PALETTES,
+  availableCardLayouts,
+  cardInputFromPayload,
+  renderWrappedCardCanvas,
+  resolveStudioPalette,
+  wcagContrastRatio,
+} from '../lib/wrappedCardCanvas'
 import {
   freezeAdminWrapped,
   getAdminWrapped,
@@ -259,8 +266,10 @@ describe('WrappedDeck learner experience', () => {
     expect(screen.getByRole('button', { name: /The Learning Receipt/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Specimen Plate/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Swiss Editorial Print/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Editorial Paper/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Drafting Blueprint/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Studio Chalk/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Poster Cobalt/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Personal Ink/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /4:5 Feed 1080×1350/ })).toBeTruthy()
   })
 
   it('gracefully omits empty chapters for Light tier without zeroed-out screens', () => {
@@ -467,10 +476,34 @@ describe('Canvas 2D share-card renderer', () => {
     return { drawnText, fontsUsed, restore: () => spy.mockRestore() }
   }
 
-  it('renders all 10 collectible layouts across 5 color worlds and hides unavailable layouts', async () => {
+  it('passes WCAG 2.2 AA contrast (>= 4.5:1) for every text/surface pair across all palettes', () => {
+    for (const pal of Object.values(STUDIO_PALETTES)) {
+      expect(wcagContrastRatio(pal.textPrimary, pal.bg), `${pal.id} primary/bg`).toBeGreaterThanOrEqual(4.5)
+      expect(wcagContrastRatio(pal.textSecondary, pal.bg), `${pal.id} secondary/bg`).toBeGreaterThanOrEqual(4.5)
+      expect(wcagContrastRatio(pal.textMuted, pal.bg), `${pal.id} muted/bg`).toBeGreaterThanOrEqual(4.5)
+      expect(wcagContrastRatio(pal.textPrimary, pal.surface), `${pal.id} primary/surface`).toBeGreaterThanOrEqual(4.5)
+      expect(wcagContrastRatio(pal.textMuted, pal.surface), `${pal.id} muted/surface`).toBeGreaterThanOrEqual(4.5)
+      expect(wcagContrastRatio(pal.accentOnPrimary, pal.accentPrimary), `${pal.id} ink slab`).toBeGreaterThanOrEqual(4.5)
+    }
+    const personalCalc = resolveStudioPalette('personal', 'calc1')
+    expect(wcagContrastRatio(personalCalc.accentPrimary, personalCalc.bg)).toBeGreaterThanOrEqual(4.5)
+    expect(wcagContrastRatio(personalCalc.accentOnPrimary, personalCalc.accentPrimary)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('renders all 10 collectible layouts across 6 color worlds and 3 formats without AI clichés', async () => {
     const { drawnText, fontsUsed, restore } = mockCanvas()
     try {
-      const payload = makeFullPayload()
+      const payload = makeFullPayload({
+        personal_headline: '38 days you showed up, with 7 proofs solved.',
+        study_rhythm: {
+          peak_weekday: 'Wednesday',
+          peak_weekday_attempts: 44,
+          weekday_counts: [12, 18, 44, 20, 16, 18, 14],
+          peak_hour_utc: 21,
+          chronotype: 'Evening Builder',
+          chronotype_detail: '64% of your attempts landed between 17:00 and 22:59 UTC, peaking on Wednesdays.',
+        },
+      })
       const input = cardInputFromPayload(payload)
       const layouts = availableCardLayouts(input)
       expect(layouts.map((l) => l.id)).toEqual([
@@ -486,7 +519,7 @@ describe('Canvas 2D share-card renderer', () => {
         'frontier',
       ])
 
-      const themes = ['paper', 'ink', 'blueprint', 'terracotta', 'monochrome'] as const
+      const themes = ['chalk', 'carbon', 'blueprint', 'cobalt', 'swiss', 'personal'] as const
       const tiers = ['bronze', 'silver', 'gold', 'platinum', 'diamond'] as const
       for (let i = 0; i < layouts.length; i++) {
         const layout = layouts[i]
@@ -495,6 +528,9 @@ describe('Canvas 2D share-card renderer', () => {
         const story = await renderWrappedCardCanvas(themedInput, { format: 'story', theme, layout: layout.id })
         expect(story.width).toBe(1080)
         expect(story.height).toBe(1920)
+        const carousel = await renderWrappedCardCanvas(themedInput, { format: 'carousel', theme, layout: layout.id })
+        expect(carousel.width).toBe(1080)
+        expect(carousel.height).toBe(1350)
         const landscape = await renderWrappedCardCanvas(themedInput, {
           format: 'landscape',
           theme,
@@ -506,7 +542,7 @@ describe('Canvas 2D share-card renderer', () => {
       }
       const calCard = await renderWrappedCardCanvas(input, {
         format: 'landscape',
-        theme: 'ink',
+        theme: 'chalk',
         layout: 'studio',
         visualMode: 'calendar',
       })
@@ -516,15 +552,12 @@ describe('Canvas 2D share-card renderer', () => {
       expect(fontsUsed.some((f) => f.includes('Space Grotesk'))).toBe(true)
       expect(fontsUsed.some((f) => f.includes('JetBrains Mono'))).toBe(true)
       expect(fontsUsed.some((f) => f.includes('Georgia'))).toBe(true)
-      expect(drawnText.some((t) => t.includes('CLASSIC STUDIO EDITION'))).toBe(true)
       expect(drawnText.some((t) => t.includes('MATHUA RECEIPT'))).toBe(true)
-      expect(drawnText.some((t) => t.includes('YEAR IN PIXELS'))).toBe(true)
-      expect(drawnText.some((t) => t.includes('MATHUA ARCHIVE'))).toBe(true)
-      expect(drawnText.some((t) => t.includes('MATHUA SPECIMEN'))).toBe(true)
-      expect(drawnText.some((t) => t.includes('Mastery-gated adaptive learning'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('days you'))).toBe(true)
       expect(drawnText.some((t) => t.includes('The Proof Builder'))).toBe(true)
       expect(drawnText.some((t) => t.includes('Real Analysis'))).toBe(true)
       expect(drawnText.some((t) => t.includes('✦'))).toBe(false)
+      expect(drawnText.some((t) => /^0[1-5]\s+/.test(t))).toBe(false)
 
       // Hidden privacy removes the Championship Banner (legacy) layout completely.
       const hiddenInput = cardInputFromPayload(

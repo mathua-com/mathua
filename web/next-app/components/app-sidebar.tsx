@@ -135,6 +135,8 @@ export interface AppSidebarProps {
    * not advertise a disabled feature.
    */
   showFriends?: boolean
+  /** Published Wrapped year currently featured in the primary sidebar (0 = off-season, archived on /profile). */
+  wrappedFeaturedYear?: number
   notificationUnread?: number
   /** Open reports in the moderation queue. Shown on the Admin console item. */
   adminReports?: number
@@ -164,6 +166,7 @@ export function AppSidebar({
   isAdmin = false,
   showLeaderboards = true,
   showFriends = false,
+  wrappedFeaturedYear = 0,
   notificationUnread = 0,
   adminReports = 0,
   hasPlus,
@@ -256,6 +259,7 @@ export function AppSidebar({
               {NAV_ITEMS
                 .filter((item) => showLeaderboards || item.href !== '/leaderboard')
                 .filter((item) => showFriends || item.href !== '/friends')
+                .filter((item) => wrappedFeaturedYear > 0 || item.href !== '/wrapped')
                 // Defer the guest filter until after hydration so the server
                 // and first client render agree; otherwise the list shifts.
                 .filter((item) => !(mounted && isGuest) || item.href !== '/reasoning')
@@ -279,6 +283,11 @@ export function AppSidebar({
                       </SidebarMenuButton>
                       {item.href === '/learn' && dueReviews > 0 && (
                         <SidebarMenuBadge>{dueReviews}</SidebarMenuBadge>
+                      )}
+                      {item.href === '/wrapped' && wrappedFeaturedYear > 0 && (
+                        <SidebarMenuBadge className="font-mono text-[10px] text-mathua-blue">
+                          {wrappedFeaturedYear}
+                        </SidebarMenuBadge>
                       )}
                       {hasPlus === false && PLUS_NAV_HREFS.has(item.href) && (
                         <SidebarMenuBadge className="font-mono text-[9px] uppercase tracking-wide text-mathua-blue">

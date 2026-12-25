@@ -23,6 +23,32 @@ func (s *Server) wrappedStore() (storage.WrappedStore, bool) {
 	return ws, ok
 }
 
+// wrappedNavConfig returns the newest published campaign featured in the main
+// sidebar (or 0 when off-season) plus all published campaign years descending
+// for the permanent /profile Wrapped Archive shelf.
+func (s *Server) wrappedNavConfig() (int, []int) {
+	featuredYear := 0
+	publishedYears := make([]int, 0)
+	ws, ok := s.wrappedStore()
+	if !ok {
+		return featuredYear, publishedYears
+	}
+	camps, err := ws.ListWrappedCampaigns()
+	if err != nil {
+		return featuredYear, publishedYears
+	}
+	for _, c := range camps {
+		if c.Status != wrapped.CampaignStatusPublished {
+			continue
+		}
+		publishedYears = append(publishedYears, c.Year)
+		if c.FeaturedInNav && featuredYear == 0 {
+			featuredYear = c.Year
+		}
+	}
+	return featuredYear, publishedYears
+}
+
 func (s *Server) leaderboardHistoryStore() (storage.LeaderboardHistoryStore, bool) {
 	ls, ok := s.repo.(storage.LeaderboardHistoryStore)
 	return ls, ok
@@ -175,6 +201,7 @@ func (s *Server) handleWrappedGet(w http.ResponseWriter, r *http.Request) {
 			"window_end":          camp.WindowEnd.UTC().Format(time.RFC3339),
 			"frozen_at":           formatOptionalTime(camp.FrozenAt),
 			"published_at":        formatOptionalTime(camp.PublishedAt),
+			"featured_in_nav":     camp.FeaturedInNav,
 		},
 		"wrapped": payload,
 		"share": map[string]any{
@@ -565,10 +592,12 @@ func (s *Server) handleAdminWrappedFreeze(w http.ResponseWriter, r *http.Request
 	a := actorFrom(r)
 	nextVersion := wrapped.CalculationVersion
 	status := wrapped.CampaignStatusDraft
+	featuredInNav := true
 	var pubAt time.Time
 	var pubBy string
 	if existing != nil {
 		status = existing.Status
+		featuredInNav = existing.FeaturedInNav
 		pubAt = existing.PublishedAt
 		pubBy = existing.PublishedBy
 		if existing.CalculationVersion >= nextVersion {
@@ -587,6 +616,7 @@ func (s *Server) handleAdminWrappedFreeze(w http.ResponseWriter, r *http.Request
 		FrozenBy:           a.ID,
 		PublishedAt:        pubAt,
 		PublishedBy:        pubBy,
+		FeaturedInNav:      featuredInNav,
 		CohortStatsJSON:    string(cohortJSON),
 		UpdatedAt:          now,
 	})
@@ -645,8 +675,9 @@ func (s *Server) handleAdminWrappedPublish(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	var req struct {
-		Year      int  `json:"year"`
-		Published bool `json:"published"`
+		Year          int   `json:"year"`
+		Published     *bool `json:"published"`
+		FeaturedInNav *bool `json:"featured_in_nav"`
 	}
 	if err := decodeJSON(w, r, &req); err != nil {
 		writeError(w, "invalid request", http.StatusBadRequest)
@@ -671,14 +702,22 @@ func (s *Server) handleAdminWrappedPublish(w http.ResponseWriter, r *http.Reques
 	beforeJSON, _ := json.Marshal(campaignAdminProjection(existing))
 
 	next := *existing
-	action := "wrapped.unpublish"
-	if req.Published {
-		next.Status = wrapped.CampaignStatusPublished
-		next.PublishedAt = now
-		next.PublishedBy = a.ID
-		action = "wrapped.publish"
-	} else {
-		next.Status = wrapped.CampaignStatusDraft
+	action := "wrapped.feature"
+	if req.Published != nil {
+		if *req.Published {
+			next.Status = wrapped.CampaignStatusPublished
+			if next.PublishedAt.IsZero() {
+				next.PublishedAt = now
+			}
+			next.PublishedBy = a.ID
+			action = "wrapped.publish"
+		} else {
+			next.Status = wrapped.CampaignStatusDraft
+			action = "wrapped.unpublish"
+		}
+	}
+	if req.FeaturedInNav != nil {
+		next.FeaturedInNav = *req.FeaturedInNav
 	}
 	next.UpdatedAt = now
 
@@ -1151,6 +1190,7 @@ func campaignAdminProjection(c *storage.WrappedCampaign) map[string]any {
 		"frozen_by":           c.FrozenBy,
 		"published_at":        formatOptionalTime(c.PublishedAt),
 		"published_by":        c.PublishedBy,
+		"featured_in_nav":     c.FeaturedInNav,
 		"updated_at":          formatOptionalTime(c.UpdatedAt),
 	}
 }

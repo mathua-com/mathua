@@ -615,6 +615,10 @@ export interface ConfigRes {
 	 * and the navigation must not offer a page that cannot load.
 	 */
 	friends_enabled?: boolean
+	/** Published Wrapped campaign year currently featured in primary sidebar nav (0 when off-season). */
+	wrapped_featured_year?: number
+	/** All published Wrapped campaign years descending, for the permanent /profile archive shelf. */
+	wrapped_published_years?: number[]
 	/**
 	 * Whether the integrations surface is exposed. The backend keeps it dark
 	 * unless the operator enables it; a false value means no provider is

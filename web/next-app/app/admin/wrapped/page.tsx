@@ -85,6 +85,7 @@ export default function AdminWrappedPage() {
   const campaign = overview?.campaign ?? null
   const isFrozen = campaign !== null && (campaign.status === 'frozen' || campaign.status === 'published' || Boolean(campaign.frozen_at))
   const isPublished = campaign?.status === 'published'
+  const isFeaturedInNav = campaign?.featured_in_nav !== false
 
   const handleFreeze = async (refreeze: boolean) => {
     setBusyAction(refreeze ? 'refreeze' : 'freeze')
@@ -115,6 +116,26 @@ export default function AdminWrappedPage() {
         nextPublished
           ? `Mathua Wrapped ${year} is now published for learners.`
           : `Mathua Wrapped ${year} was unpublished and returned to draft state.`
+      )
+      await load(year)
+    } catch (e) {
+      setError(getErrorMessage(e))
+    } finally {
+      setBusyAction(null)
+    }
+  }
+
+  const handleToggleFeaturedInNav = async () => {
+    setBusyAction('feature')
+    setError('')
+    setStatusMessage('')
+    try {
+      const nextFeatured = !isFeaturedInNav
+      await publishAdminWrapped(year, undefined, nextFeatured)
+      setStatusMessage(
+        nextFeatured
+          ? `Mathua Wrapped ${year} is now featured in the primary sidebar.`
+          : `Mathua Wrapped ${year} moved off-season to the /profile Wrapped Archive (direct links and shares stay active).`
       )
       await load(year)
     } catch (e) {
@@ -325,6 +346,7 @@ export default function AdminWrappedPage() {
                     <p className="mt-1 font-mono text-[11px] text-mathua-muted">
                       Published {formatTimestamp(campaign.published_at)}
                       {campaign.published_by ? ` by ${campaign.published_by}` : ''}
+                      {isPublished ? (isFeaturedInNav ? ' · Featured in sidebar' : ' · Off-season (archived on /profile)') : ''}
                     </p>
                   )}
                 </div>
@@ -384,6 +406,21 @@ export default function AdminWrappedPage() {
                           ? 'Unpublish'
                           : 'Publish to learners'}
                     </button>
+
+                    {isPublished && (
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleFeaturedInNav()}
+                        disabled={busyAction !== null}
+                        className="border border-mathua-border px-3 h-10 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-40"
+                      >
+                        {busyAction === 'feature'
+                          ? 'Saving...'
+                          : isFeaturedInNav
+                            ? 'Archive to /profile only'
+                            : 'Feature in sidebar'}
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <p className="font-mono text-[11px] text-mathua-muted">

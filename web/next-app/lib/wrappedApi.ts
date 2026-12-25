@@ -79,9 +79,19 @@ export interface WrappedComeback {
   mastered_at_date: string
 }
 
+export interface WrappedStudyRhythm {
+  peak_weekday: string
+  peak_weekday_attempts: number
+  weekday_counts: number[]
+  peak_hour_utc: number
+  chronotype: string
+  chronotype_detail: string
+}
+
 export interface WrappedMasterySummary {
   mastered_in_year: number
   total_mastered_all_time: number
+  first_try_masteries?: number
   comeback?: WrappedComeback
 }
 
@@ -258,7 +268,9 @@ export interface WrappedPayload {
   window_end: string
   generated_at: string
   identity: WrappedIdentity
+  personal_headline?: string
   headline: WrappedHeadline
+  study_rhythm?: WrappedStudyRhythm
   monthly_series: WrappedMonthlyPoint[]
   activity_heatmap: WrappedDailyPoint[]
   domains: WrappedDomainSummary
@@ -293,6 +305,7 @@ export interface WrappedCampaignMeta {
   frozen_by?: string
   published_at?: string
   published_by?: string
+  featured_in_nav?: boolean
   updated_at?: string
 }
 
@@ -319,7 +332,10 @@ export interface WrappedPublicShare {
   league_tier?: string
   anonymous: boolean
   approved_sections: string[]
+  personal_headline?: string
   headline?: WrappedHeadline
+  study_rhythm?: WrappedStudyRhythm
+  mastery?: WrappedMasterySummary
   activity_heatmap?: WrappedDailyPoint[]
   archetype?: WrappedArchetype
   domains?: WrappedDomainSummary
@@ -531,11 +547,18 @@ export async function freezeAdminWrapped(year: number, refreeze = false): Promis
   }
 }
 
-export async function publishAdminWrapped(year: number, published: boolean): Promise<{ campaign: WrappedCampaignMeta }> {
+export async function publishAdminWrapped(
+  year: number,
+  published?: boolean,
+  featuredInNav?: boolean,
+): Promise<{ campaign: WrappedCampaignMeta }> {
+  const body: { year: number; published?: boolean; featured_in_nav?: boolean } = { year }
+  if (published !== undefined) body.published = published
+  if (featuredInNav !== undefined) body.featured_in_nav = featuredInNav
   const res = await authedFetch(`${API_BASE}/api/admin/wrapped/publish`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ year, published }),
+    body: JSON.stringify(body),
   })
   if (!res.ok) throw await readAPIError(res, 'Could not update publication status')
   return (await res.json()) as { campaign: WrappedCampaignMeta }

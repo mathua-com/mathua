@@ -42,6 +42,7 @@ export default function AppShell({
   // destination the learner has not actually turned off.
   const [showLeaderboards, setShowLeaderboards] = useState(true)
   const [showFriends, setShowFriends] = useState(false)
+  const [wrappedFeaturedYear, setWrappedFeaturedYear] = useState(0)
   const [notificationUnread, setNotificationUnread] = useState(0)
   const [adminReports, setAdminReports] = useState(0)
   const [hasPlus, setHasPlus] = useState<boolean | undefined>(undefined)
@@ -96,6 +97,7 @@ export default function AppShell({
             return
           }
           setShowFriends(cfg.friends_enabled === true)
+          setWrappedFeaturedYear(typeof cfg.wrapped_featured_year === 'number' ? cfg.wrapped_featured_year : 0)
         })
         .catch(() => {
           if (live) timer = setTimeout(load, 3000)
@@ -297,6 +299,7 @@ export default function AppShell({
           dueReviews={overrides.dueReviews ?? dueReviews}
           showLeaderboards={overrides.showLeaderboards ?? showLeaderboards}
           showFriends={overrides.showFriends ?? showFriends}
+          wrappedFeaturedYear={overrides.wrappedFeaturedYear ?? wrappedFeaturedYear}
           notificationUnread={overrides.notificationUnread ?? notificationUnread}
           adminReports={overrides.adminReports ?? adminReports}
           hasPlus={overrides.hasPlus !== undefined ? overrides.hasPlus : hasPlus}

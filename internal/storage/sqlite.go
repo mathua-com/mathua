@@ -598,6 +598,12 @@ func authMigrate(db *sql.DB) error {
 			`CREATE INDEX IF NOT EXISTS idx_leaderboard_corrections_student ON leaderboard_corrections(student_id, active)`,
 			`CREATE INDEX IF NOT EXISTS idx_leaderboard_corrections_created ON leaderboard_corrections(created_at DESC)`,
 		},
+		// v15 Seasonal sidebar spotlight flag on wrapped_campaigns so admins can
+		// feature Wrapped in primary nav during the annual window and archive it
+		// quietly onto /profile during the rest of the year.
+		15: {
+			`ALTER TABLE wrapped_campaigns ADD COLUMN featured_in_nav INTEGER NOT NULL DEFAULT 1`,
+		},
 	}
 	for v := 1; v <= len(dataMigrations); v++ {
 		if err := runOnceSQLite(db, v, dataMigrations[v]); err != nil {

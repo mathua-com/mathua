@@ -176,11 +176,12 @@ func TestLeaderboardHistory_CompetitionRankingAndSharedTitles(t *testing.T) {
 }
 
 func TestPostgresWrappedSchemaAndRebindParity(t *testing.T) {
-	if pgDataMigrationCount != 14 {
-		t.Fatalf("pgDataMigrationCount = %d, want 14", pgDataMigrationCount)
+	if pgDataMigrationCount != 15 {
+		t.Fatalf("pgDataMigrationCount = %d, want 15", pgDataMigrationCount)
 	}
 	requiredDDL := []string{
 		"CREATE TABLE IF NOT EXISTS wrapped_campaigns",
+		"featured_in_nav",
 		"CREATE TABLE IF NOT EXISTS wrapped_snapshots",
 		"idx_wrapped_snapshots_share_token",
 		"CREATE TABLE IF NOT EXISTS leaderboard_snapshots",

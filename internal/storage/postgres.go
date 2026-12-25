@@ -1441,6 +1441,7 @@ CREATE TABLE IF NOT EXISTS wrapped_campaigns (
     frozen_by           TEXT NOT NULL DEFAULT '',
     published_at        BIGINT NOT NULL DEFAULT 0,
     published_by        TEXT NOT NULL DEFAULT '',
+    featured_in_nav     INTEGER NOT NULL DEFAULT 1,
     cohort_stats_json   TEXT NOT NULL DEFAULT '{}',
     updated_at          BIGINT NOT NULL
 );
@@ -1629,7 +1630,7 @@ func (s *PostgresStore) ReadDBStats() (sql.DBStats, bool) {
 const (
 	pgSchemaBaselineVersion = 0
 	pgMigrationLockKey      = "mathua:postgres:migrations"
-	pgDataMigrationCount    = 14
+	pgDataMigrationCount    = 15
 )
 
 func (s *PostgresStore) Migrate() error {
@@ -2237,6 +2238,10 @@ func pgAuthMigrateData(db *sql.DB) error {
 			)`,
 			`CREATE INDEX IF NOT EXISTS idx_leaderboard_corrections_student ON leaderboard_corrections(student_id, active)`,
 			`CREATE INDEX IF NOT EXISTS idx_leaderboard_corrections_created ON leaderboard_corrections(created_at DESC)`,
+		},
+		// v15 Seasonal sidebar spotlight flag on wrapped_campaigns.
+		15: {
+			`ALTER TABLE wrapped_campaigns ADD COLUMN IF NOT EXISTS featured_in_nav INTEGER NOT NULL DEFAULT 1`,
 		},
 	}
 	if len(dataMigrations) != pgDataMigrationCount {

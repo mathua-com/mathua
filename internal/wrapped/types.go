@@ -4,9 +4,10 @@ import "time"
 
 const (
 	// CalculationVersion increments when snapshot aggregation logic expands.
-	// v3 adds discipline-agnostic branding, consistency percentage, streak bounds
-	// and public-share activity heatmaps while remaining JSON-compatible with v1/v2.
-	CalculationVersion = 3
+	// v4 adds verified study rhythm (peak weekday & UTC hour chronotype),
+	// first-try mastery count and deterministic personal headlines while
+	// remaining JSON-compatible with v1-v3 snapshots.
+	CalculationVersion = 4
 
 	EligibilityFull       = "full"
 	EligibilityLight      = "light"
@@ -162,10 +163,21 @@ type ComebackConcept struct {
 	MasteredAtDate string `json:"mastered_at_date"`
 }
 
+// StudyRhythm captures verified weekday and UTC hour-of-day solving patterns.
+type StudyRhythm struct {
+	PeakWeekday         string `json:"peak_weekday"`
+	PeakWeekdayAttempts int    `json:"peak_weekday_attempts"`
+	WeekdayCounts       [7]int `json:"weekday_counts"` // Mon=0..Sun=6
+	PeakHourUTC         int    `json:"peak_hour_utc"`
+	Chronotype          string `json:"chronotype"`
+	ChronotypeDetail    string `json:"chronotype_detail"`
+}
+
 // MasterySummary tracks verified mastery milestones in the year.
 type MasterySummary struct {
 	MasteredInYear       int              `json:"mastered_in_year"`
 	TotalMasteredAllTime int              `json:"total_mastered_all_time"`
+	FirstTryMasteries    int              `json:"first_try_masteries,omitempty"`
 	Comeback             *ComebackConcept `json:"comeback,omitempty"`
 }
 
@@ -363,7 +375,9 @@ type Payload struct {
 	WindowEnd          string                  `json:"window_end"`
 	GeneratedAt        string                  `json:"generated_at"`
 	Identity           IdentitySummary         `json:"identity"`
+	PersonalHeadline   string                  `json:"personal_headline,omitempty"`
 	Headline           HeadlineStats           `json:"headline"`
+	StudyRhythm        *StudyRhythm            `json:"study_rhythm,omitempty"`
 	MonthlySeries      []MonthlyPoint          `json:"monthly_series"`
 	ActivityHeatmap    []DailyPoint            `json:"activity_heatmap"`
 	Domains            DomainSummary           `json:"domains"`
@@ -398,7 +412,10 @@ type PublicSharePayload struct {
 	LeagueTier       string                  `json:"league_tier,omitempty"`
 	Anonymous        bool                    `json:"anonymous"`
 	ApprovedSections []string                `json:"approved_sections"`
+	PersonalHeadline string                  `json:"personal_headline,omitempty"`
 	Headline         *HeadlineStats          `json:"headline,omitempty"`
+	StudyRhythm      *StudyRhythm            `json:"study_rhythm,omitempty"`
+	Mastery          *MasterySummary         `json:"mastery,omitempty"`
 	ActivityHeatmap  []DailyPoint            `json:"activity_heatmap,omitempty"`
 	Archetype        *Archetype              `json:"archetype,omitempty"`
 	Domains          *DomainSummary          `json:"domains,omitempty"`

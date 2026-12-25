@@ -204,6 +204,8 @@ func ComputeLearnerPayload(
 		activeElapsedSec        float64
 		diagnosticQuestions     int
 		curriculumProofAttempts int
+		weekdayCounts           [7]int
+		hourCounts              [24]int
 	)
 
 	for _, a := range raw.Attempts {
@@ -263,6 +265,11 @@ func ComputeLearnerPayload(
 			curriculumProofAttempts++
 		}
 
+		utcTs := a.Timestamp.UTC()
+		wd := (int(utcTs.Weekday()) + 6) % 7 // Mon=0..Sun=6
+		weekdayCounts[wd]++
+		hourCounts[utcTs.Hour()]++
+
 		if mt, ok := masteredAtMap[a.ConceptID]; ok && !a.Timestamp.After(mt) {
 			attemptsBeforeByConcept[a.ConceptID]++
 			if !a.Correct {
@@ -299,6 +306,7 @@ func ComputeLearnerPayload(
 	}
 
 	var comeback *ComebackConcept
+	firstTryMasteries := 0
 	for _, mc := range raw.MasteredInWindow {
 		mIdx := int(mc.MasteredAt.UTC().Month()) - 1
 		if mIdx >= 0 && mIdx < 12 {
@@ -308,6 +316,9 @@ func ComputeLearnerPayload(
 		if dom != "" {
 			ds := ensureDomainStat(domainAgg, dom, dag)
 			ds.MasteredInYear++
+		}
+		if missesBeforeByConcept[mc.ConceptID] == 0 && attemptsBeforeByConcept[mc.ConceptID] > 0 {
+			firstTryMasteries++
 		}
 		if misses := missesBeforeByConcept[mc.ConceptID]; misses >= 2 {
 			if comeback == nil || misses > comeback.MissesBefore ||
@@ -492,6 +503,9 @@ func ComputeLearnerPayload(
 		}
 	}
 
+	studyRhythm := computeStudyRhythm(weekdayCounts, hourCounts, totalAttempts)
+	personalHeadline := buildPersonalHeadline(year, headline, domSummary, proofSummary, fsrsSummary, compSummary, comeback, studyRhythm)
+
 	payload := Payload{
 		Year:               year,
 		CalculationVersion: CalculationVersion,
@@ -511,13 +525,16 @@ func ComputeLearnerPayload(
 			AvatarPreset:       avatarPreset,
 			LeagueTier:         leagueTier,
 		},
-		Headline:        headline,
-		MonthlySeries:   months,
-		ActivityHeatmap: heatmap,
-		Domains:         domSummary,
+		PersonalHeadline: personalHeadline,
+		Headline:         headline,
+		StudyRhythm:      studyRhythm,
+		MonthlySeries:    months,
+		ActivityHeatmap:  heatmap,
+		Domains:          domSummary,
 		Mastery: MasterySummary{
 			MasteredInYear:       len(raw.MasteredInWindow),
 			TotalMasteredAllTime: raw.TotalMasteredAllTime,
+			FirstTryMasteries:    firstTryMasteries,
 			Comeback:             comeback,
 		},
 		Transformation:    transformation,
@@ -1913,6 +1930,13 @@ func BuildPublicSharePayload(p Payload, approvedSections []string, studentID str
 	if allowed["headline"] || allowed["streak"] {
 		h := p.Headline
 		pub.Headline = &h
+		pub.PersonalHeadline = p.PersonalHeadline
+		if p.StudyRhythm != nil {
+			sr := *p.StudyRhythm
+			pub.StudyRhythm = &sr
+		}
+		m := p.Mastery
+		pub.Mastery = &m
 	}
 	if (allowed["consistency"] || allowed["headline"] || allowed["streak"]) && len(p.ActivityHeatmap) > 0 {
 		pub.ActivityHeatmap = append([]DailyPoint(nil), p.ActivityHeatmap...)
@@ -2172,4 +2196,109 @@ func maxInt(a, b int) int {
 		return a
 	}
 	return b
+}
+
+var weekdayNames = [7]string{
+	"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday",
+}
+
+func computeStudyRhythm(weekdayCounts [7]int, hourCounts [24]int, totalAttempts int) *StudyRhythm {
+	if totalAttempts < 5 {
+		return nil
+	}
+	peakWD, peakWDCnt := 0, -1
+	for i, c := range weekdayCounts {
+		if c > peakWDCnt {
+			peakWD = i
+			peakWDCnt = c
+		}
+	}
+	peakHour, peakHourCnt := 0, -1
+	for h, c := range hourCounts {
+		if c > peakHourCnt {
+			peakHour = h
+			peakHourCnt = c
+		}
+	}
+
+	// Four 6-hour UTC buckets: Early Riser (05-10), Midday Grinder (11-16),
+	// Evening Builder (17-22), Night Owl (23-04).
+	early := sumHours(hourCounts, 5, 10)
+	midday := sumHours(hourCounts, 11, 16)
+	evening := sumHours(hourCounts, 17, 22)
+	night := hourCounts[23] + sumHours(hourCounts, 0, 4)
+
+	chronotype := "Midday Grinder"
+	bestBucket := midday
+	windowDesc := "11:00 to 16:59 UTC"
+	if early > bestBucket {
+		bestBucket = early
+		chronotype = "Early Riser"
+		windowDesc = "05:00 to 10:59 UTC"
+	}
+	if evening > bestBucket {
+		bestBucket = evening
+		chronotype = "Evening Builder"
+		windowDesc = "17:00 to 22:59 UTC"
+	}
+	if night > bestBucket {
+		bestBucket = night
+		chronotype = "Night Owl"
+		windowDesc = "23:00 to 04:59 UTC"
+	}
+	pct := int(math.Round(float64(bestBucket) * 100.0 / float64(totalAttempts)))
+	return &StudyRhythm{
+		PeakWeekday:         weekdayNames[peakWD],
+		PeakWeekdayAttempts: peakWDCnt,
+		WeekdayCounts:       weekdayCounts,
+		PeakHourUTC:         peakHour,
+		Chronotype:          chronotype,
+		ChronotypeDetail:    fmt.Sprintf("%d%% of your attempts landed between %s, peaking on %ss.", pct, windowDesc, weekdayNames[peakWD]),
+	}
+}
+
+func sumHours(hours [24]int, from, to int) int {
+	total := 0
+	for h := from; h <= to; h++ {
+		total += hours[h]
+	}
+	return total
+}
+
+func buildPersonalHeadline(
+	year int,
+	h HeadlineStats,
+	dom DomainSummary,
+	proofs ProofSummary,
+	fsrsSummary FSRSSummary,
+	comp CompetitiveSummary,
+	comeback *ComebackConcept,
+	rhythm *StudyRhythm,
+) string {
+	if h.ActiveDays == 0 && h.TotalAttempts == 0 {
+		return ""
+	}
+	dayWord := "days"
+	if h.ActiveDays == 1 {
+		dayWord = "day"
+	}
+	if h.LongestStreakDays >= 7 && proofs.ReasoningSolved >= 3 {
+		return fmt.Sprintf("%d %s you showed up, with a %d-day run and %d proofs solved.", h.ActiveDays, dayWord, h.LongestStreakDays, proofs.ReasoningSolved)
+	}
+	if !comp.HiddenByPrivacy && comp.AnnualRank == 1 && h.ConceptsMastered > 0 {
+		return fmt.Sprintf("Finished #1 in %d with %d concepts mastered across %d %s.", year, h.ConceptsMastered, h.ActiveDays, dayWord)
+	}
+	if comeback != nil && comeback.MissesBefore >= 3 {
+		return fmt.Sprintf("%s took %d misses before you mastered it — one of %d concepts you conquered in %d.", comeback.Label, comeback.MissesBefore, h.ConceptsMastered, year)
+	}
+	if fsrsSummary.LapsesRecovered >= 5 && h.ConceptsMastered > 0 {
+		return fmt.Sprintf("%d %s, %d concepts mastered and %d forgotten ideas rescued under review.", h.ActiveDays, dayWord, h.ConceptsMastered, fsrsSummary.LapsesRecovered)
+	}
+	if h.ConceptsMastered > 0 && dom.TopDomainLabel != "" {
+		return fmt.Sprintf("%d %s and %d concepts mastered, led by %s.", h.ActiveDays, dayWord, h.ConceptsMastered, dom.TopDomainLabel)
+	}
+	if rhythm != nil && h.TotalAttempts >= 10 {
+		return fmt.Sprintf("%d attempts across %d %s, doing your sharpest work on %ss.", h.TotalAttempts, h.ActiveDays, dayWord, rhythm.PeakWeekday)
+	}
+	return fmt.Sprintf("%d verified attempts across %d active %s in %d.", h.TotalAttempts, h.ActiveDays, dayWord, year)
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/chuma-beep/mathua/internal/engine"
 	"github.com/chuma-beep/mathua/internal/generator"
 	"github.com/chuma-beep/mathua/internal/storage"
+	"github.com/chuma-beep/mathua/internal/wrapped"
 )
 
 func setupWrappedTestServer(t *testing.T) (*Server, *http.ServeMux, *storage.SQLiteStore, *auth.AuthService) {
@@ -340,7 +341,7 @@ func TestWrappedEndpoints_EndToEndAdminLearnerGuestAndShare(t *testing.T) {
 		t.Fatalf("adopted guest wrapped did not cleanly upgrade without duplicating events: %+v", adoptedResp)
 	}
 
-	// Re-freeze bumps calculation_version from 2 to 3.
+	// Re-freeze bumps calculation_version by 1.
 	refRec := doJSONReq(t, mux, http.MethodPost, "/api/admin/wrapped/freeze", adminTok, map[string]any{
 		"year":     2026,
 		"refreeze": true,
@@ -354,8 +355,40 @@ func TestWrappedEndpoints_EndToEndAdminLearnerGuestAndShare(t *testing.T) {
 		} `json:"campaign"`
 	}
 	_ = json.Unmarshal(refRec.Body.Bytes(), &refOut)
-	if refOut.Campaign.CalculationVersion != 4 {
-		t.Fatalf("refreeze calculation_version = %d, want 4 (CalculationVersion=3 bumped by refreeze)", refOut.Campaign.CalculationVersion)
+	wantRefreezeVersion := wrapped.CalculationVersion + 1
+	if refOut.Campaign.CalculationVersion != wantRefreezeVersion {
+		t.Fatalf("refreeze calculation_version = %d, want %d (CalculationVersion=%d bumped by refreeze)", refOut.Campaign.CalculationVersion, wantRefreezeVersion, wrapped.CalculationVersion)
+	}
+
+	// Config exposes seasonal featured year and published archive list, and archiving
+	// hides the sidebar spotlight while keeping 2026 in wrapped_published_years.
+	cfgFeaturedRec := doJSONReq(t, mux, http.MethodGet, "/api/config", "", nil)
+	if cfgFeaturedRec.Code != http.StatusOK {
+		t.Fatalf("GET /api/config = %d: %s", cfgFeaturedRec.Code, cfgFeaturedRec.Body.String())
+	}
+	var cfgFeatured struct {
+		WrappedFeaturedYear   int   `json:"wrapped_featured_year"`
+		WrappedPublishedYears []int `json:"wrapped_published_years"`
+	}
+	_ = json.Unmarshal(cfgFeaturedRec.Body.Bytes(), &cfgFeatured)
+	if cfgFeatured.WrappedFeaturedYear != 2026 || len(cfgFeatured.WrappedPublishedYears) != 1 || cfgFeatured.WrappedPublishedYears[0] != 2026 {
+		t.Fatalf("featured /api/config = %+v, want featured=2026 published=[2026]", cfgFeatured)
+	}
+	archiveRec := doJSONReq(t, mux, http.MethodPost, "/api/admin/wrapped/publish", adminTok, map[string]any{
+		"year":            2026,
+		"featured_in_nav": false,
+	})
+	if archiveRec.Code != http.StatusOK {
+		t.Fatalf("archive featured_in_nav=false = %d: %s", archiveRec.Code, archiveRec.Body.String())
+	}
+	cfgArchivedRec := doJSONReq(t, mux, http.MethodGet, "/api/config", "", nil)
+	var cfgArchived struct {
+		WrappedFeaturedYear   int   `json:"wrapped_featured_year"`
+		WrappedPublishedYears []int `json:"wrapped_published_years"`
+	}
+	_ = json.Unmarshal(cfgArchivedRec.Body.Bytes(), &cfgArchived)
+	if cfgArchived.WrappedFeaturedYear != 0 || len(cfgArchived.WrappedPublishedYears) != 1 || cfgArchived.WrappedPublishedYears[0] != 2026 {
+		t.Fatalf("archived /api/config = %+v, want featured=0 published=[2026]", cfgArchived)
 	}
 
 	// Admin audit log recorded every Wrapped & leaderboard mutation.

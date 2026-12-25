@@ -100,6 +100,8 @@ export default function ProfilePage() {
   // the friends flag itself. Without this the sidebar entry appeared on every
   // AppShell page and vanished only here.
   const [friendsEnabled, setFriendsEnabled] = useState(false)
+  const [wrappedFeaturedYear, setWrappedFeaturedYear] = useState(0)
+  const [wrappedPublishedYears, setWrappedPublishedYears] = useState<number[]>([])
   const [hasPlus, setHasPlus] = useState<boolean | undefined>(undefined)
   const [rawBadge, setRawBadge] = useState<AccountBadgeKind | null>(null)
   const [showBadges, setShowBadges] = useState(true)
@@ -119,7 +121,10 @@ export default function ProfilePage() {
     let live = true
     getConfig()
       .then((cfg) => {
-        if (live) setFriendsEnabled(cfg?.friends_enabled === true)
+        if (!live) return
+        setFriendsEnabled(cfg?.friends_enabled === true)
+        setWrappedFeaturedYear(typeof cfg?.wrapped_featured_year === 'number' ? cfg.wrapped_featured_year : 0)
+        setWrappedPublishedYears(Array.isArray(cfg?.wrapped_published_years) ? cfg.wrapped_published_years : [])
       })
       .catch(() => {
         if (live) setFriendsEnabled(false)
@@ -399,6 +404,7 @@ export default function ProfilePage() {
       dueReviews={dueReviews}
       isAdmin={isStaffRole(user.role)}
       showFriends={friendsEnabled}
+      wrappedFeaturedYear={wrappedFeaturedYear}
       hasPlus={hasPlus}
       accountBadge={showBadges ? rawBadge : null}
     >
@@ -588,6 +594,32 @@ export default function ProfilePage() {
             </Link>
           </div>
         </section>
+
+        {wrappedPublishedYears.length > 0 && (
+          <section id="wrapped-archive" aria-label="Wrapped archive" className="mt-6 min-w-0 border border-mathua-border bg-mathua-surface p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-mono text-[11px] uppercase tracking-wider text-mathua-muted">
+                  Mathua Wrapped Archive
+                </h2>
+                <p className="mt-1 text-xs text-mathua-secondary">
+                  Revisit your annual learning recaps and export shareable cards anytime.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {wrappedPublishedYears.map((y) => (
+                  <Link
+                    key={y}
+                    href={`/wrapped?year=${y}`}
+                    className="border border-mathua-blue px-3.5 py-1.5 font-mono text-xs text-mathua-blue hover:bg-mathua-blue-faint"
+                  >
+                    Open {y} Wrapped →
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
           </div>
         </div>
     </ProfileShell>

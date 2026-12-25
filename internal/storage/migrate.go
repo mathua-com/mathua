@@ -1555,6 +1555,7 @@ CREATE TABLE IF NOT EXISTS wrapped_campaigns (
     frozen_by           TEXT NOT NULL DEFAULT '',
     published_at        INTEGER NOT NULL DEFAULT 0,
     published_by        TEXT NOT NULL DEFAULT '',
+    featured_in_nav     INTEGER NOT NULL DEFAULT 1,
     cohort_stats_json   TEXT NOT NULL DEFAULT '{}',
     updated_at          INTEGER NOT NULL
 );

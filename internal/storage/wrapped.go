@@ -21,6 +21,7 @@ type WrappedCampaign struct {
 	FrozenBy           string    `json:"frozen_by,omitempty"`
 	PublishedAt        time.Time `json:"published_at,omitempty"`
 	PublishedBy        string    `json:"published_by,omitempty"`
+	FeaturedInNav      bool      `json:"featured_in_nav"`
 	CohortStatsJSON    string    `json:"cohort_stats_json"`
 	UpdatedAt          time.Time `json:"updated_at"`
 }
@@ -264,14 +265,15 @@ func timeToUnixNano(t time.Time) int64 {
 
 func scanWrappedCampaign(row interface{ Scan(...any) error }) (*WrappedCampaign, error) {
 	var (
-		c                           WrappedCampaign
-		winStart, winEnd            int64
+		c                          WrappedCampaign
+		winStart, winEnd           int64
 		frozenAt, pubAt, updatedAt int64
+		featuredInt                int
 	)
 	err := row.Scan(
 		&c.Year, &c.Status, &c.CalculationVersion,
 		&winStart, &winEnd, &frozenAt, &c.FrozenBy,
-		&pubAt, &c.PublishedBy, &c.CohortStatsJSON, &updatedAt,
+		&pubAt, &c.PublishedBy, &featuredInt, &c.CohortStatsJSON, &updatedAt,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -283,6 +285,7 @@ func scanWrappedCampaign(row interface{ Scan(...any) error }) (*WrappedCampaign,
 	c.WindowEnd = unixNanoToTime(winEnd)
 	c.FrozenAt = unixNanoToTime(frozenAt)
 	c.PublishedAt = unixNanoToTime(pubAt)
+	c.FeaturedInNav = featuredInt != 0
 	c.UpdatedAt = unixNanoToTime(updatedAt)
 	return &c, nil
 }
@@ -290,7 +293,7 @@ func scanWrappedCampaign(row interface{ Scan(...any) error }) (*WrappedCampaign,
 func (a wrappedAccess) GetWrappedCampaign(year int) (*WrappedCampaign, error) {
 	row := a.readDB.QueryRow(a.rebind(`
 		SELECT year, status, calculation_version, window_start, window_end,
-		       frozen_at, frozen_by, published_at, published_by, cohort_stats_json, updated_at
+		       frozen_at, frozen_by, published_at, published_by, featured_in_nav, cohort_stats_json, updated_at
 		FROM wrapped_campaigns
 		WHERE year = ?
 	`), year)
@@ -304,7 +307,7 @@ func (a wrappedAccess) GetWrappedCampaign(year int) (*WrappedCampaign, error) {
 func (a wrappedAccess) ListWrappedCampaigns() ([]WrappedCampaign, error) {
 	rows, err := a.readDB.Query(`
 		SELECT year, status, calculation_version, window_start, window_end,
-		       frozen_at, frozen_by, published_at, published_by, cohort_stats_json, updated_at
+		       frozen_at, frozen_by, published_at, published_by, featured_in_nav, cohort_stats_json, updated_at
 		FROM wrapped_campaigns
 		ORDER BY year DESC
 	`)
@@ -341,11 +344,15 @@ func (a wrappedAccess) UpsertWrappedCampaign(c WrappedCampaign) (*WrappedCampaig
 	if c.UpdatedAt.IsZero() {
 		c.UpdatedAt = time.Now().UTC()
 	}
+	featuredInt := 0
+	if c.FeaturedInNav {
+		featuredInt = 1
+	}
 	_, err := a.db.Exec(a.rebind(`
 		INSERT INTO wrapped_campaigns
 			(year, status, calculation_version, window_start, window_end,
-			 frozen_at, frozen_by, published_at, published_by, cohort_stats_json, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			 frozen_at, frozen_by, published_at, published_by, featured_in_nav, cohort_stats_json, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(year) DO UPDATE SET
 			status = EXCLUDED.status,
 			calculation_version = EXCLUDED.calculation_version,
@@ -355,12 +362,13 @@ func (a wrappedAccess) UpsertWrappedCampaign(c WrappedCampaign) (*WrappedCampaig
 			frozen_by = EXCLUDED.frozen_by,
 			published_at = EXCLUDED.published_at,
 			published_by = EXCLUDED.published_by,
+			featured_in_nav = EXCLUDED.featured_in_nav,
 			cohort_stats_json = EXCLUDED.cohort_stats_json,
 			updated_at = EXCLUDED.updated_at
 	`), c.Year, c.Status, c.CalculationVersion,
 		timeToUnixNano(c.WindowStart), timeToUnixNano(c.WindowEnd),
 		timeToUnixNano(c.FrozenAt), c.FrozenBy,
-		timeToUnixNano(c.PublishedAt), c.PublishedBy,
+		timeToUnixNano(c.PublishedAt), c.PublishedBy, featuredInt,
 		c.CohortStatsJSON, timeToUnixNano(c.UpdatedAt))
 	if err != nil {
 		return nil, fmt.Errorf("upsert wrapped campaign %d: %w", c.Year, err)
