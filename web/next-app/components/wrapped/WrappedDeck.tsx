@@ -6,6 +6,7 @@ import {
   ChartNoAxesColumn,
   ChevronLeft,
   ChevronRight,
+  Compass,
   Copy,
   CopyCheck,
   Layers,
@@ -24,30 +25,41 @@ import {
   type WrappedShareState,
 } from '../../lib/wrappedApi'
 import {
+  availableCardLayouts,
+  canNativeShareFiles,
   cardInputFromPayload,
+  collectAchievementsList,
   downloadWrappedCardPng,
+  shareWrappedCardNative,
   type CardFormat,
+  type CardLayout,
   type CardTheme,
 } from '../../lib/wrappedCardCanvas'
 
 const CHAPTER_LABELS: Record<string, string> = {
   headline: 'Overview',
-  monthly: 'Monthly Rhythm',
+  monthly: 'Evolution Timeline',
   domains: 'Domains',
+  transformation: 'Transformation',
+  achievements: 'Achievements',
   fsrs: 'Memory & Recovery',
   proofs: 'Proofs & Reasoning',
   assessments: 'Assessments',
-  competitive: 'Standing & Titles',
+  competitive: 'Competitive Legacy',
+  frontier: 'Next Frontier',
   archetype: 'Identity',
 }
 
 const SHARE_SECTION_OPTIONS: { key: string; label: string }[] = [
   { key: 'headline', label: 'Headline XP, attempts and streak' },
-  { key: 'archetype', label: 'Learning identity' },
+  { key: 'archetype', label: 'Mathematical identity' },
   { key: 'domains', label: 'Top domains' },
+  { key: 'transformation', label: 'Start-vs-end transformation' },
+  { key: 'achievements', label: 'Greatest achievements' },
+  { key: 'frontier', label: 'Next mathematical frontier' },
   { key: 'fsrs', label: 'FSRS memory and recovery' },
   { key: 'proofs', label: 'Proofs and Reasoning Lab' },
-  { key: 'monthly', label: 'Monthly activity chart' },
+  { key: 'monthly', label: 'Monthly evolution chart' },
   { key: 'competitive', label: 'Rank, league peak and titles' },
 ]
 
@@ -73,19 +85,27 @@ export default function WrappedDeck({
   const [cardFormat, setCardFormat] = useState<CardFormat>('story')
   const [cardTheme, setCardTheme] = useState<CardTheme>(theme === 'light' ? 'light' : 'dark')
   const [exporting, setExporting] = useState(false)
+  const [exportStatus, setExportStatus] = useState('')
   const [exportError, setExportError] = useState('')
 
   const [shareState, setShareState] = useState<WrappedShareState>(
     initialShare ?? {
       enabled: false,
       token: '',
-      approved_sections: ['headline', 'archetype', 'domains', 'streak'],
+      approved_sections: ['headline', 'archetype', 'domains', 'achievements', 'frontier'],
       can_share_link: false,
     },
   )
   const [shareBusy, setShareBusy] = useState(false)
   const [shareError, setShareError] = useState('')
   const [copied, setCopied] = useState(false)
+
+  const filteredCardInput = useMemo(
+    () => cardInputFromPayload(payload, shareState.approved_sections),
+    [payload, shareState.approved_sections],
+  )
+  const layoutOptions = useMemo(() => availableCardLayouts(filteredCardInput), [filteredCardInput])
+  const [cardLayout, setCardLayout] = useState<CardLayout>('year')
 
   useEffect(() => {
     setCardTheme(theme === 'light' ? 'light' : 'dark')
@@ -94,6 +114,12 @@ export default function WrappedDeck({
   useEffect(() => {
     setChapterIdx(0)
   }, [payload.year, payload.identity.display_name])
+
+  useEffect(() => {
+    if (layoutOptions.length > 0 && !layoutOptions.some((opt) => opt.id === cardLayout)) {
+      setCardLayout(layoutOptions[0].id)
+    }
+  }, [layoutOptions, cardLayout])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -108,7 +134,6 @@ export default function WrappedDeck({
     return () => window.removeEventListener('keydown', onKey)
   }, [chapters.length])
 
-  // Empty state for learners with 0 activity in the reporting window.
   if (payload.eligibility === 'ineligible') {
     return (
       <div className="mx-auto max-w-[720px] border border-mathua-border bg-mathua-surface p-6 sm:p-10 text-center">
@@ -149,13 +174,43 @@ export default function WrappedDeck({
   const handleDownloadCard = async () => {
     setExporting(true)
     setExportError('')
+    setExportStatus('')
     try {
-      await downloadWrappedCardPng(cardInputFromPayload(payload), {
+      await downloadWrappedCardPng(filteredCardInput, {
         format: cardFormat,
         theme: cardTheme,
+        layout: cardLayout,
+        includedSections: shareState.approved_sections,
       })
+      setExportStatus('PNG card downloaded.')
     } catch (e) {
       setExportError(e instanceof Error ? e.message : 'Could not export PNG card')
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  const handleNativeShare = async () => {
+    setExporting(true)
+    setExportError('')
+    setExportStatus('')
+    try {
+      const outcome = await shareWrappedCardNative(filteredCardInput, {
+        format: cardFormat,
+        theme: cardTheme,
+        layout: cardLayout,
+        includedSections: shareState.approved_sections,
+      })
+      setExportStatus(
+        outcome === 'shared'
+          ? 'Shared card via device share sheet.'
+          : 'Native file sharing unavailable on this browser; downloaded PNG instead.',
+      )
+    } catch (e) {
+      if (e instanceof Error && e.name === 'AbortError') {
+        return
+      }
+      setExportError(e instanceof Error ? e.message : 'Could not share PNG card')
     } finally {
       setExporting(false)
     }
@@ -197,9 +252,11 @@ export default function WrappedDeck({
   }
 
   const maxMonthAttempts = Math.max(1, ...payload.monthly_series.map((m) => m.attempts))
+  const achievementsList = collectAchievementsList(payload.achievements)
+  const earnedTitles = payload.competitive.titles.length > 0 ? payload.competitive.titles : history?.titles ?? []
 
   return (
-    <div className="mx-auto w-full max-w-[920px] space-y-6">
+    <div className="mx-auto w-full max-w-[960px] space-y-6">
       {/* Header banner */}
       <div className="border border-mathua-border bg-mathua-surface p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -217,7 +274,9 @@ export default function WrappedDeck({
           </div>
           {payload.archetype && (
             <div className="border border-mathua-blue bg-mathua-blue-faint px-3.5 py-2">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-blue">Identity</p>
+              <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-blue">
+                {payload.archetype.is_light_fallback ? 'Early Identity' : 'Identity'}
+              </p>
               <p className="font-serif text-base text-mathua-primary">{payload.archetype.title}</p>
             </div>
           )}
@@ -325,10 +384,10 @@ export default function WrappedDeck({
         )}
 
         {activeChapter === 'monthly' && (
-          <div className="space-y-5">
+          <div className="space-y-6">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-mathua-blue">
               <ChartNoAxesColumn size={15} />
-              <span>Monthly Rhythm (UTC)</span>
+              <span>Learning Evolution Timeline (UTC)</span>
             </div>
             <div className="grid grid-cols-12 gap-1.5 sm:gap-2 items-end h-44 pt-4 border-b border-mathua-border pb-2">
               {payload.monthly_series.map((m) => {
@@ -341,7 +400,7 @@ export default function WrappedDeck({
                     <div
                       className={`w-full transition-all ${m.attempts > 0 ? 'bg-mathua-blue' : 'bg-mathua-surface-elevated'}`}
                       style={{ height: `${hPct}%` }}
-                      title={`${m.label}: ${m.attempts} attempts, ${m.net_xp} XP, ${m.mastered} mastered`}
+                      title={`${m.label}: ${m.attempts} attempts${m.accuracy_pct ? ` (${m.accuracy_pct}% acc)` : ''}, ${m.net_xp} XP, ${m.mastered} mastered`}
                     />
                     <span className="font-mono text-[10px] text-mathua-secondary">{m.label}</span>
                   </div>
@@ -349,8 +408,27 @@ export default function WrappedDeck({
               })}
             </div>
             <p className="font-mono text-xs text-mathua-muted">
-              Peak active days and XP totals are bucketed by UTC calendar month.
+              Attempts, accuracy trends and domain shifts are bucketed strictly by UTC calendar month.
             </p>
+
+            {payload.timeline && payload.timeline.length > 0 && (
+              <div className="space-y-2 border-t border-mathua-border pt-4">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
+                  Verified Chronological Milestones
+                </p>
+                <ol className="space-y-2.5">
+                  {payload.timeline.map((ms, idx) => (
+                    <li key={`${ms.date}-${ms.kind}-${idx}`} className="border border-mathua-border bg-mathua-bg p-3 flex flex-wrap items-baseline justify-between gap-2">
+                      <div>
+                        <p className="font-serif text-sm text-mathua-primary">{ms.title}</p>
+                        <p className="text-xs text-mathua-secondary">{ms.detail}</p>
+                      </div>
+                      <span className="font-mono text-[11px] text-mathua-muted">{ms.date}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
           </div>
         )}
 
@@ -385,11 +463,70 @@ export default function WrappedDeck({
           </div>
         )}
 
+        {activeChapter === 'transformation' && payload.transformation?.available && (
+          <div className="space-y-5">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-mathua-blue">
+              <ChartNoAxesColumn size={15} />
+              <span>Mathematical Transformation</span>
+            </div>
+            <p className="text-xs text-mathua-secondary">
+              Comparing verifiable demonstrated understanding from{' '}
+              <span className="font-mono text-mathua-primary">{payload.transformation.baseline_label}</span> to{' '}
+              <span className="font-mono text-mathua-primary">{payload.transformation.end_label}</span>.
+            </p>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {(payload.transformation.metrics ?? []).map((m) => {
+                const fmt = (v: number) => (m.unit === 'pct' ? `${v.toFixed(1)}%` : String(Math.round(v)))
+                const deltaStr = `${m.delta >= 0 ? '+' : ''}${fmt(m.delta)}`
+                return (
+                  <div key={m.key} className="border border-mathua-border bg-mathua-bg p-4">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">{m.label}</p>
+                    <div className="mt-2 flex items-baseline justify-between gap-2">
+                      <p className="font-serif text-xl text-mathua-primary">
+                        {fmt(m.start_val)} → {fmt(m.end_val)}
+                      </p>
+                      <span className={`font-mono text-xs ${m.delta >= 0 ? 'text-mathua-green' : 'text-mathua-yellow'}`}>
+                        {deltaStr}
+                      </span>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            {payload.transformation.proofs_solved_year > 0 && (
+              <p className="font-mono text-xs text-mathua-muted">
+                Reasoning Lab proofs solved in period: {payload.transformation.proofs_solved_year}.
+              </p>
+            )}
+          </div>
+        )}
+
+        {activeChapter === 'achievements' && achievementsList.length > 0 && (
+          <div className="space-y-5">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-mathua-blue">
+              <Trophy size={15} />
+              <span>Verified Standout Achievements</span>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {achievementsList.map((item) => (
+                <div key={item.key} className="border border-mathua-border bg-mathua-bg p-4">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">{item.title}</p>
+                    {item.date && <span className="font-mono text-[10px] text-mathua-muted">{item.date}</span>}
+                  </div>
+                  <p className="mt-1.5 font-serif text-xl text-mathua-primary">{item.value}</p>
+                  <p className="mt-1 text-xs text-mathua-secondary">{item.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {activeChapter === 'fsrs' && (
           <div className="space-y-5">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-mathua-blue">
               <RotateCcw size={15} />
-              <span>FSRS-6 Memory & Recovery</span>
+              <span>FSRS-6 Memory &amp; Recovery</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <StatCard label="Reviews" value={payload.fsrs.reviews_completed.toLocaleString()} sub={`${payload.fsrs.completed_review_runs} runs finished`} />
@@ -404,7 +541,7 @@ export default function WrappedDeck({
           <div className="space-y-5">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-mathua-blue">
               <Lightbulb size={15} />
-              <span>Proofs & Reasoning Lab</span>
+              <span>Proofs &amp; Reasoning Lab</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <StatCard label="Lab Solved" value={payload.proofs.reasoning_solved.toLocaleString()} sub={`${payload.proofs.distinct_exercises_solved} distinct exercises`} />
@@ -419,7 +556,7 @@ export default function WrappedDeck({
           <div className="space-y-5">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-mathua-blue">
               <Shield size={15} />
-              <span>Diagnostics, Quizzes & Tutoring</span>
+              <span>Diagnostics, Quizzes &amp; Tutoring</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <StatCard label="Diagnostics" value={payload.assessments.diagnostics_completed.toLocaleString()} sub={`${payload.assessments.diagnostic_questions} questions`} />
@@ -434,46 +571,83 @@ export default function WrappedDeck({
           <div className="space-y-5">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-mathua-blue">
               <Trophy size={15} />
-              <span>Competitive Standing & Permanent Titles</span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {payload.competitive.annual_rank > 0 && (
-                <StatCard
-                  label="2026 Standing"
-                  value={`#${payload.competitive.annual_rank}`}
-                  sub={`Top ${payload.competitive.top_percentile}% of ${payload.competitive.cohort_size}${payload.competitive.annual_tied_count > 1 ? ` · tied with ${payload.competitive.annual_tied_count}` : ''}`}
-                />
-              )}
-              {payload.competitive.league_weeks_competed > 0 && (
-                <StatCard
-                  label="Peak League"
-                  value={(payload.competitive.peak_league_tier ?? 'bronze').toUpperCase()}
-                  sub={`${payload.competitive.league_weeks_competed} weeks · ${payload.competitive.league_promotions} promotions`}
-                />
-              )}
-              {payload.competitive.best_week_xp > 0 && (
-                <StatCard
-                  label="Best Week"
-                  value={`${payload.competitive.best_week_xp.toLocaleString()} XP`}
-                  sub={payload.competitive.best_week_key ? `Week of ${payload.competitive.best_week_key}` : ''}
-                />
-              )}
-              {payload.competitive.tracked_snapshot_days > 0 && (
-                <StatCard
-                  label="Top-10 Days"
-                  value={payload.competitive.days_in_top_10.toLocaleString()}
-                  sub={`${payload.competitive.days_at_rank_1}d at #1 (${payload.competitive.tracked_snapshot_days}d tracked)`}
-                />
-              )}
+              <span>Competitive Legacy &amp; Leadership Timeline</span>
             </div>
 
-            {((payload.competitive.titles?.length ?? 0) > 0 || (history && history.titles.length > 0)) && (
+            {/* Section A: Verified Weekly Leagues & Annual Standing */}
+            <div className="space-y-2">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
+                Verified Weekly Leagues &amp; Annual Cohort Standing
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {payload.competitive.annual_rank > 0 && (
+                  <StatCard
+                    label={`${payload.year} Standing`}
+                    value={`#${payload.competitive.annual_rank}`}
+                    sub={`Top ${payload.competitive.top_percentile}% of ${payload.competitive.cohort_size}${payload.competitive.annual_tied_count > 1 ? ` · tied with ${payload.competitive.annual_tied_count}` : ''}`}
+                  />
+                )}
+                {payload.competitive.league_weeks_competed > 0 && (
+                  <StatCard
+                    label="Peak League"
+                    value={(payload.competitive.peak_league_tier ?? 'bronze').toUpperCase()}
+                    sub={`${payload.competitive.league_weeks_competed} weeks · ${payload.competitive.league_promotions} promotions · ${payload.competitive.league_podiums} podiums`}
+                  />
+                )}
+                {payload.competitive.best_week_xp > 0 && (
+                  <StatCard
+                    label="Best Week"
+                    value={`${payload.competitive.best_week_xp.toLocaleString()} XP`}
+                    sub={payload.competitive.best_week_key ? `Week of ${payload.competitive.best_week_key}` : ''}
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* Section B: Forward-Looking Daily UTC Snapshots */}
+            {payload.competitive.tracked_snapshot_days > 0 && (
+              <div className="space-y-2 border-t border-mathua-border pt-4">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
+                  Tracked Daily UTC Snapshots ({payload.competitive.measurement_resolution === 'daily_utc' ? 'Daily UTC resolution' : 'Daily UTC'}
+                  {payload.competitive.tracking_started_at ? ` · tracking started ${payload.competitive.tracking_started_at.slice(0, 10)} UTC` : ''})
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <StatCard
+                    label="Cumulative #1 Days"
+                    value={payload.competitive.days_at_rank_1.toLocaleString()}
+                    sub={`${payload.competitive.consecutive_days_at_rank_1 ?? 0}d longest consecutive reign`}
+                  />
+                  <StatCard
+                    label="Cumulative Top-10"
+                    value={payload.competitive.days_in_top_10.toLocaleString()}
+                    sub={`${payload.competitive.consecutive_days_in_top_10 ?? 0}d consecutive (${payload.competitive.tracked_snapshot_days}d tracked)`}
+                  />
+                  {(payload.competitive.peak_all_time_rank ?? 0) > 0 && (
+                    <StatCard
+                      label="Peak All-Time Rank"
+                      value={`#${payload.competitive.peak_all_time_rank}`}
+                      sub="tracked daily snapshots"
+                    />
+                  )}
+                  {(payload.competitive.peak_monthly_rank ?? 0) > 0 && (
+                    <StatCard
+                      label="Peak Monthly Rank"
+                      value={`#${payload.competitive.peak_monthly_rank}`}
+                      sub="tracked daily snapshots"
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Section C: Permanent Historical Titles */}
+            {earnedTitles.length > 0 && (
               <div className="border border-mathua-border bg-mathua-bg p-4">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted mb-2">
                   Permanent Earned Titles
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {(payload.competitive.titles.length > 0 ? payload.competitive.titles : history?.titles ?? []).map((t) => (
+                  {earnedTitles.map((t) => (
                     <span
                       key={`${t.title_key}-${t.period_key}`}
                       className="border border-mathua-blue bg-mathua-blue-faint px-2.5 py-1 font-mono text-xs text-mathua-blue"
@@ -485,6 +659,26 @@ export default function WrappedDeck({
               </div>
             )}
 
+            {/* Section D: Leadership Timeline */}
+            {payload.competitive.leadership_timeline && payload.competitive.leadership_timeline.length > 0 && (
+              <div className="space-y-2 border-t border-mathua-border pt-4">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
+                  Leadership Timeline
+                </p>
+                <ol className="space-y-2">
+                  {payload.competitive.leadership_timeline.map((ev, idx) => (
+                    <li key={`${ev.date}-${ev.kind}-${idx}`} className="border border-mathua-border bg-mathua-bg px-3 py-2.5 flex flex-wrap items-baseline justify-between gap-2">
+                      <div>
+                        <span className="font-mono text-xs text-mathua-primary">{ev.title}</span>
+                        <span className="ml-2 text-xs text-mathua-secondary">{ev.detail}</span>
+                      </div>
+                      <span className="font-mono text-[11px] text-mathua-muted">{ev.date}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
             {payload.competitive.snapshot_instrumentation && (
               <p className="font-mono text-[11px] text-mathua-muted">
                 {payload.competitive.snapshot_instrumentation}
@@ -493,15 +687,61 @@ export default function WrappedDeck({
           </div>
         )}
 
+        {activeChapter === 'frontier' && payload.frontier && (
+          <div className="space-y-5">
+            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-mathua-green">
+              <Compass size={15} />
+              <span>Next Mathematical Frontier</span>
+            </div>
+            <div className="border border-mathua-green bg-mathua-bg p-5 space-y-2">
+              <h2 className="font-serif text-2xl sm:text-3xl text-mathua-primary">{payload.frontier.domain_label}</h2>
+              <p className="text-sm text-mathua-secondary leading-relaxed">{payload.frontier.explanation}</p>
+              <p className="font-mono text-xs text-mathua-muted">{payload.frontier.evidence}</p>
+              {payload.frontier.weak_prereq_note && (
+                <p className="font-mono text-xs text-mathua-yellow pt-1">{payload.frontier.weak_prereq_note}</p>
+              )}
+            </div>
+            {payload.frontier.ready_concepts.length > 0 && (
+              <div className="space-y-2">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
+                  Unlocked Concepts Ready From Your Demonstrated Prerequisites
+                </p>
+                <div className="grid sm:grid-cols-3 gap-3">
+                  {payload.frontier.ready_concepts.map((rc) => (
+                    <div key={rc.concept_id} className="border border-mathua-border bg-mathua-bg p-3.5">
+                      <p className="font-serif text-sm text-mathua-primary">{rc.label}</p>
+                      {rc.prereq_labels && rc.prereq_labels.length > 0 && (
+                        <p className="mt-1 font-mono text-[10px] text-mathua-muted">
+                          Built on: {rc.prereq_labels.join(', ')}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {activeChapter === 'archetype' && payload.archetype && (
           <div className="space-y-4">
             <p className="font-mono text-xs uppercase tracking-wider text-mathua-blue">
-              2026 Learning Identity
+              {payload.archetype.is_light_fallback ? `${payload.year} Early Learning Identity` : `${payload.year} Mathematical Identity`}
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl text-mathua-primary">{payload.archetype.title}</h2>
             <p className="text-base text-mathua-secondary max-w-[60ch] leading-relaxed">
               {payload.archetype.tagline}
             </p>
+            {payload.archetype.secondary_strengths && payload.archetype.secondary_strengths.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Secondary strengths:</span>
+                {payload.archetype.secondary_strengths.map((s) => (
+                  <span key={s} className="border border-mathua-green bg-mathua-bg px-2.5 py-0.5 font-mono text-xs text-mathua-green">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            )}
             <p className="font-mono text-xs text-mathua-muted border-t border-mathua-border pt-3">
               Basis: {payload.archetype.evidence}
             </p>
@@ -509,18 +749,40 @@ export default function WrappedDeck({
         )}
       </section>
 
-      {/* PNG Card Export & Public Share Controls */}
+      {/* Customizable 6-Layout PNG Card Export & Public Share Controls */}
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="border border-mathua-border bg-mathua-surface p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="font-mono text-sm text-mathua-primary">Export PNG Share Card</h2>
               <p className="text-xs text-mathua-muted mt-0.5">
-                Rendered directly in your browser on HTML5 Canvas using vendored fonts.
+                Choose from your available layouts and customize visible metrics. Rendered locally on HTML5 Canvas.
               </p>
             </div>
             <SunMoon size={16} />
           </div>
+
+          {layoutOptions.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Card layout</p>
+              <div className="flex flex-wrap gap-1.5">
+                {layoutOptions.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setCardLayout(opt.id)}
+                    className={`border px-2.5 py-1 font-mono text-[11px] ${
+                      cardLayout === opt.id
+                        ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                        : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2">
             {(['story', 'landscape'] as CardFormat[]).map((fmt) => (
@@ -553,24 +815,56 @@ export default function WrappedDeck({
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={() => void handleDownloadCard()}
-            disabled={exporting}
-            className="w-full sm:w-auto border border-mathua-blue bg-mathua-blue px-4 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover disabled:opacity-50"
-          >
-            {exporting ? 'Rendering PNG…' : 'Download PNG card'}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void handleDownloadCard()}
+              disabled={exporting}
+              className="border border-mathua-blue bg-mathua-blue px-4 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover disabled:opacity-50"
+            >
+              {exporting ? 'Rendering PNG…' : 'Download PNG card'}
+            </button>
+            {canNativeShareFiles() && (
+              <button
+                type="button"
+                onClick={() => void handleNativeShare()}
+                disabled={exporting}
+                className="border border-mathua-border px-4 py-2 font-mono text-xs text-mathua-primary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50"
+              >
+                Share image
+              </button>
+            )}
+          </div>
+          {exportStatus && <p className="font-mono text-xs text-mathua-green">{exportStatus}</p>}
           {exportError && <p className="font-mono text-xs text-mathua-red">{exportError}</p>}
         </section>
 
         {!readOnlyPreview && (
           <section className="border border-mathua-border bg-mathua-surface p-5 space-y-4">
             <div>
-              <h2 className="font-mono text-sm text-mathua-primary">Shareable Wrapped Link</h2>
+              <h2 className="font-mono text-sm text-mathua-primary">Customize Metrics &amp; Share Link</h2>
               <p className="text-xs text-mathua-muted mt-0.5">
-                Exposes only the celebratory sections you approve below. Revocable and rotatable at any time.
+                Toggles apply to both your exported PNG card and your revocable public link.
               </p>
+            </div>
+
+            <div className="space-y-1.5">
+              {SHARE_SECTION_OPTIONS.filter(
+                (opt) => !(opt.key === 'competitive' && payload.competitive.hidden_by_privacy),
+              ).map((opt) => {
+                const checked = shareState.approved_sections.includes(opt.key)
+                return (
+                  <label key={opt.key} className="flex items-center gap-2 text-xs text-mathua-secondary cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleApprovedSection(opt.key)}
+                      className="accent-mathua-blue"
+                    />
+                    <span>{opt.label}</span>
+                  </label>
+                )
+              })}
             </div>
 
             {!shareState.can_share_link ? (
@@ -579,82 +873,59 @@ export default function WrappedDeck({
                   ? 'Sign up with a password account to publish a permanent share link while preserving your guest progress.'
                   : 'Complete at least one activity in the reporting window to enable public sharing.'}
               </p>
-            ) : (
-              <>
-                <div className="space-y-1.5">
-                  {SHARE_SECTION_OPTIONS.filter(
-                    (opt) => !(opt.key === 'competitive' && payload.competitive.hidden_by_privacy),
-                  ).map((opt) => {
-                    const checked = shareState.approved_sections.includes(opt.key)
-                    return (
-                      <label key={opt.key} className="flex items-center gap-2 text-xs text-mathua-secondary cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleApprovedSection(opt.key)}
-                          className="accent-mathua-blue"
-                        />
-                        <span>{opt.label}</span>
-                      </label>
-                    )
-                  })}
-                </div>
-
-                {shareState.enabled && shareUrl ? (
-                  <div className="space-y-2.5">
-                    <input
-                      readOnly
-                      value={shareUrl}
-                      aria-label="Wrapped share link"
-                      onFocus={(e) => e.currentTarget.select()}
-                      className="w-full border border-mathua-border bg-mathua-code px-3 py-2 font-mono text-xs text-mathua-primary"
-                    />
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (navigator.clipboard?.writeText) {
-                            void navigator.clipboard.writeText(shareUrl).catch(() => {})
-                          }
-                          setCopied(true)
-                          setTimeout(() => setCopied(false), 2000)
-                        }}
-                        className="inline-flex items-center gap-1.5 border border-mathua-border px-3 py-1.5 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue"
-                      >
-                        {copied ? <CopyCheck size={14} /> : <Copy size={14} />}
-                        <span>{copied ? 'Copied' : 'Copy link'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={shareBusy}
-                        onClick={() => void handleShareSave({ enabled: true, rotate: true })}
-                        className="border border-mathua-border px-3 py-1.5 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50"
-                      >
-                        Rotate link
-                      </button>
-                      <button
-                        type="button"
-                        disabled={shareBusy}
-                        onClick={() => void handleShareSave({ enabled: false })}
-                        className="border border-mathua-red px-3 py-1.5 font-mono text-xs text-mathua-red hover:bg-mathua-red hover:text-white disabled:opacity-50"
-                      >
-                        Revoke link
-                      </button>
-                    </div>
-                  </div>
-                ) : (
+            ) : shareState.enabled && shareUrl ? (
+              <div className="space-y-2.5">
+                <input
+                  readOnly
+                  value={shareUrl}
+                  aria-label="Wrapped share link"
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="w-full border border-mathua-border bg-mathua-code px-3 py-2 font-mono text-xs text-mathua-primary"
+                />
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (navigator.clipboard?.writeText) {
+                        void navigator.clipboard.writeText(shareUrl).catch(() => {})
+                      }
+                      setCopied(true)
+                      setTimeout(() => setCopied(false), 2000)
+                    }}
+                    className="inline-flex items-center gap-1.5 border border-mathua-border px-3 py-1.5 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue"
+                  >
+                    {copied ? <CopyCheck size={14} /> : <Copy size={14} />}
+                    <span>{copied ? 'Copied' : 'Copy link'}</span>
+                  </button>
                   <button
                     type="button"
                     disabled={shareBusy}
-                    onClick={() => void handleShareSave({ enabled: true })}
-                    className="border border-mathua-blue px-4 py-2 font-mono text-xs text-mathua-blue hover:bg-mathua-blue-faint disabled:opacity-50"
+                    onClick={() => void handleShareSave({ enabled: true, rotate: true })}
+                    className="border border-mathua-border px-3 py-1.5 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50"
                   >
-                    {shareBusy ? 'Creating link…' : 'Enable public share link'}
+                    Rotate link
                   </button>
-                )}
-                {shareError && <p className="font-mono text-xs text-mathua-red">{shareError}</p>}
-              </>
+                  <button
+                    type="button"
+                    disabled={shareBusy}
+                    onClick={() => void handleShareSave({ enabled: false })}
+                    className="border border-mathua-red px-3 py-1.5 font-mono text-xs text-mathua-red hover:bg-mathua-red hover:text-white disabled:opacity-50"
+                  >
+                    Revoke link
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={shareBusy}
+                onClick={() => void handleShareSave({ enabled: true })}
+                className="border border-mathua-blue px-4 py-2 font-mono text-xs text-mathua-blue hover:bg-mathua-blue-faint disabled:opacity-50"
+              >
+                {shareBusy ? 'Creating link…' : 'Enable public share link'}
+              </button>
             )}
+            {shareError && <p className="font-mono text-xs text-mathua-red">{shareError}</p>}
           </section>
         )}
       </div>

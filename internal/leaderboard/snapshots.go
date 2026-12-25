@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"time"
 
 	"github.com/chuma-beep/mathua/internal/storage"
@@ -128,9 +129,9 @@ func (r *SnapshotRunner) RunOnce(ctx context.Context) (SnapshotResult, error) {
 		}
 		res.SnapshotsInserted += n
 
-		// Award all-time #1 permanent milestone title to every tied co-leader at Rank 1.
+		// Award permanent All-Time Champion milestone title to every tied co-leader at Rank 1.
 		if b.kind == ViewAllTime {
-			awarded, err := r.awardRankOneTitles(standings, "all_time_leader", "All-Time #1", ViewAllTime, ViewAllTime, now)
+			awarded, err := r.awardRankOneTitles(standings, "all_time_champion", "All-Time Champion", ViewAllTime, ViewAllTime, now)
 			if err != nil {
 				return res, err
 			}
@@ -152,7 +153,21 @@ func (r *SnapshotRunner) RunOnce(ctx context.Context) (SnapshotResult, error) {
 		res.TitlesAwarded += awarded
 	}
 	if len(prevWeekStandings) > 0 {
-		_ = r.updateBestRecord("best_weekly_xp", ViewWeekly, prevWeekKey, prevWeekStandings[0], now)
+		if set, err := r.updateBestRecord("best_weekly_xp", ViewWeekly, prevWeekKey, prevWeekStandings[0], now); err == nil && set {
+			if ok, _ := r.store.AwardLeaderboardTitle(storage.LeaderboardTitleRow{
+				StudentID: prevWeekStandings[0].StudentID,
+				TitleKey:  "record_holder",
+				Label:     "Record Holder",
+				BoardKind: ViewWeekly,
+				PeriodKey: prevWeekKey,
+				Rank:      1,
+				XP:        prevWeekStandings[0].XP,
+				SharedTie: prevWeekStandings[0].TiedCount > 1,
+				AwardedAt: now,
+			}); ok {
+				res.TitlesAwarded++
+			}
+		}
 	}
 
 	prevMonthStart := curMonthStart.AddDate(0, -1, 0)
@@ -167,13 +182,86 @@ func (r *SnapshotRunner) RunOnce(ctx context.Context) (SnapshotResult, error) {
 		res.TitlesAwarded += awarded
 	}
 	if len(prevMonthStandings) > 0 {
-		_ = r.updateBestRecord("best_monthly_xp", ViewMonthly, prevMonthKey, prevMonthStandings[0], now)
+		if set, err := r.updateBestRecord("best_monthly_xp", ViewMonthly, prevMonthKey, prevMonthStandings[0], now); err == nil && set {
+			if ok, _ := r.store.AwardLeaderboardTitle(storage.LeaderboardTitleRow{
+				StudentID: prevMonthStandings[0].StudentID,
+				TitleKey:  "record_holder",
+				Label:     "Record Holder",
+				BoardKind: ViewMonthly,
+				PeriodKey: prevMonthKey,
+				Rank:      1,
+				XP:        prevMonthStandings[0].XP,
+				SharedTie: prevMonthStandings[0].TiedCount > 1,
+				AwardedAt: now,
+			}); ok {
+				res.TitlesAwarded++
+			}
+		}
+	}
+
+	// 4. Award tracked-duration milestone titles (Top 10 Regular, Consistent Contender, Longest Reign)
+	// strictly from recorded forward-looking daily snapshots.
+	if counts, err := r.store.ListTop10DayCountsByStudent(""); err == nil {
+		yearKey := fmt.Sprintf("%d", now.Year())
+		for sid, days := range counts {
+			if days >= 7 {
+				if ok, _ := r.store.AwardLeaderboardTitle(storage.LeaderboardTitleRow{
+					StudentID: sid, TitleKey: "top_10_regular", Label: "Top 10 Regular",
+					BoardKind: ViewAllTime, PeriodKey: yearKey, Rank: 10, XP: days, AwardedAt: now,
+				}); ok {
+					res.TitlesAwarded++
+				}
+			}
+			if days >= 14 {
+				if ok, _ := r.store.AwardLeaderboardTitle(storage.LeaderboardTitleRow{
+					StudentID: sid, TitleKey: "consistent_contender", Label: "Consistent Contender",
+					BoardKind: ViewAllTime, PeriodKey: yearKey, Rank: 10, XP: days, AwardedAt: now,
+				}); ok {
+					res.TitlesAwarded++
+				}
+			}
+		}
+	}
+
+	if r1Dates, err := r.store.ListRank1DatesByStudent(ViewAllTime); err == nil {
+		var (
+			bestSid    string
+			bestStreak int
+		)
+		for sid, dates := range r1Dates {
+			streak := longestConsecutiveDateStreak(dates)
+			if streak > bestStreak || (streak == bestStreak && bestSid != "" && sid < bestSid) {
+				bestStreak = streak
+				bestSid = sid
+			}
+		}
+		if bestStreak >= 3 && bestSid != "" {
+			detail, _ := json.Marshal(map[string]any{"consecutive_days": bestStreak, "board_kind": ViewAllTime})
+			if advanced, err := r.store.UpsertBestLeaderboardRecord(storage.LeaderboardRecordRow{
+				RecordKey:   "longest_rank1_reign",
+				Scope:       "global",
+				StudentID:   bestSid,
+				BoardKind:   ViewAllTime,
+				PeriodKey:   fmt.Sprintf("%d", now.Year()),
+				MetricValue: int64(bestStreak),
+				DetailJSON:  string(detail),
+				RecordedAt:  now,
+				UpdatedAt:   now,
+			}); err == nil && advanced {
+				if ok, _ := r.store.AwardLeaderboardTitle(storage.LeaderboardTitleRow{
+					StudentID: bestSid, TitleKey: "longest_reign", Label: "Longest Reign",
+					BoardKind: ViewAllTime, PeriodKey: fmt.Sprintf("%d", now.Year()), Rank: 1, XP: bestStreak, AwardedAt: now,
+				}); ok {
+					res.TitlesAwarded++
+				}
+			}
+		}
 	}
 
 	return res, nil
 }
 
-// AwardAnnualChampions awards permanent annual champion titles to every tied
+// AwardAnnualChampions awards permanent Season Champion titles to every tied
 // #1 account in a closed calendar year.
 func (r *SnapshotRunner) AwardAnnualChampions(year int, windowStart, windowEnd time.Time) (int, error) {
 	if r == nil || r.store == nil {
@@ -184,8 +272,8 @@ func (r *SnapshotRunner) AwardAnnualChampions(year int, windowStart, windowEnd t
 		return 0, fmt.Errorf("compute annual standings %d: %w", year, err)
 	}
 	periodKey := fmt.Sprintf("%d", year)
-	label := fmt.Sprintf("%d Annual Champion", year)
-	return r.awardRankOneTitles(standings, "annual_champion", label, "annual", periodKey, r.now().UTC())
+	label := fmt.Sprintf("%d Season Champion", year)
+	return r.awardRankOneTitles(standings, "season_champion", label, "annual", periodKey, r.now().UTC())
 }
 
 func (r *SnapshotRunner) awardRankOneTitles(standings []storage.BoardStandingRow, titleKey, label, boardKind, periodKey string, now time.Time) (int, error) {
@@ -215,22 +303,15 @@ func (r *SnapshotRunner) awardRankOneTitles(standings []storage.BoardStandingRow
 	return awarded, nil
 }
 
-func (r *SnapshotRunner) updateBestRecord(recordKey, boardKind, periodKey string, leader storage.BoardStandingRow, now time.Time) error {
+func (r *SnapshotRunner) updateBestRecord(recordKey, boardKind, periodKey string, leader storage.BoardStandingRow, now time.Time) (bool, error) {
 	if leader.XP <= 0 {
-		return nil
-	}
-	existing, err := r.store.GetLeaderboardRecord(recordKey)
-	if err != nil {
-		return err
-	}
-	if existing != nil && existing.MetricValue >= int64(leader.XP) {
-		return nil
+		return false, nil
 	}
 	detail, _ := json.Marshal(map[string]any{
 		"tied_count": leader.TiedCount,
 		"period_key": periodKey,
 	})
-	return r.store.UpsertLeaderboardRecord(storage.LeaderboardRecordRow{
+	return r.store.UpsertBestLeaderboardRecord(storage.LeaderboardRecordRow{
 		RecordKey:   recordKey,
 		Scope:       "global",
 		StudentID:   leader.StudentID,
@@ -241,4 +322,32 @@ func (r *SnapshotRunner) updateBestRecord(recordKey, boardKind, periodKey string
 		RecordedAt:  now,
 		UpdatedAt:   now,
 	})
+}
+
+func longestConsecutiveDateStreak(sortedDates []string) int {
+	if len(sortedDates) == 0 {
+		return 0
+	}
+	best, cur := 1, 1
+	prev, err := time.Parse("2006-01-02", sortedDates[0])
+	if err != nil {
+		return 0
+	}
+	for i := 1; i < len(sortedDates); i++ {
+		next, err := time.Parse("2006-01-02", sortedDates[i])
+		if err != nil {
+			continue
+		}
+		diff := int(math.Round(next.Sub(prev).Hours() / 24.0))
+		if diff == 1 {
+			cur++
+			if cur > best {
+				best = cur
+			}
+		} else if diff > 1 {
+			cur = 1
+		}
+		prev = next
+	}
+	return best
 }

@@ -74,18 +74,38 @@ function WrappedPageContent() {
             </Link>
           </div>
         ) : !data || !data.available || !data.wrapped ? (
-          <div className="mx-auto max-w-[680px] border border-mathua-border bg-mathua-surface p-8 text-center space-y-3">
+          <div className="mx-auto max-w-[680px] border border-mathua-border bg-mathua-surface p-8 text-center space-y-4">
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-mathua-blue">
               Mathua Wrapped · {year}
             </p>
-            <h1 className="font-serif text-2xl text-mathua-primary">Not published yet</h1>
-            <p className="text-sm text-mathua-secondary">
-              The {year} Mathua Wrapped edition has not been published yet. Keep building your mastery and check back
-              once the season closes.
+            <h1 className="font-serif text-2xl sm:text-3xl text-mathua-primary">
+              {data?.status === 'draft' ? 'Snapshots frozen — publishing soon' : `Mathua Wrapped ${year} is coming soon`}
+            </h1>
+            <p className="text-sm text-mathua-secondary leading-relaxed">
+              {data?.status === 'draft'
+                ? `Your ${year} UTC statistics have been frozen for final verification. Check back shortly once the edition opens.`
+                : `The ${year} Mathua Wrapped edition has not been published yet. Every verified attempt, mastered concept and FSRS review you complete in ${year} UTC will count toward your recap.`}
             </p>
-            <Link href="/profile" className="inline-block pt-2 font-mono text-xs text-mathua-blue hover:underline">
-              ← Return to profile
-            </Link>
+            <div className="flex flex-wrap justify-center gap-3 pt-2">
+              <Link
+                href="/learn"
+                className="border border-mathua-blue bg-mathua-blue px-4 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover"
+              >
+                Continue learning
+              </Link>
+              <Link
+                href="/diagnose"
+                className="border border-mathua-border px-4 py-2 font-mono text-xs text-mathua-primary hover:border-mathua-blue hover:text-mathua-blue"
+              >
+                Take diagnostic
+              </Link>
+              <Link
+                href="/profile"
+                className="border border-mathua-border px-4 py-2 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue"
+              >
+                ← Return to profile
+              </Link>
+            </div>
           </div>
         ) : (
           <WrappedDeck payload={data.wrapped} share={data.share} history={history} />

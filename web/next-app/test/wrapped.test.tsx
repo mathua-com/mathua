@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import WrappedDeck from '../components/wrapped/WrappedDeck'
 import AdminWrappedPage from '../app/admin/wrapped/page'
-import { cardInputFromPayload, renderWrappedCardCanvas } from '../lib/wrappedCardCanvas'
+import { availableCardLayouts, cardInputFromPayload, renderWrappedCardCanvas } from '../lib/wrappedCardCanvas'
 import {
   freezeAdminWrapped,
   getAdminWrapped,
@@ -104,6 +104,44 @@ function makeFullPayload(overrides: Partial<WrappedPayload> = {}): WrappedPayloa
         mastered_at_date: '2026-03-14',
       },
     },
+    transformation: {
+      available: true,
+      baseline_kind: 'start_of_year',
+      baseline_label: 'Start of year',
+      end_label: 'End of period',
+      mastered_start: 12,
+      mastered_end: 26,
+      domains_start: 1,
+      domains_end: 3,
+      accuracy_start_pct: 72.0,
+      accuracy_end_pct: 84.5,
+      proofs_solved_year: 7,
+      metrics: [
+        { key: 'mastered', label: 'Concepts mastered', start_val: 12, end_val: 26, delta: 14, unit: 'count' },
+        { key: 'accuracy', label: 'Demonstrated accuracy', start_val: 72, end_val: 84.5, delta: 12.5, unit: 'pct' },
+      ],
+    },
+    achievements: {
+      hardest_concept_mastered: {
+        key: 'hardest_concept_mastered',
+        title: 'Hardest Concept Mastered',
+        value: 'Chain Rule',
+        detail: 'Prerequisite depth 4 · Mastered on 2026-03-14',
+        date: '2026-03-14',
+        domain: 'calculus',
+      },
+    },
+    frontier: {
+      domain: 'real_analysis',
+      domain_label: 'Real Analysis',
+      explanation: 'You built strong foundations in Calculus. Real Analysis is your next frontier.',
+      evidence: '2 concepts in Real Analysis have all prerequisites satisfied.',
+      ready_concepts: [
+        { concept_id: 'real_analysis.sequences', label: 'Cauchy Sequences', domain: 'real_analysis', prereq_labels: ['Chain Rule'] },
+      ],
+      mastered_prereq_count: 8,
+      supporting_domains: ['Calculus'],
+    },
     fsrs: {
       reviews_completed: 28,
       retention_pct: 91.2,
@@ -161,12 +199,14 @@ function makeFullPayload(overrides: Partial<WrappedPayload> = {}): WrappedPayloa
       snapshot_instrumentation: '2026-12-01T00:00:00Z',
     },
     archetype: {
-      id: 'proof_architect',
-      title: 'The Proof Architect',
-      tagline: 'You test assumptions before accepting a theorem.',
+      id: 'proof_builder',
+      title: 'The Proof Builder',
+      tagline: 'You test assumptions, verify arguments and build proofs from first principles.',
       evidence: 'Solved 7 Reasoning Lab exercises including 3 formal proofs.',
+      secondary_strengths: ['The Foundation Architect'],
+      supporting_metrics: { proof_builder: 92, foundation_architect: 76, problem_solver: 70 },
     },
-    available_chapters: ['headline', 'monthly', 'domains', 'fsrs', 'proofs', 'assessments', 'competitive', 'archetype'],
+    available_chapters: ['headline', 'monthly', 'domains', 'transformation', 'achievements', 'fsrs', 'proofs', 'assessments', 'competitive', 'frontier', 'archetype'],
     unavailable_notes: ['Lesson read counts were not logged historically in 2026 and are omitted.'],
     ...overrides,
   }
@@ -185,17 +225,23 @@ beforeEach(() => {
 })
 
 describe('WrappedDeck learner experience', () => {
-  it('renders Full tier chapters, archetype, comeback and methodology notes', () => {
+  it('renders Full tier chapters, archetype, comeback, transformation, frontier and methodology notes', () => {
     render(<WrappedDeck payload={makeFullPayload()} share={DEFAULT_SHARE} />)
     expect(screen.getByText(/Ada Lovelace/)).toBeTruthy()
     expect(screen.getByText('2,450')).toBeTruthy()
-    expect(screen.getByText('The Proof Architect')).toBeTruthy()
+    expect(screen.getByText('The Proof Builder')).toBeTruthy()
     expect(screen.getByText(/Chain Rule/)).toBeTruthy()
     expect(screen.getByText(/Lesson read counts were not logged historically/)).toBeTruthy()
 
-    // Navigate to Standing & Titles chapter and verify earned title renders.
-    fireEvent.click(screen.getByRole('tab', { name: 'Standing & Titles' }))
+    // Navigate to Competitive Legacy chapter and verify earned title renders.
+    fireEvent.click(screen.getByRole('tab', { name: 'Competitive Legacy' }))
     expect(screen.getByText(/Weekly #1/)).toBeTruthy()
+
+    // Navigate to Transformation and Next Frontier chapters.
+    fireEvent.click(screen.getByRole('tab', { name: 'Transformation' }))
+    expect(screen.getByText(/Mathematical Transformation/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: 'Next Frontier' }))
+    expect(screen.getByText(/Real Analysis is your next frontier/)).toBeTruthy()
   })
 
   it('gracefully omits empty chapters for Light tier without zeroed-out screens', () => {
@@ -255,7 +301,7 @@ describe('WrappedDeck learner experience', () => {
     expect(screen.getByText(/Quick Recap/i)).toBeTruthy()
     expect(screen.queryByRole('tab', { name: 'Memory & Recovery' })).toBeNull()
     expect(screen.queryByRole('tab', { name: 'Proofs & Reasoning' })).toBeNull()
-    expect(screen.queryByRole('tab', { name: 'Standing & Titles' })).toBeNull()
+    expect(screen.queryByRole('tab', { name: 'Competitive Legacy' })).toBeNull()
     expect(screen.queryByText(/0 days in top 10/i)).toBeNull()
   })
 
@@ -313,7 +359,7 @@ describe('WrappedDeck learner experience', () => {
       available_chapters: ['headline', 'monthly', 'domains', 'archetype'],
     })
     render(<WrappedDeck payload={hiddenPayload} share={DEFAULT_SHARE} />)
-    expect(screen.queryByRole('tab', { name: 'Standing & Titles' })).toBeNull()
+    expect(screen.queryByRole('tab', { name: 'Competitive Legacy' })).toBeNull()
     expect(screen.queryByText(/Weekly #1/i)).toBeNull()
     expect(screen.queryByLabelText(/Rank, league peak and titles/i)).toBeNull()
   })
@@ -389,20 +435,32 @@ describe('Canvas 2D share-card renderer', () => {
     return { drawnText, fontsUsed, restore: () => spy.mockRestore() }
   }
 
-  it('renders 1080x1920 story and 1200x630 landscape cards using vendored fonts', async () => {
+  it('renders all 6 layouts in story and landscape using vendored fonts and hides unavailable layouts', async () => {
     const { drawnText, fontsUsed, restore } = mockCanvas()
     try {
       const payload = makeFullPayload()
-      const story = await renderWrappedCardCanvas(cardInputFromPayload(payload), { format: 'story', theme: 'dark' })
-      expect(story.width).toBe(1080)
-      expect(story.height).toBe(1920)
+      const input = cardInputFromPayload(payload)
+      const layouts = availableCardLayouts(input)
+      expect(layouts.map((l) => l.id)).toEqual(['year', 'identity', 'achievement', 'transformation', 'legacy', 'frontier'])
+
+      for (const layout of layouts) {
+        const story = await renderWrappedCardCanvas(input, { format: 'story', theme: 'dark', layout: layout.id })
+        expect(story.width).toBe(1080)
+        expect(story.height).toBe(1920)
+        const landscape = await renderWrappedCardCanvas(input, { format: 'landscape', theme: 'light', layout: layout.id })
+        expect(landscape.width).toBe(1200)
+        expect(landscape.height).toBe(630)
+      }
       expect(fontsUsed.some((f) => f.includes('Space Grotesk'))).toBe(true)
       expect(fontsUsed.some((f) => f.includes('JetBrains Mono'))).toBe(true)
-      expect(drawnText.some((t) => t.includes('The Proof Architect'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('The Proof Builder'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('Real Analysis'))).toBe(true)
 
-      const landscape = await renderWrappedCardCanvas(cardInputFromPayload(payload), { format: 'landscape', theme: 'light' })
-      expect(landscape.width).toBe(1200)
-      expect(landscape.height).toBe(630)
+      // Hidden privacy removes the Leaderboard Legacy layout completely.
+      const hiddenInput = cardInputFromPayload(
+        makeFullPayload({ competitive: { ...payload.competitive, hidden_by_privacy: true } }),
+      )
+      expect(availableCardLayouts(hiddenInput).map((l) => l.id)).not.toContain('legacy')
     } finally {
       restore()
     }
@@ -574,6 +632,6 @@ describe('AdminWrappedPage monitoring and controls', () => {
     fireEvent.click(screen.getByRole('button', { name: /Preview learner/i }))
     await waitFor(() => expect(previewAdminWrapped).toHaveBeenCalledWith(2026, 'ada'))
     await screen.findByText(/Previewing student stu-ada/)
-    expect(screen.getByText('The Proof Architect')).toBeTruthy()
+    expect(screen.getByText('The Proof Builder')).toBeTruthy()
   })
 })

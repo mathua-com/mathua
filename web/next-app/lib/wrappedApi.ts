@@ -29,9 +29,11 @@ export interface WrappedMonthlyPoint {
   label: string
   attempts: number
   correct: number
+  accuracy_pct?: number
   net_xp: number
   mastered: number
   active_days: number
+  top_domain?: string
 }
 
 export interface WrappedDailyPoint {
@@ -69,6 +71,82 @@ export interface WrappedMasterySummary {
   mastered_in_year: number
   total_mastered_all_time: number
   comeback?: WrappedComeback
+}
+
+export interface WrappedTransformationMetric {
+  key: string
+  label: string
+  start_val: number
+  end_val: number
+  delta: number
+  unit: 'count' | 'pct' | string
+}
+
+export interface WrappedTransformationSummary {
+  available: boolean
+  unavailable_note?: string
+  baseline_kind?: 'start_of_year' | 'early_vs_late_year' | string
+  baseline_label?: string
+  end_label?: string
+  mastered_start: number
+  mastered_end: number
+  domains_start: number
+  domains_end: number
+  accuracy_start_pct?: number
+  accuracy_end_pct?: number
+  fsrs_start_pct?: number
+  fsrs_end_pct?: number
+  proofs_solved_year: number
+  metrics?: WrappedTransformationMetric[]
+}
+
+export interface WrappedTimelineMilestone {
+  date: string
+  kind: string
+  title: string
+  detail: string
+  domain?: string
+}
+
+export interface WrappedAchievementHighlight {
+  key: string
+  title: string
+  value: string
+  detail: string
+  date?: string
+  end_date?: string
+  domain?: string
+}
+
+export interface WrappedAchievementsSummary {
+  hardest_concept_mastered?: WrappedAchievementHighlight
+  most_advanced_domain?: WrappedAchievementHighlight
+  greatest_accuracy_gain?: WrappedAchievementHighlight
+  longest_streak?: WrappedAchievementHighlight
+  return_after_break?: WrappedAchievementHighlight
+  most_active_month?: WrappedAchievementHighlight
+  most_productive_week?: WrappedAchievementHighlight
+  hardest_fsrs_recovery?: WrappedAchievementHighlight
+  first_proof_completed?: WrappedAchievementHighlight
+  first_new_domain_mastery?: WrappedAchievementHighlight
+}
+
+export interface WrappedFrontierConcept {
+  concept_id: string
+  label: string
+  domain: string
+  prereq_labels?: string[]
+}
+
+export interface WrappedFrontierRecommendation {
+  domain: string
+  domain_label: string
+  explanation: string
+  evidence: string
+  ready_concepts: WrappedFrontierConcept[]
+  mastered_prereq_count: number
+  supporting_domains?: string[]
+  weak_prereq_note?: string
 }
 
 export interface WrappedFSRSSummary {
@@ -111,6 +189,15 @@ export interface WrappedEarnedTitle {
   awarded_at: string
 }
 
+export interface WrappedLeadershipMilestone {
+  date: string
+  kind: string
+  board_kind: string
+  title: string
+  detail: string
+  rank?: number
+}
+
 export interface WrappedCompetitiveSummary {
   hidden_by_privacy: boolean
   annual_rank: number
@@ -126,9 +213,17 @@ export interface WrappedCompetitiveSummary {
   best_week_key?: string
   titles: WrappedEarnedTitle[]
   days_at_rank_1: number
+  consecutive_days_at_rank_1?: number
   days_in_top_10: number
+  consecutive_days_in_top_10?: number
+  peak_all_time_rank?: number
+  peak_monthly_rank?: number
+  peak_weekly_rank?: number
   tracked_snapshot_days: number
+  measurement_resolution?: string
+  tracking_started_at?: string
   snapshot_instrumentation?: string
+  leadership_timeline?: WrappedLeadershipMilestone[]
 }
 
 export interface WrappedArchetype {
@@ -136,6 +231,9 @@ export interface WrappedArchetype {
   title: string
   tagline: string
   evidence: string
+  secondary_strengths?: string[]
+  supporting_metrics?: Record<string, number>
+  is_light_fallback?: boolean
 }
 
 export interface WrappedPayload {
@@ -153,6 +251,10 @@ export interface WrappedPayload {
   activity_heatmap: WrappedDailyPoint[]
   domains: WrappedDomainSummary
   mastery: WrappedMasterySummary
+  transformation?: WrappedTransformationSummary
+  timeline?: WrappedTimelineMilestone[]
+  achievements?: WrappedAchievementsSummary
+  frontier?: WrappedFrontierRecommendation
   fsrs: WrappedFSRSSummary
   proofs: WrappedProofSummary
   assessments: WrappedAssessmentSummary
@@ -204,6 +306,9 @@ export interface WrappedPublicShare {
   headline?: WrappedHeadline
   archetype?: WrappedArchetype
   domains?: WrappedDomainSummary
+  transformation?: WrappedTransformationSummary
+  achievements?: WrappedAchievementsSummary
+  frontier?: WrappedFrontierRecommendation
   fsrs?: WrappedFSRSSummary
   proofs?: WrappedProofSummary
   competitive?: WrappedCompetitiveSummary

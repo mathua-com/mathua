@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import AppShell from '../../../components/app-shell'
@@ -10,9 +10,12 @@ import { domainColor, domainLabel } from '../../../lib/graphDomains'
 import { useTheme } from '../../../hooks/useTheme'
 import { getPublicWrappedShare, type WrappedPublicShare } from '../../../lib/wrappedApi'
 import {
+  availableCardLayouts,
   cardInputFromPublicShare,
+  collectAchievementsList,
   downloadWrappedCardPng,
   type CardFormat,
+  type CardLayout,
   type CardTheme,
 } from '../../../lib/wrappedCardCanvas'
 
@@ -25,6 +28,7 @@ function WrappedShareContent() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [exporting, setExporting] = useState(false)
+  const [layout, setLayout] = useState<CardLayout>('year')
 
   useEffect(() => {
     if (!token) {
@@ -50,16 +54,27 @@ function WrappedShareContent() {
     }
   }, [token])
 
+  const cardInput = useMemo(() => (share ? cardInputFromPublicShare(share) : null), [share])
+  const layouts = useMemo(() => (cardInput ? availableCardLayouts(cardInput) : []), [cardInput])
+
+  useEffect(() => {
+    if (layouts.length > 0 && !layouts.some((l) => l.id === layout)) {
+      setLayout(layouts[0].id)
+    }
+  }, [layouts, layout])
+
   const exportCard = async (format: CardFormat) => {
-    if (!share) return
+    if (!cardInput) return
     setExporting(true)
     try {
       const cardTheme: CardTheme = theme === 'light' ? 'light' : 'dark'
-      await downloadWrappedCardPng(cardInputFromPublicShare(share), { format, theme: cardTheme })
+      await downloadWrappedCardPng(cardInput, { format, theme: cardTheme, layout })
     } finally {
       setExporting(false)
     }
   }
+
+  const achievements = collectAchievementsList(share?.achievements)
 
   return (
     <AppShell>
@@ -88,9 +103,14 @@ function WrappedShareContent() {
 
               {share.archetype && (
                 <div className="mt-5 border border-mathua-blue bg-mathua-blue-faint p-4">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-blue">Learning Identity</p>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-blue">Mathematical Identity</p>
                   <p className="mt-1 font-serif text-xl text-mathua-primary">{share.archetype.title}</p>
                   <p className="mt-1 text-xs text-mathua-secondary">{share.archetype.tagline}</p>
+                  {share.archetype.secondary_strengths && share.archetype.secondary_strengths.length > 0 && (
+                    <p className="mt-2 font-mono text-[11px] text-mathua-green">
+                      Secondary strengths: {share.archetype.secondary_strengths.join(' · ')}
+                    </p>
+                  )}
                 </div>
               )}
             </header>
@@ -112,6 +132,47 @@ function WrappedShareContent() {
                 <div className="border border-mathua-border bg-mathua-surface p-4">
                   <p className="font-mono text-[10px] uppercase text-mathua-muted">Accuracy</p>
                   <p className="mt-1 font-serif text-2xl text-mathua-primary">{share.headline.accuracy_pct}%</p>
+                </div>
+              </section>
+            )}
+
+            {share.transformation && share.transformation.available && (share.transformation.metrics?.length ?? 0) > 0 && (
+              <section className="border border-mathua-border bg-mathua-surface p-6 space-y-3">
+                <h2 className="font-mono text-xs uppercase tracking-wider text-mathua-blue">
+                  Mathematical Transformation ({share.transformation.baseline_label} → {share.transformation.end_label})
+                </h2>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {share.transformation.metrics?.map((m) => {
+                    const fmt = (v: number) => (m.unit === 'pct' ? `${v.toFixed(1)}%` : String(Math.round(v)))
+                    return (
+                      <div key={m.key} className="border border-mathua-border bg-mathua-bg p-3.5 flex items-baseline justify-between gap-2">
+                        <div>
+                          <p className="font-mono text-[10px] uppercase text-mathua-muted">{m.label}</p>
+                          <p className="mt-1 font-serif text-lg text-mathua-primary">
+                            {fmt(m.start_val)} → {fmt(m.end_val)}
+                          </p>
+                        </div>
+                        <span className="font-mono text-xs text-mathua-green">
+                          {m.delta >= 0 ? '+' : ''}{fmt(m.delta)}
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </section>
+            )}
+
+            {achievements.length > 0 && (
+              <section className="border border-mathua-border bg-mathua-surface p-6 space-y-3">
+                <h2 className="font-mono text-xs uppercase tracking-wider text-mathua-blue">Greatest Achievements</h2>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {achievements.slice(0, 6).map((item) => (
+                    <div key={item.key} className="border border-mathua-border bg-mathua-bg p-3.5">
+                      <p className="font-mono text-[10px] uppercase text-mathua-muted">{item.title}</p>
+                      <p className="mt-1 font-serif text-lg text-mathua-primary">{item.value}</p>
+                      <p className="mt-0.5 text-xs text-mathua-secondary">{item.detail}</p>
+                    </div>
+                  ))}
                 </div>
               </section>
             )}
@@ -140,9 +201,17 @@ function WrappedShareContent() {
               </section>
             )}
 
-            {share.competitive && !share.competitive.hidden_by_privacy && (share.competitive.annual_rank > 0 || share.competitive.peak_league_tier) && (
-              <section className="border border-mathua-border bg-mathua-surface p-6 space-y-2">
-                <h2 className="font-mono text-xs uppercase tracking-wider text-mathua-blue">Competitive Standing</h2>
+            {share.frontier && (
+              <section className="border border-mathua-green bg-mathua-surface p-6 space-y-2">
+                <h2 className="font-mono text-xs uppercase tracking-wider text-mathua-green">Next Mathematical Frontier</h2>
+                <p className="font-serif text-2xl text-mathua-primary">{share.frontier.domain_label}</p>
+                <p className="text-sm text-mathua-secondary">{share.frontier.explanation}</p>
+              </section>
+            )}
+
+            {share.competitive && !share.competitive.hidden_by_privacy && (share.competitive.annual_rank > 0 || share.competitive.peak_league_tier || share.competitive.titles.length > 0) && (
+              <section className="border border-mathua-border bg-mathua-surface p-6 space-y-3">
+                <h2 className="font-mono text-xs uppercase tracking-wider text-mathua-blue">Leaderboard Legacy</h2>
                 <p className="font-serif text-lg text-mathua-primary">
                   {[
                     share.competitive.annual_rank > 0
@@ -153,31 +222,60 @@ function WrappedShareContent() {
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
+                {share.competitive.titles.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {share.competitive.titles.map((t) => (
+                      <span key={`${t.title_key}-${t.period_key}`} className="border border-mathua-blue bg-mathua-blue-faint px-2 py-0.5 font-mono text-xs text-mathua-blue">
+                        {t.label} · {t.period_key}{t.shared_tie ? ' (shared #1)' : ''}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </section>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-mathua-border pt-4">
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={exporting}
-                  onClick={() => void exportCard('landscape')}
-                  className="border border-mathua-blue px-3.5 py-2 font-mono text-xs text-mathua-blue hover:bg-mathua-blue-faint disabled:opacity-50"
-                >
-                  Download 1200×630 PNG
-                </button>
-                <button
-                  type="button"
-                  disabled={exporting}
-                  onClick={() => void exportCard('story')}
-                  className="border border-mathua-border px-3.5 py-2 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50"
-                >
-                  Download 1080×1920 PNG
-                </button>
+            <div className="space-y-3 border-t border-mathua-border pt-4">
+              {layouts.length > 1 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {layouts.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setLayout(opt.id)}
+                      className={`border px-2.5 py-1 font-mono text-[11px] ${
+                        layout === opt.id
+                          ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                          : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={exporting}
+                    onClick={() => void exportCard('landscape')}
+                    className="border border-mathua-blue px-3.5 py-2 font-mono text-xs text-mathua-blue hover:bg-mathua-blue-faint disabled:opacity-50"
+                  >
+                    Download 1200×630 PNG
+                  </button>
+                  <button
+                    type="button"
+                    disabled={exporting}
+                    onClick={() => void exportCard('story')}
+                    className="border border-mathua-border px-3.5 py-2 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50"
+                  >
+                    Download 1080×1920 PNG
+                  </button>
+                </div>
+                <Link href="/wrapped" className="font-mono text-xs text-mathua-blue hover:underline">
+                  View your own Wrapped →
+                </Link>
               </div>
-              <Link href="/wrapped" className="font-mono text-xs text-mathua-blue hover:underline">
-                View your own Wrapped →
-              </Link>
             </div>
           </div>
         )}

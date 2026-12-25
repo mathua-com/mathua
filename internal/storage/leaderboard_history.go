@@ -74,11 +74,14 @@ type LeaderboardHistoryStore interface {
 	RecordLeaderboardSnapshots(rows []LeaderboardSnapshotRow) (int, error)
 	AwardLeaderboardTitle(title LeaderboardTitleRow) (bool, error)
 	UpsertLeaderboardRecord(rec LeaderboardRecordRow) error
+	UpsertBestLeaderboardRecord(rec LeaderboardRecordRow) (bool, error)
 	EnsureLeaderboardRecord(rec LeaderboardRecordRow) (bool, error)
 	GetLeaderboardRecord(recordKey string) (*LeaderboardRecordRow, error)
 	ListGlobalLeaderboardRecords() ([]LeaderboardRecordRow, error)
 	ListStudentLeaderboardTitles(studentID string) ([]LeaderboardTitleRow, error)
 	ListStudentLeaderboardSnapshots(studentID, boardKind string, since, until time.Time) ([]LeaderboardSnapshotRow, error)
+	ListTop10DayCountsByStudent(boardKind string) (map[string]int, error)
+	ListRank1DatesByStudent(boardKind string) (map[string][]string, error)
 	ComputeBoardStandings(boardKind string, start, end time.Time, limit int) ([]BoardStandingRow, error)
 }
 
@@ -115,6 +118,12 @@ func (s *SQLiteStore) UpsertLeaderboardRecord(rec LeaderboardRecordRow) error {
 func (s *PostgresStore) UpsertLeaderboardRecord(rec LeaderboardRecordRow) error {
 	return s.LeaderboardHistory().UpsertLeaderboardRecord(rec)
 }
+func (s *SQLiteStore) UpsertBestLeaderboardRecord(rec LeaderboardRecordRow) (bool, error) {
+	return s.LeaderboardHistory().UpsertBestLeaderboardRecord(rec)
+}
+func (s *PostgresStore) UpsertBestLeaderboardRecord(rec LeaderboardRecordRow) (bool, error) {
+	return s.LeaderboardHistory().UpsertBestLeaderboardRecord(rec)
+}
 func (s *SQLiteStore) EnsureLeaderboardRecord(rec LeaderboardRecordRow) (bool, error) {
 	return s.LeaderboardHistory().EnsureLeaderboardRecord(rec)
 }
@@ -144,6 +153,18 @@ func (s *SQLiteStore) ListStudentLeaderboardSnapshots(studentID, boardKind strin
 }
 func (s *PostgresStore) ListStudentLeaderboardSnapshots(studentID, boardKind string, since, until time.Time) ([]LeaderboardSnapshotRow, error) {
 	return s.LeaderboardHistory().ListStudentLeaderboardSnapshots(studentID, boardKind, since, until)
+}
+func (s *SQLiteStore) ListTop10DayCountsByStudent(boardKind string) (map[string]int, error) {
+	return s.LeaderboardHistory().ListTop10DayCountsByStudent(boardKind)
+}
+func (s *PostgresStore) ListTop10DayCountsByStudent(boardKind string) (map[string]int, error) {
+	return s.LeaderboardHistory().ListTop10DayCountsByStudent(boardKind)
+}
+func (s *SQLiteStore) ListRank1DatesByStudent(boardKind string) (map[string][]string, error) {
+	return s.LeaderboardHistory().ListRank1DatesByStudent(boardKind)
+}
+func (s *PostgresStore) ListRank1DatesByStudent(boardKind string) (map[string][]string, error) {
+	return s.LeaderboardHistory().ListRank1DatesByStudent(boardKind)
 }
 func (s *SQLiteStore) ComputeBoardStandings(boardKind string, start, end time.Time, limit int) ([]BoardStandingRow, error) {
 	return s.LeaderboardHistory().ComputeBoardStandings(boardKind, start, end, limit)
@@ -259,6 +280,48 @@ func (a leaderboardHistoryAccess) UpsertLeaderboardRecord(rec LeaderboardRecordR
 		return fmt.Errorf("upsert leaderboard record %q: %w", rec.RecordKey, err)
 	}
 	return nil
+}
+
+// UpsertBestLeaderboardRecord atomically inserts or advances a global record
+// only when the incoming metric_value strictly exceeds the persisted value.
+// Safe under concurrent multi-instance runners on both SQLite and PostgreSQL.
+func (a leaderboardHistoryAccess) UpsertBestLeaderboardRecord(rec LeaderboardRecordRow) (bool, error) {
+	if strings.TrimSpace(rec.RecordKey) == "" {
+		return false, fmt.Errorf("upsert best leaderboard record: record_key is required")
+	}
+	now := time.Now().UTC()
+	if rec.Scope == "" {
+		rec.Scope = "global"
+	}
+	if strings.TrimSpace(rec.DetailJSON) == "" {
+		rec.DetailJSON = "{}"
+	}
+	if rec.RecordedAt.IsZero() {
+		rec.RecordedAt = now
+	}
+	if rec.UpdatedAt.IsZero() {
+		rec.UpdatedAt = now
+	}
+	res, err := a.db.Exec(a.rebind(`
+		INSERT INTO leaderboard_records
+			(record_key, scope, student_id, board_kind, period_key, metric_value, detail_json, recorded_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT(record_key) DO UPDATE SET
+			scope = EXCLUDED.scope,
+			student_id = EXCLUDED.student_id,
+			board_kind = EXCLUDED.board_kind,
+			period_key = EXCLUDED.period_key,
+			metric_value = EXCLUDED.metric_value,
+			detail_json = EXCLUDED.detail_json,
+			updated_at = EXCLUDED.updated_at
+		WHERE EXCLUDED.metric_value > leaderboard_records.metric_value
+	`), rec.RecordKey, rec.Scope, rec.StudentID, rec.BoardKind, rec.PeriodKey,
+		rec.MetricValue, rec.DetailJSON, rec.RecordedAt.UTC().UnixNano(), rec.UpdatedAt.UTC().UnixNano())
+	if err != nil {
+		return false, fmt.Errorf("upsert best leaderboard record %q: %w", rec.RecordKey, err)
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
 }
 
 // EnsureLeaderboardRecord inserts rec only if record_key does not already exist.
@@ -415,7 +478,60 @@ func (a leaderboardHistoryAccess) ListStudentLeaderboardSnapshots(studentID, boa
 	return out, rows.Err()
 }
 
-// ComputeBoardStandings reads live ranked accounts for one board and assigns
+func (a leaderboardHistoryAccess) ListTop10DayCountsByStudent(boardKind string) (map[string]int, error) {
+	var (
+		q    string
+		args []any
+	)
+	if strings.TrimSpace(boardKind) != "" {
+		q = `SELECT student_id, COUNT(DISTINCT snapshot_date) FROM leaderboard_snapshots WHERE rank > 0 AND rank <= 10 AND board_kind = ? GROUP BY student_id`
+		args = []any{boardKind}
+	} else {
+		q = `SELECT student_id, COUNT(DISTINCT snapshot_date) FROM leaderboard_snapshots WHERE rank > 0 AND rank <= 10 GROUP BY student_id`
+	}
+	rows, err := a.readDB.Query(a.rebind(q), args...)
+	if err != nil {
+		return nil, fmt.Errorf("list top 10 day counts: %w", err)
+	}
+	defer rows.Close()
+	out := map[string]int{}
+	for rows.Next() {
+		var sid string
+		var cnt int
+		if err := rows.Scan(&sid, &cnt); err != nil {
+			return nil, fmt.Errorf("scan top 10 day count: %w", err)
+		}
+		out[sid] = cnt
+	}
+	return out, rows.Err()
+}
+
+func (a leaderboardHistoryAccess) ListRank1DatesByStudent(boardKind string) (map[string][]string, error) {
+	var (
+		q    string
+		args []any
+	)
+	if strings.TrimSpace(boardKind) != "" {
+		q = `SELECT DISTINCT student_id, snapshot_date FROM leaderboard_snapshots WHERE rank = 1 AND board_kind = ? ORDER BY student_id ASC, snapshot_date ASC`
+		args = []any{boardKind}
+	} else {
+		q = `SELECT DISTINCT student_id, snapshot_date FROM leaderboard_snapshots WHERE rank = 1 ORDER BY student_id ASC, snapshot_date ASC`
+	}
+	rows, err := a.readDB.Query(a.rebind(q), args...)
+	if err != nil {
+		return nil, fmt.Errorf("list rank 1 dates: %w", err)
+	}
+	defer rows.Close()
+	out := map[string][]string{}
+	for rows.Next() {
+		var sid, d string
+		if err := rows.Scan(&sid, &d); err != nil {
+			return nil, fmt.Errorf("scan rank 1 date: %w", err)
+		}
+		out[sid] = append(out[sid], d)
+	}
+	return out, rows.Err()
+}
 // standard competition ranks (1, 1, 3) with explicit TiedCount. When multiple
 // accounts tie at the limit boundary, every tied account at that rank is kept
 // so no co-leader is silently dropped.
