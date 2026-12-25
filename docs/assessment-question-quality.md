@@ -92,29 +92,29 @@ Counts for the grading-enabled inspection on 2026-12-24:
 | Metric | Count |
 | --- | ---: |
 | Inspected items | 12571 |
-| Pass | 12561 |
+| Pass | 12564 |
 | Warning | 0 |
-| Reject | 10 |
+| Reject | 7 |
 | Needs review | 0 |
-| Critical failures | 10 |
-| Exact duplicate groups | 73 |
-| Near-duplicate groups | 796 |
+| Critical failures | 7 |
+| Exact duplicate groups | 81 |
+| Near-duplicate groups | 775 |
 | Invalid answer specifications | 0 |
-| High-risk concepts | 10 |
+| High-risk concepts | 7 |
 
-The 12571 inspected items cover all 4035 registered generator concepts across their knowledge points and sample draws (12105 items, 12095 pass and 10 reject), Reasoning Lab exercises (466 items, all pass, enabled by default with `-include-reasoning=true`) and curated rows found in the local `questions` table. The local database had zero curated rows at audit time. The report records counts separately in `by_source`.
+The 12571 inspected items cover all 4035 registered generator concepts across their knowledge points and sample draws (12105 items, 12098 pass and 7 reject), Reasoning Lab exercises (466 items, all pass, enabled by default with `-include-reasoning=true`) and curated rows found in the local `questions` table. The local database had zero curated rows at audit time. The report records counts separately in `by_source`.
 
 Defects by category:
 
 | Category | Count |
 | --- | ---: |
-| A, logical and semantic | 10 |
+| A, logical and semantic | 7 |
 | B, mathematical correctness | 0 |
 | C, assessment design | 0 |
 | D, answer and grading | 0 |
 | E, language and presentation | 0 |
 
-All 10 rejects are `tautology` across 10 concepts. The grading-enabled audit also checks grader self-consistency, proof envelopes and numeric tolerance. It reports no grading defects and no warnings after the numeric tolerance fix described below. The fast audit omits grader subprocess calls for speed. Because the two audits draw independently from the process-wide random source, their counts can differ by one item; the grading report provides the primary counts, while the committed fast report currently records 10 rejects across 10 concepts. Neither report treats a high pass count as proof of mathematical soundness; the tools report coverage and limits explicitly.
+All 7 rejects are `tautology` across 7 concepts. The grading-enabled audit also checks grader self-consistency, proof envelopes and numeric tolerance. It reports no grading defects and no warnings after the numeric tolerance fix described below. The fast audit omits grader subprocess calls for speed. Because the two audits draw independently from the process-wide random source, their counts can differ by one item; the grading report provides the primary counts, while the committed fast report currently records 6 rejects across 6 concepts; the grading report extra reject (`alg.exp.half_life`) is variant-dependent. Neither report treats a high pass count as proof of mathematical soundness; the tools report coverage and limits explicitly.
 
 ## 5. Repaired and quarantined items
 
@@ -126,7 +126,7 @@ Repaired in the quality branch:
 - All 22 previously quarantined machine learning concepts in `internal/generator/machinelearning/wave22.go`, with recomputation tests in `wave22_test.go`: the six `ml.causal.*` concepts (ATE, confounding, counterfactual, DAG, instrumental variables and propensity), the three `ml.kernel.*` concepts (GP regression, kernel PCA and multiple kernel), the four `ml.prob.*` concepts (Bayesian optimization, Dirichlet, MCMC and variational inference), the five `ml.robust.*` concepts (adversarial examples, distribution shift, fairness, OOD and poisoning) and the four `ml.theory.*` concepts (concentration, ERM, no free lunch and shattering). Each knowledge point now asks for a derived integer quantity and passes the quality gate.
 - Numeric grading tolerance in `internal/grader/numeric.go`: fixed decimal keys use half a unit in the last printed place, so a large key such as `9218138713.786` no longer accepts `9218138721.036` through a relative window. Exact integer keys reject nonzero fractional additions. Regression tests are in `numeric_tolerance_test.go`.
 
-The probability and machine learning redesigns removed all 22 probability rejects and all 22 machine learning rejects reported earlier, including their 39 previously quarantined concepts. Together with the discrete, linear algebra, geometry, optimization, precalculus and abstract structures redesigns below, no probability, machine learning, discrete, linear algebra, geometry, optimization, precalculus or abstract structures concept remains quarantined.
+The probability and machine learning redesigns removed all 22 probability rejects and all 22 machine learning rejects reported earlier, including their 39 previously quarantined concepts. Together with the discrete, linear algebra, geometry, optimization, precalculus, abstract structures and numerical analysis redesigns below, no probability, machine learning, discrete, linear algebra, geometry, optimization, precalculus, abstract structures or numerical analysis concept remains quarantined.
 
 - Discrete family in `internal/generator/discrete`: all 16 quarantined concepts (Dijkstra, Huffman, backtracking, branch and bound, Shannon entropy, LDPC, BCH, space complexity, approximation algorithms, characteristic roots, continued fractions, lattices, loop invariants, infinite descent, constructive proofs and Turing machines) now ask derived integer computations across all three knowledge points. Entropy lives in `variety_wave2g.go` and Turing machines in `wave6_remaining.go`; the other functions and helpers live in `wave27.go`. Recompute cases are in `wave27_test.go` and `wave6_remaining_test.go`.
 - Linear algebra family in `internal/generator/linalg/wave24.go`: all 10 quarantined concepts (direct sums, Jacobi splitting, residuals, convergence rates, Arnoldi, GMRES, conjugate gradients, preconditioned iterations, forward error and componentwise stability) now ask derived integer computations across all three knowledge points, with recompute cases in `wave24_test.go`. Formulas are wrapped in LaTeX and facts maps are preserved.
@@ -135,8 +135,9 @@ The probability and machine learning redesigns removed all 22 probability reject
 - Optimization family: all five quarantined concepts (`optim.column_generation` and `optim.dantzig_wolfe` in `internal/generator/optimization/wave13b.go`, `optim.bundle_method` in `wave13c.go`, `optim.riccati` in `wave14.go` and `optim.complex_step` in `wave14c.go`) now ask derived integer computations across all three knowledge points, with recomputation tests in `recompute_test.go`.
 
 - Precalculus and abstract structures families: all five quarantined precalculus concepts (`precalc.exp.log_properties`, `precalc.trig.harmonic`, `precalc.seq.geometric_mean`, `precalc.seq.amortization` and `precalc.seq.series_bound`) in `internal/generator/precalculus/wave25.go` and all three quarantined abstract structures concepts (`abstract.structures.chain_homotopy`, `abstract.structures.direct_limit` and `abstract.structures.exact_functor`) in `internal/generator/abstract/wave23.go` now ask derived integer computations across all three knowledge points. Recompute cases live in `wave25_test.go` and `wave23_test.go`. Raw formulas are wrapped in LaTeX. The Artin and Hilbert90 parameter lists were expanded to remove variety flakes. The quarantine gate test now checks `ode.stiff.symplectic`.
+- Numerical analysis family: all four quarantined concepts in `internal/generator/numerical/wave16.go` and `wave16c.go` (`numa.sparse.matvec`, `numa.stochastic.quasi`, `numa.stochastic.bootstrap` and `numa.stochastic.rng`) now ask derived integer computations across all three knowledge points. Sparse matrix-vector products ask multiply-add counts and savings, quasi-Monte Carlo asks digit gain, bound factor and warm-up adjusted evaluations, bootstrap asks total observations, operation counts and replicates per worker. Random number generation asks LCG values and total seeds. Global quality checks pass.
 
-Quarantined automatically by the fail-closed gate because their templates restate a premise as a count and cannot be repaired without choosing a new mathematical objective. Each remains in the registry so an operator can inspect the quality error, and selection returns QualityError. The 10 concepts are: `numa.sparse.matvec`, `numa.stochastic.bootstrap`, `numa.stochastic.quasi`, `numa.stochastic.rng`, `ode.stiff.rosenbrock`, `ode.stiff.symplectic`, `ode.variational.geodesic`, `topo.hom.snake_lemma`, `topo.partition_unity` and `topo.singular_homology`. They account for 10 rejected items.
+Quarantined automatically by the fail-closed gate because their templates restate a premise as a count and cannot be repaired without choosing a new mathematical objective. Each remains in the registry so an operator can inspect the quality error, and selection returns QualityError. The 7 concepts are: `alg.exp.half_life`, `ode.stiff.rosenbrock`, `ode.stiff.symplectic`, `ode.variational.geodesic`, `topo.hom.snake_lemma`, `topo.partition_unity` and `topo.singular_homology`. They account for 7 rejected items.
 
 Each quarantined record stays in the JSON report with its original question, answer, explanation, findings, defect codes, suggested correction and resolution status `quarantined_pending_review`. No learner attempt or report is deleted.
 ## 6. Validation architecture and prevention
@@ -166,7 +167,7 @@ Deterministic math verification is intentionally bounded to questions whose math
 ## 8. Limitations and human review
 
 - The semantic detectors are deterministic heuristics plus exact parsers. They can miss subtle mathematical falsehoods or unusual prose. A pass means no rule matched, not a proof of correctness.
-- The 10 rejected items across 10 concepts need human redesign. They are not automatically rewritten because a new stem and key could silently change the assessed knowledge point, difficulty or pedagogical objective. The report preserves the evidence and recommended disposition.
+- The 7 rejected items across 7 concepts need human redesign. The half-life variant that fails the semantic check is draw-dependent. They are not automatically rewritten because a new stem and key could silently change the assessed knowledge point, difficulty or pedagogical objective. The report preserves the evidence and recommended disposition.
 - Duplicate counts vary between audit runs because generators draw from the process-wide random source. The report records the count for the specific run. Exact duplicates and near-duplicates are reported but do not automatically reject items, because similar wording can be legitimate across draws or parameterized templates.
 - Generator draws use the global random source, so repeated audit runs can draw different samples and shift duplicate group counts or expose a borderline template in a later run. Run the audit after any generator change and treat any new quarantine as a defect to inspect.
 - Grading checks run fully in the grading-enabled audit and admin path. The hot path skips symbolic grading when the grading type cannot be inferred safely, which is recorded as a partial compatibility score.
@@ -218,6 +219,8 @@ Integration and remediation:
 - `internal/generator/precalculus/wave25_test.go`
 - `internal/generator/abstract/wave23.go`
 - `internal/generator/abstract/wave23_test.go`
+- `internal/generator/numerical/wave16.go`
+- `internal/generator/numerical/wave16c.go`
 - `reports/question-audit-fast.json`
 - `docs/assessment-question-quality.md`
 
