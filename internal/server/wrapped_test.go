@@ -274,8 +274,8 @@ func TestWrappedEndpoints_EndToEndAdminLearnerGuestAndShare(t *testing.T) {
 		} `json:"campaign"`
 	}
 	_ = json.Unmarshal(refRec.Body.Bytes(), &refOut)
-	if refOut.Campaign.CalculationVersion != 2 {
-		t.Fatalf("refreeze calculation_version = %d, want 2", refOut.Campaign.CalculationVersion)
+	if refOut.Campaign.CalculationVersion != 3 {
+		t.Fatalf("refreeze calculation_version = %d, want 3 (CalculationVersion=2 bumped by refreeze)", refOut.Campaign.CalculationVersion)
 	}
 
 	// Admin audit log recorded wrapped.freeze, wrapped.publish and leaderboard.snapshot_run.

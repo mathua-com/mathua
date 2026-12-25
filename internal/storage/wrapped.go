@@ -57,6 +57,20 @@ type WrappedCampaignCoverage struct {
 	StaleVersionRows int `json:"stale_version_rows"`
 }
 
+// WrappedConceptProgress captures a learner's persisted concept_progress row
+// for DAG frontier readiness, baseline transformation and mastery depth.
+type WrappedConceptProgress struct {
+	ConceptID       string
+	Status          string
+	MasteredAt      time.Time
+	PlacementSeeded bool
+	FSRSStability   *float64
+	FSRSDifficulty  *float64
+	Attempts        int
+	BestStreak      int
+	LastAttempted   time.Time
+}
+
 // WrappedMasteredConcept is one demonstrated mastery row for Wrapped computation.
 type WrappedMasteredConcept struct {
 	ConceptID       string
@@ -96,10 +110,15 @@ type WrappedRawActivity struct {
 	IsRegistered         bool
 	DiagnosticCompletedAt *time.Time
 	GoalConceptID        string
-	Attempts             []AttemptEntry
-	XPEvents             []XPEvent
-	MasteredInWindow     []WrappedMasteredConcept
-	TotalMasteredAllTime int
+	Attempts                 []AttemptEntry
+	PreWindowAttempts        int
+	PreWindowCorrect         int
+	XPEvents                 []XPEvent
+	AllConceptProgress       []WrappedConceptProgress
+	MasteredInWindow         []WrappedMasteredConcept
+	PreWindowMastered        int
+	PreWindowMasteredDomains []string
+	TotalMasteredAllTime     int
 	ReviewEvents         []ReviewEvent
 	ReviewRuns           []ReviewRun
 	TimedQuizRuns        []TimedQuizRun
@@ -609,10 +628,12 @@ func (a wrappedAccess) LoadWrappedRawActivity(studentID string, windowStart, win
 		return nil, fmt.Errorf("load wrapped activity: student_id is required")
 	}
 	raw := &WrappedRawActivity{
-		Attempts:             []AttemptEntry{},
-		XPEvents:             []XPEvent{},
-		MasteredInWindow:     []WrappedMasteredConcept{},
-		ReviewEvents:         []ReviewEvent{},
+		Attempts:                 []AttemptEntry{},
+		XPEvents:                 []XPEvent{},
+		AllConceptProgress:       []WrappedConceptProgress{},
+		MasteredInWindow:         []WrappedMasteredConcept{},
+		PreWindowMasteredDomains: []string{},
+		ReviewEvents:             []ReviewEvent{},
 		ReviewRuns:           []ReviewRun{},
 		TimedQuizRuns:        []TimedQuizRun{},
 		QuizCompletions:      []QuizCompletion{},
@@ -708,7 +729,19 @@ func (a wrappedAccess) LoadWrappedRawActivity(studentID string, windowStart, win
 			return nil, fmt.Errorf("scan wrapped attempt: %w", err)
 		}
 		ts := parseAttemptTimestamp(tsRaw).UTC()
-		if ts.IsZero() || ts.Before(windowStart.UTC()) || !ts.Before(windowEnd.UTC()) {
+		if ts.IsZero() {
+			continue
+		}
+		if ts.Before(windowStart.UTC()) {
+			if e.Source != "scaffold_prereq" {
+				raw.PreWindowAttempts++
+				if corr != 0 {
+					raw.PreWindowCorrect++
+				}
+			}
+			continue
+		}
+		if !ts.Before(windowEnd.UTC()) {
 			continue
 		}
 		e.StudentID = studentID
@@ -753,46 +786,73 @@ func (a wrappedAccess) LoadWrappedRawActivity(studentID string, windowStart, win
 		return nil, fmt.Errorf("wrapped xp rows: %w", err)
 	}
 
-	// 3. Concept progress (demonstrated mastery in window + all-time mastered count).
+	// 3. Concept progress (all concept states for DAG frontier + pre-window baseline + in-window mastery).
 	cpRows, err := a.readDB.Query(a.rebind(`
-		SELECT concept_id, status, mastered_at, placement_seeded, fsrs_stability, attempts, best_streak
+		SELECT concept_id, status, mastered_at, placement_seeded, fsrs_stability, fsrs_difficulty,
+		       attempts, best_streak, last_attempted
 		FROM concept_progress
 		WHERE student_id = ?
 	`), studentID)
 	if err != nil {
 		return nil, fmt.Errorf("load wrapped concept_progress: %w", err)
 	}
+	preDomainSet := map[string]struct{}{}
 	for cpRows.Next() {
 		var (
-			cid, status string
-			masteredRaw sql.NullString
-			seeded      int
-			stab        sql.NullFloat64
-			atts, best  int
+			cid, status          string
+			masteredRaw, lastRaw sql.NullString
+			seeded               int
+			stab, diff           sql.NullFloat64
+			atts, best           int
 		)
-		if err := cpRows.Scan(&cid, &status, &masteredRaw, &seeded, &stab, &atts, &best); err != nil {
+		if err := cpRows.Scan(&cid, &status, &masteredRaw, &seeded, &stab, &diff, &atts, &best, &lastRaw); err != nil {
 			cpRows.Close()
 			return nil, fmt.Errorf("scan wrapped concept_progress: %w", err)
 		}
+		mt := parseAttemptTimestamp(masteredRaw.String).UTC()
+		cp := WrappedConceptProgress{
+			ConceptID:       cid,
+			Status:          status,
+			MasteredAt:      mt,
+			PlacementSeeded: seeded != 0,
+			Attempts:        atts,
+			BestStreak:      best,
+			LastAttempted:   parseAttemptTimestamp(lastRaw.String).UTC(),
+		}
+		if stab.Valid {
+			v := stab.Float64
+			cp.FSRSStability = &v
+		}
+		if diff.Valid {
+			v := diff.Float64
+			cp.FSRSDifficulty = &v
+		}
+		raw.AllConceptProgress = append(raw.AllConceptProgress, cp)
+
 		if status != "MASTERED" || seeded != 0 {
 			continue
 		}
 		raw.TotalMasteredAllTime++
-		mt := parseAttemptTimestamp(masteredRaw.String).UTC()
+		if !mt.IsZero() && mt.Before(windowStart.UTC()) {
+			raw.PreWindowMastered++
+			if idx := strings.IndexByte(cid, '.'); idx > 0 {
+				preDomainSet[cid[:idx]] = struct{}{}
+			}
+		}
 		if !mt.IsZero() && !mt.Before(windowStart.UTC()) && mt.Before(windowEnd.UTC()) {
 			mc := WrappedMasteredConcept{
 				ConceptID:       cid,
 				MasteredAt:      mt,
 				PlacementSeeded: false,
+				FSRSStability:   cp.FSRSStability,
 				Attempts:        atts,
 				BestStreak:      best,
 			}
-			if stab.Valid {
-				v := stab.Float64
-				mc.FSRSStability = &v
-			}
 			raw.MasteredInWindow = append(raw.MasteredInWindow, mc)
 		}
+	}
+	for dom := range preDomainSet {
+		raw.PreWindowMasteredDomains = append(raw.PreWindowMasteredDomains, dom)
 	}
 	cpRows.Close()
 	if err := cpRows.Err(); err != nil {

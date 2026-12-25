@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/chuma-beep/mathua/internal/concepts"
 	"github.com/chuma-beep/mathua/internal/fsrs"
 	"github.com/chuma-beep/mathua/internal/reasoning"
 	"github.com/chuma-beep/mathua/internal/storage"
@@ -201,5 +202,175 @@ func TestComputeLearnerPayload_GuestExcludedFromCohortPercentiles(t *testing.T) 
 	}
 	if rank != 0 || payload.Competitive.AnnualRank != 0 || payload.Competitive.CohortSize != 0 {
 		t.Fatalf("guest should not receive cohort rank/percentile: rank=%d comp=%+v", rank, payload.Competitive)
+	}
+	if payload.Transformation != nil && payload.Transformation.Available {
+		t.Fatalf("single-day sparse guest should not fabricate transformation baseline: %+v", payload.Transformation)
+	}
+	if payload.Archetype == nil || !payload.Archetype.IsLightFallback {
+		t.Fatalf("expected honest light fallback archetype, got %+v", payload.Archetype)
+	}
+}
+
+func TestComputeFrontier_ReachableOnlyAndRespectsFSRSStability(t *testing.T) {
+	th := concepts.MasteryThreshold{Streak: 3, AvgTimeSeconds: 20}
+	dag, err := concepts.Build([]concepts.Concept{
+		{ID: "calc.limits", Label: "Limits", Domain: "calculus", GradingType: "numeric", MasteryThreshold: th},
+		{ID: "calc.deriv", Label: "Derivatives", Domain: "calculus", Prerequisites: []string{"calc.limits"}, GradingType: "numeric", MasteryThreshold: th},
+		{ID: "real_analysis.sequences", Label: "Cauchy Sequences", Domain: "real_analysis", Prerequisites: []string{"calc.deriv"}, GradingType: "numeric", MasteryThreshold: th},
+		{ID: "topology.compactness", Label: "Compactness", Domain: "topology", Prerequisites: []string{"real_analysis.sequences"}, GradingType: "numeric", MasteryThreshold: th},
+	})
+	if err != nil {
+		t.Fatalf("build dag: %v", err)
+	}
+
+	lowStab := 4.5
+	raw := &storage.WrappedRawActivity{
+		Student:      storage.Student{ID: "s1", Name: "Euler"},
+		Role:         storage.RoleStudent,
+		IsRegistered: true,
+		AllConceptProgress: []storage.WrappedConceptProgress{
+			{ConceptID: "calc.limits", Status: "MASTERED", MasteredAt: time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)},
+			{ConceptID: "calc.deriv", Status: "MASTERED", MasteredAt: time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC), FSRSStability: &lowStab},
+		},
+		MasteredInWindow: []storage.WrappedMasteredConcept{
+			{ConceptID: "calc.limits", MasteredAt: time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)},
+			{ConceptID: "calc.deriv", MasteredAt: time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC), FSRSStability: &lowStab},
+		},
+		Attempts: []storage.AttemptEntry{
+			{ID: 1, ConceptID: "calc.deriv", Correct: true, Timestamp: time.Date(2026, 3, 1, 10, 0, 0, 0, time.UTC), Source: "practice"},
+		},
+	}
+
+	start, end := YearWindow(2026)
+	payload, _, _, _ := ComputeLearnerPayload(2026, start, end, raw, dag, nil, end)
+	if payload.Frontier == nil {
+		t.Fatal("expected DAG frontier recommendation")
+	}
+	if payload.Frontier.Domain != "real_analysis" {
+		t.Fatalf("frontier domain = %q, want real_analysis (topology is unreachable!)", payload.Frontier.Domain)
+	}
+	if len(payload.Frontier.ReadyConcepts) != 1 || payload.Frontier.ReadyConcepts[0].ConceptID != "real_analysis.sequences" {
+		t.Fatalf("unexpected ready concepts: %+v", payload.Frontier.ReadyConcepts)
+	}
+	if payload.Frontier.WeakPrereqNote == "" {
+		t.Fatalf("expected weak prereq stability note for calc.deriv (stability 4.5d)")
+	}
+}
+
+func TestTransformationTimelineAchievementsAndSevenArchetypes(t *testing.T) {
+	th := concepts.MasteryThreshold{Streak: 3, AvgTimeSeconds: 20}
+	dag, err := concepts.Build([]concepts.Concept{
+		{ID: "arith.add", Label: "Addition", Domain: "arithmetic", GradingType: "numeric", MasteryThreshold: th},
+		{ID: "alg.linear", Label: "Linear Equations", Domain: "algebra", Prerequisites: []string{"arith.add"}, GradingType: "numeric", MasteryThreshold: th},
+		{ID: "calc.limits", Label: "Limits", Domain: "calculus", Prerequisites: []string{"alg.linear"}, GradingType: "numeric", MasteryThreshold: th},
+	})
+	if err != nil {
+		t.Fatalf("build dag: %v", err)
+	}
+
+	start, end := YearWindow(2026)
+	// Build 14 attempts across Jan (5 attempts, 2/5=40%) and Mar (9 attempts, 8/9=88.9%) after a 35-day break.
+	attempts := make([]storage.AttemptEntry, 0, 14)
+	for i := 0; i < 5; i++ {
+		attempts = append(attempts, storage.AttemptEntry{
+			ID: int64(i + 1), ConceptID: "alg.linear", Correct: i < 2, ElapsedSeconds: 20,
+			Timestamp: time.Date(2026, 1, 10+i, 10, 0, 0, 0, time.UTC), Source: "practice",
+		})
+	}
+	for i := 0; i < 9; i++ {
+		attempts = append(attempts, storage.AttemptEntry{
+			ID: int64(10 + i), ConceptID: "calc.limits", Correct: i != 0, ElapsedSeconds: 25,
+			Timestamp: time.Date(2026, 3, 1+(i/3), 10, i, 0, 0, time.UTC), Source: "practice",
+		})
+	}
+
+	diffBefore := 7.2
+	raw := &storage.WrappedRawActivity{
+		Student:                  storage.Student{ID: "s_full", Name: "Emmy Noether", Settings: `{"leaderboard_privacy":"named"}`},
+		Role:                     storage.RoleStudent,
+		IsRegistered:             true,
+		PreWindowAttempts:        8,
+		PreWindowCorrect:         5,
+		PreWindowMastered:        1,
+		PreWindowMasteredDomains: []string{"arithmetic"},
+		Attempts:                 attempts,
+		XPEvents: []storage.XPEvent{
+			{Amount: 100, Reason: "study", CreatedAt: time.Date(2026, 1, 12, 10, 0, 0, 0, time.UTC)},
+			{Amount: 300, Reason: "study", CreatedAt: time.Date(2026, 3, 2, 10, 0, 0, 0, time.UTC)},
+		},
+		MasteredInWindow: []storage.WrappedMasteredConcept{
+			{ConceptID: "alg.linear", MasteredAt: time.Date(2026, 1, 15, 10, 0, 0, 0, time.UTC)},
+			{ConceptID: "calc.limits", MasteredAt: time.Date(2026, 3, 3, 10, 0, 0, 0, time.UTC)},
+		},
+		TotalMasteredAllTime: 3,
+		ReviewEvents: []storage.ReviewEvent{
+			{ConceptID: "alg.linear", Rating: int(fsrs.Again), Correct: false, ReviewedAt: time.Date(2026, 2, 1, 10, 0, 0, 0, time.UTC), DifficultyBefore: &diffBefore},
+			{ConceptID: "alg.linear", Rating: int(fsrs.Good), Correct: true, ReviewedAt: time.Date(2026, 2, 5, 10, 0, 0, 0, time.UTC), DifficultyBefore: &diffBefore},
+		},
+		ReasoningAttempts: []storage.ReasoningAttempt{
+			{ExerciseID: "p1", Kind: string(reasoning.KindFormalProof), ConceptID: "calc.limits", Score: 95, Correct: true, CreatedAt: time.Date(2026, 3, 4, 12, 0, 0, 0, time.UTC)},
+			{ExerciseID: "p2", Kind: string(reasoning.KindFormalProof), ConceptID: "calc.limits", Score: 98, Correct: true, CreatedAt: time.Date(2026, 3, 5, 12, 0, 0, 0, time.UTC)},
+			{ExerciseID: "p3", Kind: string(reasoning.KindProofOrder), ConceptID: "calc.limits", Score: 90, Correct: true, CreatedAt: time.Date(2026, 3, 6, 12, 0, 0, 0, time.UTC)},
+			{ExerciseID: "p4", Kind: string(reasoning.KindAssumption), ConceptID: "calc.limits", Score: 92, Correct: true, CreatedAt: time.Date(2026, 3, 7, 12, 0, 0, 0, time.UTC)},
+		},
+		LeaderboardSnapshots: []storage.LeaderboardSnapshotRow{
+			{BoardKind: "all_time", PeriodKey: "all_time", SnapshotDate: "2026-12-20", Rank: 8, XP: 400},
+			{BoardKind: "all_time", PeriodKey: "all_time", SnapshotDate: "2026-12-21", Rank: 1, XP: 450},
+			{BoardKind: "all_time", PeriodKey: "all_time", SnapshotDate: "2026-12-22", Rank: 1, XP: 480},
+			{BoardKind: "all_time", PeriodKey: "all_time", SnapshotDate: "2026-12-24", Rank: 1, XP: 500},
+		},
+	}
+
+	payload, elig, _, _ := ComputeLearnerPayload(2026, start, end, raw, dag, nil, end)
+	if elig != EligibilityFull {
+		t.Fatalf("elig = %q, want full", elig)
+	}
+	if payload.Transformation == nil || !payload.Transformation.Available || payload.Transformation.BaselineKind != "start_of_year" {
+		t.Fatalf("expected start_of_year transformation, got %+v", payload.Transformation)
+	}
+	if payload.Transformation.MasteredStart != 1 || payload.Transformation.MasteredEnd != 3 {
+		t.Fatalf("transformation mastery start/end = (%d,%d), want (1,3)", payload.Transformation.MasteredStart, payload.Transformation.MasteredEnd)
+	}
+	if payload.Achievements == nil {
+		t.Fatal("expected achievements summary")
+	}
+	if payload.Achievements.HardestConceptMastered == nil || payload.Achievements.HardestConceptMastered.Value != "Limits" {
+		t.Fatalf("hardest concept = %+v, want Limits", payload.Achievements.HardestConceptMastered)
+	}
+	if payload.Achievements.MostAdvancedDomain == nil || payload.Achievements.MostAdvancedDomain.Domain != "calculus" {
+		t.Fatalf("most advanced domain = %+v, want calculus", payload.Achievements.MostAdvancedDomain)
+	}
+	if payload.Achievements.GreatestAccuracyGain == nil {
+		t.Fatal("expected GreatestAccuracyGain achievement")
+	}
+	if payload.Achievements.ReturnAfterBreak == nil {
+		t.Fatal("expected ReturnAfterBreak achievement after >7d gap")
+	}
+	if payload.Achievements.HardestFSRSRecovery == nil || payload.Achievements.FirstProofCompleted == nil || payload.Achievements.FirstNewDomainMastery == nil {
+		t.Fatalf("missing expected achievements: %+v", payload.Achievements)
+	}
+	if payload.Archetype == nil || payload.Archetype.ID != "proof_builder" || payload.Archetype.Title != "The Proof Builder" {
+		t.Fatalf("expected The Proof Builder archetype, got %+v", payload.Archetype)
+	}
+	if len(payload.Archetype.SupportingMetrics) != 7 {
+		t.Fatalf("expected 7 archetype dimension scores persisted, got %+v", payload.Archetype.SupportingMetrics)
+	}
+	// Cumulative vs consecutive rank-1 days: Dec 21, 22, 24 => 3 cumulative, 2 consecutive!
+	if payload.Competitive.DaysAtRank1 != 3 || payload.Competitive.ConsecutiveDaysAtRank1 != 2 {
+		t.Fatalf("rank1 days = (cum=%d, consec=%d), want (3, 2)", payload.Competitive.DaysAtRank1, payload.Competitive.ConsecutiveDaysAtRank1)
+	}
+	if len(payload.Competitive.LeadershipTimeline) == 0 {
+		t.Fatal("expected non-empty leadership timeline")
+	}
+}
+
+func TestParsePayload_BackwardCompatibleWithV1(t *testing.T) {
+	v1JSON := `{"year":2026,"calculation_version":1,"eligibility":"full","identity":{"display_name":"Gauss","level":"Master","leaderboard_privacy":"named"},"headline":{"net_xp":1200,"total_attempts":50},"available_chapters":["headline","archetype"]}`
+	p, err := ParsePayload(v1JSON)
+	if err != nil {
+		t.Fatalf("ParsePayload v1 failed: %v", err)
+	}
+	if p.CalculationVersion != 1 || p.Headline.NetXP != 1200 || p.Frontier != nil || p.Transformation != nil {
+		t.Fatalf("unexpected v1 decode: %+v", p)
 	}
 }
