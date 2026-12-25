@@ -114,11 +114,20 @@ function WrappedShareContent() {
                     λ Mathua Wrapped · {share.year} · Shared Summary
                   </p>
                   <h1 className="mt-1.5 font-serif text-3xl text-mathua-primary">{share.display_name}</h1>
+                  {share.personal_headline && (
+                    <p className="mt-1 text-sm text-mathua-secondary">{share.personal_headline}</p>
+                  )}
                   <p className="mt-1 font-mono text-xs text-mathua-muted">
                     {share.level} · UTC {share.window_start.slice(0, 10)} to {share.window_end.slice(0, 10)}
                   </p>
                 </div>
               </div>
+
+              {share.study_rhythm && (
+                <p className="mt-4 border-t border-mathua-border pt-3 font-mono text-xs text-mathua-secondary">
+                  {share.study_rhythm.chronotype} · {share.study_rhythm.chronotype_detail}
+                </p>
+              )}
 
               {share.archetype && (
                 <div className="mt-5 border border-mathua-blue bg-mathua-blue-faint p-4">

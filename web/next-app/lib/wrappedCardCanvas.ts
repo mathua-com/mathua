@@ -3201,19 +3201,64 @@ export async function exportWrappedCardBlob(
 export async function downloadWrappedCardPng(
   input: CardRenderInput,
   options: CardRenderOptions,
+  filenameOverride?: string,
 ): Promise<void> {
   const blob = await exportWrappedCardBlob(input, options)
   const url = URL.createObjectURL(blob)
   try {
     const a = document.createElement('a')
     a.href = url
-    a.download = buildCardFilename(input, options)
+    a.download = filenameOverride || buildCardFilename(input, options)
     document.body.appendChild(a)
     a.click()
     a.remove()
   } finally {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
+}
+
+const CAROUSEL_PACK_PRIORITY: CardLayout[] = ['year', 'calendar', 'identity', 'achievement', 'legacy', 'frontier']
+
+/**
+ * Selects up to 5 curated layouts for a ready-to-post 4:5 carousel pack,
+ * strictly honoring sparse availability and leaderboard privacy.
+ */
+export function selectCarouselPackLayouts(input: CardRenderInput, maxSlides = 5): CardLayout[] {
+  const available = new Set(availableCardLayouts(input).map((opt) => opt.id))
+  const chosen: CardLayout[] = []
+  for (const id of CAROUSEL_PACK_PRIORITY) {
+    if (available.has(id)) {
+      chosen.push(id)
+      if (chosen.length >= maxSlides) break
+    }
+  }
+  return chosen
+}
+
+/**
+ * Exports a numbered sequence of 4:5 Feed (1080x1350) PNG slides so learners
+ * can upload a complete social carousel in narrative order.
+ */
+export async function downloadCarouselPackPngs(
+  input: CardRenderInput,
+  options: Omit<CardRenderOptions, 'format' | 'layout'> & { format?: CardFormat },
+  onProgress?: (done: number, total: number) => void,
+): Promise<number> {
+  const filtered = applyIncludedFilter(input, options.includedSections)
+  const slides = selectCarouselPackLayouts(filtered, 5)
+  const fmt: CardFormat = options.format ?? 'carousel'
+  const themeKey = resolveArtTheme(options.theme)
+  for (let i = 0; i < slides.length; i++) {
+    const layout = slides[i]
+    const slideNum = String(i + 1).padStart(2, '0')
+    const filename = `mathua-wrapped-${input.year}-slide-${slideNum}-${layout}-${fmt}-${themeKey}.png`
+    await downloadWrappedCardPng(input, { ...options, format: fmt, layout }, filename)
+    onProgress?.(i + 1, slides.length)
+    if (i < slides.length - 1) {
+      await new Promise((r) => setTimeout(r, 140))
+    }
+  }
+  return slides.length
 }
 
 export function canNativeShareFiles(): boolean {

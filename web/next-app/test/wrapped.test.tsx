@@ -8,6 +8,7 @@ import {
   cardInputFromPayload,
   renderWrappedCardCanvas,
   resolveStudioPalette,
+  selectCarouselPackLayouts,
   wcagContrastRatio,
 } from '../lib/wrappedCardCanvas'
 import {
@@ -270,6 +271,7 @@ describe('WrappedDeck learner experience', () => {
     expect(screen.getByRole('button', { name: /Poster Cobalt/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Personal Ink/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /4:5 Feed 1080×1350/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Download 4:5 Carousel Pack/ })).toBeTruthy()
   })
 
   it('gracefully omits empty chapters for Light tier without zeroed-out screens', () => {
@@ -516,6 +518,21 @@ describe('Canvas 2D share-card renderer', () => {
         'achievement',
         'transformation',
         'legacy',
+        'frontier',
+      ])
+      expect(selectCarouselPackLayouts(input, 5)).toEqual([
+        'year',
+        'calendar',
+        'identity',
+        'achievement',
+        'legacy',
+      ])
+      const privateInput = { ...input, competitive: { ...input.competitive!, hidden_by_privacy: true } }
+      expect(selectCarouselPackLayouts(privateInput, 5)).toEqual([
+        'year',
+        'calendar',
+        'identity',
+        'achievement',
         'frontier',
       ])
 

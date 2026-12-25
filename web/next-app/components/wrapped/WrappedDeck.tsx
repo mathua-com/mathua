@@ -36,9 +36,11 @@ import {
   canNativeShareFiles,
   cardInputFromPayload,
   collectAchievementsList,
+  downloadCarouselPackPngs,
   downloadWrappedCardPng,
   renderWrappedCardCanvas,
   resolveAvatarFrameTier,
+  selectCarouselPackLayouts,
   shareWrappedCardNative,
   type CardArtTheme,
   type CardFormat,
@@ -174,6 +176,10 @@ export default function WrappedDeck({
     [payload, shareState.approved_sections, liveAvatar],
   )
   const layoutOptions = useMemo(() => availableCardLayouts(filteredCardInput), [filteredCardInput])
+  const carouselPackCount = useMemo(
+    () => selectCarouselPackLayouts(filteredCardInput, 5).length,
+    [filteredCardInput],
+  )
   const [cardLayout, setCardLayout] = useState<CardLayout>('year')
 
   useEffect(() => {
@@ -279,6 +285,30 @@ export default function WrappedDeck({
     shareState.enabled && shareState.token && typeof window !== 'undefined'
       ? `${window.location.origin}/wrapped/share?token=${encodeURIComponent(shareState.token)}`
       : ''
+
+  const handleDownloadCarouselPack = async () => {
+    setExporting(true)
+    setExportError('')
+    setExportStatus('')
+    try {
+      const count = await downloadCarouselPackPngs(
+        filteredCardInput,
+        {
+          format: 'carousel',
+          theme: cardTheme,
+          visualMode,
+          includedSections: shareState.approved_sections,
+          customCaption: customCaption.trim() || undefined,
+        },
+        (done, total) => setExportStatus(`Exporting carousel slide ${done}/${total}…`),
+      )
+      setExportStatus(`Downloaded ${count} ready-to-post 4:5 carousel PNG slides.`)
+    } catch (e) {
+      setExportError(e instanceof Error ? e.message : 'Could not export carousel pack')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const handleDownloadCard = async () => {
     setExporting(true)
@@ -1056,6 +1086,16 @@ export default function WrappedDeck({
             >
               {exporting ? 'Rendering PNG…' : 'Download PNG card'}
             </button>
+            {carouselPackCount >= 2 && (
+              <button
+                type="button"
+                onClick={() => void handleDownloadCarouselPack()}
+                disabled={exporting}
+                className="border border-mathua-border px-4 py-2 font-mono text-xs text-mathua-primary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50"
+              >
+                Download 4:5 Carousel Pack ({carouselPackCount} slides)
+              </button>
+            )}
             {canNativeShareFiles() && (
               <button
                 type="button"
