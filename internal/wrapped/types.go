@@ -4,10 +4,9 @@ import "time"
 
 const (
 	// CalculationVersion increments when snapshot aggregation logic expands.
-	// v2 adds DAG frontier recommendations, start-vs-end transformation,
-	// chronological milestones/achievements, 7-archetype identity scoring and
-	// expanded competitive leadership timelines while staying JSON-compatible with v1.
-	CalculationVersion = 2
+	// v3 adds discipline-agnostic branding, consistency percentage, streak bounds
+	// and public-share activity heatmaps while remaining JSON-compatible with v1/v2.
+	CalculationVersion = 3
 
 	EligibilityFull       = "full"
 	EligibilityLight      = "light"
@@ -30,6 +29,7 @@ const (
 // default when a learner opts into a public Wrapped share link.
 var DefaultApprovedShareSections = []string{
 	"headline",
+	"consistency",
 	"archetype",
 	"domains",
 	"streak",
@@ -42,6 +42,7 @@ var DefaultApprovedShareSections = []string{
 // public sharing. Raw attempts, emails and account IDs can never be approved.
 var AllowedShareSections = map[string]bool{
 	"headline":       true,
+	"consistency":    true,
 	"archetype":      true,
 	"domains":        true,
 	"streak":         true,
@@ -94,7 +95,10 @@ type HeadlineStats struct {
 	AccuracyPct         float64 `json:"accuracy_pct"`
 	ConceptsMastered    int     `json:"concepts_mastered"`
 	ActiveDays          int     `json:"active_days"`
+	ConsistencyPct      float64 `json:"consistency_pct,omitempty"`
 	LongestStreakDays   int     `json:"longest_streak_days"`
+	LongestStreakStart  string  `json:"longest_streak_start,omitempty"`
+	LongestStreakEnd    string  `json:"longest_streak_end,omitempty"`
 	ActiveAnswerMinutes int     `json:"active_answer_minutes"`
 	DaysMetDailyGoal    int     `json:"days_met_daily_goal"`
 	DailyXPGoal         int     `json:"daily_xp_goal"`
@@ -381,6 +385,7 @@ type PublicSharePayload struct {
 	Anonymous        bool                    `json:"anonymous"`
 	ApprovedSections []string                `json:"approved_sections"`
 	Headline         *HeadlineStats          `json:"headline,omitempty"`
+	ActivityHeatmap  []DailyPoint            `json:"activity_heatmap,omitempty"`
 	Archetype        *Archetype              `json:"archetype,omitempty"`
 	Domains          *DomainSummary          `json:"domains,omitempty"`
 	Transformation   *TransformationSummary  `json:"transformation,omitempty"`

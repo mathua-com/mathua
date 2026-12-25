@@ -408,6 +408,12 @@ func ComputeLearnerPayload(
 		accuracyPct = round1(float64(correctAttempts) * 100.0 / float64(totalAttempts))
 	}
 
+	elapsedDaysInWindow := int(math.Ceil(windowEnd.Sub(windowStart).Hours() / 24.0))
+	if elapsedDaysInWindow < 1 {
+		elapsedDaysInWindow = 1
+	}
+	consistencyPct := round1(math.Min(100.0, float64(len(activeDateKeys))*100.0/float64(elapsedDaysInWindow)))
+
 	headline := HeadlineStats{
 		NetXP:               netXP,
 		GrossXP:             grossXP,
@@ -416,7 +422,10 @@ func ComputeLearnerPayload(
 		AccuracyPct:         accuracyPct,
 		ConceptsMastered:    len(raw.MasteredInWindow),
 		ActiveDays:          len(activeDateKeys),
+		ConsistencyPct:      consistencyPct,
 		LongestStreakDays:   longestStreak,
+		LongestStreakStart:  streakStart,
+		LongestStreakEnd:    streakEnd,
 		ActiveAnswerMinutes: int(math.Round(activeElapsedSec / 60.0)),
 		DaysMetDailyGoal:    daysMetGoal,
 		DailyXPGoal:         dailyGoal,
@@ -1698,15 +1707,15 @@ func ClassifyArchetype(
 			score:    deepThinkerScore, priority: 4,
 		},
 		{
-			id: "mathematical_generalist", title: "The Mathematical Generalist",
-			tagline:  "You balance breadth, mastery and multiple modes of mathematical reasoning.",
+			id: "mathematical_generalist", title: "The Polymath",
+			tagline:  "You connect ideas across domains and balance multiple modes of reasoning.",
 			evidence: fmt.Sprintf("Mastered concepts across %d domains (%d explored) across %d study modes.", domainsMastered, d.DomainsExplored, modesActive),
 			score:    generalistScore, priority: 5,
 		},
 		{
 			id: "explorer", title: "The Explorer",
 			tagline:  "Every demonstrated concept opens new territory across the graph.",
-			evidence: fmt.Sprintf("Explored %d mathematical domains and mastered %d concepts.", d.DomainsExplored, h.ConceptsMastered),
+			evidence: fmt.Sprintf("Explored %d distinct domains and mastered %d concepts.", d.DomainsExplored, h.ConceptsMastered),
 			score:    explorerScore, priority: 6,
 		},
 		{
@@ -1882,6 +1891,9 @@ func BuildPublicSharePayload(p Payload, approvedSections []string, studentID str
 	if allowed["headline"] || allowed["streak"] {
 		h := p.Headline
 		pub.Headline = &h
+	}
+	if (allowed["consistency"] || allowed["headline"] || allowed["streak"]) && len(p.ActivityHeatmap) > 0 {
+		pub.ActivityHeatmap = append([]DailyPoint(nil), p.ActivityHeatmap...)
 	}
 	if allowed["archetype"] && p.Archetype != nil {
 		arch := *p.Archetype

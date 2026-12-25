@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import ConsistencyCalendar from './ConsistencyCalendar'
+import WrappedSkyline3D from './WrappedSkyline3D'
 import {
   ChartNoAxesColumn,
   ChevronLeft,
@@ -30,10 +32,12 @@ import {
   cardInputFromPayload,
   collectAchievementsList,
   downloadWrappedCardPng,
+  renderWrappedCardCanvas,
   shareWrappedCardNative,
   type CardFormat,
   type CardLayout,
   type CardTheme,
+  type CardVisualMode,
 } from '../../lib/wrappedCardCanvas'
 
 const CHAPTER_LABELS: Record<string, string> = {
@@ -52,11 +56,12 @@ const CHAPTER_LABELS: Record<string, string> = {
 
 const SHARE_SECTION_OPTIONS: { key: string; label: string }[] = [
   { key: 'headline', label: 'Headline XP, attempts and streak' },
-  { key: 'archetype', label: 'Mathematical identity' },
+  { key: 'consistency', label: '52-week consistency map and 3D skyline' },
+  { key: 'archetype', label: 'Learner identity' },
   { key: 'domains', label: 'Top domains' },
   { key: 'transformation', label: 'Start-vs-end transformation' },
   { key: 'achievements', label: 'Greatest achievements' },
-  { key: 'frontier', label: 'Next mathematical frontier' },
+  { key: 'frontier', label: 'Next frontier' },
   { key: 'fsrs', label: 'FSRS memory and recovery' },
   { key: 'proofs', label: 'Proofs and Reasoning Lab' },
   { key: 'monthly', label: 'Monthly evolution chart' },
@@ -84,6 +89,8 @@ export default function WrappedDeck({
   const [chapterIdx, setChapterIdx] = useState(0)
   const [cardFormat, setCardFormat] = useState<CardFormat>('story')
   const [cardTheme, setCardTheme] = useState<CardTheme>(theme === 'light' ? 'light' : 'dark')
+  const [visualMode, setVisualMode] = useState<CardVisualMode>('skyline')
+  const [previewUrl, setPreviewUrl] = useState<string>('')
   const [exporting, setExporting] = useState(false)
   const [exportStatus, setExportStatus] = useState('')
   const [exportError, setExportError] = useState('')
@@ -92,7 +99,7 @@ export default function WrappedDeck({
     initialShare ?? {
       enabled: false,
       token: '',
-      approved_sections: ['headline', 'archetype', 'domains', 'achievements', 'frontier'],
+      approved_sections: ['headline', 'consistency', 'archetype', 'domains', 'achievements', 'frontier'],
       can_share_link: false,
     },
   )
@@ -120,6 +127,44 @@ export default function WrappedDeck({
       setCardLayout(layoutOptions[0].id)
     }
   }, [layoutOptions, cardLayout])
+
+  useEffect(() => {
+    if (payload.eligibility === 'ineligible' || layoutOptions.length === 0) return
+    let cancelled = false
+    renderWrappedCardCanvas(filteredCardInput, {
+      format: cardFormat,
+      theme: cardTheme,
+      layout: cardLayout,
+      visualMode,
+      includedSections: shareState.approved_sections,
+    })
+      .then((canvas) => {
+        if (cancelled) return
+        try {
+          const url = typeof canvas.toDataURL === 'function' ? canvas.toDataURL('image/png') : ''
+          if (url && url.startsWith('data:image/png')) {
+            setPreviewUrl(url)
+          }
+        } catch {
+          /* ignore non-canvas environments */
+        }
+      })
+      .catch(() => {
+        /* ignore preview errors in headless environments */
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [
+    payload.eligibility,
+    layoutOptions.length,
+    filteredCardInput,
+    cardFormat,
+    cardTheme,
+    cardLayout,
+    visualMode,
+    shareState.approved_sections,
+  ])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -180,6 +225,7 @@ export default function WrappedDeck({
         format: cardFormat,
         theme: cardTheme,
         layout: cardLayout,
+        visualMode,
         includedSections: shareState.approved_sections,
       })
       setExportStatus('PNG card downloaded.')
@@ -199,6 +245,7 @@ export default function WrappedDeck({
         format: cardFormat,
         theme: cardTheme,
         layout: cardLayout,
+        visualMode,
         includedSections: shareState.approved_sections,
       })
       setExportStatus(
@@ -380,6 +427,27 @@ export default function WrappedDeck({
                 </div>
               )}
             </div>
+            {payload.activity_heatmap.length > 0 && (
+              <div className="space-y-4">
+                <ConsistencyCalendar
+                  year={payload.year}
+                  heatmap={payload.activity_heatmap}
+                  theme={theme === 'light' ? 'light' : 'dark'}
+                  activeDays={payload.headline.active_days}
+                  consistencyPct={payload.headline.consistency_pct}
+                  longestStreakDays={payload.headline.longest_streak_days}
+                  longestStreakStart={payload.headline.longest_streak_start}
+                  longestStreakEnd={payload.headline.longest_streak_end}
+                />
+                <WrappedSkyline3D
+                  year={payload.year}
+                  heatmap={payload.activity_heatmap}
+                  theme={theme === 'light' ? 'light' : 'dark'}
+                  longestStreakStart={payload.headline.longest_streak_start}
+                  longestStreakEnd={payload.headline.longest_streak_end}
+                />
+              </div>
+            )}
           </div>
         )}
 
@@ -467,7 +535,7 @@ export default function WrappedDeck({
           <div className="space-y-5">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-mathua-blue">
               <ChartNoAxesColumn size={15} />
-              <span>Mathematical Transformation</span>
+              <span>Learning Transformation</span>
             </div>
             <p className="text-xs text-mathua-secondary">
               Comparing verifiable demonstrated understanding from{' '}
@@ -691,7 +759,7 @@ export default function WrappedDeck({
           <div className="space-y-5">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-mathua-green">
               <Compass size={15} />
-              <span>Next Mathematical Frontier</span>
+              <span>Next Frontier</span>
             </div>
             <div className="border border-mathua-green bg-mathua-bg p-5 space-y-2">
               <h2 className="font-serif text-2xl sm:text-3xl text-mathua-primary">{payload.frontier.domain_label}</h2>
@@ -726,7 +794,7 @@ export default function WrappedDeck({
         {activeChapter === 'archetype' && payload.archetype && (
           <div className="space-y-4">
             <p className="font-mono text-xs uppercase tracking-wider text-mathua-blue">
-              {payload.archetype.is_light_fallback ? `${payload.year} Early Learning Identity` : `${payload.year} Mathematical Identity`}
+              {payload.archetype.is_light_fallback ? `${payload.year} Early Learner Identity` : `${payload.year} Learner Identity`}
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl text-mathua-primary">{payload.archetype.title}</h2>
             <p className="text-base text-mathua-secondary max-w-[60ch] leading-relaxed">
@@ -814,6 +882,48 @@ export default function WrappedDeck({
               </button>
             ))}
           </div>
+
+          {cardLayout === 'year' && cardFormat === 'landscape' && (filteredCardInput.activityHeatmap?.length ?? 0) > 0 && (
+            <div className="space-y-1.5">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Landscape visual</p>
+              <div className="flex flex-wrap gap-2">
+                {(['skyline', 'calendar'] as CardVisualMode[]).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setVisualMode(mode)}
+                    className={`border px-3 py-1.5 font-mono text-xs ${
+                      visualMode === mode
+                        ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                        : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
+                    }`}
+                  >
+                    {mode === 'skyline' ? '3D Skyline' : 'Yearly Calendar'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {previewUrl && (
+            <div className="border border-mathua-border bg-mathua-bg p-3">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted mb-2">
+                Live Card Preview
+              </p>
+              <div className="flex justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={previewUrl}
+                  alt={`Live preview of ${layoutOptions.find((l) => l.id === cardLayout)?.label ?? 'Wrapped'} card`}
+                  className={
+                    cardFormat === 'story'
+                      ? 'max-h-[420px] w-auto border border-mathua-border'
+                      : 'w-full h-auto border border-mathua-border'
+                  }
+                />
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2">
             <button

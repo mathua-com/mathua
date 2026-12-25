@@ -6,6 +6,7 @@ import Link from 'next/link'
 import AppShell from '../../../components/app-shell'
 import Footer from '../../../components/Footer'
 import Loading from '../../../components/Loading'
+import ConsistencyCalendar from '../../../components/wrapped/ConsistencyCalendar'
 import { domainColor, domainLabel } from '../../../lib/graphDomains'
 import { useTheme } from '../../../hooks/useTheme'
 import { getPublicWrappedShare, type WrappedPublicShare } from '../../../lib/wrappedApi'
@@ -17,6 +18,7 @@ import {
   type CardFormat,
   type CardLayout,
   type CardTheme,
+  type CardVisualMode,
 } from '../../../lib/wrappedCardCanvas'
 
 function WrappedShareContent() {
@@ -29,6 +31,7 @@ function WrappedShareContent() {
   const [loading, setLoading] = useState(true)
   const [exporting, setExporting] = useState(false)
   const [layout, setLayout] = useState<CardLayout>('year')
+  const [visualMode, setVisualMode] = useState<CardVisualMode>('skyline')
 
   useEffect(() => {
     if (!token) {
@@ -68,7 +71,7 @@ function WrappedShareContent() {
     setExporting(true)
     try {
       const cardTheme: CardTheme = theme === 'light' ? 'light' : 'dark'
-      await downloadWrappedCardPng(cardInput, { format, theme: cardTheme, layout })
+      await downloadWrappedCardPng(cardInput, { format, theme: cardTheme, layout, visualMode })
     } finally {
       setExporting(false)
     }
@@ -103,7 +106,7 @@ function WrappedShareContent() {
 
               {share.archetype && (
                 <div className="mt-5 border border-mathua-blue bg-mathua-blue-faint p-4">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-blue">Mathematical Identity</p>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-blue">Learner Identity</p>
                   <p className="mt-1 font-serif text-xl text-mathua-primary">{share.archetype.title}</p>
                   <p className="mt-1 text-xs text-mathua-secondary">{share.archetype.tagline}</p>
                   {share.archetype.secondary_strengths && share.archetype.secondary_strengths.length > 0 && (
@@ -136,10 +139,23 @@ function WrappedShareContent() {
               </section>
             )}
 
+            {share.activity_heatmap && share.activity_heatmap.length > 0 && (
+              <ConsistencyCalendar
+                year={share.year}
+                heatmap={share.activity_heatmap}
+                theme={theme === 'light' ? 'light' : 'dark'}
+                activeDays={share.headline?.active_days ?? share.activity_heatmap.length}
+                consistencyPct={share.headline?.consistency_pct}
+                longestStreakDays={share.headline?.longest_streak_days ?? 0}
+                longestStreakStart={share.headline?.longest_streak_start}
+                longestStreakEnd={share.headline?.longest_streak_end}
+              />
+            )}
+
             {share.transformation && share.transformation.available && (share.transformation.metrics?.length ?? 0) > 0 && (
               <section className="border border-mathua-border bg-mathua-surface p-6 space-y-3">
                 <h2 className="font-mono text-xs uppercase tracking-wider text-mathua-blue">
-                  Mathematical Transformation ({share.transformation.baseline_label} → {share.transformation.end_label})
+                  Learning Transformation ({share.transformation.baseline_label} → {share.transformation.end_label})
                 </h2>
                 <div className="grid sm:grid-cols-2 gap-3">
                   {share.transformation.metrics?.map((m) => {
@@ -203,7 +219,7 @@ function WrappedShareContent() {
 
             {share.frontier && (
               <section className="border border-mathua-green bg-mathua-surface p-6 space-y-2">
-                <h2 className="font-mono text-xs uppercase tracking-wider text-mathua-green">Next Mathematical Frontier</h2>
+                <h2 className="font-mono text-xs uppercase tracking-wider text-mathua-green">Next Frontier</h2>
                 <p className="font-serif text-2xl text-mathua-primary">{share.frontier.domain_label}</p>
                 <p className="text-sm text-mathua-secondary">{share.frontier.explanation}</p>
               </section>
@@ -211,7 +227,7 @@ function WrappedShareContent() {
 
             {share.competitive && !share.competitive.hidden_by_privacy && (share.competitive.annual_rank > 0 || share.competitive.peak_league_tier || share.competitive.titles.length > 0) && (
               <section className="border border-mathua-border bg-mathua-surface p-6 space-y-3">
-                <h2 className="font-mono text-xs uppercase tracking-wider text-mathua-blue">Leaderboard Legacy</h2>
+                <h2 className="font-mono text-xs uppercase tracking-wider text-mathua-blue">Competitive Legacy</h2>
                 <p className="font-serif text-lg text-mathua-primary">
                   {[
                     share.competitive.annual_rank > 0
@@ -249,6 +265,24 @@ function WrappedShareContent() {
                       }`}
                     >
                       {opt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {layout === 'year' && share.activity_heatmap && share.activity_heatmap.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {(['skyline', 'calendar'] as CardVisualMode[]).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setVisualMode(mode)}
+                      className={`border px-2.5 py-1 font-mono text-[11px] ${
+                        visualMode === mode
+                          ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                          : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
+                      }`}
+                    >
+                      {mode === 'skyline' ? 'Landscape: 3D Skyline' : 'Landscape: Yearly Calendar'}
                     </button>
                   ))}
                 </div>

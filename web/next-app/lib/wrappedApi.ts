@@ -18,7 +18,10 @@ export interface WrappedHeadline {
   accuracy_pct: number
   concepts_mastered: number
   active_days: number
+  consistency_pct?: number
   longest_streak_days: number
+  longest_streak_start?: string
+  longest_streak_end?: string
   active_answer_minutes: number
   days_met_daily_goal: number
   daily_xp_goal: number
@@ -304,6 +307,7 @@ export interface WrappedPublicShare {
   anonymous: boolean
   approved_sections: string[]
   headline?: WrappedHeadline
+  activity_heatmap?: WrappedDailyPoint[]
   archetype?: WrappedArchetype
   domains?: WrappedDomainSummary
   transformation?: WrappedTransformationSummary

@@ -245,9 +245,17 @@ describe('WrappedDeck learner experience', () => {
 
     // Navigate to Transformation and Next Frontier chapters.
     fireEvent.click(screen.getByRole('tab', { name: 'Transformation' }))
-    expect(screen.getByText(/Mathematical Transformation/)).toBeTruthy()
+    expect(screen.getByText(/Learning Transformation/)).toBeTruthy()
     fireEvent.click(screen.getByRole('tab', { name: 'Next Frontier' }))
     expect(screen.getByText(/Real Analysis is your next frontier/)).toBeTruthy()
+  })
+
+  it('renders the 52-week ConsistencyCalendar and 3D Learning Skyline fallback on Overview', () => {
+    render(<WrappedDeck payload={makeFullPayload()} share={DEFAULT_SHARE} />)
+    expect(screen.getByText(/52-Week UTC Calendar/)).toBeTruthy()
+    expect(screen.getByText(/3D Learning Skyline/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'My Year on Mathua' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'My Learner Identity' })).toBeTruthy()
   })
 
   it('gracefully omits empty chapters for Light tier without zeroed-out screens', () => {
@@ -415,11 +423,13 @@ describe('Canvas 2D share-card renderer', () => {
       beginPath: vi.fn(),
       moveTo: vi.fn(),
       lineTo: vi.fn(),
+      quadraticCurveTo: vi.fn(),
       closePath: vi.fn(),
       stroke: vi.fn(),
       fill: vi.fn(),
       arc: vi.fn(),
       roundRect: vi.fn(),
+      setLineDash: vi.fn(),
       save: vi.fn(),
       restore: vi.fn(),
       measureText: vi.fn((text: string) => ({ width: text.length * 14 })),
@@ -427,6 +437,7 @@ describe('Canvas 2D share-card renderer', () => {
         drawnText.push(String(text))
       }),
       createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+      createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
     }
     const origCreate = document.createElement.bind(document)
     const spy = vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
@@ -453,12 +464,31 @@ describe('Canvas 2D share-card renderer', () => {
         const story = await renderWrappedCardCanvas(input, { format: 'story', theme: 'dark', layout: layout.id })
         expect(story.width).toBe(1080)
         expect(story.height).toBe(1920)
-        const landscape = await renderWrappedCardCanvas(input, { format: 'landscape', theme: 'light', layout: layout.id })
+        const landscape = await renderWrappedCardCanvas(input, {
+          format: 'landscape',
+          theme: 'light',
+          layout: layout.id,
+          visualMode: 'skyline',
+        })
         expect(landscape.width).toBe(1200)
         expect(landscape.height).toBe(630)
       }
+      // Landscape calendar mode renders the 52-week consistency calendar cleanly.
+      const calCard = await renderWrappedCardCanvas(input, {
+        format: 'landscape',
+        theme: 'dark',
+        layout: 'year',
+        visualMode: 'calendar',
+      })
+      expect(calCard.width).toBe(1200)
+      expect(calCard.height).toBe(630)
+
       expect(fontsUsed.some((f) => f.includes('Space Grotesk'))).toBe(true)
       expect(fontsUsed.some((f) => f.includes('JetBrains Mono'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('MY YEAR ON MATHUA'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('3D LEARNING SKYLINE'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('CONSISTENCY CALENDAR'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('Mastery-gated adaptive learning'))).toBe(true)
       expect(drawnText.some((t) => t.includes('The Proof Builder'))).toBe(true)
       expect(drawnText.some((t) => t.includes('Real Analysis'))).toBe(true)
 
