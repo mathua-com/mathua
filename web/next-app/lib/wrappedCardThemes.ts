@@ -715,35 +715,79 @@ export function resolveAvatarFrameTier(leagueTier?: string | null, level?: strin
 
 const avatarImgCache = new Map<string, HTMLImageElement | null>()
 
-export async function loadAvatarImage(url?: string): Promise<HTMLImageElement | null> {
-  if (!url || typeof window === 'undefined' || typeof Image === 'undefined') return null
-  if (avatarImgCache.has(url)) return avatarImgCache.get(url) ?? null
+function loadImgFromSrc(src: string, useCrossOrigin: boolean): Promise<HTMLImageElement | null> {
   return new Promise<HTMLImageElement | null>((resolve) => {
     let settled = false
     const done = (img: HTMLImageElement | null) => {
       if (settled) return
       settled = true
-      avatarImgCache.set(url, img)
       resolve(img)
     }
-    const timer = setTimeout(() => done(null), 1800)
+    const timer = setTimeout(() => done(null), 2200)
     try {
       const img = new Image()
-      img.crossOrigin = 'anonymous'
+      if (useCrossOrigin) img.crossOrigin = 'anonymous'
       img.onload = () => {
         clearTimeout(timer)
-        done(img.naturalWidth > 0 ? img : null)
+        done(img.naturalWidth > 0 || img.width > 0 ? img : null)
       }
       img.onerror = () => {
         clearTimeout(timer)
         done(null)
       }
-      img.src = url
+      img.src = src
     } catch {
       clearTimeout(timer)
       done(null)
     }
   })
+}
+
+function ensureSvgPixelDimensions(svgText: string): string {
+  return svgText.replace(/<svg\b([^>]*)>/i, (_full, attrs: string) => {
+    const cleaned = attrs
+      .replace(/\swidth\s*=\s*["'][^"']*["']/gi, '')
+      .replace(/\sheight\s*=\s*["'][^"']*["']/gi, '')
+    return `<svg${cleaned} width="512" height="512">`
+  })
+}
+
+export async function loadAvatarImage(url?: string): Promise<HTMLImageElement | null> {
+  if (!url || typeof window === 'undefined' || typeof Image === 'undefined') return null
+  if (avatarImgCache.has(url)) return avatarImgCache.get(url) ?? null
+
+  let result: HTMLImageElement | null = null
+  // Fetch + Blob URL with explicit 512x512 SVG dimensions guarantees Chromium/Safari/Firefox
+  // rasterize DiceBear SVGs cleanly onto HTML5 Canvas 2D without CORS taint or 0-size clipping.
+  if (typeof fetch === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    try {
+      const resp = await fetch(url, { mode: url.startsWith('http') ? 'cors' : 'same-origin' })
+      if (resp.ok) {
+        const ct = (resp.headers.get('content-type') ?? '').toLowerCase()
+        const isSvg = ct.includes('svg') || url.includes('/svg') || url.toLowerCase().endsWith('.svg')
+        let blob: Blob
+        if (isSvg) {
+          const sized = ensureSvgPixelDimensions(await resp.text())
+          blob = new Blob([sized], { type: 'image/svg+xml;charset=utf-8' })
+        } else {
+          blob = await resp.blob()
+        }
+        const objUrl = URL.createObjectURL(blob)
+        try {
+          result = await loadImgFromSrc(objUrl, false)
+        } finally {
+          setTimeout(() => URL.revokeObjectURL(objUrl), 5000)
+        }
+      }
+    } catch {
+      /* fall through to direct Image load */
+    }
+  }
+  if (!result) {
+    result = await loadImgFromSrc(url, true)
+  }
+  avatarImgCache.set(url, result)
+  return result
 }
 
 export interface Draw3DAvatarOptions {
@@ -909,13 +953,20 @@ export function draw3DLeagueAvatar(
   ctx.closePath()
   ctx.clip()
 
-  if (opts.image && opts.image.naturalWidth > 0) {
-    const iw = opts.image.naturalWidth
-    const ih = opts.image.naturalHeight
-    const side = Math.min(iw, ih)
-    const sx = (iw - side) / 2
-    const sy = (ih - side) / 2
-    ctx.drawImage(opts.image, sx, sy, side, side, cx - imgR, cy - imgR, imgR * 2, imgR * 2)
+  if (opts.image && (opts.image.naturalWidth > 0 || opts.image.width > 0)) {
+    // Solid circular portrait backing so transparent-background SVGs (e.g. DiceBear lorelei) pop crisply.
+    ctx.fillStyle = opts.monochrome ? '#f4efe2' : '#161925'
+    ctx.fillRect(cx - imgR, cy - imgR, imgR * 2, imgR * 2)
+    const iw = opts.image.naturalWidth || opts.image.width
+    const ih = opts.image.naturalHeight || opts.image.height
+    if (Math.abs(iw - ih) <= 2) {
+      ctx.drawImage(opts.image, cx - imgR, cy - imgR, imgR * 2, imgR * 2)
+    } else {
+      const side = Math.min(iw, ih)
+      const sx = (iw - side) / 2
+      const sy = (ih - side) / 2
+      ctx.drawImage(opts.image, sx, sy, side, side, cx - imgR, cy - imgR, imgR * 2, imgR * 2)
+    }
   } else {
     let h = 0
     for (let i = 0; i < opts.displayName.length; i++) {
