@@ -270,7 +270,7 @@ func (g *algBridgeGen) Generate(ctx generator.GeneratorContext) generator.Proble
 			return algProb(o, fmt.Sprintf("A sample starts at %d grams. How many grams remain after %d half-lives? (enter a number)", a0, k), strconv.Itoa(ans), fmt.Sprintf("Halve %d a total of %d times to get %d.", a0, k, ans))
 		default:
 			h := 1 + rand.Intn(6)
-			p := 1 + rand.Intn(4)
+			p := 2 + rand.Intn(4)
 			ans := h * p
 			return algProb(o, fmt.Sprintf("A substance has a half-life of %d hours. How many hours until 1/%d of the original amount remains? (enter a number)", h, 1<<p), strconv.Itoa(ans), fmt.Sprintf("1/%d needs %d half-lives, so the time is %d x %d = %d hours.", 1<<p, p, p, h, ans))
 		}
