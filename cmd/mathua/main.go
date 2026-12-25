@@ -34,6 +34,7 @@ import (
 	"github.com/chuma-beep/mathua/internal/integrations"
 	"github.com/chuma-beep/mathua/internal/integrations/oauth"
 	"github.com/chuma-beep/mathua/internal/jobs"
+	"github.com/chuma-beep/mathua/internal/leaderboard"
 	"github.com/chuma-beep/mathua/internal/lessons"
 	"github.com/chuma-beep/mathua/internal/mailer"
 	"github.com/chuma-beep/mathua/internal/metering"
@@ -945,9 +946,30 @@ func main() {
 			if hostname == "" {
 				hostname = "mathua"
 			}
+			var periodic []jobs.PeriodicTask
+			if lbStore, ok := repo.(storage.LeaderboardHistoryStore); ok {
+				lbRunner := leaderboard.NewSnapshotRunner(lbStore, nil)
+				periodic = append(periodic, jobs.PeriodicTask{
+					Name:     "leaderboard.snapshot",
+					Interval: time.Hour,
+					Run: func(ctx context.Context) error {
+						res, err := lbRunner.RunOnce(ctx)
+						if err != nil {
+							log.Printf("leaderboard snapshot worker: %v", err)
+							return err
+						}
+						if res.SnapshotsInserted > 0 || res.TitlesAwarded > 0 {
+							log.Printf("leaderboard snapshot (%s): inserted %d rows, awarded %d titles",
+								res.SnapshotDate, res.SnapshotsInserted, res.TitlesAwarded)
+						}
+						return nil
+					},
+				})
+			}
 			worker, err := jobs.NewWorker(jobQueue, jobs.WorkerOptions{
 				WorkerID:   fmt.Sprintf("%s-%d", hostname, os.Getpid()),
 				Handlers:   handlers,
+				Periodic:   periodic,
 				Lease:      2 * time.Minute,
 				JobTimeout: 90 * time.Second,
 				Observer: func(kind string, d time.Duration) {
@@ -1005,6 +1027,38 @@ func main() {
 			// refresh the leaderboard cache on demand from here on.
 			recordBackgroundJob(usageMeter, func() { srv.WarmLeaderboardCache(workerLoopCtx) })
 		}()
+		// Forward-looking periodic leaderboard snapshots & permanent title awards.
+		// Runs once at startup and hourly thereafter (idempotent per UTC day) even
+		// when document blob storage / background_jobs is disabled.
+		if lbStore, ok := repo.(storage.LeaderboardHistoryStore); ok {
+			lbRunner := leaderboard.NewSnapshotRunner(lbStore, nil)
+			go func() {
+				runSnapshot := func() {
+					recordBackgroundJob(usageMeter, func() {
+						res, err := lbRunner.RunOnce(workerLoopCtx)
+						if err != nil && workerLoopCtx.Err() == nil {
+							log.Printf("leaderboard snapshot: %v", err)
+							return
+						}
+						if res.SnapshotsInserted > 0 || res.TitlesAwarded > 0 {
+							log.Printf("leaderboard snapshot (%s): inserted %d rows, awarded %d titles",
+								res.SnapshotDate, res.SnapshotsInserted, res.TitlesAwarded)
+						}
+					})
+				}
+				runSnapshot()
+				ticker := time.NewTicker(time.Hour)
+				defer ticker.Stop()
+				for {
+					select {
+					case <-workerLoopCtx.Done():
+						return
+					case <-ticker.C:
+						runSnapshot()
+					}
+				}
+			}()
+		}
 		go func() {
 			backoff := 250 * time.Millisecond
 			for {

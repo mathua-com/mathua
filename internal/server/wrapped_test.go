@@ -1,0 +1,249 @@
+package server
+
+import (
+	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+
+	"github.com/chuma-beep/mathua/internal/auth"
+	"github.com/chuma-beep/mathua/internal/concepts"
+	"github.com/chuma-beep/mathua/internal/engine"
+	"github.com/chuma-beep/mathua/internal/generator"
+	"github.com/chuma-beep/mathua/internal/storage"
+)
+
+func setupWrappedTestServer(t *testing.T) (*Server, *http.ServeMux, *storage.SQLiteStore, *auth.AuthService) {
+	t.Helper()
+	store, err := storage.NewSQLiteStore(":memory:")
+	if err != nil {
+		t.Fatalf("NewSQLiteStore: %v", err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+
+	dag, err := concepts.Build([]concepts.Concept{
+		{ID: "arith.add", Label: "Addition", Domain: "arithmetic", GradingType: "numeric", MasteryThreshold: concepts.MasteryThreshold{Streak: 3, AvgTimeSeconds: 10}},
+		{ID: "alg.linear", Label: "Linear Equations", Domain: "algebra", GradingType: "numeric", Prerequisites: []string{"arith.add"}, MasteryThreshold: concepts.MasteryThreshold{Streak: 3, AvgTimeSeconds: 20}},
+	})
+	if err != nil {
+		t.Fatalf("NewDAG: %v", err)
+	}
+	eng := engine.New(store, dag, generator.NewRegistry(), nil, nil)
+	t.Cleanup(func() { eng.Close() })
+	authSvc := auth.New(store)
+	srv := New(eng, store, authSvc)
+	mux := http.NewServeMux()
+	srv.Register(mux)
+	return srv, mux, store, authSvc
+}
+
+func doJSONReq(t *testing.T, mux http.Handler, method, path, token string, body any) *httptest.ResponseRecorder {
+	t.Helper()
+	var buf bytes.Buffer
+	if body != nil {
+		if err := json.NewEncoder(&buf).Encode(body); err != nil {
+			t.Fatalf("encode body: %v", err)
+		}
+	}
+	req := httptest.NewRequest(method, path, &buf)
+	req.Header.Set("Content-Type", "application/json")
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	return rec
+}
+
+func TestWrappedEndpoints_EndToEndAdminLearnerGuestAndShare(t *testing.T) {
+	_, mux, store, authSvc := setupWrappedTestServer(t)
+
+	adminTok, adminUser, err := authSvc.Signup("Grace Hopper", "grace", "Password123!")
+	if err != nil {
+		t.Fatalf("signup admin: %v", err)
+	}
+	if _, err := store.SetRoleAudited("cli", adminUser.ID, storage.RoleOwner); err != nil {
+		t.Fatalf("promote admin: %v", err)
+	}
+
+	learnerTok, learner, err := authSvc.Signup("Ada Lovelace", "ada", "Password123!")
+	if err != nil {
+		t.Fatalf("signup learner: %v", err)
+	}
+	guest, err := store.ClaimGuestStudent("guest_wrapped_1", "Guest Learner")
+	if err != nil {
+		t.Fatalf("claim guest: %v", err)
+	}
+	guestTok, err := auth.IssueGuestToken(guest.ID)
+	if err != nil {
+		t.Fatalf("issue guest token: %v", err)
+	}
+
+	// Seed 2026 activity for learner (Full tier: 12 attempts across 4 days) and guest (Light tier: 2 attempts).
+	sess, err := store.CreateSession(learner.ID)
+	if err != nil {
+		t.Fatalf("create session: %v", err)
+	}
+	for i := 0; i < 12; i++ {
+		ts := time.Date(2026, 4, 1+(i/3), 10, i, 0, 0, time.UTC)
+		if _, err := store.RecordAttempt(storage.AttemptEntry{
+			SessionID: sess.ID, StudentID: learner.ID, ConceptID: "arith.add",
+			Answer: "4", Expected: "4", Correct: true, ElapsedSeconds: 15,
+			Timestamp: ts, Source: "practice",
+		}); err != nil {
+			t.Fatalf("RecordAttempt learner: %v", err)
+		}
+	}
+	if _, err := store.RecordXPEventsBatch([]storage.XPEvent{{
+		StudentID: learner.ID, Amount: 180, Reason: "study", EventKey: "w-1",
+		CreatedAt: time.Date(2026, 4, 2, 10, 0, 0, 0, time.UTC),
+	}}); err != nil {
+		t.Fatalf("RecordXPEventsBatch learner: %v", err)
+	}
+	_ = store.AwardXP(learner.ID, 180, "study", "w-tot")
+
+	gSess, _ := store.CreateSession(guest.ID)
+	_, _ = store.RecordAttempt(storage.AttemptEntry{
+		SessionID: gSess.ID, StudentID: guest.ID, ConceptID: "arith.add",
+		Answer: "2", Expected: "2", Correct: true, ElapsedSeconds: 10,
+		Timestamp: time.Date(2026, 5, 1, 10, 0, 0, 0, time.UTC), Source: "practice",
+	})
+
+	// 1. Non-admin cannot freeze or publish (403).
+	if rec := doJSONReq(t, mux, http.MethodPost, "/api/admin/wrapped/freeze", learnerTok, map[string]any{"year": 2026}); rec.Code != http.StatusForbidden {
+		t.Fatalf("non-admin freeze status = %d, want 403", rec.Code)
+	}
+
+	// 2. Before publish, learner sees available=false.
+	rec := doJSONReq(t, mux, http.MethodGet, "/api/wrapped?year=2026", learnerTok, nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("wrapped before publish = %d: %s", rec.Code, rec.Body.String())
+	}
+	var preResp struct {
+		Available bool `json:"available"`
+	}
+	_ = json.Unmarshal(rec.Body.Bytes(), &preResp)
+	if preResp.Available {
+		t.Fatal("expected available=false before publish")
+	}
+
+	// 3. Cannot publish before freezing (409).
+	if rec := doJSONReq(t, mux, http.MethodPost, "/api/admin/wrapped/publish", adminTok, map[string]any{"year": 2026, "published": true}); rec.Code != http.StatusConflict {
+		t.Fatalf("publish before freeze status = %d, want 409", rec.Code)
+	}
+
+	// 4. Admin freezes then publishes 2026 campaign.
+	if rec := doJSONReq(t, mux, http.MethodPost, "/api/admin/wrapped/freeze", adminTok, map[string]any{"year": 2026}); rec.Code != http.StatusOK {
+		t.Fatalf("admin freeze status = %d: %s", rec.Code, rec.Body.String())
+	}
+	if rec := doJSONReq(t, mux, http.MethodPost, "/api/admin/wrapped/publish", adminTok, map[string]any{"year": 2026, "published": true}); rec.Code != http.StatusOK {
+		t.Fatalf("admin publish status = %d: %s", rec.Code, rec.Body.String())
+	}
+
+	// 5. Learner fetches full recap.
+	rec = doJSONReq(t, mux, http.MethodGet, "/api/wrapped?year=2026", learnerTok, nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("learner wrapped status = %d: %s", rec.Code, rec.Body.String())
+	}
+	var learnerResp struct {
+		Available bool `json:"available"`
+		Wrapped   struct {
+			Eligibility string `json:"eligibility"`
+			Headline    struct {
+				TotalAttempts int `json:"total_attempts"`
+				NetXP         int `json:"net_xp"`
+			} `json:"headline"`
+		} `json:"wrapped"`
+	}
+	_ = json.Unmarshal(rec.Body.Bytes(), &learnerResp)
+	if !learnerResp.Available || learnerResp.Wrapped.Eligibility != "full" || learnerResp.Wrapped.Headline.TotalAttempts != 12 {
+		t.Fatalf("unexpected learner wrapped: %+v", learnerResp)
+	}
+
+	// 6. Guest fetches own Light recap without account creation, cannot publish share link.
+	rec = doJSONReq(t, mux, http.MethodGet, "/api/wrapped?year=2026", guestTok, nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("guest wrapped status = %d: %s", rec.Code, rec.Body.String())
+	}
+	var guestResp struct {
+		Available bool `json:"available"`
+		Wrapped   struct {
+			Eligibility string `json:"eligibility"`
+			IsGuest     bool   `json:"is_guest"`
+			Competitive struct {
+				AnnualRank int `json:"annual_rank"`
+				CohortSize int `json:"cohort_size"`
+			} `json:"competitive"`
+		} `json:"wrapped"`
+	}
+	_ = json.Unmarshal(rec.Body.Bytes(), &guestResp)
+	if !guestResp.Available || !guestResp.Wrapped.IsGuest || guestResp.Wrapped.Eligibility != "light" {
+		t.Fatalf("unexpected guest wrapped: %+v", guestResp)
+	}
+	if guestResp.Wrapped.Competitive.AnnualRank != 0 || guestResp.Wrapped.Competitive.CohortSize != 0 {
+		t.Fatalf("guest must not receive cohort rank: %+v", guestResp.Wrapped.Competitive)
+	}
+	if rec := doJSONReq(t, mux, http.MethodPost, "/api/wrapped/share", guestTok, map[string]any{"year": 2026, "enabled": true}); rec.Code != http.StatusForbidden {
+		t.Fatalf("guest share status = %d, want 403", rec.Code)
+	}
+
+	// 7. Registered learner enables, reads, rotates and revokes share link.
+	shareRec := doJSONReq(t, mux, http.MethodPost, "/api/wrapped/share", learnerTok, map[string]any{
+		"year":              2026,
+		"enabled":           true,
+		"approved_sections": []string{"headline", "archetype"},
+	})
+	if shareRec.Code != http.StatusOK {
+		t.Fatalf("enable share = %d: %s", shareRec.Code, shareRec.Body.String())
+	}
+	var shareOut struct {
+		Enabled bool   `json:"enabled"`
+		Token   string `json:"token"`
+	}
+	_ = json.Unmarshal(shareRec.Body.Bytes(), &shareOut)
+	if !shareOut.Enabled || shareOut.Token == "" {
+		t.Fatalf("expected minted share token, got %+v", shareOut)
+	}
+
+	pubRec := doJSONReq(t, mux, http.MethodGet, "/api/wrapped/share/"+shareOut.Token, "", nil)
+	if pubRec.Code != http.StatusOK {
+		t.Fatalf("public share = %d: %s", pubRec.Code, pubRec.Body.String())
+	}
+
+	// Rotate token; old token must immediately 404.
+	rotRec := doJSONReq(t, mux, http.MethodPost, "/api/wrapped/share", learnerTok, map[string]any{
+		"year":    2026,
+		"enabled": true,
+		"rotate":  true,
+	})
+	var rotOut struct {
+		Token string `json:"token"`
+	}
+	_ = json.Unmarshal(rotRec.Body.Bytes(), &rotOut)
+	if rotOut.Token == "" || rotOut.Token == shareOut.Token {
+		t.Fatalf("expected rotated token, got %q vs %q", rotOut.Token, shareOut.Token)
+	}
+	if oldRec := doJSONReq(t, mux, http.MethodGet, "/api/wrapped/share/"+shareOut.Token, "", nil); oldRec.Code != http.StatusNotFound {
+		t.Fatalf("old rotated token status = %d, want 404", oldRec.Code)
+	}
+
+	// 8. Admin triggers leaderboard snapshot and learner reads /api/leaderboard/history.
+	if snapRec := doJSONReq(t, mux, http.MethodPost, "/api/admin/wrapped/leaderboard-snapshot", adminTok, nil); snapRec.Code != http.StatusOK {
+		t.Fatalf("admin leaderboard snapshot = %d: %s", snapRec.Code, snapRec.Body.String())
+	}
+	histRec := doJSONReq(t, mux, http.MethodGet, "/api/leaderboard/history", learnerTok, nil)
+	if histRec.Code != http.StatusOK {
+		t.Fatalf("leaderboard history = %d: %s", histRec.Code, histRec.Body.String())
+	}
+	var histOut struct {
+		StartedAt string `json:"started_at"`
+		Titles    []any  `json:"titles"`
+		Snapshots []any  `json:"snapshots"`
+	}
+	_ = json.Unmarshal(histRec.Body.Bytes(), &histOut)
+	if histOut.StartedAt == "" || len(histOut.Snapshots) == 0 {
+		t.Fatalf("expected recorded leaderboard history after snapshot run, got %+v", histOut)
+	}
+}

@@ -1030,7 +1030,11 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/curriculum/domains", s.logRequest(cors(s.optionalAuthMiddleware(s.handleCurriculumDomains))))
 	mux.HandleFunc("/api/curriculum/domains/", s.logRequest(cors(s.optionalAuthMiddleware(s.handleCurriculumDomain))))
 	mux.HandleFunc("/api/leaderboard", s.logRequest(cors(s.optionalAuthMiddleware(s.handleLeaderboard))))
+	mux.HandleFunc("/api/leaderboard/history", s.logRequest(cors(s.authMiddleware(s.handleLeaderboardHistory))))
 	mux.HandleFunc("/api/leagues", s.logRequest(cors(s.authMiddleware(s.handleLeagues))))
+	mux.HandleFunc("/api/wrapped", s.logRequest(cors(s.authMiddleware(s.handleWrappedGet))))
+	mux.HandleFunc("/api/wrapped/share", s.logRequest(cors(s.writeLimiter.writeMiddleware(s.authMiddleware(s.handleWrappedShare)))))
+	mux.HandleFunc("/api/wrapped/share/", s.logRequest(cors(s.shareLimiter.middleware(s.handleWrappedSharePublic))))
 	mux.HandleFunc("/api/share", s.logRequest(cors(s.authMiddleware(s.handleShareToggle))))
 	mux.HandleFunc("/api/share/", s.logRequest(cors(s.shareLimiter.middleware(s.handleShareReport))))
 	mux.HandleFunc("/api/courses", s.logRequest(cors(s.authMiddleware(s.handleCourses))))
@@ -1224,6 +1228,11 @@ func (s *Server) Register(mux *http.ServeMux) {
 	// can inspect the queue without gaining a broadcast channel.
 	mux.HandleFunc("/api/admin/announcements", s.logRequest(cors(s.requirePermission(admin.ContentRead, s.handleAdminAnnouncements))))
 	mux.HandleFunc("/api/admin/announcements/", s.logRequest(cors(s.requirePermission(admin.ContentRead, s.handleAdminAnnouncement))))
+	mux.HandleFunc("/api/admin/wrapped", s.logRequest(cors(s.requirePermission(admin.UsersRead, s.handleAdminWrapped))))
+	mux.HandleFunc("/api/admin/wrapped/freeze", s.logRequest(cors(s.writeLimiter.writeMiddleware(s.requirePermission(admin.ContentManage, s.handleAdminWrappedFreeze)))))
+	mux.HandleFunc("/api/admin/wrapped/publish", s.logRequest(cors(s.writeLimiter.writeMiddleware(s.requirePermission(admin.ContentManage, s.handleAdminWrappedPublish)))))
+	mux.HandleFunc("/api/admin/wrapped/preview", s.logRequest(cors(s.requirePermission(admin.UsersRead, s.handleAdminWrappedPreview))))
+	mux.HandleFunc("/api/admin/wrapped/leaderboard-snapshot", s.logRequest(cors(s.writeLimiter.writeMiddleware(s.requirePermission(admin.ContentManage, s.handleAdminLeaderboardSnapshot)))))
 	// FIRe status and dry-run are inspection. Activation changes scheduling for
 	// real learners, so the handlers additionally require the owner role.
 	mux.HandleFunc("/api/admin/fire", s.logRequest(cors(s.requirePermission(admin.ContentRead, s.handleAdminFire))))

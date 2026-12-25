@@ -13,10 +13,19 @@ import (
 // handler must treat the payload as untrusted data, not as a command.
 type Handler func(context.Context, Job) error
 
+// PeriodicTask runs on a fixed interval alongside the job queue inside Worker.Run.
+// Used for lightweight idempotent background work such as periodic leaderboard snapshots.
+type PeriodicTask struct {
+	Name     string
+	Interval time.Duration
+	Run      func(context.Context) error
+}
+
 // WorkerOptions are the timing and identity settings for one worker.
 type WorkerOptions struct {
 	WorkerID     string
 	Handlers     map[string]Handler
+	Periodic     []PeriodicTask
 	Lease        time.Duration
 	PollInterval time.Duration
 	JobTimeout   time.Duration
@@ -32,6 +41,7 @@ type Worker struct {
 	store        Store
 	workerID     string
 	handlers     map[string]Handler
+	periodic     []PeriodicTask
 	lease        time.Duration
 	pollInterval time.Duration
 	jobTimeout   time.Duration
@@ -86,6 +96,7 @@ func NewWorker(store Store, opts WorkerOptions) (*Worker, error) {
 		store:        store,
 		workerID:     workerID,
 		handlers:     handlers,
+		periodic:     append([]PeriodicTask(nil), opts.Periodic...),
 		lease:        lease,
 		pollInterval: poll,
 		jobTimeout:   jobTimeout,
@@ -144,7 +155,28 @@ func (w *Worker) RunOnce(ctx context.Context) (bool, error) {
 // supervisor can restart the process with a clean connection; handler failures
 // do not stop the loop, because they are recorded on the job.
 func (w *Worker) Run(ctx context.Context) error {
+	lastRun := make([]time.Time, len(w.periodic))
+	runPeriodic := func() {
+		now := w.now()
+		for i, task := range w.periodic {
+			if task.Run == nil || task.Interval <= 0 {
+				continue
+			}
+			if !lastRun[i].IsZero() && now.Sub(lastRun[i]) < task.Interval {
+				continue
+			}
+			runCtx, cancel := context.WithTimeout(ctx, w.jobTimeout)
+			started := time.Now()
+			_ = task.Run(runCtx)
+			cancel()
+			lastRun[i] = now
+			if w.observer != nil && task.Name != "" {
+				w.observer(task.Name, time.Since(started))
+			}
+		}
+	}
 	for {
+		runPeriodic()
 		ran, err := w.RunOnce(ctx)
 		if err != nil {
 			return err
