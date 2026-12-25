@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T01:51:56.337365658Z",
+  "generated_at": "2026-12-25T02:06:16.34051063Z",
   "policy_version": "2026-12-24.1",
   "totals": {
     "inspected": 12571,
@@ -56957,21 +56957,21 @@
   "duplicates": [
     {
       "kind": "exact",
-      "concept_id": "abstract.group.normal",
-      "key": "let $n$ be a normal subgroup of a group $g$ of order 25. if the quotient group $g/n$ has order 5, find the order of $n$.",
+      "concept_id": "abstract.group.commutator",
+      "key": "a finite group $g$ of order 20 has commutator subgroup $[g, g]$ of order 4. find the order of the abelianization $g / [g, g]$.",
       "question_ids": [
-        "abstract.group.normal:kp2:0",
-        "abstract.group.normal:kp3:0"
+        "abstract.group.commutator:kp2:0",
+        "abstract.group.commutator:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "abstract.rings.ideal",
-      "key": "find the number of distinct cosets (index) of the ideal $(6)$ in the ring $\\mathbb{z}_{13}$.",
+      "concept_id": "abstract.group.quotient_group",
+      "key": "let $\\phi: g \\to h$ be a surjective group homomorphism from a group of order 20. if $|\\ker(\\phi)| = 4$, find the order of $h$.",
       "question_ids": [
-        "abstract.rings.ideal:kp2:0",
-        "abstract.rings.ideal:kp3:0"
+        "abstract.group.quotient_group:kp1:0",
+        "abstract.group.quotient_group:kp3:0"
       ],
       "count": 2
     },
@@ -56980,115 +56980,55 @@
       "concept_id": "abstract.rings.quotient",
       "key": "in the quotient ring $\\mathbb{z}_{24} / (8)$, what is the additive order of the coset $5 + (8)$?",
       "question_ids": [
-        "abstract.rings.quotient:kp1:0",
+        "abstract.rings.quotient:kp2:0",
         "abstract.rings.quotient:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "alg.func.power",
-      "key": "what is $2^{3}$?",
+      "concept_id": "alg.eq.absolute_value",
+      "key": "solve: $|x + 1| = 4$",
       "question_ids": [
-        "alg.func.power:kp1:0",
-        "alg.func.power:kp2:0"
+        "alg.eq.absolute_value:kp1:0",
+        "alg.eq.absolute_value:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "alg.ineq.sign_analysis",
-      "key": "analyze the sign of $f(x) = (x+5)(x-5)$ for $x \u003c -5$.",
+      "key": "analyze the sign of $f(x) = (x+3)(x-3)$ for $x \u003e 3$.",
       "question_ids": [
-        "alg.ineq.sign_analysis:kp2:0",
+        "alg.ineq.sign_analysis:kp1:0",
         "alg.ineq.sign_analysis:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "alg.poly.vieta",
-      "key": "for $x^{2} + -6x + 8 = 0$, what is the sum of the roots?",
+      "concept_id": "alg.poly.division",
+      "key": "simplify: $(4x^{2} + 20x) / x$",
       "question_ids": [
-        "alg.poly.vieta:kp1:0",
-        "alg.poly.vieta:kp3:0"
+        "alg.poly.division:kp2:0",
+        "alg.poly.division:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "alg.quad.complex",
-      "key": "how many real solutions does $x^{2} + 6x + 10 = 0$ have?",
+      "concept_id": "alg.seq.sum_arith",
+      "key": "find sum of arithmetic series: $8 + 14 + 20 + \\cdots$ (first 3 terms).",
       "question_ids": [
-        "alg.quad.complex:kp2:0",
-        "alg.quad.complex:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "alg.quad.quadratic",
-      "key": "the graph of a quadratic function is a ____.",
-      "question_ids": [
-        "alg.quad.quadratic:kp1:0",
-        "alg.quad.quadratic:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "alg.quad.solve_factor",
-      "key": "solve: $x^2 - 4 = 0$",
-      "question_ids": [
-        "alg.quad.solve_factor:kp2:0",
-        "alg.quad.solve_factor:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "alg.seq.geometric",
-      "key": "geometric sequence: $3, 6, 12, \\ldots$ find term 4.",
-      "question_ids": [
-        "alg.seq.geometric:kp2:0",
-        "alg.seq.geometric:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "arith.div.concept",
-      "key": "you have 10 items. you split them into 5 equal groups. how many in each group?",
-      "question_ids": [
-        "arith.div.concept:kp1:0",
-        "arith.div.concept:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "arith.exp.concept",
-      "key": "what is the value of $6^{5}$?",
-      "question_ids": [
-        "arith.exp.concept:kp1:0",
-        "arith.exp.concept:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "arith.exp.evaluate",
-      "key": "$6^{2} =$ ?",
-      "question_ids": [
-        "arith.exp.evaluate:kp1:0",
-        "arith.exp.evaluate:kp3:0"
+        "alg.seq.sum_arith:kp1:0",
+        "alg.seq.sum_arith:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "arith.exp.power_product",
-      "key": "simplify: $(5x)^{3}$",
+      "key": "simplify: $(4x)^{2}$",
       "question_ids": [
         "arith.exp.power_product:kp2:0",
         "arith.exp.power_product:kp3:0"
@@ -57097,18 +57037,18 @@
     },
     {
       "kind": "exact",
-      "concept_id": "arith.exp.zero",
-      "key": "$5^{0} =$ ?",
+      "concept_id": "arith.sqrt.estimate",
+      "key": "between which two consecutive whole numbers does $\\sqrt{93}$ lie? enter the smaller number first.",
       "question_ids": [
-        "arith.exp.zero:kp2:0",
-        "arith.exp.zero:kp3:0"
+        "arith.sqrt.estimate:kp2:0",
+        "arith.sqrt.estimate:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "arith.sqrt.perfect",
-      "key": "$\\sqrt{25} =$ ?",
+      "key": "$\\sqrt{1} =$ ?",
       "question_ids": [
         "arith.sqrt.perfect:kp2:0",
         "arith.sqrt.perfect:kp3:0"
@@ -57117,38 +57057,88 @@
     },
     {
       "kind": "exact",
-      "concept_id": "calc.deriv.exp_log",
-      "key": "find $f'(x)$ if $f(x)=\\ln(x^{9})$.",
+      "concept_id": "calc.deriv.gradient",
+      "key": "find $\\nabla f$ for $f(x,y)=3x^3y^3$.",
       "question_ids": [
-        "calc.deriv.exp_log:kp2:0",
-        "calc.deriv.exp_log:kp3:0"
+        "calc.deriv.gradient:kp1:0",
+        "calc.deriv.gradient:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "calc.deriv.higher_order_value",
-      "key": "for $f(x) = x^{3}$, find $f^{(1)}(1)$.",
+      "concept_id": "calc.deriv.inverse_trig",
+      "key": "find $f'(x)$ if $f(x)=\\arcsin(x/9)$.",
       "question_ids": [
-        "calc.deriv.higher_order_value:kp2:0",
-        "calc.deriv.higher_order_value:kp3:0"
+        "calc.deriv.inverse_trig:kp1:0",
+        "calc.deriv.inverse_trig:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "calc.deriv.trig_other",
-      "key": "find $f'(x)$ if $f(x)=\\tan(9x)$.",
+      "concept_id": "calc.deriv.product_rule",
+      "key": "find $f'(x)$ if $f(x)=x^{3}(x^{3}+6)$.",
       "question_ids": [
-        "calc.deriv.trig_other:kp2:0",
-        "calc.deriv.trig_other:kp3:0"
+        "calc.deriv.product_rule:kp1:0",
+        "calc.deriv.product_rule:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "calc.deriv.tangent_line",
+      "key": "find the tangent line to $f(x)=x^{4}$ at $x=2$.",
+      "question_ids": [
+        "calc.deriv.tangent_line:kp1:0",
+        "calc.deriv.tangent_line:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "calc.integral.arc_length",
+      "key": "in the arc-length integrand $\\sqrt{1+(f')^2}$, what is $f'$ for $y=3x$?",
+      "question_ids": [
+        "calc.integral.arc_length:kp1:0",
+        "calc.integral.arc_length:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "calc.integral.double_polar",
+      "key": "let $d$ be the disk of radius 5 centred at the origin. the area of $d$ is a multiple of $\\pi$. what is that multiple, that is, $\\iint_d da$ divided by $\\pi$? (enter a number)",
+      "question_ids": [
+        "calc.integral.double_polar:kp1:0",
+        "calc.integral.double_polar:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "calc.integral.fourier_coefficients",
+      "key": "for $f(x) = x$ on $[-\\pi,\\pi]$, the sine coefficient is $b_n = 2(-1)^{n+1}/n$. what is $b_{6}$? (enter a decimal)",
+      "question_ids": [
+        "calc.integral.fourier_coefficients:kp1:0",
+        "calc.integral.fourier_coefficients:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "calc.integral.hydrostatic",
+      "key": "a vertical rectangular plate is 5 metres wide, with its top edge at depth 0 and its bottom edge at depth 2. taking $\\rho g = 10$, what is the hydrostatic force $f = \\rho g \\int_a^b w y \\, dy$? (enter a number)",
+      "question_ids": [
+        "calc.integral.hydrostatic:kp1:0",
+        "calc.integral.hydrostatic:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "calc.integral.improper",
-      "key": "determine if $\\int_{1}^{\\infty} \\frac{1}{x^{2}} \\, dx$ converges or diverges.",
+      "key": "determine if $\\int_{1}^{\\infty} \\frac{1}{x} \\, dx$ converges or diverges.",
       "question_ids": [
         "calc.integral.improper:kp1:0",
         "calc.integral.improper:kp3:0"
@@ -57157,41 +57147,21 @@
     },
     {
       "kind": "exact",
-      "concept_id": "calc.integral.partial_fractions",
-      "key": "in the partial fraction decomposition $\\frac{1}{x^{2}-16} = \\frac{a}{x-4} + \\frac{b}{x+4}$, what is $a$?",
+      "concept_id": "calc.integral.improper_compare",
+      "key": "does $\\int_{1}^{\\infty} \\frac{1}{x^{1/6}} \\, dx$ converge? a) yes b) no",
       "question_ids": [
-        "calc.integral.partial_fractions:kp1:0",
-        "calc.integral.partial_fractions:kp3:0"
+        "calc.integral.improper_compare:kp2:0",
+        "calc.integral.improper_compare:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "calc.integral.substitution_value",
-      "key": "evaluate $\\int_0^{10} 2x(x^2 + 1)\\,dx$.",
+      "key": "evaluate $\\int_0^{12} 2x(x^2 + 1)\\,dx$.",
       "question_ids": [
         "calc.integral.substitution_value:kp1:0",
-        "calc.integral.substitution_value:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "calc.integral.surface_area",
-      "key": "what is the surface area of a sphere of radius 3? (enter in terms of pi)",
-      "question_ids": [
-        "calc.integral.surface_area:kp1:0",
-        "calc.integral.surface_area:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "calc.integral.trig_substitution",
-      "key": "find $\\int \\frac{1}{81+x^{2}} \\, dx$.",
-      "question_ids": [
-        "calc.integral.trig_substitution:kp1:0",
-        "calc.integral.trig_substitution:kp2:0"
+        "calc.integral.substitution_value:kp2:0"
       ],
       "count": 2
     },
@@ -57201,75 +57171,54 @@
       "key": "does the epsilon-delta definition require a delta for every epsilon? (yes/no)",
       "question_ids": [
         "calc.limit.epsilon_delta:kp1:0",
-        "calc.limit.epsilon_delta:kp2:0",
         "calc.limit.epsilon_delta:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "calc.multi.implicit_function",
-      "key": "the equation $x^{2} + y^{2} = 89$ defines $y$ as a function of $x$ near the point $(x,y) = (5,8)$. the implicit function theorem gives $dy/dx = -f_x/f_y$. what is $dy/dx$ there? (enter a decimal)",
+      "concept_id": "calc.limit.exp_limit",
+      "key": "find $\\lim_{x\\to 0}\\frac{e^{4x}-1}{x}$.",
       "question_ids": [
-        "calc.multi.implicit_function:kp1:0",
-        "calc.multi.implicit_function:kp2:0"
+        "calc.limit.exp_limit:kp1:0",
+        "calc.limit.exp_limit:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "calc.seq.function_sequences",
-      "key": "does $f_n(x)=x^n$ converge pointwise on $[0, 1]$? a) no b) yes",
+      "concept_id": "calc.limit.one_sided",
+      "key": "how many one-sided limits must agree for a two-sided limit to exist? (enter a number)",
       "question_ids": [
-        "calc.seq.function_sequences:kp2:0",
-        "calc.seq.function_sequences:kp3:0"
+        "calc.limit.one_sided:kp2:0",
+        "calc.limit.one_sided:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "calc.seq.monotone",
-      "key": "is the sequence $a_n=7/n$ decreasing? a) no b) yes",
+      "concept_id": "calc.multi.euler_homogeneous",
+      "key": "the function $f(x,y) = x^{3} + 3xy^{2}$ is homogeneous of degree 3, so euler's theorem gives $x f_x + y f_y = 3f$. what is $x f_x + y f_y$ at $(x,y) = (1,1)$? (enter a number)",
       "question_ids": [
-        "calc.seq.monotone:kp2:0",
-        "calc.seq.monotone:kp3:0"
+        "calc.multi.euler_homogeneous:kp1:0",
+        "calc.multi.euler_homogeneous:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "calc.series.binomial",
-      "key": "in the binomial expansion of $(1+x)^{6}$, what is the coefficient of $x^{3}$? (enter a number)",
+      "concept_id": "calc.series.cauchy_criterion",
+      "key": "does $\\sum (-1)^n/n$ converge? a) yes b) no",
       "question_ids": [
-        "calc.series.binomial:kp2:0",
-        "calc.series.binomial:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "calc.series.concept",
-      "key": "does a series converge exactly when its sequence of partial sums converges? a) yes b) no",
-      "question_ids": [
-        "calc.series.concept:kp2:0",
-        "calc.series.concept:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "calc.series.gamma",
-      "key": "the gamma function satisfies $\\gamma(n) = (n-1)!$ for positive integers. what is $\\gamma(10)$?",
-      "question_ids": [
-        "calc.series.gamma:kp2:0",
-        "calc.series.gamma:kp3:0"
+        "calc.series.cauchy_criterion:kp1:0",
+        "calc.series.cauchy_criterion:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "calc.series.geometric",
-      "key": "find the sum of $\\sum_{n=0}^{\\infty}4\\left(\\frac{1}{4}\\right)^{n}$.",
+      "key": "find the sum of $\\sum_{n=0}^{\\infty}6\\left(\\frac{1}{4}\\right)^{n}$.",
       "question_ids": [
         "calc.series.geometric:kp2:0",
         "calc.series.geometric:kp3:0"
@@ -57278,111 +57227,91 @@
     },
     {
       "kind": "exact",
-      "concept_id": "calc.series.nth_term",
-      "key": "if the terms of a series tend to a nonzero limit, does the series diverge? a) no b) yes",
+      "concept_id": "calc.vec.parametric_surface",
+      "key": "a surface is parametrised by $\\mathbf{r}(u,v) = u\\,(4,0,0) + v\\,(0,6,8)$ over the unit square. its area is $|\\mathbf{r}_u \\times \\mathbf{r}_v|$. what is the area? (enter a number)",
       "question_ids": [
-        "calc.series.nth_term:kp1:0",
-        "calc.series.nth_term:kp3:0"
+        "calc.vec.parametric_surface:kp1:0",
+        "calc.vec.parametric_surface:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "complex.adv.inequalities",
-      "key": "what is $|3+4i|$?",
+      "concept_id": "discrete.combinatorics.circular",
+      "key": "in how many ways can 6 people sit around a circular table if two specific guests (alice and bob) must sit next to each other?",
       "question_ids": [
-        "complex.adv.inequalities:kp2:0",
-        "complex.adv.inequalities:kp3:0"
+        "discrete.combinatorics.circular:kp1:0",
+        "discrete.combinatorics.circular:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "discrete.combinatorics.compositions",
-      "key": "how many ways can 7 be written as a sum of exactly 2 positive integers, if the order of the terms matters?",
+      "concept_id": "discrete.combinatorics.derangement",
+      "key": "in a gift exchange among 5 participants, each person brings one gift and receives one gift. how many outcomes result in nobody receiving their own gift (a complete derangement $d_{5}$)?",
       "question_ids": [
-        "discrete.combinatorics.compositions:kp1:0",
-        "discrete.combinatorics.compositions:kp3:0"
+        "discrete.combinatorics.derangement:kp1:0",
+        "discrete.combinatorics.derangement:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "discrete.combinatorics.stirling_second",
-      "key": "in how many ways can a set of 5 distinct items be split into exactly 3 non-empty groups, where the groups themselves are not labelled?",
+      "concept_id": "discrete.sequences.linear_recurrence",
+      "key": "a sequence satisfies a(n) = 7·a(n-1) - 12·a(n-2), with a(0) = 3 and a(1) = 11. write a closed form for a(n) (use ^ for powers and * for multiplication).",
       "question_ids": [
-        "discrete.combinatorics.stirling_second:kp1:0",
-        "discrete.combinatorics.stirling_second:kp2:0"
+        "discrete.sequences.linear_recurrence:kp1:0",
+        "discrete.sequences.linear_recurrence:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "discrete.graphs.cayley",
-      "key": "how many labelled trees are there on 8 given vertices?",
+      "concept_id": "discrete.sets.partial_order",
+      "key": "the positive divisors of 20 are ordered by divisibility. how many pairs (a, b) with a \u003c b and a | b are there?",
       "question_ids": [
-        "discrete.graphs.cayley:kp2:0",
-        "discrete.graphs.cayley:kp3:0"
+        "discrete.sets.partial_order:kp1:0",
+        "discrete.sets.partial_order:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "discrete.logic.truth_tables",
-      "key": "how many of the 4 rows in the truth table for $p \\land q$ are false?",
+      "concept_id": "frac.as_division",
+      "key": "a ribbon 4 metres long is cut into 2 equal pieces. how long is each piece, as a fraction of a metre in lowest terms? (enter a fraction such as 3/2)",
       "question_ids": [
-        "discrete.logic.truth_tables:kp2:0",
-        "discrete.logic.truth_tables:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "frac.add.same",
-      "key": "$\\frac{1}{3} + \\frac{1}{3} =$ ?",
-      "question_ids": [
-        "frac.add.same:kp1:0",
-        "frac.add.same:kp2:0"
+        "frac.as_division:kp1:0",
+        "frac.as_division:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "frac.ops.to_decimal",
-      "key": "convert $\\frac{2}{8}$ to a decimal.",
+      "key": "convert $\\frac{3}{25}$ to a decimal.",
       "question_ids": [
         "frac.ops.to_decimal:kp1:0",
-        "frac.ops.to_decimal:kp2:0"
+        "frac.ops.to_decimal:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "frac.unit_decompose",
-      "key": "the fraction $\\frac{9}{14}$ can be written as $\\frac{1}{2} + \\frac{1}{k}$. what is $k$?",
+      "concept_id": "geo.circle.area",
+      "key": "circle radius = 7. find the area to two decimal places (use pi = 3.14).",
       "question_ids": [
-        "frac.unit_decompose:kp1:0",
-        "frac.unit_decompose:kp3:0"
+        "geo.circle.area:kp2:0",
+        "geo.circle.area:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "geo.solid.surface_area",
-      "key": "rectangular prism: length=5 width=7 height=7. find surface area.",
+      "concept_id": "geo.polygon.exterior_angle",
+      "key": "what is the measure, in degrees, of one exterior angle of a regular polygon with 8 sides?",
       "question_ids": [
-        "geo.solid.surface_area:kp1:0",
-        "geo.solid.surface_area:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "geo.triangle.midsegment",
-      "key": "a midsegment of a triangle joins the midpoints of two of its sides. the third side is 26 units long. how long is the midsegment?",
-      "question_ids": [
-        "geo.triangle.midsegment:kp1:0",
-        "geo.triangle.midsegment:kp2:0"
+        "geo.polygon.exterior_angle:kp2:0",
+        "geo.polygon.exterior_angle:kp3:0"
       ],
       "count": 2
     },
@@ -57391,76 +57320,117 @@
       "concept_id": "geo.triangle.pythagorean",
       "key": "right triangle: legs $= 9$ and 12. find the hypotenuse $c$.",
       "question_ids": [
-        "geo.triangle.pythagorean:kp1:0",
         "geo.triangle.pythagorean:kp2:0",
         "geo.triangle.pythagorean:kp3:0"
-      ],
-      "count": 3
-    },
-    {
-      "kind": "exact",
-      "concept_id": "graph.cut_vertex",
-      "key": "how many cut vertices does the bowtie graph (two triangles sharing exactly one common vertex) have?",
-      "question_ids": [
-        "graph.cut_vertex:kp1:0",
-        "graph.cut_vertex:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "graph.mantel",
-      "key": "by mantel's theorem, what is the maximum number of edges in a triangle-free graph on 3 vertices? (enter a number)",
-      "question_ids": [
-        "graph.mantel:kp1:0",
-        "graph.mantel:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "graph.matching",
-      "key": "what is the maximum matching size in the star graph $k_{1,7}$?",
+      "key": "what is the maximum matching size in the star graph $k_{1,8}$?",
       "question_ids": [
-        "graph.matching:kp1:0",
+        "graph.matching:kp2:0",
         "graph.matching:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "linalg.orth.complement",
-      "key": "in $\\mathbb{r}^{4}$, a hyperplane has dimension 3. what is the dimension of its orthogonal complement? (enter a number)",
+      "concept_id": "linalg.matrix.condition",
+      "key": "a matrix has singular values 5 and 0.5. what is its condition number, the largest divided by the smallest? (enter a number)",
       "question_ids": [
-        "linalg.orth.complement:kp1:0",
-        "linalg.orth.complement:kp2:0"
+        "linalg.matrix.condition:kp1:0",
+        "linalg.matrix.condition:kp2:0",
+        "linalg.matrix.condition:kp3:0"
+      ],
+      "count": 3
+    },
+    {
+      "kind": "exact",
+      "concept_id": "linalg.matrix.identity",
+      "key": "find the determinant of the scaled $2 \\times 2$ identity matrix $4 i_2$.",
+      "question_ids": [
+        "linalg.matrix.identity:kp2:0",
+        "linalg.matrix.identity:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "linalg.transform.kernel",
-      "key": "the linear map t(x) = ax has matrix a = [1, 1], [1, 1]. what is the dimension of the kernel of t? (enter a number)",
+      "concept_id": "linalg.matrix.rank",
+      "key": "what is the rank of matrix $[[3,3],[9,9]]$?",
       "question_ids": [
-        "linalg.transform.kernel:kp2:0",
+        "linalg.matrix.rank:kp1:0",
+        "linalg.matrix.rank:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "linalg.orth.complement",
+      "key": "in $\\mathbb{r}^{2}$, the line spanned by a non-zero vector has dimension 1. what is the dimension of its orthogonal complement? (enter a number)",
+      "question_ids": [
+        "linalg.orth.complement:kp1:0",
+        "linalg.orth.complement:kp2:0",
+        "linalg.orth.complement:kp3:0"
+      ],
+      "count": 3
+    },
+    {
+      "kind": "exact",
+      "concept_id": "linalg.transform.kernel",
+      "key": "the linear map t(x) = ax has matrix a = [1, -1], [-1, 1]. what is the dimension of the kernel of t? (enter a number)",
+      "question_ids": [
+        "linalg.transform.kernel:kp1:0",
         "linalg.transform.kernel:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "linalg.vector.cosine_similarity",
-      "key": "compute the cosine similarity between unit vectors $u=(1,0)$ and $v=(1,0)$.",
+      "concept_id": "ml.activation.sigmoid",
+      "key": "the sigmoid is $\\sigma(x) = 1/(1+e^{-x})$. what is the limit of $\\sigma(x)$ as $x$ tends to infinity? (enter a number)",
       "question_ids": [
-        "linalg.vector.cosine_similarity:kp2:0",
-        "linalg.vector.cosine_similarity:kp3:0"
+        "ml.activation.sigmoid:kp2:0",
+        "ml.activation.sigmoid:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "ml.backpropagation",
+      "key": "in backpropagation, each layer's gradient is computed from the gradient of the layer that comes ____ it in the forward pass. (type one word)",
+      "question_ids": [
+        "ml.backpropagation:kp1:0",
+        "ml.backpropagation:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "ml.eval.f1",
+      "key": "a classifier has precision 0.5 and recall 0.75. what is its f1 score? (enter a decimal)",
+      "question_ids": [
+        "ml.eval.f1:kp1:0",
+        "ml.eval.f1:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "ml.eval.recall",
+      "key": "of the positive cases in a test set, 5 were found and 5 were missed. what is the recall, as a whole percentage?",
+      "question_ids": [
+        "ml.eval.recall:kp1:0",
+        "ml.eval.recall:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "ml.loss.mae",
-      "key": "a model has residuals 5 and -5. what is the mean absolute error? (enter a number)",
+      "key": "a model has residuals -1, 3 and 2. what is the mean absolute error? (enter a number)",
       "question_ids": [
         "ml.loss.mae:kp1:0",
         "ml.loss.mae:kp2:0"
@@ -57469,118 +57439,160 @@
     },
     {
       "kind": "exact",
-      "concept_id": "nt.adv.pisano",
-      "key": "the fibonacci sequence starts f0 = 0, f1 = 1 and satisfies f(n) = f(n-1) + f(n-2). what is its pisano period modulo 10, the smallest k \u003e 0 with f(k) = 0 and f(k+1) = 1 mod 10? (enter a number)",
+      "concept_id": "ml.tree.gini",
+      "key": "a decision-tree node holds 2 examples of one class, 1 of a second class and 1 of a third. what is its gini impurity, $1 - \\sum p_i^2$? (enter a decimal)",
       "question_ids": [
-        "nt.adv.pisano:kp1:0",
-        "nt.adv.pisano:kp3:0"
+        "ml.tree.gini:kp2:0",
+        "ml.tree.gini:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "nt.adv.pell",
+      "key": "find the smallest positive integer x for which pell's equation $x^2 - 18y^2 = 1$ has a positive integer solution $y$. (enter a number)",
+      "question_ids": [
+        "nt.adv.pell:kp1:0",
+        "nt.adv.pell:kp2:0",
+        "nt.adv.pell:kp3:0"
+      ],
+      "count": 3
+    },
+    {
+      "kind": "exact",
+      "concept_id": "nt.divisor.sum",
+      "key": "what is the sum of the positive divisors of 84?",
+      "question_ids": [
+        "nt.divisor.sum:kp2:0",
+        "nt.divisor.sum:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "nt.residue.count",
-      "key": "how many non-zero quadratic residues are there modulo 7?",
+      "key": "how many non-zero quadratic residues are there modulo 11?",
       "question_ids": [
         "nt.residue.count:kp1:0",
-        "nt.residue.count:kp3:0"
+        "nt.residue.count:kp2:0"
       ],
       "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "numa.integration.composite",
+      "key": "the composite trapezoid rule with $n$ equal subintervals of width $h$ on the interval from 0 to $b$ is $h(f_0/2 + f_1 + \\cdots + f_{n-1} + f_n/2)$. for $f(x) = x^2$, $b = 3$ and $n = 5$, what is the estimate? (enter a decimal)",
+      "question_ids": [
+        "numa.integration.composite:kp2:0",
+        "numa.integration.composite:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "numa.integration.gauss",
+      "key": "two-point gauss quadrature on the interval from minus one to one uses the nodes at plus and minus one over the square root of three, with equal weights, so it estimates the integral of f by f(node) + f(−node). for f(x) = x raised to the power 2k with k = 3 (power 6), what is the estimate? (enter a decimal)",
+      "question_ids": [
+        "numa.integration.gauss:kp1:0",
+        "numa.integration.gauss:kp2:0",
+        "numa.integration.gauss:kp3:0"
+      ],
+      "count": 3
     },
     {
       "kind": "exact",
       "concept_id": "numa.linear.power",
-      "key": "the power method converges to the dominant eigenvalue of a matrix. for the symmetric matrix with diagonal entries a = 13 and d = 1 and off-diagonal entry b = 8, the dominant eigenvalue is (a + d)/2 + sqrt(((a − d)/2)² + b²). what is it? (enter a decimal)",
+      "key": "the power method converges to the dominant eigenvalue of a matrix. for the symmetric matrix with diagonal entries a = 17 and d = 1 and off-diagonal entry b = 6, the dominant eigenvalue is (a + d)/2 + sqrt(((a − d)/2)² + b²). what is it? (enter a decimal)",
       "question_ids": [
         "numa.linear.power:kp1:0",
-        "numa.linear.power:kp2:0"
+        "numa.linear.power:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "ode.first_order.exact",
-      "key": "the differential equation $(5 y) dx + x dy = 0$ is not exact, but multiplying by an integrating factor of the form $\\mu(x) = x^p$ transforms it into an exact equation. what is the value of the exponent $p$?",
+      "concept_id": "ode.numerical.euler",
+      "key": "use one step of euler's method with $h=0.2$ for $y'=y$, $y(0)=1$. estimate $y(0.2)$.",
       "question_ids": [
-        "ode.first_order.exact:kp1:0",
-        "ode.first_order.exact:kp3:0"
+        "ode.numerical.euler:kp1:0",
+        "ode.numerical.euler:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "pct.convert.from_dec",
-      "key": "convert 0.54 to a percent. enter the percentage value.",
+      "concept_id": "ode.numerical.rk4",
+      "key": "in the classic rk4 increment formula $\\frac{h}{6}(k_1 + w_2 k_2 + w_3 k_3 + k_4)$, what is the sum of the inner weights $w_2 + w_3$?",
       "question_ids": [
-        "pct.convert.from_dec:kp1:0",
-        "pct.convert.from_dec:kp2:0"
+        "ode.numerical.rk4:kp2:0",
+        "ode.numerical.rk4:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "prealg.eq.word",
-      "key": "you bought 8 tickets for \\$24. how much does each ticket cost?",
+      "concept_id": "prealg.expr.translate",
+      "key": "write an expression for: the quotient of a number x and five. use x as the variable.",
       "question_ids": [
-        "prealg.eq.word:kp2:0",
-        "prealg.eq.word:kp3:0"
+        "prealg.expr.translate:kp1:0",
+        "prealg.expr.translate:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "precalc.func.decomposition",
-      "key": "write $h(x) = e^{7 \\cdot x}$ as $f(g(x))$ with $f(x) = e^x$. what is $g(x)$? (enter an expression)",
+      "concept_id": "precalc.func.floor_ceiling",
+      "key": "what is ceil(-2.8)? (enter a number)",
       "question_ids": [
-        "precalc.func.decomposition:kp1:0",
-        "precalc.func.decomposition:kp2:0"
+        "precalc.func.floor_ceiling:kp1:0",
+        "precalc.func.floor_ceiling:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "precalc.func.heaviside",
-      "key": "what is h(3) for the heaviside step? (enter a number)",
+      "concept_id": "precalc.induction",
+      "key": "$p(n):\\ 1+3+5+\\cdots+(2n-1)=n^2$ to start the induction, verify $p(3)$: what common value do both sides equal?",
       "question_ids": [
-        "precalc.func.heaviside:kp2:0",
-        "precalc.func.heaviside:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "precalc.log.evaluate",
-      "key": "evaluate $\\log_{6} 216$.",
-      "question_ids": [
-        "precalc.log.evaluate:kp1:0",
-        "precalc.log.evaluate:kp2:0"
+        "precalc.induction:kp1:0",
+        "precalc.induction:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "precalc.log.scale",
-      "key": "the richter magnitude of an earthquake is $\\log_{10}(a/a_0)$. what is the magnitude when $a/a_0 = 10^4$? (enter a number)",
+      "key": "the ph of a solution is $-\\log_{10}[\\mathrm{h}^+]$. what is the ph when $[\\mathrm{h}^+] = 10^{-3}$? (enter a number)",
       "question_ids": [
-        "precalc.log.scale:kp1:0",
+        "precalc.log.scale:kp2:0",
         "precalc.log.scale:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "precalc.parametric.projectile",
-      "key": "a projectile is launched vertically with initial velocity 20 m/s. taking $g = 10 \\text{ m/s}^2$, its height is $y = 20t - 5t^2$. what is its maximum height? (enter a number)",
+      "concept_id": "precalc.poly.complex_conjugate",
+      "key": "a polynomial with real coefficients has $1 + 4i$ as a root. it also has the conjugate as a root. what is the coefficient of $x$ in the quadratic factor $x^2 + bx + c$ built from that pair?",
       "question_ids": [
-        "precalc.parametric.projectile:kp1:0",
-        "precalc.parametric.projectile:kp2:0"
+        "precalc.poly.complex_conjugate:kp1:0",
+        "precalc.poly.complex_conjugate:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "precalc.poly.inequality",
+      "key": "solve $(x + 2)(x - 4) \u003c 0$. the solution is the open interval $(a, b)$. what is $b - a$? (enter a number)",
+      "question_ids": [
+        "precalc.poly.inequality:kp2:0",
+        "precalc.poly.inequality:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "precalc.rational.holes",
-      "key": "the function $f(x) = (x^2 - 4)/(x - 2)$ has a hole at $x = a$. what is $a$? (enter a number)",
+      "key": "the function $f(x) = (x^2 - 36)/(x - 6)$ has a hole at $x = a$. what is $a$? (enter a number)",
       "question_ids": [
         "precalc.rational.holes:kp2:0",
         "precalc.rational.holes:kp3:0"
@@ -57589,8 +57601,18 @@
     },
     {
       "kind": "exact",
+      "concept_id": "precalc.series.geometric",
+      "key": "find the sum of the first 3 terms of the geometric sequence $a_1=3$, $r=4$.",
+      "question_ids": [
+        "precalc.series.geometric:kp1:0",
+        "precalc.series.geometric:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
       "concept_id": "precalc.vector.resultant",
-      "key": "a vector has perpendicular components 3 and 4. what is its magnitude? (enter a number)",
+      "key": "a vector has perpendicular components 7 and 24. what is its magnitude? (enter a number)",
       "question_ids": [
         "precalc.vector.resultant:kp1:0",
         "precalc.vector.resultant:kp3:0"
@@ -57599,119 +57621,138 @@
     },
     {
       "kind": "exact",
-      "concept_id": "prob.dist.order_stats",
-      "key": "let 3 independent observations be uniform on [0, 1]. what is $p(\\text{maximum} \\le 0.2)$? (enter a decimal)",
+      "concept_id": "prob.limit.clt",
+      "key": "the sum s of n independent copies of a variable with mean μ and variance σ² is standardised as z = (x − nμ)/(σ√n). for n = 49, μ = 2, σ = 2 and x = 112, what is z? (enter a number)",
       "question_ids": [
-        "prob.dist.order_stats:kp2:0",
-        "prob.dist.order_stats:kp3:0"
+        "prob.limit.clt:kp1:0",
+        "prob.limit.clt:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "prob.limit.chebyshev",
-      "key": "a random variable has standard deviation 4. chebyshev's inequality bounds p(|x − μ| ≥ 8) by what value? (enter a decimal)",
+      "concept_id": "prob.limit.markov",
+      "key": "a nonnegative random variable has mean 10. by markov's inequality, what is the upper bound on p(x ≥ 40)? (enter a decimal)",
       "question_ids": [
-        "prob.limit.chebyshev:kp1:0",
-        "prob.limit.chebyshev:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "prob.rv.expectation",
-      "key": "a discrete random variable x takes the values 1, 4 with probabilities proportional to the weights 6, 4 (the weights sum to 10). what is e[x²]? (enter a decimal)",
-      "question_ids": [
-        "prob.rv.expectation:kp1:0",
-        "prob.rv.expectation:kp3:0"
+        "prob.limit.markov:kp2:0",
+        "prob.limit.markov:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "prob.rv.joint",
-      "key": "a joint mass function on the four pairs (0,0), (0,1), (1,0) and (1,1) is proportional to the weights 3, 3, 1, 3 in that order. what is p(x = 0, y = 1)? (enter a decimal)",
+      "key": "a joint mass function on the four pairs (0,0), (0,1), (1,0) and (1,1) is proportional to the weights 1, 2, 3, 4 in that order. what is p(x = 1, y = 0)? (enter a decimal)",
       "question_ids": [
-        "prob.rv.joint:kp1:0",
-        "prob.rv.joint:kp2:0"
+        "prob.rv.joint:kp2:0",
+        "prob.rv.joint:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "prob.rv.pmf",
-      "key": "a discrete random variable x has probabilities proportional to the weights 5, 3, 2, 10 on its outcomes. what is the probability of the outcome with weight 10? (enter a decimal)",
+      "key": "a discrete random variable x has probabilities proportional to the weights 1, 1, 2 on its outcomes. what is the probability of the outcome with weight 2? (enter a decimal)",
       "question_ids": [
-        "prob.rv.pmf:kp1:0",
-        "prob.rv.pmf:kp2:0"
+        "prob.rv.pmf:kp2:0",
+        "prob.rv.pmf:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "prob.rv.transform",
+      "key": "a random variable x has variance 8. what is the variance of the transformed variable y = 5x? (enter a number)",
+      "question_ids": [
+        "prob.rv.transform:kp2:0",
+        "prob.rv.transform:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "stat.adv.rms",
-      "key": "find the root mean square (rms) of 1 and 1.",
+      "key": "find the root mean square (rms) of 4 and 4.",
       "question_ids": [
         "stat.adv.rms:kp1:0",
-        "stat.adv.rms:kp2:0",
-        "stat.adv.rms:kp3:0"
-      ],
-      "count": 3
-    },
-    {
-      "kind": "exact",
-      "concept_id": "stat.infer.confidence",
-      "key": "a survey report establishes a confidence interval with a margin of error $e = 16$. what is the total width $w$ of this confidence interval?",
-      "question_ids": [
-        "stat.infer.confidence:kp1:0",
-        "stat.infer.confidence:kp3:0"
+        "stat.adv.rms:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "stat.prob.bayes",
-      "key": "in a binary hypothesis test, event $a$ has prior probability $p(a) = 25\\%$. evidence $b$ occurs with likelihood $p(b \\mid a) = 60\\%$ and false alarm probability $p(b \\mid a^c) = 20\\%$. compute the posterior probability $p(a \\mid b)$ as an integer percentage.",
+      "concept_id": "stat.data.histogram",
+      "key": "a histogram of the values 3, 8, 13, 18, 23, 28 uses bins of width 10. how many values fall in the bin [0, 10)? (enter a number)",
       "question_ids": [
-        "stat.prob.bayes:kp2:0",
-        "stat.prob.bayes:kp3:0"
+        "stat.data.histogram:kp1:0",
+        "stat.data.histogram:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "stat.test.anova",
-      "key": "a one-way anova compares the groups 1,3; 3,5; 5,7 (each semicolon separates a group). what is the f statistic? (enter a number or decimal)",
+      "concept_id": "stat.dist.normal",
+      "key": "what is the variance of a standard normal distribution?",
       "question_ids": [
-        "stat.test.anova:kp2:0",
-        "stat.test.anova:kp3:0"
+        "stat.dist.normal:kp2:0",
+        "stat.dist.normal:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "stat.infer.margin",
+      "key": "a confidence interval uses a critical value of 3 and a standard error of 16. find the margin of error.",
+      "question_ids": [
+        "stat.infer.margin:kp2:0",
+        "stat.infer.margin:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "topo.cohomology.de_rham",
+      "key": "what is the total sum of all de rham cohomology dimensions $\\sum_{k=0}^2 \\dim h^k_{\\mathrm{dr}}(t^2)$ for the 2-dimensional torus $t^2$?",
+      "question_ids": [
+        "topo.cohomology.de_rham:kp1:0",
+        "topo.cohomology.de_rham:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "exact",
+      "concept_id": "topo.invariant.betti",
+      "key": "for a sphere, b0 = 1, b1 = 0 and b2 = 1. what is b0 - b1 + b2? (enter a number)",
+      "question_ids": [
+        "topo.invariant.betti:kp1:0",
+        "topo.invariant.betti:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "topo.invariant.genus",
-      "key": "a closed orientable surface has euler characteristic -20. what is its genus? (enter a number)",
+      "key": "a closed orientable surface has euler characteristic -8. what is its genus? (enter a number)",
       "question_ids": [
-        "topo.invariant.genus:kp2:0",
-        "topo.invariant.genus:kp3:0"
+        "topo.invariant.genus:kp1:0",
+        "topo.invariant.genus:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
-      "concept_id": "trig.adv.law_cosines",
-      "key": "in triangle abc, $a = 7$, $b = 17$ and $c = 60^{\\circ}$. find side $c$ using the law of cosines.",
+      "concept_id": "trig.basics.bearings",
+      "key": "a ship travels on the heading south 60 degrees west. what is the bearing of that course, in degrees measured clockwise from north?",
       "question_ids": [
-        "trig.adv.law_cosines:kp2:0",
-        "trig.adv.law_cosines:kp3:0"
+        "trig.basics.bearings:kp1:0",
+        "trig.basics.bearings:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "exact",
       "concept_id": "trig.basics.sector_area",
-      "key": "a circle has radius 2. a sector has central angle $\\pi/2$. what is the sector's area, written as a multiple of $\\pi$?",
+      "key": "a circle has radius 4. a sector has central angle $\\pi/2$. what is the sector's area, written as a multiple of $\\pi$?",
       "question_ids": [
         "trig.basics.sector_area:kp2:0",
         "trig.basics.sector_area:kp3:0"
@@ -57720,46 +57761,16 @@
     },
     {
       "kind": "exact",
-      "concept_id": "trig.eq.linear",
-      "key": "solve $6\\sin x = 3$ for the smallest nonnegative solution in degrees.",
+      "concept_id": "trig.hyperbolic.inverse",
+      "key": "if $\\sinh x = 40/9$ and $x$ is positive, what is $\\cosh x$? give an exact fraction.",
       "question_ids": [
-        "trig.eq.linear:kp2:0",
-        "trig.eq.linear:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "trig.eq.quadratic",
-      "key": "how many solutions does $2\\sin^{2}x + 3\\sin x + 1 = 0$ have for $0^{\\circ} \\le x \u003c 360^{\\circ}$?",
-      "question_ids": [
-        "trig.eq.quadratic:kp2:0",
-        "trig.eq.quadratic:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "exact",
-      "concept_id": "trig.ident.half_angle",
-      "key": "if $\\cos\\theta = 1519/1681$ with $0^{\\circ} \u003c \\theta \u003c 90^{\\circ}$, what is $\\cos(\\theta/2)$, as a fraction?",
-      "question_ids": [
-        "trig.ident.half_angle:kp1:0",
-        "trig.ident.half_angle:kp3:0"
+        "trig.hyperbolic.inverse:kp2:0",
+        "trig.hyperbolic.inverse:kp3:0"
       ],
       "count": 2
     }
   ],
   "near_duplicates": [
-    {
-      "kind": "near",
-      "concept_id": "abstract.field.characteristic",
-      "key": "what is the characteristic of the field $\\mathbb{q}(\\sqrt{#})$? (enter a number)",
-      "question_ids": [
-        "abstract.field.characteristic:kp2:0",
-        "abstract.field.characteristic:kp3:0"
-      ],
-      "count": 2
-    },
     {
       "kind": "near",
       "concept_id": "abstract.group.action",
@@ -57781,6 +57792,16 @@
         "abstract.group.automorphism:kp3:0"
       ],
       "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "abstract.group.commutator",
+      "key": "a finite group $g$ of order # has commutator subgroup $[g, g]$ of order #. find the order of the abelianization $g / [g, g]$.",
+      "question_ids": [
+        "abstract.group.commutator:kp2:0",
+        "abstract.group.commutator:kp3:0"
+      ],
+      "count": 2
     },
     {
       "kind": "near",
@@ -57828,16 +57849,6 @@
     },
     {
       "kind": "near",
-      "concept_id": "abstract.group.normal",
-      "key": "let $n$ be a normal subgroup of a group $g$ of order #. if the quotient group $g/n$ has order #, find the order of $n$.",
-      "question_ids": [
-        "abstract.group.normal:kp2:0",
-        "abstract.group.normal:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
       "concept_id": "abstract.group.order",
       "key": "in the additive group of integers modulo #, the order of the element # is the smallest positive k with k times # congruent to # modulo #. what is that order?",
       "question_ids": [
@@ -57849,18 +57860,39 @@
     },
     {
       "kind": "near",
+      "concept_id": "abstract.group.p_group",
+      "key": "a finite group $g$ has order $# = #^{#}$. its center is nontrivial and $|z(g)|$ is divisible by #. what is the least possible value of $|z(g)|$? (enter a number)",
+      "question_ids": [
+        "abstract.group.p_group:kp1:0",
+        "abstract.group.p_group:kp2:0",
+        "abstract.group.p_group:kp3:0"
+      ],
+      "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "abstract.group.quotient_group",
+      "key": "let $\\phi: g \\to h$ be a surjective group homomorphism from a group of order #. if $|\\ker(\\phi)| = #$, find the order of $h$.",
+      "question_ids": [
+        "abstract.group.quotient_group:kp1:0",
+        "abstract.group.quotient_group:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "abstract.group.sylow",
-      "key": "a group $g$ has order # ($# \\cdot #$). by the sylow theorems, the number $n_{#}$ of sylow #-subgroups must divide # and satisfy $n_{#} \\equiv # \\pmod{#}$. how many sylow #-subgroups does $g$ have?",
+      "key": "a finite group $g$ has order #. by the first sylow theorem, what is the order of a sylow #-subgroup of g?",
       "question_ids": [
         "abstract.group.sylow:kp1:0",
-        "abstract.group.sylow:kp2:0"
+        "abstract.group.sylow:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "abstract.group.symmetric",
-      "key": "how many permutations are there of a set with # elements, that is, what is the order of the symmetric group on # letters?",
+      "key": "what is the order of the symmetric group $s_{#}$ of all bijections on a set of # elements?",
       "question_ids": [
         "abstract.group.symmetric:kp1:0",
         "abstract.group.symmetric:kp2:0"
@@ -57880,20 +57912,10 @@
     },
     {
       "kind": "near",
-      "concept_id": "abstract.rings.ideal",
-      "key": "find the number of distinct cosets (index) of the ideal $(#)$ in the ring $\\mathbb{z}_{#}$.",
-      "question_ids": [
-        "abstract.rings.ideal:kp2:0",
-        "abstract.rings.ideal:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
       "concept_id": "abstract.rings.prime_ideal",
       "key": "how many prime ideals does $\\mathbb{z}_{#}$ have? (enter a number)",
       "question_ids": [
-        "abstract.rings.prime_ideal:kp2:0",
+        "abstract.rings.prime_ideal:kp1:0",
         "abstract.rings.prime_ideal:kp3:0"
       ],
       "count": 2
@@ -57903,7 +57925,7 @@
       "concept_id": "abstract.rings.quotient",
       "key": "in the quotient ring $\\mathbb{z}_{#} / (#)$, what is the additive order of the coset $# + (#)$?",
       "question_ids": [
-        "abstract.rings.quotient:kp1:0",
+        "abstract.rings.quotient:kp2:0",
         "abstract.rings.quotient:kp3:0"
       ],
       "count": 2
@@ -57925,24 +57947,25 @@
       "key": "how many $\\mathbb{z}$-module homomorphisms are there from $\\mathbb{z}_{#}$ to $\\mathbb{z}_{#}$? (enter a number)",
       "question_ids": [
         "abstract.structures.module_hom:kp1:0",
-        "abstract.structures.module_hom:kp2:0"
+        "abstract.structures.module_hom:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "abstract.structures.submodule",
-      "key": "how many elements does the submodule generated by # in $\\mathbb{z}_{#}$ have? (enter a number)",
+      "concept_id": "alg.conic.circle",
+      "key": "what is the radius of $(x+#)^{#} + (y-#)^{#} = #$?",
       "question_ids": [
-        "abstract.structures.submodule:kp2:0",
-        "abstract.structures.submodule:kp3:0"
+        "alg.conic.circle:kp1:0",
+        "alg.conic.circle:kp2:0",
+        "alg.conic.circle:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "alg.conic.ellipse",
-      "key": "what is the semi-minor axis length of $\\frac{(x+#)^{#}}{#} + \\frac{(y+#)^{#}}{#} = #$?",
+      "key": "what is the semi-minor axis length of $\\frac{(x-#)^{#}}{#} + \\frac{(y+#)^{#}}{#} = #$?",
       "question_ids": [
         "alg.conic.ellipse:kp1:0",
         "alg.conic.ellipse:kp3:0"
@@ -58038,6 +58061,16 @@
     },
     {
       "kind": "near",
+      "concept_id": "alg.eq.polynomial",
+      "key": "solve polynomial: $x^# + #x + # = #$",
+      "question_ids": [
+        "alg.eq.polynomial:kp2:0",
+        "alg.eq.polynomial:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "alg.eq.rational",
       "key": "solve: $#x/# = #$",
       "question_ids": [
@@ -58064,14 +58097,14 @@
       "key": "solve: $#x + # = #x + -#$",
       "question_ids": [
         "alg.eq.vars_both_sides:kp1:0",
-        "alg.eq.vars_both_sides:kp3:0"
+        "alg.eq.vars_both_sides:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "alg.eq.vars_both_sides.word",
-      "key": "gym a charges \\$# to join and \\$# per visit. gym b charges \\$# to join and \\$# per visit. after how many visits do the two gyms cost the same?",
+      "key": "plan a charges \\$# to join and \\$# per month. plan b charges \\$# to join and \\$# per month. after how many months do the two phone plans cost the same?",
       "question_ids": [
         "alg.eq.vars_both_sides.word:kp1:0",
         "alg.eq.vars_both_sides.word:kp2:0",
@@ -58181,12 +58214,13 @@
     {
       "kind": "near",
       "concept_id": "alg.func.absolute_value",
-      "key": "if $f(x) = |x|$, what is $f(#)$?",
+      "key": "if $f(x) = |x|$, what is $f(-#)$?",
       "question_ids": [
+        "alg.func.absolute_value:kp1:0",
         "alg.func.absolute_value:kp2:0",
         "alg.func.absolute_value:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -58234,24 +58268,13 @@
     },
     {
       "kind": "near",
-      "concept_id": "alg.func.even_odd",
-      "key": "is $f(x) = x^{#}$ even or odd?",
-      "question_ids": [
-        "alg.func.even_odd:kp2:0",
-        "alg.func.even_odd:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
       "concept_id": "alg.func.graph_analysis",
       "key": "for $f(x) = #x + (#)$, at which value of $x$ does the graph cross the horizontal axis?",
       "question_ids": [
-        "alg.func.graph_analysis:kp1:0",
         "alg.func.graph_analysis:kp2:0",
         "alg.func.graph_analysis:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -58276,23 +58299,14 @@
     },
     {
       "kind": "near",
-      "concept_id": "alg.func.linear",
-      "key": "if $f(x) = y = -#x - #$, what is $f(#)$? (enter a number)",
-      "question_ids": [
-        "alg.func.linear:kp2:0",
-        "alg.func.linear:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
       "concept_id": "alg.func.monotonicity",
-      "key": "is $f(x) = #x$ increasing or decreasing on $\\mathbb{r}$?",
+      "key": "is $f(x) = -#x$ increasing or decreasing on $\\mathbb{r}$?",
       "question_ids": [
         "alg.func.monotonicity:kp1:0",
-        "alg.func.monotonicity:kp2:0"
+        "alg.func.monotonicity:kp2:0",
+        "alg.func.monotonicity:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -58308,10 +58322,10 @@
     {
       "kind": "near",
       "concept_id": "alg.func.piecewise",
-      "key": "for the piecewise function f(x) = #x + # when x \u003c # and f(x) = #x - # when x \u003e= #, what is f(#)?",
+      "key": "for the piecewise function f(x) = #x + # when x \u003c # and f(x) = #x - # when x \u003e= #, what is f(-#)?",
       "question_ids": [
         "alg.func.piecewise:kp1:0",
-        "alg.func.piecewise:kp3:0"
+        "alg.func.piecewise:kp2:0"
       ],
       "count": 2
     },
@@ -58350,25 +58364,13 @@
     },
     {
       "kind": "near",
-      "concept_id": "alg.func.sigmoid",
-      "key": "evaluate $\\sigma(x)$ at $x = \\ln #$, where $\\sigma(x) = #/(#+e^{-x})$.",
-      "question_ids": [
-        "alg.func.sigmoid:kp1:0",
-        "alg.func.sigmoid:kp2:0",
-        "alg.func.sigmoid:kp3:0"
-      ],
-      "count": 3
-    },
-    {
-      "kind": "near",
       "concept_id": "alg.func.sign",
-      "key": "what is the sign of $f(x) = x$ at $x = -#$?",
+      "key": "what is the sign of $f(x) = x$ at $x = #$?",
       "question_ids": [
-        "alg.func.sign:kp1:0",
         "alg.func.sign:kp2:0",
         "alg.func.sign:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -58376,20 +58378,30 @@
       "key": "$y$ varies directly as $x$. $y = #$ when $x = #$. find $y$ when $x = #$.",
       "question_ids": [
         "alg.func.variation:kp1:0",
-        "alg.func.variation:kp2:0",
-        "alg.func.variation:kp3:0"
+        "alg.func.variation:kp2:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
       "concept_id": "alg.ineq.compound",
       "key": "solve: $# \u003c #x + -# \u003c #$",
       "question_ids": [
-        "alg.ineq.compound:kp2:0",
+        "alg.ineq.compound:kp1:0",
         "alg.ineq.compound:kp3:0"
       ],
       "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "alg.ineq.interval",
+      "key": "what is the smallest integer in the interval $(#, #]$? (enter a number)",
+      "question_ids": [
+        "alg.ineq.interval:kp1:0",
+        "alg.ineq.interval:kp2:0",
+        "alg.ineq.interval:kp3:0"
+      ],
+      "count": 3
     },
     {
       "kind": "near",
@@ -58427,7 +58439,7 @@
     {
       "kind": "near",
       "concept_id": "alg.ineq.multi_step.word",
-      "key": "a caterer charges \\$# plus \\$# per guest. you can spend at most \\$#. what is the greatest whole number of guests you can pay for?",
+      "key": "a delivery van charges \\$# plus \\$# per kilometre. you can spend at most \\$#. what is the greatest whole number of kilometres you can pay for?",
       "question_ids": [
         "alg.ineq.multi_step.word:kp1:0",
         "alg.ineq.multi_step.word:kp3:0"
@@ -58437,20 +58449,19 @@
     {
       "kind": "near",
       "concept_id": "alg.ineq.quadratic",
-      "key": "what is the largest integer $x$ with $x^{#} - # \\leq #$? (enter a number)",
+      "key": "what is the largest integer $x$ with $x^{#} - # \u003c #$? (enter a number)",
       "question_ids": [
         "alg.ineq.quadratic:kp1:0",
-        "alg.ineq.quadratic:kp2:0",
-        "alg.ineq.quadratic:kp3:0"
+        "alg.ineq.quadratic:kp2:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
       "concept_id": "alg.ineq.rational",
-      "key": "what is the smallest integer $x$ with $\\frac{#}{x-#} \u003e #$? (enter a number)",
+      "key": "what is the largest integer $x$ with $\\frac{#}{x-#} \u003c #$? (enter a number)",
       "question_ids": [
-        "alg.ineq.rational:kp2:0",
+        "alg.ineq.rational:kp1:0",
         "alg.ineq.rational:kp3:0"
       ],
       "count": 2
@@ -58458,7 +58469,7 @@
     {
       "kind": "near",
       "concept_id": "alg.ineq.sign_analysis",
-      "key": "analyze the sign of $f(x) = (x+#)(x-#)$ for $x \u003c -#$.",
+      "key": "analyze the sign of $f(x) = (x+#)(x-#)$ for $x \u003e #$.",
       "question_ids": [
         "alg.ineq.sign_analysis:kp1:0",
         "alg.ineq.sign_analysis:kp2:0",
@@ -58471,7 +58482,7 @@
       "concept_id": "alg.ineq.systems",
       "key": "is $(#,#)$ a solution to $y \u003e #x + #$?",
       "question_ids": [
-        "alg.ineq.systems:kp1:0",
+        "alg.ineq.systems:kp2:0",
         "alg.ineq.systems:kp3:0"
       ],
       "count": 2
@@ -58481,7 +58492,7 @@
       "concept_id": "alg.ineq.two_var",
       "key": "for $y \u003c #x + #$ with $x = #$, what is the largest integer value of $y$ that satisfies the inequality? (enter a number)",
       "question_ids": [
-        "alg.ineq.two_var:kp2:0",
+        "alg.ineq.two_var:kp1:0",
         "alg.ineq.two_var:kp3:0"
       ],
       "count": 2
@@ -58489,7 +58500,7 @@
     {
       "kind": "near",
       "concept_id": "alg.linear.intercepts",
-      "key": "find the $x$- and $y$-intercepts of $#x - #y = -#$. enter them as $(x\\text{-intercept}, y\\text{-intercept})$.",
+      "key": "find the $x$- and $y$-intercepts of $-#x + #y = -#$. enter them as $(x\\text{-intercept}, y\\text{-intercept})$.",
       "question_ids": [
         "alg.linear.intercepts:kp1:0",
         "alg.linear.intercepts:kp3:0"
@@ -58499,10 +58510,10 @@
     {
       "kind": "near",
       "concept_id": "alg.linear.parallel_perp",
-      "key": "a line parallel to $y = #x + #$ has slope:",
+      "key": "a line parallel to $y = -#x + #$ has slope:",
       "question_ids": [
         "alg.linear.parallel_perp:kp1:0",
-        "alg.linear.parallel_perp:kp2:0"
+        "alg.linear.parallel_perp:kp3:0"
       ],
       "count": 2
     },
@@ -58512,9 +58523,10 @@
       "key": "find the slope between $(#,#)$ and $(#,#)$.",
       "question_ids": [
         "alg.linear.slope:kp1:0",
+        "alg.linear.slope:kp2:0",
         "alg.linear.slope:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -58530,10 +58542,10 @@
     {
       "kind": "near",
       "concept_id": "alg.linear.two_points",
-      "key": "a line passes through $(#, -#)$ and $(#, -#)$. write its equation in slope-intercept form and enter the right-hand side, the part after $y =$.",
+      "key": "a line passes through $(#, -#)$ and $(#, #)$. write its equation in slope-intercept form and enter the right-hand side, the part after $y =$.",
       "question_ids": [
         "alg.linear.two_points:kp1:0",
-        "alg.linear.two_points:kp2:0"
+        "alg.linear.two_points:kp3:0"
       ],
       "count": 2
     },
@@ -58627,10 +58639,10 @@
     {
       "kind": "near",
       "concept_id": "alg.poly.factor_theorem",
-      "key": "the linear polynomial $x - #$ is a factor of $p(x) = x^# + (-#)x^# + kx + (-#)$. by the factor theorem, what is the value of $k$?",
+      "key": "the linear polynomial $x + #$ is a factor of $p(x) = x^# + (-#)x^# + kx + (#)$. by the factor theorem, what is the value of $k$?",
       "question_ids": [
-        "alg.poly.factor_theorem:kp1:0",
-        "alg.poly.factor_theorem:kp2:0"
+        "alg.poly.factor_theorem:kp2:0",
+        "alg.poly.factor_theorem:kp3:0"
       ],
       "count": 2
     },
@@ -58673,10 +58685,9 @@
       "key": "the monic polynomial $x^# +# x^# -# x -#$ has three integer roots. by the rational root theorem, what is its positive root?",
       "question_ids": [
         "alg.poly.rational_root:kp1:0",
-        "alg.poly.rational_root:kp2:0",
         "alg.poly.rational_root:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -58692,10 +58703,10 @@
     {
       "kind": "near",
       "concept_id": "alg.poly.synthetic_division",
-      "key": "use synthetic division to divide $(#x^{#} + #x)$ by $(x - -#)$. what is the quotient?",
+      "key": "use synthetic division to divide $(#x^{#} + -#x)$ by $(x - -#)$. what is the quotient?",
       "question_ids": [
         "alg.poly.synthetic_division:kp1:0",
-        "alg.poly.synthetic_division:kp2:0"
+        "alg.poly.synthetic_division:kp3:0"
       ],
       "count": 2
     },
@@ -58713,9 +58724,9 @@
     {
       "kind": "near",
       "concept_id": "alg.quad.complete_square",
-      "key": "complete the square: $x^{#} +#x + \\_\\_$ to make a perfect square.",
+      "key": "complete the square: $x^{#} -#x + \\_\\_$ to make a perfect square.",
       "question_ids": [
-        "alg.quad.complete_square:kp2:0",
+        "alg.quad.complete_square:kp1:0",
         "alg.quad.complete_square:kp3:0"
       ],
       "count": 2
@@ -58745,27 +58756,28 @@
     {
       "kind": "near",
       "concept_id": "alg.quad.incomplete",
-      "key": "solve: $x^{#} = #$",
+      "key": "solve: $x^{#} - # = #$",
       "question_ids": [
+        "alg.quad.incomplete:kp1:0",
         "alg.quad.incomplete:kp2:0",
         "alg.quad.incomplete:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "alg.quad.parametric",
-      "key": "for what positive value of $c$ does $x^{#} + #x + c = #$ have exactly one solution?",
+      "key": "for what positive value of $k$ does $x^{#} - kx + # = #$ have exactly one solution?",
       "question_ids": [
-        "alg.quad.parametric:kp1:0",
-        "alg.quad.parametric:kp2:0"
+        "alg.quad.parametric:kp2:0",
+        "alg.quad.parametric:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "alg.quad.solve_factor",
-      "key": "solve: $x^# - # = #$",
+      "key": "solve: $x^# - #x + # = #$",
       "question_ids": [
         "alg.quad.solve_factor:kp2:0",
         "alg.quad.solve_factor:kp3:0"
@@ -58774,21 +58786,10 @@
     },
     {
       "kind": "near",
-      "concept_id": "alg.quad.vertex_form",
-      "key": "write $y = x^# + #x + #$ in vertex form $y = (x - h)^# + k$. enter $h$ and $k$ as a comma-separated pair without parentheses.",
-      "question_ids": [
-        "alg.quad.vertex_form:kp1:0",
-        "alg.quad.vertex_form:kp2:0",
-        "alg.quad.vertex_form:kp3:0"
-      ],
-      "count": 3
-    },
-    {
-      "kind": "near",
       "concept_id": "alg.quad.word_problem",
       "key": "a rectangle's length is # m more than # times its width. its area is # m². find its width in meters.",
       "question_ids": [
-        "alg.quad.word_problem:kp1:0",
+        "alg.quad.word_problem:kp2:0",
         "alg.quad.word_problem:kp3:0"
       ],
       "count": 2
@@ -58821,7 +58822,7 @@
       "key": "evaluate $#^{#/#}$.",
       "question_ids": [
         "alg.radical.rational_exponents:kp1:0",
-        "alg.radical.rational_exponents:kp2:0"
+        "alg.radical.rational_exponents:kp3:0"
       ],
       "count": 2
     },
@@ -58860,17 +58861,18 @@
     {
       "kind": "near",
       "concept_id": "alg.rational.asymptotes",
-      "key": "the rational function $f(x) = (x + #)/(x^# -#x -#)$ has two vertical asymptotes. what is the larger one?",
+      "key": "the rational function $f(x) = (x + #)/(x^# +#x -#)$ has two vertical asymptotes. what is the larger one?",
       "question_ids": [
         "alg.rational.asymptotes:kp1:0",
+        "alg.rational.asymptotes:kp2:0",
         "alg.rational.asymptotes:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "alg.rational.complex_fraction",
-      "key": "simplify the complex fraction: $$ \\frac{\\frac{#}{#}}{\\frac{#}{#}} $$",
+      "key": "simplify the complex fraction: $$ \\frac{# + \\frac{#}{#}}{\\frac{#}{#}} $$",
       "question_ids": [
         "alg.rational.complex_fraction:kp2:0",
         "alg.rational.complex_fraction:kp3:0"
@@ -58880,7 +58882,7 @@
     {
       "kind": "near",
       "concept_id": "alg.rational.mult_div",
-      "key": "multiply and simplify: $\\frac{x^# - #}{x + #} \\cdot \\frac{x + #}{x - #}$.",
+      "key": "divide and simplify: $\\frac{x^# - #}{x + #} \\div \\frac{x - #}{x + #}$.",
       "question_ids": [
         "alg.rational.mult_div:kp1:0",
         "alg.rational.mult_div:kp3:0"
@@ -58901,10 +58903,10 @@
     {
       "kind": "near",
       "concept_id": "alg.rational.simplify",
-      "key": "simplify $\\frac{x^# - #}{x - #}$.",
+      "key": "simplify $\\frac{x^# + #x + #}{x + #}$.",
       "question_ids": [
         "alg.rational.simplify:kp1:0",
-        "alg.rational.simplify:kp3:0"
+        "alg.rational.simplify:kp2:0"
       ],
       "count": 2
     },
@@ -58966,13 +58968,12 @@
     {
       "kind": "near",
       "concept_id": "alg.systems.concept",
-      "key": "solve the system $x + y = #$ and $x - y = #$. what is the value of $x$?",
+      "key": "solve the system $x + y = #$ and $x - y = -#$. what is the value of $x$?",
       "question_ids": [
-        "alg.systems.concept:kp1:0",
         "alg.systems.concept:kp2:0",
         "alg.systems.concept:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -58984,26 +58985,6 @@
         "alg.systems.elimination:kp3:0"
       ],
       "count": 3
-    },
-    {
-      "kind": "near",
-      "concept_id": "alg.systems.gaussian",
-      "key": "solve using elimination: $#x + #y = -#$, $#x + #y = -#$",
-      "question_ids": [
-        "alg.systems.gaussian:kp1:0",
-        "alg.systems.gaussian:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "alg.systems.matrices",
-      "key": "in reduced row echelon form, row # of a system in $(x, y, z)$ is [# # # | -#]. what is the value of $x$? (enter a number)",
-      "question_ids": [
-        "alg.systems.matrices:kp1:0",
-        "alg.systems.matrices:kp2:0"
-      ],
-      "count": 2
     },
     {
       "kind": "near",
@@ -59138,6 +59119,16 @@
     },
     {
       "kind": "near",
+      "concept_id": "arith.add.word",
+      "key": "you have # marbles. your friend gives you # more. how many do you have now?",
+      "question_ids": [
+        "arith.add.word:kp2:0",
+        "arith.add.word:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "arith.compare.whole",
       "key": "order these numbers from least to greatest: #, #, #. enter them separated by commas, without spaces.",
       "question_ids": [
@@ -59259,6 +59250,16 @@
     },
     {
       "kind": "near",
+      "concept_id": "arith.div.word",
+      "key": "you have # cookies shared equally among # classmates. how many does each person get?",
+      "question_ids": [
+        "arith.div.word:kp1:0",
+        "arith.div.word:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "arith.estimate.compatible",
       "key": "estimate # / # by using the compatible number #. what is the estimated quotient? (enter a number)",
       "question_ids": [
@@ -59295,7 +59296,7 @@
       "concept_id": "arith.estimate.sum",
       "key": "estimate $# - #$ by rounding each number to the nearest hundred.",
       "question_ids": [
-        "arith.estimate.sum:kp2:0",
+        "arith.estimate.sum:kp1:0",
         "arith.estimate.sum:kp3:0"
       ],
       "count": 2
@@ -59401,13 +59402,12 @@
     {
       "kind": "near",
       "concept_id": "arith.exp.sci_notation",
-      "key": "write # in scientific notation (type like #x#^#).",
+      "key": "write $# \\times #^{-#}$ as a standard number.",
       "question_ids": [
-        "arith.exp.sci_notation:kp1:0",
         "arith.exp.sci_notation:kp2:0",
         "arith.exp.sci_notation:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -59642,9 +59642,9 @@
     {
       "kind": "near",
       "concept_id": "arith.neg.add_sub",
-      "key": "$-# + (-#) = ?$",
+      "key": "$-# + (#) = ?$",
       "question_ids": [
-        "arith.neg.add_sub:kp2:0",
+        "arith.neg.add_sub:kp1:0",
         "arith.neg.add_sub:kp3:0"
       ],
       "count": 2
@@ -59663,7 +59663,7 @@
     {
       "kind": "near",
       "concept_id": "arith.neg.mult_div",
-      "key": "$# \\times -# = ?$",
+      "key": "$-# \\times -# = ?$",
       "question_ids": [
         "arith.neg.mult_div:kp1:0",
         "arith.neg.mult_div:kp2:0"
@@ -59685,18 +59685,8 @@
       "concept_id": "arith.neg.order_ops",
       "key": "evaluate: $-# + (-#) \\times #$",
       "question_ids": [
-        "arith.neg.order_ops:kp1:0",
-        "arith.neg.order_ops:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "arith.neg.word",
-      "key": "a diver is at -# m relative to the surface. the diver rises # m. what is the diver's position now?",
-      "question_ids": [
-        "arith.neg.word:kp2:0",
-        "arith.neg.word:kp3:0"
+        "arith.neg.order_ops:kp2:0",
+        "arith.neg.order_ops:kp3:0"
       ],
       "count": 2
     },
@@ -59855,10 +59845,10 @@
     {
       "kind": "near",
       "concept_id": "arith.sqrt.cube",
-      "key": "evaluate $\\sqrt[#]{-#}$.",
+      "key": "evaluate $\\sqrt[#]{#}$.",
       "question_ids": [
         "arith.sqrt.cube:kp1:0",
-        "arith.sqrt.cube:kp2:0"
+        "arith.sqrt.cube:kp3:0"
       ],
       "count": 2
     },
@@ -59963,6 +59953,16 @@
     },
     {
       "kind": "near",
+      "concept_id": "arith.sub.word",
+      "key": "you have # candies. you give away #. how many are left?",
+      "question_ids": [
+        "arith.sub.word:kp2:0",
+        "arith.sub.word:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "arith.time.convert",
       "key": "how many minutes are in # hours and # minutes? (enter a number)",
       "question_ids": [
@@ -60007,16 +60007,6 @@
     },
     {
       "kind": "near",
-      "concept_id": "arith.word.multi_step",
-      "key": "a bakery has # trays with # muffins each. it sells # muffins. how many muffins are left?",
-      "question_ids": [
-        "arith.word.multi_step:kp1:0",
-        "arith.word.multi_step:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
       "concept_id": "arith.word.unit_rate",
       "key": "# identical items cost # cents. what is the cost of one item in cents? (enter a number)",
       "question_ids": [
@@ -60028,18 +60018,8 @@
     },
     {
       "kind": "near",
-      "concept_id": "calc.adv.asymptotic",
-      "key": "the asymptotic expansion of the exponential integral is $\\mathrm{ei}(x)\\sim\\frac{e^x}{x}\\sum_{n\\ge#}\\frac{n!}{x^n}$. for $n=#$, enter $n!$. (enter a number)",
-      "question_ids": [
-        "calc.adv.asymptotic:kp1:0",
-        "calc.adv.asymptotic:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
       "concept_id": "calc.adv.gamma_function",
-      "key": "starting from $\\gamma(#)=#$, the recurrence reaches $\\gamma(#)$ after # steps. enter the value you start from. (enter a number)",
+      "key": "the recurrence $\\gamma(x+#)=x\\gamma(x)$ at $x=#$ has a coefficient c multiplying $\\gamma(x)$. enter c. (enter a number)",
       "question_ids": [
         "calc.adv.gamma_function:kp1:0",
         "calc.adv.gamma_function:kp3:0"
@@ -60063,7 +60043,7 @@
       "key": "for $z=#x+#y$, $x=t$, $y=t^{#}$, find $dz/dt$ at $t=#$. (enter a number)",
       "question_ids": [
         "calc.deriv.chain_multi:kp1:0",
-        "calc.deriv.chain_multi:kp3:0"
+        "calc.deriv.chain_multi:kp2:0"
       ],
       "count": 2
     },
@@ -60073,9 +60053,10 @@
       "key": "find $f'(x)$ if $f(x)=(#x+#)^{#}$.",
       "question_ids": [
         "calc.deriv.chain_power:kp1:0",
+        "calc.deriv.chain_power:kp2:0",
         "calc.deriv.chain_power:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -60094,9 +60075,10 @@
       "key": "for $f(x,y)=#x^#y^#$, compute $f_{xy}$ (clairaut's theorem says this equals $f_{yx}$).",
       "question_ids": [
         "calc.deriv.clairaut:kp1:0",
-        "calc.deriv.clairaut:kp2:0"
+        "calc.deriv.clairaut:kp2:0",
+        "calc.deriv.clairaut:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -60106,6 +60088,17 @@
         "calc.deriv.concept:kp1:0",
         "calc.deriv.concept:kp2:0",
         "calc.deriv.concept:kp3:0"
+      ],
+      "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.deriv.critical_points",
+      "key": "find the critical point of $f(x)=x^{#}+#x+#$.",
+      "question_ids": [
+        "calc.deriv.critical_points:kp1:0",
+        "calc.deriv.critical_points:kp2:0",
+        "calc.deriv.critical_points:kp3:0"
       ],
       "count": 3
     },
@@ -60131,32 +60124,11 @@
     },
     {
       "kind": "near",
-      "concept_id": "calc.deriv.directional",
-      "key": "for $f(x,y)=#x^#+#y^#$, find the directional derivative at $(#,#)$ in the direction $u=(-#,#)$. (enter a number)",
-      "question_ids": [
-        "calc.deriv.directional:kp1:0",
-        "calc.deriv.directional:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "calc.deriv.exp_log",
-      "key": "find $f'(x)$ if $f(x)=\\ln(x^{#})$.",
-      "question_ids": [
-        "calc.deriv.exp_log:kp1:0",
-        "calc.deriv.exp_log:kp2:0",
-        "calc.deriv.exp_log:kp3:0"
-      ],
-      "count": 3
-    },
-    {
-      "kind": "near",
       "concept_id": "calc.deriv.finite_difference",
       "key": "use the forward difference $(f(x+h) - f(x))/h$ for $f(x) = x^#$ at $x = #$ with $h = #$. what is the estimate? (enter a decimal)",
       "question_ids": [
         "calc.deriv.finite_difference:kp1:0",
-        "calc.deriv.finite_difference:kp2:0"
+        "calc.deriv.finite_difference:kp3:0"
       ],
       "count": 2
     },
@@ -60176,11 +60148,10 @@
       "concept_id": "calc.deriv.global_extrema",
       "key": "what is the global maximum value of $f(x)=x^{#}-#x$ on $[#,#]$? (enter a number)",
       "question_ids": [
-        "calc.deriv.global_extrema:kp1:0",
         "calc.deriv.global_extrema:kp2:0",
         "calc.deriv.global_extrema:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -60192,6 +60163,16 @@
         "calc.deriv.gradient:kp3:0"
       ],
       "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.deriv.higher_order",
+      "key": "find the third derivative of $f(x)=x^{#}$.",
+      "question_ids": [
+        "calc.deriv.higher_order:kp1:0",
+        "calc.deriv.higher_order:kp3:0"
+      ],
+      "count": 2
     },
     {
       "kind": "near",
@@ -60217,6 +60198,16 @@
     },
     {
       "kind": "near",
+      "concept_id": "calc.deriv.implicit_second",
+      "key": "if $x^#+y^#=#$, what is $y''$? a) -#/y^# b) -#/y^# c) -#x/y^# d) #/y^#",
+      "question_ids": [
+        "calc.deriv.implicit_second:kp1:0",
+        "calc.deriv.implicit_second:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "calc.deriv.inverse_func",
       "key": "if $f$ is invertible and $f'(#)=#$, what is $(f^{-#})'(f(#))$?",
       "question_ids": [
@@ -60228,19 +60219,19 @@
     {
       "kind": "near",
       "concept_id": "calc.deriv.inverse_trig",
-      "key": "find $f'(x)$ if $f(x)=\\arctan(#x)$.",
+      "key": "find $f'(x)$ if $f(x)=\\arcsin(x/#)$.",
       "question_ids": [
         "calc.deriv.inverse_trig:kp1:0",
-        "calc.deriv.inverse_trig:kp3:0"
+        "calc.deriv.inverse_trig:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "calc.deriv.jacobian",
-      "key": "write the jacobian of $t(x,y)=(x^{#},y^{#})$.",
+      "key": "write the jacobian of $t(x,y)=(#x+#y,#x+y)$.",
       "question_ids": [
-        "calc.deriv.jacobian:kp1:0",
+        "calc.deriv.jacobian:kp2:0",
         "calc.deriv.jacobian:kp3:0"
       ],
       "count": 2
@@ -60255,6 +60246,16 @@
         "calc.deriv.linear_approx:kp3:0"
       ],
       "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.deriv.log_diff",
+      "key": "use logarithmic differentiation: find $f'(x)$ if $f(x)=x^{#}e^{x}$.",
+      "question_ids": [
+        "calc.deriv.log_diff:kp2:0",
+        "calc.deriv.log_diff:kp3:0"
+      ],
+      "count": 2
     },
     {
       "kind": "near",
@@ -60302,21 +60303,42 @@
     },
     {
       "kind": "near",
+      "concept_id": "calc.deriv.normal_line",
+      "key": "for $f(x) = x^#$ at $x = #$, the normal line has slope $-#/k$. what is k? (enter a number)",
+      "question_ids": [
+        "calc.deriv.normal_line:kp2:0",
+        "calc.deriv.normal_line:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "calc.deriv.parametric_second",
       "key": "at a point on a parametric curve, $x' = #$, $y' = #$, $x'' = #$ and $y'' = #$. what is $\\frac{d^#y}{dx^#} = \\frac{x'y'' - y'x''}{(x')^#}$? (enter a number)",
       "question_ids": [
         "calc.deriv.parametric_second:kp1:0",
+        "calc.deriv.parametric_second:kp2:0",
         "calc.deriv.parametric_second:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "calc.deriv.partial",
       "key": "find $\\partial f/\\partial y$ at $(#,#)$ for $f(x,y)=#x^{#}y+#xy^{#}$. (enter a number)",
       "question_ids": [
-        "calc.deriv.partial:kp1:0",
-        "calc.deriv.partial:kp2:0"
+        "calc.deriv.partial:kp2:0",
+        "calc.deriv.partial:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.deriv.partial_higher",
+      "key": "for $f(x,y)=#x^#y^#$, find $f_{xx}$.",
+      "question_ids": [
+        "calc.deriv.partial_higher:kp1:0",
+        "calc.deriv.partial_higher:kp3:0"
       ],
       "count": 2
     },
@@ -60347,8 +60369,8 @@
       "concept_id": "calc.deriv.quotient_rule",
       "key": "find $f'(x)$ if $f(x)=\\frac{x+#}{x+#}$.",
       "question_ids": [
-        "calc.deriv.quotient_rule:kp1:0",
-        "calc.deriv.quotient_rule:kp2:0"
+        "calc.deriv.quotient_rule:kp2:0",
+        "calc.deriv.quotient_rule:kp3:0"
       ],
       "count": 2
     },
@@ -60399,10 +60421,21 @@
     {
       "kind": "near",
       "concept_id": "calc.deriv.trig_other",
-      "key": "find $f'(x)$ if $f(x)=\\tan(#x)$.",
+      "key": "find $f'(x)$ if $f(x)=\\sec(#x)$.",
       "question_ids": [
+        "calc.deriv.trig_other:kp1:0",
         "calc.deriv.trig_other:kp2:0",
         "calc.deriv.trig_other:kp3:0"
+      ],
+      "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.integral.arc_length",
+      "key": "in the arc-length integrand $\\sqrt{#+(f')^#}$, what is $f'$ for $y=#x$?",
+      "question_ids": [
+        "calc.integral.arc_length:kp1:0",
+        "calc.integral.arc_length:kp2:0"
       ],
       "count": 2
     },
@@ -60441,6 +60474,16 @@
     },
     {
       "kind": "near",
+      "concept_id": "calc.integral.cross_section_volume",
+      "key": "a solid has, for each $x$ between # and #, an isosceles right triangle with legs $s(x) = x$ perpendicular to the x-axis. what is the volume of the solid?",
+      "question_ids": [
+        "calc.integral.cross_section_volume:kp1:0",
+        "calc.integral.cross_section_volume:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "calc.integral.definite",
       "key": "find $\\int_{#}^{#} #x^{#} \\, dx$.",
       "question_ids": [
@@ -60453,12 +60496,13 @@
     {
       "kind": "near",
       "concept_id": "calc.integral.double_polar",
-      "key": "let $d$ be the upper half of the disk of radius # centred at the origin, so $# \\le \\theta \\le \\pi$. the area of $d$ is a multiple of $\\pi$. what is that multiple? (enter a number or fraction)",
+      "key": "let $d$ be the disk of radius # centred at the origin. the area of $d$ is a multiple of $\\pi$. what is that multiple, that is, $\\iint_d da$ divided by $\\pi$? (enter a number)",
       "question_ids": [
         "calc.integral.double_polar:kp1:0",
+        "calc.integral.double_polar:kp2:0",
         "calc.integral.double_polar:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -60484,6 +60528,16 @@
     },
     {
       "kind": "near",
+      "concept_id": "calc.integral.ftc",
+      "key": "if $f(x)=\\int_{#}^{x} \\frac{#}{t} \\, dt$, what is $f'(x)$?",
+      "question_ids": [
+        "calc.integral.ftc:kp2:0",
+        "calc.integral.ftc:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "calc.integral.hydrostatic",
       "key": "a vertical rectangular plate is # metres wide, with its top edge at depth # and its bottom edge at depth #. taking $\\rho g = #$, what is the hydrostatic force $f = \\rho g \\int_a^b w y \\, dy$? (enter a number)",
       "question_ids": [
@@ -60495,7 +60549,7 @@
     {
       "kind": "near",
       "concept_id": "calc.integral.improper",
-      "key": "determine if $\\int_{#}^{\\infty} \\frac{#}{x^{#}} \\, dx$ converges or diverges.",
+      "key": "determine if $\\int_{#}^{\\infty} \\frac{#}{x} \\, dx$ converges or diverges.",
       "question_ids": [
         "calc.integral.improper:kp1:0",
         "calc.integral.improper:kp3:0"
@@ -60507,7 +60561,7 @@
       "concept_id": "calc.integral.improper_compare",
       "key": "does $\\int_{#}^{\\infty} \\frac{#}{x^{#/#}} \\, dx$ converge? a) yes b) no",
       "question_ids": [
-        "calc.integral.improper_compare:kp1:0",
+        "calc.integral.improper_compare:kp2:0",
         "calc.integral.improper_compare:kp3:0"
       ],
       "count": 2
@@ -60537,10 +60591,10 @@
     {
       "kind": "near",
       "concept_id": "calc.integral.moment_inertia",
-      "key": "a uniform rod of mass # and length # rotates about an axis through one end, perpendicular to the rod. what is its moment of inertia $ml^#/#$? (enter a number)",
+      "key": "a uniform rod of mass # and length # rotates about an axis through its centre, perpendicular to the rod. what is its moment of inertia $ml^#/#$? (enter a number)",
       "question_ids": [
-        "calc.integral.moment_inertia:kp1:0",
-        "calc.integral.moment_inertia:kp2:0"
+        "calc.integral.moment_inertia:kp2:0",
+        "calc.integral.moment_inertia:kp3:0"
       ],
       "count": 2
     },
@@ -60561,17 +60615,7 @@
       "key": "a plane region of area # has its centroid # units from an external axis that does not cut the region. pappus's centroid theorem gives the volume swept as $v = #\\pi d a$. what is $v$? (enter an exact multiple of pi, such as #*pi)",
       "question_ids": [
         "calc.integral.pappus:kp1:0",
-        "calc.integral.pappus:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "calc.integral.partial_fractions",
-      "key": "in the partial fraction decomposition $\\frac{#}{x^{#}-#} = \\frac{a}{x-#} + \\frac{b}{x+#}$, what is $a$?",
-      "question_ids": [
-        "calc.integral.partial_fractions:kp1:0",
-        "calc.integral.partial_fractions:kp3:0"
+        "calc.integral.pappus:kp2:0"
       ],
       "count": 2
     },
@@ -60596,6 +60640,16 @@
         "calc.integral.power_rule:kp3:0"
       ],
       "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.integral.shell",
+      "key": "the region under $y=#$ on $[#,#]$ revolves about the $y$-axis (shells). what is $v/\\pi$? (enter a number)",
+      "question_ids": [
+        "calc.integral.shell:kp1:0",
+        "calc.integral.shell:kp2:0"
+      ],
+      "count": 2
     },
     {
       "kind": "near",
@@ -60631,52 +60685,31 @@
     },
     {
       "kind": "near",
-      "concept_id": "calc.integral.trig_substitution",
-      "key": "find $\\int \\frac{#}{#+x^{#}} \\, dx$.",
-      "question_ids": [
-        "calc.integral.trig_substitution:kp1:0",
-        "calc.integral.trig_substitution:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
       "concept_id": "calc.integral.variable_limits",
-      "key": "find $\\frac{d}{dx}\\int_{#}^{x^{#}} t^{#}\\,dt$.",
+      "key": "find $\\frac{d}{dx}\\int_{x^{#}}^{#} t^{#}\\,dt$.",
       "question_ids": [
         "calc.integral.variable_limits:kp1:0",
-        "calc.integral.variable_limits:kp2:0",
         "calc.integral.variable_limits:kp3:0"
-      ],
-      "count": 3
-    },
-    {
-      "kind": "near",
-      "concept_id": "calc.integral.volume",
-      "key": "find the volume when $y=#x^#$ from $x=#$ to # is revolved around the $x$-axis.",
-      "question_ids": [
-        "calc.integral.volume:kp2:0",
-        "calc.integral.volume:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "calc.integral.washer",
-      "key": "washers with inner radius # (a disc), outer radius #, over length #. what is $v/\\pi$? (enter a number)",
-      "question_ids": [
-        "calc.integral.washer:kp2:0",
-        "calc.integral.washer:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "calc.limit.algebra",
-      "key": "if $\\lim f(x)=#$ and $\\lim g(x)=#$, what is $\\lim f(x)g(x)$?",
+      "key": "if $\\lim f(x)=#$ and $\\lim g(x)=#$, what is $\\lim \\frac{f(x)}{g(x)}$?",
       "question_ids": [
-        "calc.limit.algebra:kp1:0",
+        "calc.limit.algebra:kp2:0",
         "calc.limit.algebra:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.limit.asymptotes",
+      "key": "what is the horizontal asymptote of $f(x)=\\frac{#}{x^{#}}$?",
+      "question_ids": [
+        "calc.limit.asymptotes:kp1:0",
+        "calc.limit.asymptotes:kp2:0"
       ],
       "count": 2
     },
@@ -60688,6 +60721,28 @@
         "calc.limit.concept:kp1:0",
         "calc.limit.concept:kp2:0",
         "calc.limit.concept:kp3:0"
+      ],
+      "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.limit.exp_limit",
+      "key": "find $\\lim_{x\\to #}\\frac{e^{#x}-#}{x}$.",
+      "question_ids": [
+        "calc.limit.exp_limit:kp1:0",
+        "calc.limit.exp_limit:kp2:0",
+        "calc.limit.exp_limit:kp3:0"
+      ],
+      "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.limit.infinite",
+      "key": "find $\\lim_{x\\to #}\\frac{#}{(x-#)^{#}}$.",
+      "question_ids": [
+        "calc.limit.infinite:kp1:0",
+        "calc.limit.infinite:kp2:0",
+        "calc.limit.infinite:kp3:0"
       ],
       "count": 3
     },
@@ -60715,7 +60770,7 @@
     {
       "kind": "near",
       "concept_id": "calc.limit.numeric",
-      "key": "what is $\\lim_{x \\to \\infty} (#x^#+#)/(#x^#+#)$? a) # b) # c) # d) #",
+      "key": "what is $\\lim_{x \\to #} (x^#-#)/(x-#)$? a) # b) # c) # d) #",
       "question_ids": [
         "calc.limit.numeric:kp1:0",
         "calc.limit.numeric:kp2:0"
@@ -60724,31 +60779,11 @@
     },
     {
       "kind": "near",
-      "concept_id": "calc.limit.one_sided",
-      "key": "find $\\lim_{x\\to #^{+}}\\frac{|x-#|}{x-#}$.",
-      "question_ids": [
-        "calc.limit.one_sided:kp2:0",
-        "calc.limit.one_sided:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "calc.limit.sine_limit",
-      "key": "find $\\lim_{x\\to #}\\frac{\\sin(#x)}{x}$.",
-      "question_ids": [
-        "calc.limit.sine_limit:kp1:0",
-        "calc.limit.sine_limit:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
       "concept_id": "calc.limit.squeeze",
-      "key": "find $\\lim_{x\\to #} x\\cos(#/x)$.",
+      "key": "find $\\lim_{x\\to #} \\frac{\\sin(#x)}{x}$ by squeezing between cosines.",
       "question_ids": [
-        "calc.limit.squeeze:kp1:0",
-        "calc.limit.squeeze:kp2:0"
+        "calc.limit.squeeze:kp2:0",
+        "calc.limit.squeeze:kp3:0"
       ],
       "count": 2
     },
@@ -60758,20 +60793,20 @@
       "key": "for the bessel function $j_n$, enter $j_n(#)$ at $n=#$. (enter a number)",
       "question_ids": [
         "calc.multi.bessel:kp1:0",
+        "calc.multi.bessel:kp2:0",
         "calc.multi.bessel:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "calc.multi.change_order",
-      "key": "evaluate $\\iint_r (x + y)\\,da$ where $r$ is the rectangle $# \\le x \\le #$, $# \\le y \\le #$.",
+      "key": "evaluate $\\iint_r (x + y)\\,da$ where $r$ is the square $# \\le x \\le #$, $# \\le y \\le #$.",
       "question_ids": [
         "calc.multi.change_order:kp1:0",
-        "calc.multi.change_order:kp2:0",
         "calc.multi.change_order:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -60790,9 +60825,10 @@
       "key": "for scaled cylindrical coordinates $x = #r\\cos\\theta,\\ y = #r\\sin\\theta,\\ z = z$, evaluate the jacobian determinant $\\frac{\\partial(x,y,z)}{\\partial(r,\\theta,z)}$ at $r = #$.",
       "question_ids": [
         "calc.multi.coordinates_jacobian:kp1:0",
-        "calc.multi.coordinates_jacobian:kp2:0"
+        "calc.multi.coordinates_jacobian:kp2:0",
+        "calc.multi.coordinates_jacobian:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -60832,11 +60868,10 @@
       "concept_id": "calc.multi.green_function",
       "key": "in dimension $d=#$, the fundamental solution of the #-th power of the laplacian scales as $g\\sim r^p$. enter $p$. (enter a number)",
       "question_ids": [
-        "calc.multi.green_function:kp1:0",
         "calc.multi.green_function:kp2:0",
         "calc.multi.green_function:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -60887,8 +60922,8 @@
       "concept_id": "calc.multi.legendre",
       "key": "every legendre polynomial satisfies $p_n(-#)=(-#)^n$. for $n=#$, enter $p_n(-#)$ as # or -#. (enter a number)",
       "question_ids": [
-        "calc.multi.legendre:kp2:0",
-        "calc.multi.legendre:kp3:0"
+        "calc.multi.legendre:kp1:0",
+        "calc.multi.legendre:kp2:0"
       ],
       "count": 2
     },
@@ -60906,9 +60941,9 @@
     {
       "kind": "near",
       "concept_id": "calc.multi.saddle_test",
-      "key": "for $f(x,y) = #x^# -#y^#$, evaluate the discriminant $d = f_{xx}f_{yy} - (f_{xy})^#$ at the origin.",
+      "key": "for $f(x,y) = #x^# +#y^#$, evaluate the discriminant $d = f_{xx}f_{yy} - (f_{xy})^#$ at the origin.",
       "question_ids": [
-        "calc.multi.saddle_test:kp2:0",
+        "calc.multi.saddle_test:kp1:0",
         "calc.multi.saddle_test:kp3:0"
       ],
       "count": 2
@@ -60916,13 +60951,12 @@
     {
       "kind": "near",
       "concept_id": "calc.multi.separation",
-      "key": "for $x''+\\lambda x=#$ with $x(#)=x(l)=#$ the eigenvalues are $\\lambda_n=n^#\\pi^#/l^#$. for $n=#$, enter $\\lambda_n l^#/\\pi^#$. (enter a number)",
+      "key": "separating $u_{tt}=# u_{xx}$ into $u=x(x)t(t)$ gives one equation for x and one for t. enter the number of ordinary differential equations. (enter a number)",
       "question_ids": [
         "calc.multi.separation:kp1:0",
-        "calc.multi.separation:kp2:0",
-        "calc.multi.separation:kp3:0"
+        "calc.multi.separation:kp2:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -60936,13 +60970,24 @@
     },
     {
       "kind": "near",
-      "concept_id": "calc.multi.sturm_liouville",
-      "key": "for $y''+\\lambda y=#$ on $(#,\\pi)$ with $y(#)=y(\\pi)=#$, the eigenvalues are $\\lambda_n=n^#$. for $n=#$, enter $\\lambda_n$. (enter a number)",
+      "concept_id": "calc.multi.spherical_harmonics",
+      "key": "a spherical harmonic of degree l has $#l+#$ values of m. for # values, enter l. (enter a number)",
       "question_ids": [
-        "calc.multi.sturm_liouville:kp1:0",
-        "calc.multi.sturm_liouville:kp3:0"
+        "calc.multi.spherical_harmonics:kp2:0",
+        "calc.multi.spherical_harmonics:kp3:0"
       ],
       "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.multi.sturm_liouville",
+      "key": "for $y''+\\lambda y=#$ on $(#,\\pi)$ with $y(#)=y(\\pi)=#$, the n-th eigenfunction has $n-#$ interior zeros. for $n=#$, enter that count. (enter a number)",
+      "question_ids": [
+        "calc.multi.sturm_liouville:kp1:0",
+        "calc.multi.sturm_liouville:kp2:0",
+        "calc.multi.sturm_liouville:kp3:0"
+      ],
+      "count": 3
     },
     {
       "kind": "near",
@@ -61000,23 +61045,14 @@
     },
     {
       "kind": "near",
-      "concept_id": "calc.multi.weak_solution",
-      "key": "the weak form of a $#m$-th order equation needs one integration by parts per order. for $m=#$, enter the number of steps. (enter a number)",
-      "question_ids": [
-        "calc.multi.weak_solution:kp2:0",
-        "calc.multi.weak_solution:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
       "concept_id": "calc.polar.arc_length",
       "key": "the polar curve $r = #\\sec\\theta$ is traced from $\\theta = #$ to $\\theta = \\pi/#$. what is its arc length $l = \\int \\sqrt{r^# + (dr/d\\theta)^#}\\,d\\theta$? (enter a number)",
       "question_ids": [
         "calc.polar.arc_length:kp1:0",
+        "calc.polar.arc_length:kp2:0",
         "calc.polar.arc_length:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -61032,7 +61068,7 @@
     {
       "kind": "near",
       "concept_id": "calc.polar.slope",
-      "key": "the curve $r = #$ is a circle in polar coordinates. find $\\frac{dy}{dx}$ at $\\theta$ where $\\tan\\theta = #/#$. (enter a decimal)",
+      "key": "the curve $r = #$ is a circle in polar coordinates. find $\\frac{dy}{dx}$ at $\\theta$ where $\\tan\\theta = -#/-#$. (enter a decimal)",
       "question_ids": [
         "calc.polar.slope:kp2:0",
         "calc.polar.slope:kp3:0"
@@ -61044,7 +61080,7 @@
       "concept_id": "calc.seq.arithmetic_sum",
       "key": "find the sum of the arithmetic sequence with first term #, common difference # and # terms.",
       "question_ids": [
-        "calc.seq.arithmetic_sum:kp1:0",
+        "calc.seq.arithmetic_sum:kp2:0",
         "calc.seq.arithmetic_sum:kp3:0"
       ],
       "count": 2
@@ -61052,40 +61088,20 @@
     {
       "kind": "near",
       "concept_id": "calc.seq.cauchy",
-      "key": "let $s_n=\\sum_{j=#}^n #/#^j$. for $\\varepsilon=#/#$, find the smallest positive integer $n$ satisfying $#/#^n\\le\\varepsilon$.",
+      "key": "let $a_n$ be the truncation of $\\sqrt{#}$ to $n$ decimal places. this rational sequence is cauchy. find its limit in $\\mathbb{r}$.",
       "question_ids": [
-        "calc.seq.cauchy:kp1:0",
+        "calc.seq.cauchy:kp2:0",
         "calc.seq.cauchy:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "calc.seq.euler",
-      "key": "what is $\\lim_{n\\to\\infty} \\left(#+\\frac{#}{n}\\right)^{#n}$?",
+      "concept_id": "calc.seq.concept",
+      "key": "for the arithmetic sequence with $a_{#}=#$ and common difference $d=#$, write the first # terms. (separate with commas)",
       "question_ids": [
-        "calc.seq.euler:kp2:0",
-        "calc.seq.euler:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "calc.seq.function_sequences",
-      "key": "does $f_n(x)=x^n$ converge pointwise on $[#, #]$? a) no b) yes",
-      "question_ids": [
-        "calc.seq.function_sequences:kp2:0",
-        "calc.seq.function_sequences:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "calc.seq.monotone",
-      "key": "is the sequence $a_n=#/n$ decreasing? a) no b) yes",
-      "question_ids": [
-        "calc.seq.monotone:kp2:0",
-        "calc.seq.monotone:kp3:0"
+        "calc.seq.concept:kp1:0",
+        "calc.seq.concept:kp3:0"
       ],
       "count": 2
     },
@@ -61097,6 +61113,17 @@
         "calc.seq.recursive_value:kp1:0",
         "calc.seq.recursive_value:kp2:0",
         "calc.seq.recursive_value:kp3:0"
+      ],
+      "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.series.alternating",
+      "key": "does $\\sum (-#)^{n}/(n+#)$ converge? a) no b) yes",
+      "question_ids": [
+        "calc.series.alternating:kp1:0",
+        "calc.series.alternating:kp2:0",
+        "calc.series.alternating:kp3:0"
       ],
       "count": 3
     },
@@ -61135,7 +61162,7 @@
     {
       "kind": "near",
       "concept_id": "calc.series.cauchy_criterion",
-      "key": "does $\\sum #/(n^{#}+#)$ satisfy the cauchy criterion? a) yes b) no",
+      "key": "does $\\sum (-#)^n/n$ converge? a) yes b) no",
       "question_ids": [
         "calc.series.cauchy_criterion:kp1:0",
         "calc.series.cauchy_criterion:kp2:0"
@@ -61144,8 +61171,28 @@
     },
     {
       "kind": "near",
+      "concept_id": "calc.series.cauchy_product",
+      "key": "multiply $#+x+x^{#}+\\cdots$ and $#+#x+#^{#}x^{#}+\\cdots$ as a cauchy product. what is the coefficient of $x^{#}$? (enter a number)",
+      "question_ids": [
+        "calc.series.cauchy_product:kp1:0",
+        "calc.series.cauchy_product:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.series.concept",
+      "key": "an arithmetic sequence starts at # with common difference #. what is its partial sum $s_{#}$? (enter a number)",
+      "question_ids": [
+        "calc.series.concept:kp1:0",
+        "calc.series.concept:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "calc.series.direct_compare",
-      "key": "does $\\sum_{n=#}^{\\infty}\\frac{#}{n^{#}+#}$ converge? a) yes b) no",
+      "key": "does $\\sum_{n=#}^{\\infty}\\frac{#}{n^{#}+#}$ converge? a) no b) yes",
       "question_ids": [
         "calc.series.direct_compare:kp1:0",
         "calc.series.direct_compare:kp3:0"
@@ -61155,7 +61202,7 @@
     {
       "kind": "near",
       "concept_id": "calc.series.gamma",
-      "key": "the gamma function satisfies $\\gamma(n) = (n-#)!$ for positive integers. what is $\\gamma(#)$?",
+      "key": "use $\\gamma(n+#)=n\\gamma(n)$ twice. what is $\\gamma(#)/\\gamma(#)$?",
       "question_ids": [
         "calc.series.gamma:kp2:0",
         "calc.series.gamma:kp3:0"
@@ -61167,19 +61214,28 @@
       "concept_id": "calc.series.geometric",
       "key": "find the sum of $\\sum_{n=#}^{\\infty}#\\left(\\frac{#}{#}\\right)^{n}$.",
       "question_ids": [
-        "calc.series.geometric:kp1:0",
         "calc.series.geometric:kp2:0",
         "calc.series.geometric:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
       "concept_id": "calc.series.limit_compare",
       "key": "does $\\sum_{n=#}^{\\infty}\\frac{n^{#}}{n^{#}+#}$ converge? a) no b) yes",
       "question_ids": [
-        "calc.series.limit_compare:kp1:0",
+        "calc.series.limit_compare:kp2:0",
         "calc.series.limit_compare:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.series.radius",
+      "key": "what is the radius of convergence of $\\sum #^{n}x^{n}$?",
+      "question_ids": [
+        "calc.series.radius:kp1:0",
+        "calc.series.radius:kp3:0"
       ],
       "count": 2
     },
@@ -61188,18 +61244,8 @@
       "concept_id": "calc.series.remainder",
       "key": "an alternating series is stopped after the term with $n=#$. which term number bounds the truncation error? (enter a number)",
       "question_ids": [
-        "calc.series.remainder:kp1:0",
+        "calc.series.remainder:kp2:0",
         "calc.series.remainder:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "calc.series.telescoping",
-      "key": "find $\\sum_{n=#}^{\\infty}\\left(\\frac{#}{n}-\\frac{#}{n+#}\\right)$.",
-      "question_ids": [
-        "calc.series.telescoping:kp1:0",
-        "calc.series.telescoping:kp3:0"
       ],
       "count": 2
     },
@@ -61217,7 +61263,7 @@
     {
       "kind": "near",
       "concept_id": "calc.vec.christoffel",
-      "key": "for the metric $ds^#=dr^#+r^{#m}d\\theta^#$ the connection coefficient is $\\gamma^r_{\\theta\\theta}=-m r^{#m-#}$. for $m=#$, enter the coefficient of $r^{#m-#}$. (enter a number)",
+      "key": "in dimension n the christoffel symbols $\\gamma^k_{ij}$ number $n^#$. for $n=#$, enter the number of symbols. (enter a number)",
       "question_ids": [
         "calc.vec.christoffel:kp1:0",
         "calc.vec.christoffel:kp2:0"
@@ -61227,40 +61273,40 @@
     {
       "kind": "near",
       "concept_id": "calc.vec.connection_form",
-      "key": "cartan's structure equations on a manifold of dimension # are the torsion equation and the curvature equation. enter how many equations there are. (enter a number)",
+      "key": "a connection on a manifold of dimension # is a matrix $\\omega^i{}_j$ of one-forms. enter the number of entries $n^#$. (enter a number)",
       "question_ids": [
-        "calc.vec.connection_form:kp2:0",
-        "calc.vec.connection_form:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "calc.vec.conservative_test",
-      "key": "for $\\mathbf{f} = (#x +#y,\\ -#x + #y)$, compute $\\frac{\\partial q}{\\partial x} - \\frac{\\partial p}{\\partial y}$. a value of zero means the field is conservative.",
-      "question_ids": [
-        "calc.vec.conservative_test:kp1:0",
-        "calc.vec.conservative_test:kp2:0"
+        "calc.vec.connection_form:kp1:0",
+        "calc.vec.connection_form:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "calc.vec.covariant_derivative",
-      "key": "in polar coordinates $\\partial_\\theta\\hat e_r=\\hat e_\\theta$ at every angle. at $\\theta=#$ radians, enter the coefficient $c$ in $\\partial_\\theta\\hat e_r=c\\hat e_\\theta$. (enter a number)",
+      "key": "for the polar metric, $\\gamma^r_{\\theta\\theta}=-r$. at $r=#$, enter $\\gamma^r_{\\theta\\theta}$. (enter a number)",
       "question_ids": [
-        "calc.vec.covariant_derivative:kp1:0",
-        "calc.vec.covariant_derivative:kp2:0"
+        "calc.vec.covariant_derivative:kp2:0",
+        "calc.vec.covariant_derivative:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "calc.vec.curl_3d",
-      "key": "for $\\mathbf{f} = (#y,\\ #z,\\ #x)$, find the x-component of $\\nabla \\times \\mathbf{f}$.",
+      "concept_id": "calc.vec.curvature",
+      "key": "find the curvature of $y = #x^{#}$ at $x = #$.",
       "question_ids": [
-        "calc.vec.curl_3d:kp1:0",
-        "calc.vec.curl_3d:kp2:0"
+        "calc.vec.curvature:kp1:0",
+        "calc.vec.curvature:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "calc.vec.divergence",
+      "key": "for the field $\\mathbf{f} = (#x,\\ #y)$, find the divergence $\\frac{\\partial p}{\\partial x} + \\frac{\\partial q}{\\partial y}$.",
+      "question_ids": [
+        "calc.vec.divergence:kp1:0",
+        "calc.vec.divergence:kp2:0"
       ],
       "count": 2
     },
@@ -61300,10 +61346,10 @@
     {
       "kind": "near",
       "concept_id": "calc.vec.form_integral",
-      "key": "enter $\\int_{[#,#]^#} #\\,dx\\wedge dy$. (enter a number)",
+      "key": "the #-form $\\omega=#\\,dx\\wedge dy$ is integrated over a planar region of area #. enter $\\int\\omega$. (enter a number)",
       "question_ids": [
-        "calc.vec.form_integral:kp1:0",
-        "calc.vec.form_integral:kp2:0"
+        "calc.vec.form_integral:kp2:0",
+        "calc.vec.form_integral:kp3:0"
       ],
       "count": 2
     },
@@ -61331,12 +61377,13 @@
     {
       "kind": "near",
       "concept_id": "calc.vec.jacobian_value",
-      "key": "for the change of variables $x = # r\\cos\\theta,\\ y = # r\\sin\\theta$, evaluate the jacobian determinant $\\frac{\\partial(x,y)}{\\partial(r,\\theta)}$ at $r = #$.",
+      "key": "for spherical coordinates $x = r\\sin\\phi\\cos\\theta,\\ y = r\\sin\\phi\\sin\\theta,\\ z = r\\cos\\phi$, evaluate the jacobian determinant $\\frac{\\partial(x,y,z)}{\\partial(r,\\phi,\\theta)}$ at $\\phi = \\pi/#$ and $r = #$.",
       "question_ids": [
+        "calc.vec.jacobian_value:kp1:0",
         "calc.vec.jacobian_value:kp2:0",
         "calc.vec.jacobian_value:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -61396,9 +61443,9 @@
     {
       "kind": "near",
       "concept_id": "calc.vec.riemann_tensor",
-      "key": "in dimension # the riemann tensor has one independent component. for a surface with $r_{#}=#$, enter the number of independent components. (enter a number)",
+      "key": "the riemann tensor $r^i{}_{jkl}$ in dimension n has $n^#$ components. for $n=#$, enter the number of components. (enter a number)",
       "question_ids": [
-        "calc.vec.riemann_tensor:kp1:0",
+        "calc.vec.riemann_tensor:kp2:0",
         "calc.vec.riemann_tensor:kp3:0"
       ],
       "count": 2
@@ -61460,10 +61507,10 @@
     {
       "kind": "near",
       "concept_id": "complex.adv.cross_ratio",
-      "key": "for the real points $z_# = #$, $z_# = #$, $z_# = #$ and $z_# = #$, compute the cross-ratio $\\dfrac{(z_# - z_#)(z_# - z_#)}{(z_# - z_#)(z_# - z_#)}$.",
+      "key": "for the real points $z_# = -#$, $z_# = #$, $z_# = #$ and $z_# = #$, compute the cross-ratio $\\dfrac{(z_# - z_#)(z_# - z_#)}{(z_# - z_#)(z_# - z_#)}$.",
       "question_ids": [
-        "complex.adv.cross_ratio:kp2:0",
-        "complex.adv.cross_ratio:kp3:0"
+        "complex.adv.cross_ratio:kp1:0",
+        "complex.adv.cross_ratio:kp2:0"
       ],
       "count": 2
     },
@@ -61492,53 +61539,44 @@
     {
       "kind": "near",
       "concept_id": "complex.adv.inequalities",
-      "key": "what is $|#+#i|$?",
+      "key": "let z#=#+#i, z#=#+#i. does the triangle inequality use less-or-equal, that is |z#+z#| is less-or-equal to |z#|+|z#|? (yes/no)",
       "question_ids": [
+        "complex.adv.inequalities:kp1:0",
         "complex.adv.inequalities:kp2:0",
         "complex.adv.inequalities:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
-      "concept_id": "complex.adv.modular_forms",
-      "key": "what is the weight of $e_#^{#}$? (enter a number)",
+      "concept_id": "complex.adv.mobius_fixed",
+      "key": "the moebius transformation is $f(z) = \\dfrac{#z +#}{#z +#}$. its fixed points solve $z = f(z)$. give the fixed point with the larger real part.",
       "question_ids": [
-        "complex.adv.modular_forms:kp1:0",
-        "complex.adv.modular_forms:kp2:0"
+        "complex.adv.mobius_fixed:kp2:0",
+        "complex.adv.mobius_fixed:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "complex.adv.polar",
-      "key": "convert $#(\\cos #^{\\circ} + i\\sin #^{\\circ})$ to rectangular form.",
+      "key": "convert $#+#i$ to polar form.",
       "question_ids": [
-        "complex.adv.polar:kp2:0",
+        "complex.adv.polar:kp1:0",
         "complex.adv.polar:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "complex.adv.residue_simple",
-      "key": "the function is $f(z) = \\dfrac{#z +# + #i}{z - (#+#i)}$. find the residue of f at $z = #+#i$.",
-      "question_ids": [
-        "complex.adv.residue_simple:kp1:0",
-        "complex.adv.residue_simple:kp2:0",
-        "complex.adv.residue_simple:kp3:0"
-      ],
-      "count": 3
-    },
-    {
-      "kind": "near",
       "concept_id": "complex.adv.roots",
-      "key": "find the square roots of $-#+#i$.",
+      "key": "find the square roots of $#+#i$.",
       "question_ids": [
+        "complex.adv.roots:kp1:0",
         "complex.adv.roots:kp2:0",
         "complex.adv.roots:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -61554,30 +61592,39 @@
     {
       "kind": "near",
       "concept_id": "complex.basics.concept",
-      "key": "what is the real part of $#+#i$?",
+      "key": "what is the imaginary part of $#+#i$?",
       "question_ids": [
-        "complex.basics.concept:kp2:0",
+        "complex.basics.concept:kp1:0",
         "complex.basics.concept:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "complex.basics.parts",
-      "key": "the complex numbers $x + #i$ and $# + yi$ are equal. what is $x + y$?",
+      "concept_id": "complex.basics.equations",
+      "key": "solve $(#+#i)z = #-#i$ for the complex number z.",
       "question_ids": [
-        "complex.basics.parts:kp1:0",
+        "complex.basics.equations:kp1:0",
+        "complex.basics.equations:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "complex.basics.parts",
+      "key": "the complex numbers $x - #i$ and $-# + yi$ are equal. what is $x + y$?",
+      "question_ids": [
         "complex.basics.parts:kp2:0",
         "complex.basics.parts:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
       "concept_id": "complex.basics.powers",
-      "key": "what is $(#+#i)^#$?",
+      "key": "what is $i^{#}$?",
       "question_ids": [
-        "complex.basics.powers:kp2:0",
+        "complex.basics.powers:kp1:0",
         "complex.basics.powers:kp3:0"
       ],
       "count": 2
@@ -61598,8 +61645,8 @@
       "concept_id": "complex.ops.add_sub",
       "key": "$(#+#i) - (#+#i) =$ ?",
       "question_ids": [
-        "complex.ops.add_sub:kp2:0",
-        "complex.ops.add_sub:kp3:0"
+        "complex.ops.add_sub:kp1:0",
+        "complex.ops.add_sub:kp2:0"
       ],
       "count": 2
     },
@@ -61619,8 +61666,8 @@
       "concept_id": "complex.ops.divide",
       "key": "$(-#+#i) / (#+#i) =$ ?",
       "question_ids": [
-        "complex.ops.divide:kp1:0",
-        "complex.ops.divide:kp2:0"
+        "complex.ops.divide:kp2:0",
+        "complex.ops.divide:kp3:0"
       ],
       "count": 2
     },
@@ -61725,8 +61772,18 @@
     },
     {
       "kind": "near",
+      "concept_id": "dec.ops.sub.word",
+      "key": "you pay for a \\$# eraser with a \\$# bill. how much change do you get?",
+      "question_ids": [
+        "dec.ops.sub.word:kp2:0",
+        "dec.ops.sub.word:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "discrete.combinatorics.bell",
-      "key": "what is the bell number b(#), the number of partitions of a set with # elements?",
+      "key": "in how many ways can a set of # distinct items be split into non-empty groups, where the number of groups is not fixed and the groups are not labelled?",
       "question_ids": [
         "discrete.combinatorics.bell:kp1:0",
         "discrete.combinatorics.bell:kp3:0"
@@ -61736,10 +61793,20 @@
     {
       "kind": "near",
       "concept_id": "discrete.combinatorics.binomial_theorem",
-      "key": "using the binomial theorem, what is the coefficient of $x^{#} y^{#}$ in $(x+y)^{#}$?",
+      "key": "what is $c(#,#)$ in the expansion of $(x+y)^{#}$?",
       "question_ids": [
-        "discrete.combinatorics.binomial_theorem:kp1:0",
+        "discrete.combinatorics.binomial_theorem:kp2:0",
         "discrete.combinatorics.binomial_theorem:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "discrete.combinatorics.circular",
+      "key": "in how many ways can # people sit around a circular table if two specific guests (alice and bob) must sit next to each other?",
+      "question_ids": [
+        "discrete.combinatorics.circular:kp1:0",
+        "discrete.combinatorics.circular:kp3:0"
       ],
       "count": 2
     },
@@ -61770,17 +61837,28 @@
       "key": "a dining hall offers two combo menus. combo # offers # sandwich from # choices and # drink from # choices. combo # offers # pasta from # choices and # dessert from # choices. if a customer chooses exactly one combo meal, how many total meal combinations are possible?",
       "question_ids": [
         "discrete.combinatorics.counting_principle:kp1:0",
-        "discrete.combinatorics.counting_principle:kp2:0"
+        "discrete.combinatorics.counting_principle:kp2:0",
+        "discrete.combinatorics.counting_principle:kp3:0"
+      ],
+      "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "discrete.combinatorics.derangement",
+      "key": "in a gift exchange among # participants, each person brings one gift and receives one gift. how many outcomes result in nobody receiving their own gift (a complete derangement $d_{#}$)?",
+      "question_ids": [
+        "discrete.combinatorics.derangement:kp1:0",
+        "discrete.combinatorics.derangement:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "discrete.combinatorics.factorial",
-      "key": "evaluate the factorial expression $\\frac{#! + #!}{#!}$.",
+      "key": "evaluate the factorial fraction $\\frac{#!}{#! \\cdot #!}$.",
       "question_ids": [
         "discrete.combinatorics.factorial:kp1:0",
-        "discrete.combinatorics.factorial:kp2:0"
+        "discrete.combinatorics.factorial:kp3:0"
       ],
       "count": 2
     },
@@ -61797,11 +61875,31 @@
     },
     {
       "kind": "near",
-      "concept_id": "discrete.combinatorics.pigeonhole",
-      "key": "a drawer contains socks of # different colors. what is the minimum number of socks you must draw in the dark to guarantee at least # of the same color?",
+      "concept_id": "discrete.combinatorics.multinomial",
+      "key": "a signal mast displays # flags in a vertical line: # identical red flags, # identical blue flags and # identical green flags. how many distinct flag signals can be formed?",
       "question_ids": [
-        "discrete.combinatorics.pigeonhole:kp1:0",
-        "discrete.combinatorics.pigeonhole:kp2:0"
+        "discrete.combinatorics.multinomial:kp1:0",
+        "discrete.combinatorics.multinomial:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "discrete.combinatorics.pigeonhole",
+      "key": "if # pigeons are placed into # pigeonholes, what is the minimum number of pigeons that the most occupied pigeonhole must contain?",
+      "question_ids": [
+        "discrete.combinatorics.pigeonhole:kp2:0",
+        "discrete.combinatorics.pigeonhole:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "discrete.combinatorics.stars_bars",
+      "key": "how many ways can # identical balls be distributed into # distinct boxes (boxes may be empty)?",
+      "question_ids": [
+        "discrete.combinatorics.stars_bars:kp2:0",
+        "discrete.combinatorics.stars_bars:kp3:0"
       ],
       "count": 2
     },
@@ -61829,14 +61927,23 @@
     },
     {
       "kind": "near",
+      "concept_id": "discrete.graphs.bipartite",
+      "key": "a bipartite graph has left vertices a, b, c, d and right vertices #, #, #, #, with edges a#, b#, b#, c#, c#, d#. what is the size of a maximum matching?",
+      "question_ids": [
+        "discrete.graphs.bipartite:kp1:0",
+        "discrete.graphs.bipartite:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "discrete.graphs.cayley",
       "key": "how many labelled trees are there on # given vertices?",
       "question_ids": [
         "discrete.graphs.cayley:kp1:0",
-        "discrete.graphs.cayley:kp2:0",
-        "discrete.graphs.cayley:kp3:0"
+        "discrete.graphs.cayley:kp2:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -61852,20 +61959,10 @@
     {
       "kind": "near",
       "concept_id": "discrete.graphs.trees",
-      "key": "a tree has # vertices. how many edges does it have?",
+      "key": "a tree has # edges. how many vertices does it have?",
       "question_ids": [
-        "discrete.graphs.trees:kp2:0",
-        "discrete.graphs.trees:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "discrete.logic.truth_tables",
-      "key": "how many of the # rows in the truth table for $p \\land q$ are false?",
-      "question_ids": [
-        "discrete.logic.truth_tables:kp2:0",
-        "discrete.logic.truth_tables:kp3:0"
+        "discrete.graphs.trees:kp1:0",
+        "discrete.graphs.trees:kp2:0"
       ],
       "count": 2
     },
@@ -61874,8 +61971,8 @@
       "concept_id": "discrete.proof.counterexample",
       "key": "let f(n) = n² + n + #. what is the value of f(n) at the smallest n for which f(n) is not prime?",
       "question_ids": [
-        "discrete.proof.counterexample:kp2:0",
-        "discrete.proof.counterexample:kp3:0"
+        "discrete.proof.counterexample:kp1:0",
+        "discrete.proof.counterexample:kp2:0"
       ],
       "count": 2
     },
@@ -61889,16 +61986,6 @@
         "discrete.sequences.linear_recurrence:kp3:0"
       ],
       "count": 3
-    },
-    {
-      "kind": "near",
-      "concept_id": "discrete.sets.inclusion_exclusion",
-      "key": "if $|a| = #$, $|b| = #$, and $|a \\cap b| = #$, find $|a \\cup b|$.",
-      "question_ids": [
-        "discrete.sets.inclusion_exclusion:kp1:0",
-        "discrete.sets.inclusion_exclusion:kp2:0"
-      ],
-      "count": 2
     },
     {
       "kind": "near",
@@ -61921,16 +62008,6 @@
         "discrete.sets.powerset:kp3:0"
       ],
       "count": 3
-    },
-    {
-      "kind": "near",
-      "concept_id": "discrete.sets.venn",
-      "key": "given $|a|=#$, $|b|=#$, $|a \\cap b|=#$, how many elements are in $a$ only (not in $b$)?",
-      "question_ids": [
-        "discrete.sets.venn:kp1:0",
-        "discrete.sets.venn:kp2:0"
-      ],
-      "count": 2
     },
     {
       "kind": "near",
@@ -62035,7 +62112,7 @@
       "concept_id": "frac.basics.parts",
       "key": "in the fraction $\\frac{#}{#}$, what is the numerator?",
       "question_ids": [
-        "frac.basics.parts:kp2:0",
+        "frac.basics.parts:kp1:0",
         "frac.basics.parts:kp3:0"
       ],
       "count": 2
@@ -62175,9 +62252,10 @@
       "key": "convert $\\frac{#}{#}$ to a mixed number.",
       "question_ids": [
         "frac.mixed.convert:kp1:0",
+        "frac.mixed.convert:kp2:0",
         "frac.mixed.convert:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -62280,11 +62358,21 @@
     },
     {
       "kind": "near",
-      "concept_id": "frac.ops.benchmark",
-      "key": "how many of these fractions are greater than #/#? (a) #/# (b) #/# (c) #/# (d) #/# (e) #/# (f) #/# (g) #/# (h) #/# (enter a number)",
+      "concept_id": "frac.of_unit",
+      "key": "what fraction of an hour is # minutes? give your answer in lowest terms.",
       "question_ids": [
-        "frac.ops.benchmark:kp1:0",
-        "frac.ops.benchmark:kp2:0"
+        "frac.of_unit:kp1:0",
+        "frac.of_unit:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "frac.ops.benchmark",
+      "key": "how many of these fractions are less than #/#? (a) #/# (b) #/# (c) #/# (d) #/# (e) #/# (f) #/# (g) #/# (h) #/# (enter a number)",
+      "question_ids": [
+        "frac.ops.benchmark:kp2:0",
+        "frac.ops.benchmark:kp3:0"
       ],
       "count": 2
     },
@@ -62485,6 +62573,17 @@
     },
     {
       "kind": "near",
+      "concept_id": "geo.basic.angle_measure",
+      "key": "an angle measures # degrees. how many more degrees are needed to reach a straight angle? (enter a number)",
+      "question_ids": [
+        "geo.basic.angle_measure:kp1:0",
+        "geo.basic.angle_measure:kp2:0",
+        "geo.basic.angle_measure:kp3:0"
+      ],
+      "count": 3
+    },
+    {
+      "kind": "near",
       "concept_id": "geo.basic.complementary",
       "key": "two angles are complementary. one is # degrees. what is the other?",
       "question_ids": [
@@ -62584,16 +62683,6 @@
     },
     {
       "kind": "near",
-      "concept_id": "geo.coord.distance",
-      "key": "find the distance between $(#,#)$ and $(#,#)$.",
-      "question_ids": [
-        "geo.coord.distance:kp1:0",
-        "geo.coord.distance:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
       "concept_id": "geo.coord.distance_3d",
       "key": "find the distance between the points $(#,#,#)$ and $(#,#,#)$.",
       "question_ids": [
@@ -62617,7 +62706,7 @@
     {
       "kind": "near",
       "concept_id": "geo.coord.polar",
-      "key": "convert $(#,#)$ to polar coordinates $(r \u003e #, # \\leq \\theta \u003c #)$.",
+      "key": "convert $(r=#, \\theta=#^{\\circ})$ to rectangular coordinates.",
       "question_ids": [
         "geo.coord.polar:kp1:0",
         "geo.coord.polar:kp3:0"
@@ -62651,7 +62740,7 @@
       "concept_id": "geo.quad.area",
       "key": "find the area of a parallelogram with base # and height #.",
       "question_ids": [
-        "geo.quad.area:kp2:0",
+        "geo.quad.area:kp1:0",
         "geo.quad.area:kp3:0"
       ],
       "count": 2
@@ -62771,18 +62860,8 @@
       "concept_id": "geo.transform.dilation",
       "key": "a segment of length # is dilated by a factor of # about a point. how long is its image?",
       "question_ids": [
-        "geo.transform.dilation:kp2:0",
+        "geo.transform.dilation:kp1:0",
         "geo.transform.dilation:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "geo.transform.rotation",
-      "key": "a point (#, #) is rotated # degrees counterclockwise about the origin. what is its new x-coordinate? (enter a number)",
-      "question_ids": [
-        "geo.transform.rotation:kp1:0",
-        "geo.transform.rotation:kp3:0"
       ],
       "count": 2
     },
@@ -62822,7 +62901,7 @@
     {
       "kind": "near",
       "concept_id": "geo.triangle.inequality",
-      "key": "two sides of a triangle are # and #. what is the smallest whole number the third side can be?",
+      "key": "two sides of a triangle are # and #. what is the largest whole number the third side can be?",
       "question_ids": [
         "geo.triangle.inequality:kp1:0",
         "geo.triangle.inequality:kp3:0"
@@ -62865,13 +62944,12 @@
     {
       "kind": "near",
       "concept_id": "geo.triangle.pythagorean.word",
-      "key": "a ladder # feet long leans against a wall. its foot is # feet from the wall. how far up the wall does it reach?",
+      "key": "a ladder leans against a wall. its foot is # feet from the wall and it reaches # feet up the wall. how long is the ladder?",
       "question_ids": [
         "geo.triangle.pythagorean.word:kp1:0",
-        "geo.triangle.pythagorean.word:kp2:0",
-        "geo.triangle.pythagorean.word:kp3:0"
+        "geo.triangle.pythagorean.word:kp2:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -62879,17 +62957,18 @@
       "key": "a #-#-# triangle has a hypotenuse # units long. how long is its shortest leg?",
       "question_ids": [
         "geo.triangle.special_right:kp1:0",
-        "geo.triangle.special_right:kp2:0"
+        "geo.triangle.special_right:kp2:0",
+        "geo.triangle.special_right:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
-      "concept_id": "graph.chromatic_polynomial",
-      "key": "what is $p(k_{#}, #)$, the chromatic polynomial of $k_{#}$ evaluated at #? (enter a number)",
+      "concept_id": "graph.bridge",
+      "key": "how many bridges does the star graph $k_{#,#}$ have?",
       "question_ids": [
-        "graph.chromatic_polynomial:kp2:0",
-        "graph.chromatic_polynomial:kp3:0"
+        "graph.bridge:kp1:0",
+        "graph.bridge:kp2:0"
       ],
       "count": 2
     },
@@ -62906,11 +62985,11 @@
     },
     {
       "kind": "near",
-      "concept_id": "graph.genus",
-      "key": "what is the genus of the cycle $c_{#}$? (enter a number)",
+      "concept_id": "graph.edge_coloring",
+      "key": "what is the edge chromatic number of the cycle $c_{#}$? (enter a number)",
       "question_ids": [
-        "graph.genus:kp1:0",
-        "graph.genus:kp2:0"
+        "graph.edge_coloring:kp1:0",
+        "graph.edge_coloring:kp2:0"
       ],
       "count": 2
     },
@@ -62921,16 +63000,6 @@
       "question_ids": [
         "graph.independent_set:kp1:0",
         "graph.independent_set:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "graph.list_coloring",
-      "key": "what is the list chromatic number of the path $p_{#}$? (enter a number)",
-      "question_ids": [
-        "graph.list_coloring:kp1:0",
-        "graph.list_coloring:kp3:0"
       ],
       "count": 2
     },
@@ -62950,8 +63019,18 @@
       "concept_id": "graph.matching",
       "key": "what is the maximum matching size in the star graph $k_{#,#}$?",
       "question_ids": [
-        "graph.matching:kp1:0",
+        "graph.matching:kp2:0",
         "graph.matching:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "graph.max_flow",
+      "key": "a network has source #, sink # and edges #-\u003e# (#), #-\u003e# (#), #-\u003e# (#). what is the maximum flow? (enter a number)",
+      "question_ids": [
+        "graph.max_flow:kp1:0",
+        "graph.max_flow:kp2:0"
       ],
       "count": 2
     },
@@ -62968,6 +63047,16 @@
     },
     {
       "kind": "near",
+      "concept_id": "graph.spectral_radius",
+      "key": "what is the spectral radius of the complete bipartite graph $k_{#,#}$? (enter a number)",
+      "question_ids": [
+        "graph.spectral_radius:kp2:0",
+        "graph.spectral_radius:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "graph.turan",
       "key": "by turán's theorem, what is the maximum number of edges in a graph on # vertices that contains no $k_{#}$? (enter a number)",
       "question_ids": [
@@ -62979,80 +63068,31 @@
     },
     {
       "kind": "near",
-      "concept_id": "linalg.basis.change",
-      "key": "in $\\mathbb{r}^#$, the vector $(#, #)$ is written as $a(#, #) + b(#, #)$. what is $b$? (enter a number)",
+      "concept_id": "graph.vertex_cover",
+      "key": "what is the minimum vertex cover size of the path $p_{#}$? (enter a number)",
       "question_ids": [
-        "linalg.basis.change:kp2:0",
-        "linalg.basis.change:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "linalg.decomp.lu",
-      "key": "an $n \\times n$ matrix $a$ has lu factorization $a = lu$ where $l$ is unit lower triangular and $u$ has diagonal entries #, # and #. compute $\\det(a)$.",
-      "question_ids": [
-        "linalg.decomp.lu:kp1:0",
-        "linalg.decomp.lu:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "linalg.decomp.svd",
-      "key": "find the spectral norm $\\|a\\|_#$ of the matrix $a = [[#,#],[#,#]]$.",
-      "question_ids": [
-        "linalg.decomp.svd:kp1:0",
-        "linalg.decomp.svd:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "linalg.det.2x2",
-      "key": "find the determinant of the matrix $[[-#,-#],[#,-#]]$.",
-      "question_ids": [
-        "linalg.det.2x2:kp1:0",
-        "linalg.det.2x2:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "linalg.eigen.compute",
-      "key": "find the eigenvalues of the matrix $\\begin{pmatrix} # \u0026 # \u0026 -# \\\\ -# \u0026 -# \u0026 # \\\\ # \u0026 # \u0026 -# \\end{pmatrix}$. (enter separated by commas)",
-      "question_ids": [
-        "linalg.eigen.compute:kp1:0",
-        "linalg.eigen.compute:kp3:0"
+        "graph.vertex_cover:kp1:0",
+        "graph.vertex_cover:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "linalg.eigen.det_product",
-      "key": "a two-by-two matrix has determinant -# and one of its eigenvalues is #. what is the other eigenvalue?",
+      "key": "a two-by-two matrix has determinant # and one of its eigenvalues is #. what is the other eigenvalue?",
       "question_ids": [
+        "linalg.eigen.det_product:kp1:0",
         "linalg.eigen.det_product:kp2:0",
         "linalg.eigen.det_product:kp3:0"
       ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "linalg.eigen.diagonalization",
-      "key": "let $a = pdp^{-#}$ be a #x# diagonalizable matrix with diagonal matrix $d = \\operatorname{diag}(-#, #, #)$. compute $\\operatorname{tr}(a^#)$.",
-      "question_ids": [
-        "linalg.eigen.diagonalization:kp2:0",
-        "linalg.eigen.diagonalization:kp3:0"
-      ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "linalg.eigen.trace",
-      "key": "a two-by-two matrix has trace -# and one of its eigenvalues is #. what is the other eigenvalue?",
+      "key": "a two-by-two matrix has trace # and one of its eigenvalues is #. what is the other eigenvalue?",
       "question_ids": [
-        "linalg.eigen.trace:kp1:0",
+        "linalg.eigen.trace:kp2:0",
         "linalg.eigen.trace:kp3:0"
       ],
       "count": 2
@@ -63071,22 +63111,33 @@
     {
       "kind": "near",
       "concept_id": "linalg.inner_product",
-      "key": "for the diagonal matrix $a = \\begin{pmatrix} # \u0026 # \\\\ # \u0026 # \\end{pmatrix}$, compute the induced inner product $\\langle u, v \\rangle_a = u^t a v$ for $u = (#,#)$ and $v = (#,#)$.",
+      "key": "compute the weighted inner product $\\langle u, v \\rangle = # u_# v_# + # u_# v_#$ for $u = (#,#)$ and $v = (#,#)$.",
       "question_ids": [
-        "linalg.inner_product:kp2:0",
-        "linalg.inner_product:kp3:0"
+        "linalg.inner_product:kp1:0",
+        "linalg.inner_product:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "linalg.lintrans.concept",
+      "key": "under the linear transformation $t(x,y) = (#x,#y)$, where does the point $(-#,#)$ map to?",
+      "question_ids": [
+        "linalg.lintrans.concept:kp2:0",
+        "linalg.lintrans.concept:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "linalg.matrix.concept",
-      "key": "in the matrix $[[#,#],[#,#]]$, what is the $(#,#)$ entry?",
+      "key": "in the matrix $[[#,#,#],[#,#,#],[#,#,#]]$, what is the $(#,#)$ entry?",
       "question_ids": [
+        "linalg.matrix.concept:kp1:0",
         "linalg.matrix.concept:kp2:0",
         "linalg.matrix.concept:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -63098,6 +63149,16 @@
         "linalg.matrix.condition:kp3:0"
       ],
       "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "linalg.matrix.identity",
+      "key": "find the determinant of the scaled $# \\times #$ identity matrix $# i_#$.",
+      "question_ids": [
+        "linalg.matrix.identity:kp2:0",
+        "linalg.matrix.identity:kp3:0"
+      ],
+      "count": 2
     },
     {
       "kind": "near",
@@ -63113,17 +63174,17 @@
     {
       "kind": "near",
       "concept_id": "linalg.matrix.rank",
-      "key": "what is the rank of the upper triangular matrix $[[#,#,#],[#,#,#],[#,#,#]]$?",
+      "key": "what is the rank of matrix $[[#,#],[#,#]]$?",
       "question_ids": [
         "linalg.matrix.rank:kp1:0",
-        "linalg.matrix.rank:kp3:0"
+        "linalg.matrix.rank:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "linalg.orth.complement",
-      "key": "in $\\mathbb{r}^{#}$, a hyperplane has dimension #. what is the dimension of its orthogonal complement? (enter a number)",
+      "key": "in $\\mathbb{r}^{#}$, the line spanned by a non-zero vector has dimension #. what is the dimension of its orthogonal complement? (enter a number)",
       "question_ids": [
         "linalg.orth.complement:kp1:0",
         "linalg.orth.complement:kp2:0",
@@ -63134,10 +63195,10 @@
     {
       "kind": "near",
       "concept_id": "linalg.orth.projection_coeff",
-      "key": "find the scalar $c$ such that $c(#,#)$ is the projection of $(#,#)$ onto $(#,#)$.",
+      "key": "find the scalar $c$ such that $c(#,#)$ is the projection of $(-#,-#)$ onto $(#,#)$.",
       "question_ids": [
-        "linalg.orth.projection_coeff:kp1:0",
-        "linalg.orth.projection_coeff:kp2:0"
+        "linalg.orth.projection_coeff:kp2:0",
+        "linalg.orth.projection_coeff:kp3:0"
       ],
       "count": 2
     },
@@ -63154,31 +63215,20 @@
     },
     {
       "kind": "near",
-      "concept_id": "linalg.sys.cramer",
-      "key": "use cramer's rule to find $x$ for the linear system: $-#x + -#y = #$, $#x + #y = -#$.",
+      "concept_id": "linalg.transform.det_scale",
+      "key": "find the determinant of $\\begin{pmatrix} # \u0026 -# \\\\ # \u0026 # \\end{pmatrix}$.",
       "question_ids": [
-        "linalg.sys.cramer:kp1:0",
-        "linalg.sys.cramer:kp2:0"
+        "linalg.transform.det_scale:kp2:0",
+        "linalg.transform.det_scale:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "linalg.transform.det_scale",
-      "key": "find the determinant of $\\begin{pmatrix} # \u0026 -# \\\\ # \u0026 # \\end{pmatrix}$.",
-      "question_ids": [
-        "linalg.transform.det_scale:kp1:0",
-        "linalg.transform.det_scale:kp2:0",
-        "linalg.transform.det_scale:kp3:0"
-      ],
-      "count": 3
-    },
-    {
-      "kind": "near",
       "concept_id": "linalg.transform.kernel",
-      "key": "the linear map t(x) = ax has matrix a = [#, #], [#, #]. what is the dimension of the kernel of t? (enter a number)",
+      "key": "the linear map t(x) = ax has matrix a = [#, -#], [-#, #]. what is the dimension of the kernel of t? (enter a number)",
       "question_ids": [
-        "linalg.transform.kernel:kp2:0",
+        "linalg.transform.kernel:kp1:0",
         "linalg.transform.kernel:kp3:0"
       ],
       "count": 2
@@ -63186,9 +63236,9 @@
     {
       "kind": "near",
       "concept_id": "linalg.vec.basis",
-      "key": "given the ordered basis $\\mathcal{b} = \\{(#,#), (#,#)\\}$, find the first coordinate $c_#$ of the vector $(#,#)$ with respect to $\\mathcal{b}$.",
+      "key": "what is the dimension of the vector space $\\mathcal{m}_{# \\times #}(\\mathbb{r})$ of all #-by-# real matrices?",
       "question_ids": [
-        "linalg.vec.basis:kp2:0",
+        "linalg.vec.basis:kp1:0",
         "linalg.vec.basis:kp3:0"
       ],
       "count": 2
@@ -63199,14 +63249,15 @@
       "key": "find the squared length $\\|v\\|^#$ of the vector $v = (#, #)$.",
       "question_ids": [
         "linalg.vec.norm_squared:kp1:0",
-        "linalg.vec.norm_squared:kp2:0"
+        "linalg.vec.norm_squared:kp2:0",
+        "linalg.vec.norm_squared:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "linalg.vec.span",
-      "key": "for what integer value of $k$ do the vectors $v = (#,#)$ and $w = (#,k)$ fail to span $\\mathbb{r}^#$?",
+      "key": "what is the dimension of the subspace $\\operatorname{span}\\{(#,#), (#,#)\\}$ in $\\mathbb{r}^#$?",
       "question_ids": [
         "linalg.vec.span:kp1:0",
         "linalg.vec.span:kp2:0"
@@ -63215,11 +63266,11 @@
     },
     {
       "kind": "near",
-      "concept_id": "linalg.vector.cosine_similarity",
-      "key": "compute the cosine similarity between unit vectors $u=(#,#)$ and $v=(#,#)$.",
+      "concept_id": "ml.activation.sigmoid",
+      "key": "the sigmoid is $\\sigma(x) = #/(#+e^{-x})$. what is the limit of $\\sigma(x)$ as $x$ tends to infinity? (enter a number)",
       "question_ids": [
-        "linalg.vector.cosine_similarity:kp2:0",
-        "linalg.vector.cosine_similarity:kp3:0"
+        "ml.activation.sigmoid:kp2:0",
+        "ml.activation.sigmoid:kp3:0"
       ],
       "count": 2
     },
@@ -63250,11 +63301,10 @@
       "concept_id": "ml.data.scaling",
       "key": "a feature value is #, the training mean is # and the training standard deviation is #. what is the standardized value (x - mean) / sd? (enter a number)",
       "question_ids": [
-        "ml.data.scaling:kp1:0",
         "ml.data.scaling:kp2:0",
         "ml.data.scaling:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -63283,7 +63333,7 @@
       "concept_id": "ml.eval.confusion",
       "key": "a classifier gives tp = #, fp = #, fn = # and tn = #. how many cases did the classifier predict positive? (enter a number)",
       "question_ids": [
-        "ml.eval.confusion:kp2:0",
+        "ml.eval.confusion:kp1:0",
         "ml.eval.confusion:kp3:0"
       ],
       "count": 2
@@ -63347,15 +63397,15 @@
       "concept_id": "ml.linreg.least_squares",
       "key": "fit a line to the points $(#,#)$, $(#,#)$ and $(#,#)$. what is the least-squares slope?",
       "question_ids": [
-        "ml.linreg.least_squares:kp2:0",
-        "ml.linreg.least_squares:kp3:0"
+        "ml.linreg.least_squares:kp1:0",
+        "ml.linreg.least_squares:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "ml.linreg.predict",
-      "key": "a model has been fitted as $\\hat{y} = #x -#$. find the predicted value of $\\hat{y}$ when $x = #$.",
+      "key": "a model has been fitted as $\\hat{y} = #x +#$. find the predicted value of $\\hat{y}$ when $x = #$.",
       "question_ids": [
         "ml.linreg.predict:kp2:0",
         "ml.linreg.predict:kp3:0"
@@ -63365,7 +63415,7 @@
     {
       "kind": "near",
       "concept_id": "ml.loss.mae",
-      "key": "a model has residuals # and -#. what is the mean absolute error? (enter a number)",
+      "key": "a model has residuals -#, # and #. what is the mean absolute error? (enter a number)",
       "question_ids": [
         "ml.loss.mae:kp1:0",
         "ml.loss.mae:kp2:0"
@@ -63407,6 +63457,16 @@
     },
     {
       "kind": "near",
+      "concept_id": "ml.perceptron",
+      "key": "a perceptron has weights # and # and bias -#, and predicts +# when the weighted sum plus the bias is positive. for how many of the points (#, #), (#, #) and (#, #) does it predict +#?",
+      "question_ids": [
+        "ml.perceptron:kp2:0",
+        "ml.perceptron:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "ml.reg.ridge_penalty",
       "key": "a ridge regression has weights # and # and penalty strength #. what is the value of the l# penalty term $\\lambda(w_#^# + w_#^#)$?",
       "question_ids": [
@@ -63415,6 +63475,16 @@
         "ml.reg.ridge_penalty:kp3:0"
       ],
       "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "ml.tree.gini",
+      "key": "a decision-tree node holds # examples of one class, # of a second class and # of a third. what is its gini impurity, $# - \\sum p_i^#$? (enter a decimal)",
+      "question_ids": [
+        "ml.tree.gini:kp2:0",
+        "ml.tree.gini:kp3:0"
+      ],
+      "count": 2
     },
     {
       "kind": "near",
@@ -63485,13 +63555,12 @@
     {
       "kind": "near",
       "concept_id": "nt.adv.jacobi",
-      "key": "compute the jacobi symbol (a/n) for a = # and n = #. (enter # or -#)",
+      "key": "compute the jacobi symbol (a/n) for a = -# and n = #. (enter # or -#)",
       "question_ids": [
         "nt.adv.jacobi:kp1:0",
-        "nt.adv.jacobi:kp2:0",
-        "nt.adv.jacobi:kp3:0"
+        "nt.adv.jacobi:kp2:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -63867,6 +63936,16 @@
     },
     {
       "kind": "near",
+      "concept_id": "numa.interp.lagrange",
+      "key": "the lagrange interpolant through the three points (#, #), (#, #) and (#, #) is the quadratic through them. what is the interpolated value at x = #? (enter a decimal)",
+      "question_ids": [
+        "numa.interp.lagrange:kp2:0",
+        "numa.interp.lagrange:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "numa.interp.least_squares",
       "key": "the least-squares line y = a + b x through the points with x values #, #, # and y values #, #, # has slope b equal to the centred sum of x times y divided by the centred sum of x squared. what is b? (enter a decimal)",
       "question_ids": [
@@ -63890,7 +63969,7 @@
     {
       "kind": "near",
       "concept_id": "numa.linear.elimination",
-      "key": "solve the linear system a x + b y = e and c x + d y = f by gaussian elimination. for a = #, b = #, c = #, d = #, e = # and f = #, what is y? (enter a decimal)",
+      "key": "solve the linear system a x + b y = e and c x + d y = f by gaussian elimination. for a = #, b = #, c = #, d = #, e = -# and f = #, what is y? (enter a decimal)",
       "question_ids": [
         "numa.linear.elimination:kp1:0",
         "numa.linear.elimination:kp3:0"
@@ -63954,6 +64033,16 @@
     },
     {
       "kind": "near",
+      "concept_id": "numa.roots.horner",
+      "key": "horner's method evaluates a polynomial by nested multiplication. for the polynomial with coefficients (constant first) #, -#, #, # evaluated at x = #, what is the value p(x)? (enter a decimal)",
+      "question_ids": [
+        "numa.roots.horner:kp1:0",
+        "numa.roots.horner:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "numa.roots.newton",
       "key": "one newton step for $f(x) = x^# - c$ is $x_# = (x_# + c/x_#)/#$. for $c = #$ and $x_# = #$, what is $x_#$? (enter a decimal)",
       "question_ids": [
@@ -63987,14 +64076,34 @@
     },
     {
       "kind": "near",
-      "concept_id": "ode.characteristic.sum",
-      "key": "for the equation $#y'' +#y' +#y = #$, what is the sum of the roots of the characteristic equation?",
+      "concept_id": "ode.basics.concept",
+      "key": "how many essential arbitrary constants appear in the general solution of a linear ordinary differential equation of order #?",
       "question_ids": [
-        "ode.characteristic.sum:kp1:0",
-        "ode.characteristic.sum:kp2:0",
-        "ode.characteristic.sum:kp3:0"
+        "ode.basics.concept:kp1:0",
+        "ode.basics.concept:kp2:0",
+        "ode.basics.concept:kp3:0"
       ],
       "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "ode.boundary_value",
+      "key": "for what positive integer $\\omega \u003e #$ does the boundary value problem $y'' + \\omega^# y = #$ on $[#, \\pi]$ with $y(#) = y(\\pi) = #$ possess non-trivial solutions for harmonic mode $n = #$?",
+      "question_ids": [
+        "ode.boundary_value:kp2:0",
+        "ode.boundary_value:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "ode.characteristic.sum",
+      "key": "for the equation $#y'' -#y' +#y = #$, what is the sum of the roots of the characteristic equation?",
+      "question_ids": [
+        "ode.characteristic.sum:kp1:0",
+        "ode.characteristic.sum:kp3:0"
+      ],
+      "count": 2
     },
     {
       "kind": "near",
@@ -64010,37 +64119,17 @@
     {
       "kind": "near",
       "concept_id": "ode.first_order.exact",
-      "key": "the differential equation $(# y) dx + x dy = #$ is not exact, but multiplying by an integrating factor of the form $\\mu(x) = x^p$ transforms it into an exact equation. what is the value of the exponent $p$?",
+      "key": "the exact differential equation $(# x + # y) dx + (# x + # y) dy = #$ has first integral $# x^# + # x y + # y^# = c$. given the initial condition $y(#) = #$, what is the value of the constant $c$?",
       "question_ids": [
         "ode.first_order.exact:kp1:0",
-        "ode.first_order.exact:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "ode.first_order.linear",
-      "key": "for the first-order linear differential equation $y' + \\frac{#}{x}y = x^#$ (with $x \u003e #$), what is the value of the integrating factor $i(x) = \\exp\\left(\\int p(x)dx\\right)$ evaluated at $x = #$?",
-      "question_ids": [
-        "ode.first_order.linear:kp2:0",
-        "ode.first_order.linear:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "ode.green.function",
-      "key": "a structural rod governed by $-y'' = #$ on $[#, #]$ with boundary values $y(#) = y(#) = #$ has deflection given by $y(x) = \\int_#^{#} g(x, \\xi)(#)\\,d\\xi$. evaluate the midpoint deflection $y(#)$.",
-      "question_ids": [
-        "ode.green.function:kp2:0",
-        "ode.green.function:kp3:0"
+        "ode.first_order.exact:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "ode.integral.volterra",
-      "key": "differentiating the volterra integral equation $y(x) = # + \\int_#^x #y(t)\\,dt$ converts it into the initial value problem $y' = ay$ with $y(#) = #$. what is the value of coefficient $a$?",
+      "key": "for the volterra integral equation $y(x) = # + #x + \\int_#^x #y(t)\\,dt$, evaluate the derivative value $y'(#)$.",
       "question_ids": [
         "ode.integral.volterra:kp1:0",
         "ode.integral.volterra:kp3:0"
@@ -64052,18 +64141,19 @@
       "concept_id": "ode.ivp.evaluate",
       "key": "solve $y' = #x +#$ with $y(#) = #$ and find $y(#)$.",
       "question_ids": [
+        "ode.ivp.evaluate:kp1:0",
         "ode.ivp.evaluate:kp2:0",
         "ode.ivp.evaluate:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
-      "concept_id": "ode.nonlinear.lyapunov",
-      "key": "for the nonlinear system $x' = -#x + #x^#$ with lyapunov function $v(x) = x^#$, the origin is strictly asymptotically stable on the symmetric open interval $(-r, r)$ where $\\dot{v}(x) \u003c #$ for $x \\ne #$. what is the positive radius $r \u003e #$?",
+      "concept_id": "ode.nonlinear.bifurcation",
+      "key": "in the transcritical bifurcation system $x' = #x - x^#$, find the value of the non-zero equilibrium point $x^*$.",
       "question_ids": [
-        "ode.nonlinear.lyapunov:kp1:0",
-        "ode.nonlinear.lyapunov:kp3:0"
+        "ode.nonlinear.bifurcation:kp2:0",
+        "ode.nonlinear.bifurcation:kp3:0"
       ],
       "count": 2
     },
@@ -64081,10 +64171,21 @@
     {
       "kind": "near",
       "concept_id": "ode.numerical.heun",
-      "key": "use one step of heun's method with $h = #$ to estimate $y(#)$ for $y' = t + y$ with $y(#) = #$. (enter a decimal)",
+      "key": "use one step of heun's method with $h = #$ to estimate $y(#)$ for $y' = y$ with $y(#) = #$. (enter a decimal)",
       "question_ids": [
         "ode.numerical.heun:kp1:0",
+        "ode.numerical.heun:kp2:0",
         "ode.numerical.heun:kp3:0"
+      ],
+      "count": 3
+    },
+    {
+      "kind": "near",
+      "concept_id": "ode.numerical.rk4",
+      "key": "in the classic rk# increment formula $\\frac{h}{#}(k_# + w_# k_# + w_# k_# + k_#)$, what is the sum of the inner weights $w_# + w_#$?",
+      "question_ids": [
+        "ode.numerical.rk4:kp2:0",
+        "ode.numerical.rk4:kp3:0"
       ],
       "count": 2
     },
@@ -64101,63 +64202,94 @@
     },
     {
       "kind": "near",
-      "concept_id": "ode.pde.characteristics",
-      "key": "consider the transport equation $u_t + #u_x = #$ with initial profile $u(x, #) = x^#$. evaluate $u(#, #)$.",
-      "question_ids": [
-        "ode.pde.characteristics:kp1:0",
-        "ode.pde.characteristics:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
       "concept_id": "ode.pde.discriminant",
       "key": "for the equation $#u_{xx} +#u_{xy} +#u_{yy} = #$, find the discriminant $b^# - #ac$.",
       "question_ids": [
-        "ode.pde.discriminant:kp2:0",
-        "ode.pde.discriminant:kp3:0"
+        "ode.pde.discriminant:kp1:0",
+        "ode.pde.discriminant:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "ode.pde.heat",
-      "key": "a conductive rod of length $l = #$ satisfies the steady-state equation $u_{xx} = #$ with boundary temperatures $u(#) = #$ and $u(#) = #$. evaluate the temperature $u(#)$.",
+      "key": "for the diffusion equation $u_t = #u_{xx}$ on $[#, \\pi]$ with dirichlet ends, what is the exponential decay rate $\\beta$ in the temporal factor $e^{-\\beta t}$ for harmonic mode $n = #$?",
       "question_ids": [
         "ode.pde.heat:kp1:0",
-        "ode.pde.heat:kp2:0"
+        "ode.pde.heat:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "ode.second_order.homogeneous",
-      "key": "the undamped oscillator $y'' + # y = #$ satisfies initial displacement $y(#) = #$ and velocity $y'(#) = #$. what is the amplitude $a$ of the resulting motion $y(t) = a \\cos(\\omega t - \\phi)$?",
+      "concept_id": "ode.pde.laplace_eq",
+      "key": "a function $u(x, y)$ is harmonic on a disk of radius $r = #$ centered at $(#, #)$. if its average boundary value satisfies $\\frac{#}{#\\pi r}\\oint_{\\partial b} u\\,ds = #$, what is the center value $u(#, #)$?",
       "question_ids": [
-        "ode.second_order.homogeneous:kp1:0",
-        "ode.second_order.homogeneous:kp2:0"
+        "ode.pde.laplace_eq:kp2:0",
+        "ode.pde.laplace_eq:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "ode.pde.wave",
+      "key": "consider the wave equation $u_{tt} = #u_{xx}$ with initial conditions $u(x, #) = #x + #$ and $u_t(x, #) = #$. evaluate $u(#, #)$.",
+      "question_ids": [
+        "ode.pde.wave:kp1:0",
+        "ode.pde.wave:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "ode.second_order.variation_params",
-      "key": "in applying variation of parameters to $y'' + # y = # \\sec(# x)$ with $y_# = \\cos(# x)$, $y_# = \\sin(# x)$ and wronskian $w = #$, what is the constant value of the derivative $u_#'(x) = \\frac{y_#(x) g(x)}{w(x)}$?",
+      "key": "for the fundamental solutions $y_#(x) = e^{# x}$ and $y_#(x) = e^{# x}$, what is the value of the wronskian $w(y_#, y_#)$ evaluated at $x = #$?",
       "question_ids": [
-        "ode.second_order.variation_params:kp1:0",
-        "ode.second_order.variation_params:kp2:0"
+        "ode.second_order.variation_params:kp2:0",
+        "ode.second_order.variation_params:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "ode.transforms.laplace",
-      "key": "evaluate the laplace transform $\\mathcal{l}\\{#\\}(s)$ at $s = #$.",
+      "concept_id": "ode.stability",
+      "key": "for the flow $x' = #x - x^#$, evaluate the derivative $f'(x^*)$ at the stable equilibrium $x^* = #$.",
       "question_ids": [
-        "ode.transforms.laplace:kp2:0",
-        "ode.transforms.laplace:kp3:0"
+        "ode.stability:kp1:0",
+        "ode.stability:kp2:0"
       ],
       "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "ode.sturm_liouville",
+      "key": "for the regular sturm-liouville eigenvalue problem $-y'' = \\lambda y$ on $[#, \\pi]$ with dirichlet boundary conditions $y(#) = y(\\pi) = #$, what is the eigenvalue $\\lambda_#$?",
+      "question_ids": [
+        "ode.sturm_liouville:kp2:0",
+        "ode.sturm_liouville:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "ode.transforms.convolution",
+      "key": "compute the convolution value $(f * g)(#)$ where $f(t) = #$ and $g(t) = # t$.",
+      "question_ids": [
+        "ode.transforms.convolution:kp1:0",
+        "ode.transforms.convolution:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "ode.transforms.fourier",
+      "key": "for the relaxation system $y' + #y = f(t)$, the squared denominator of the frequency response function is $d(\\omega) = \\omega^# + #^#$. evaluate $d(#)$.",
+      "question_ids": [
+        "ode.transforms.fourier:kp1:0",
+        "ode.transforms.fourier:kp2:0",
+        "ode.transforms.fourier:kp3:0"
+      ],
+      "count": 3
     },
     {
       "kind": "near",
@@ -64217,13 +64349,12 @@
     {
       "kind": "near",
       "concept_id": "pct.ops.change",
-      "key": "a quantity changes from # to #. what is the percent increase? enter a positive percent.",
+      "key": "a quantity changes from # to #. what is the percent decrease? enter a positive percent.",
       "question_ids": [
         "pct.ops.change:kp1:0",
-        "pct.ops.change:kp2:0",
-        "pct.ops.change:kp3:0"
+        "pct.ops.change:kp2:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -64307,20 +64438,22 @@
       "concept_id": "pct.ops.simple_interest",
       "key": "find the simple interest on \\$# at #% for # years.",
       "question_ids": [
+        "pct.ops.simple_interest:kp1:0",
         "pct.ops.simple_interest:kp2:0",
         "pct.ops.simple_interest:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "pct.ops.tax_tip",
-      "key": "your service is \\$#. add a #% tip. what is the total?",
+      "key": "your meal is \\$#. add a #% tip. what is the total?",
       "question_ids": [
+        "pct.ops.tax_tip:kp1:0",
         "pct.ops.tax_tip:kp2:0",
         "pct.ops.tax_tip:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -64346,12 +64479,13 @@
     {
       "kind": "near",
       "concept_id": "prealg.eq.one_step_add",
-      "key": "solve: $x + # = #$",
+      "key": "solve: $x - # = #$",
       "question_ids": [
+        "prealg.eq.one_step_add:kp1:0",
         "prealg.eq.one_step_add:kp2:0",
         "prealg.eq.one_step_add:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -64369,7 +64503,7 @@
       "concept_id": "prealg.eq.two_step",
       "key": "solve: #x + # = #",
       "question_ids": [
-        "prealg.eq.two_step:kp2:0",
+        "prealg.eq.two_step:kp1:0",
         "prealg.eq.two_step:kp3:0"
       ],
       "count": 2
@@ -64377,13 +64511,12 @@
     {
       "kind": "near",
       "concept_id": "prealg.eq.word",
-      "key": "you bought # tickets for \\$#. how much does each ticket cost?",
+      "key": "you bought # pencils for \\$#. how much does each pencil cost?",
       "question_ids": [
         "prealg.eq.word:kp1:0",
-        "prealg.eq.word:kp2:0",
-        "prealg.eq.word:kp3:0"
+        "prealg.eq.word:kp2:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -64413,7 +64546,7 @@
       "key": "use the formula $d = rt$ to find $d$ when $r = #$ and $t = #$.",
       "question_ids": [
         "prealg.expr.formula:kp1:0",
-        "prealg.expr.formula:kp3:0"
+        "prealg.expr.formula:kp2:0"
       ],
       "count": 2
     },
@@ -64431,17 +64564,18 @@
     {
       "kind": "near",
       "concept_id": "prealg.ineq.one_step",
-      "key": "what is the smallest integer $x$ that satisfies $x - # \u003e #$?",
+      "key": "what is the smallest integer $x$ that satisfies $x + # \u003e #$?",
       "question_ids": [
         "prealg.ineq.one_step:kp1:0",
+        "prealg.ineq.one_step:kp2:0",
         "prealg.ineq.one_step:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "prealg.ineq.two_step",
-      "key": "what is the largest integer $x$ that satisfies #x - # \u003c #?",
+      "key": "what is the largest integer $x$ that satisfies #x \u003c #?",
       "question_ids": [
         "prealg.ineq.two_step:kp1:0",
         "prealg.ineq.two_step:kp2:0"
@@ -64450,42 +64584,53 @@
     },
     {
       "kind": "near",
-      "concept_id": "prealg.measure.convert",
-      "key": "convert # miles to feet.",
+      "concept_id": "prealg.ineq.word",
+      "key": "you have saved \\$# and save \\$# each week. your goal is at least \\$#. what is the least whole number of weeks needed?",
       "question_ids": [
-        "prealg.measure.convert:kp1:0",
-        "prealg.measure.convert:kp2:0"
+        "prealg.ineq.word:kp1:0",
+        "prealg.ineq.word:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "prealg.measure.temperature",
-      "key": "convert #°f to degrees celsius.",
+      "concept_id": "prealg.measure.metric",
+      "key": "convert # kilometres to metres.",
       "question_ids": [
-        "prealg.measure.temperature:kp1:0",
-        "prealg.measure.temperature:kp2:0",
-        "prealg.measure.temperature:kp3:0"
+        "prealg.measure.metric:kp1:0",
+        "prealg.measure.metric:kp2:0",
+        "prealg.measure.metric:kp3:0"
       ],
       "count": 3
     },
     {
       "kind": "near",
-      "concept_id": "prealg.real.properties",
-      "key": "using the distributive property, what is #(# + #)? (enter a number)",
+      "concept_id": "prealg.measure.temperature",
+      "key": "convert #°c to degrees fahrenheit.",
       "question_ids": [
-        "prealg.real.properties:kp1:0",
-        "prealg.real.properties:kp2:0"
+        "prealg.measure.temperature:kp1:0",
+        "prealg.measure.temperature:kp3:0"
       ],
       "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "prealg.real.properties",
+      "key": "using the multiplicative identity, what is # times #? (enter a number)",
+      "question_ids": [
+        "prealg.real.properties:kp1:0",
+        "prealg.real.properties:kp2:0",
+        "prealg.real.properties:kp3:0"
+      ],
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "prealg.types",
       "key": "what is the most specific type of number #? (natural, integer, rational, irrational, real)",
       "question_ids": [
-        "prealg.types:kp1:0",
-        "prealg.types:kp2:0"
+        "prealg.types:kp2:0",
+        "prealg.types:kp3:0"
       ],
       "count": 2
     },
@@ -64503,18 +64648,17 @@
     {
       "kind": "near",
       "concept_id": "precalc.binomial_theorem",
-      "key": "find the coefficient of $x^{#}$ in the expansion of $(x -#)^{#}$.",
+      "key": "find the coefficient of $x^{#}$ in the expansion of $(x +#)^{#}$.",
       "question_ids": [
-        "precalc.binomial_theorem:kp1:0",
         "precalc.binomial_theorem:kp2:0",
         "precalc.binomial_theorem:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
       "concept_id": "precalc.conic.ellipse",
-      "key": "an ellipse has semi-major axis $a=#$ and semi-minor axis $b=#$. find $c$, the distance from center to focus, where $c^#=a^#-b^#$.",
+      "key": "an ellipse has semi-axes $a=#$ and $b=#$ (with $a\u003eb$). find $c$, the distance from center to focus, where $c^#=a^#-b^#$.",
       "question_ids": [
         "precalc.conic.ellipse:kp1:0",
         "precalc.conic.ellipse:kp2:0"
@@ -64545,7 +64689,7 @@
     {
       "kind": "near",
       "concept_id": "precalc.exp.continuous",
-      "key": "an account grows according to $a(t) = p e^{rt}$ with principal $p = #$. what is $a(#)$? (enter a number)",
+      "key": "an investment is modeled by $a(t) = p e^{rt}$, and the exponent is $#t$. what is the annual rate $r$ as a decimal? (enter a decimal)",
       "question_ids": [
         "precalc.exp.continuous:kp1:0",
         "precalc.exp.continuous:kp3:0"
@@ -64566,7 +64710,7 @@
     {
       "kind": "near",
       "concept_id": "precalc.exp.growth_model",
-      "key": "a culture starts with # bacteria and doubles every # hours. how many are there after # hours?",
+      "key": "a culture starts with # bacteria and triples every # hours. how many are there after # hours?",
       "question_ids": [
         "precalc.exp.growth_model:kp1:0",
         "precalc.exp.growth_model:kp2:0",
@@ -64577,7 +64721,7 @@
     {
       "kind": "near",
       "concept_id": "precalc.func.composition_value",
-      "key": "for $f(x) = #x + #$ and $g(x) = #x + #$, evaluate $(f \\circ g)(#)$.",
+      "key": "for $f(x) = #x + -#$ and $g(x) = -#x + -#$, evaluate $(f \\circ g)(#)$.",
       "question_ids": [
         "precalc.func.composition_value:kp1:0",
         "precalc.func.composition_value:kp3:0"
@@ -64586,52 +64730,11 @@
     },
     {
       "kind": "near",
-      "concept_id": "precalc.func.decomposition",
-      "key": "write $h(x) = e^{# \\cdot x}$ as $f(g(x))$ with $f(x) = e^x$. what is $g(x)$? (enter an expression)",
+      "concept_id": "precalc.func.floor_ceiling",
+      "key": "what is ceil(-#)? (enter a number)",
       "question_ids": [
-        "precalc.func.decomposition:kp1:0",
-        "precalc.func.decomposition:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "precalc.func.heaviside",
-      "key": "what is h(#) for the heaviside step? (enter a number)",
-      "question_ids": [
-        "precalc.func.heaviside:kp2:0",
-        "precalc.func.heaviside:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "precalc.func.inverse_value",
-      "key": "the function $f(x) = #x + #$ is one-to-one, so it has an inverse. evaluate $f^{-#}(#)$.",
-      "question_ids": [
-        "precalc.func.inverse_value:kp1:0",
-        "precalc.func.inverse_value:kp2:0",
-        "precalc.func.inverse_value:kp3:0"
-      ],
-      "count": 3
-    },
-    {
-      "kind": "near",
-      "concept_id": "precalc.func.piecewise",
-      "key": "let $$ f(x)=\\begin{cases}#x +# \u0026 x\u003c-# \\\\ #x^#-# \u0026 -# \\le x \\le # \\\\ #x -# \u0026 x\u003e#\\end{cases} $$ find $f(#)$.",
-      "question_ids": [
-        "precalc.func.piecewise:kp2:0",
-        "precalc.func.piecewise:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "precalc.func.transformations",
-      "key": "the point $(#, #)$ lies on the graph of $f$. the graph of $g(x) = f(x) + #$ is a transformation of the graph of $f$. what is the y-coordinate of the corresponding point on the graph of $g$? (enter a number)",
-      "question_ids": [
-        "precalc.func.transformations:kp2:0",
-        "precalc.func.transformations:kp3:0"
+        "precalc.func.floor_ceiling:kp1:0",
+        "precalc.func.floor_ceiling:kp2:0"
       ],
       "count": 2
     },
@@ -64671,9 +64774,9 @@
     {
       "kind": "near",
       "concept_id": "precalc.log.scale",
-      "key": "the richter magnitude of an earthquake is $\\log_{#}(a/a_#)$. what is the magnitude when $a/a_# = #^#$? (enter a number)",
+      "key": "the ph of a solution is $-\\log_{#}[\\mathrm{h}^+]$. what is the ph when $[\\mathrm{h}^+] = #^{-#}$? (enter a number)",
       "question_ids": [
-        "precalc.log.scale:kp1:0",
+        "precalc.log.scale:kp2:0",
         "precalc.log.scale:kp3:0"
       ],
       "count": 2
@@ -64691,7 +64794,7 @@
     {
       "kind": "near",
       "concept_id": "precalc.polar.coordinates",
-      "key": "convert the point $(#, #)$ to polar coordinates. give $r$.",
+      "key": "convert the point $(#, #)$ to polar coordinates. give $\\theta$ in degrees.",
       "question_ids": [
         "precalc.polar.coordinates:kp2:0",
         "precalc.polar.coordinates:kp3:0"
@@ -64712,10 +64815,10 @@
     {
       "kind": "near",
       "concept_id": "precalc.poly.inequality",
-      "key": "solve $x^# - # \u003c #$. the solution is the open interval $(a, b)$. what is $b - a$? (enter a number)",
+      "key": "solve $(x + #)(x - #) \u003c #$. the solution is the open interval $(a, b)$. what is $b - a$? (enter a number)",
       "question_ids": [
-        "precalc.poly.inequality:kp1:0",
-        "precalc.poly.inequality:kp2:0"
+        "precalc.poly.inequality:kp2:0",
+        "precalc.poly.inequality:kp3:0"
       ],
       "count": 2
     },
@@ -64732,51 +64835,63 @@
     },
     {
       "kind": "near",
-      "concept_id": "precalc.poly.zeros_multiplicity",
-      "key": "the polynomial $p(x) = (x - #)^{#}(x - #)^{#}$ has a zero at $x = #$. what is its multiplicity?",
+      "concept_id": "precalc.poly.remainder_theorem",
+      "key": "what is the remainder when $p(x) = x^# -#x^# +#x -#$ is divided by $x - -#$?",
       "question_ids": [
-        "precalc.poly.zeros_multiplicity:kp2:0",
-        "precalc.poly.zeros_multiplicity:kp3:0"
+        "precalc.poly.remainder_theorem:kp1:0",
+        "precalc.poly.remainder_theorem:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "precalc.poly.zeros_multiplicity",
+      "key": "the polynomial $p(x) = (x - -#)^{#}(x - #)^{#}$ has a zero at $x = -#$. what is its multiplicity?",
+      "question_ids": [
+        "precalc.poly.zeros_multiplicity:kp1:0",
+        "precalc.poly.zeros_multiplicity:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "precalc.rational.asymptote",
-      "key": "where is the vertical asymptote of $f(x) = \\frac{#x + -#}{#x - #}$?",
+      "key": "where is the vertical asymptote of $f(x) = \\frac{#x + #}{#x - #}$?",
       "question_ids": [
+        "precalc.rational.asymptote:kp1:0",
         "precalc.rational.asymptote:kp2:0",
         "precalc.rational.asymptote:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "precalc.rational.holes",
       "key": "the function $f(x) = (x^# - #)/(x - #)$ has a hole at $x = a$. what is $a$? (enter a number)",
       "question_ids": [
+        "precalc.rational.holes:kp1:0",
         "precalc.rational.holes:kp2:0",
         "precalc.rational.holes:kp3:0"
       ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "precalc.rational.oblique_asymptote",
-      "key": "the function $f(x) = \\frac{#x^# + -#x + #}{x + #}$ has an oblique asymptote. what is its slope?",
-      "question_ids": [
-        "precalc.rational.oblique_asymptote:kp1:0",
-        "precalc.rational.oblique_asymptote:kp2:0"
-      ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "precalc.seq.arithmetic",
-      "key": "an arithmetic sequence starts at -# with common difference -#. find term $a_{#}$.",
+      "key": "an arithmetic sequence starts at # with common difference -#. find term $a_{#}$.",
       "question_ids": [
         "precalc.seq.arithmetic:kp1:0",
-        "precalc.seq.arithmetic:kp2:0"
+        "precalc.seq.arithmetic:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "precalc.seq.geometric",
+      "key": "a geometric sequence starts at # with common ratio #. find term $a_{#}$.",
+      "question_ids": [
+        "precalc.seq.geometric:kp1:0",
+        "precalc.seq.geometric:kp3:0"
       ],
       "count": 2
     },
@@ -64795,19 +64910,18 @@
       "concept_id": "precalc.seq.summation",
       "key": "evaluate $\\sum_{i=#}^{#} (#i +#)$.",
       "question_ids": [
-        "precalc.seq.summation:kp1:0",
         "precalc.seq.summation:kp2:0",
         "precalc.seq.summation:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
       "concept_id": "precalc.series.arithmetic",
-      "key": "find the sum of the first # terms of the arithmetic sequence $a_#=-#$, $d=+#$.",
+      "key": "find the sum of the first # terms of the arithmetic sequence $a_#=#$, $d=+#$.",
       "question_ids": [
-        "precalc.series.arithmetic:kp2:0",
-        "precalc.series.arithmetic:kp3:0"
+        "precalc.series.arithmetic:kp1:0",
+        "precalc.series.arithmetic:kp2:0"
       ],
       "count": 2
     },
@@ -64817,19 +64931,20 @@
       "key": "an infinite geometric series has first term # and common ratio $\\frac{#}{#}$. give its sum.",
       "question_ids": [
         "precalc.series.geom_infinite:kp1:0",
-        "precalc.series.geom_infinite:kp2:0"
+        "precalc.series.geom_infinite:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "precalc.series.geometric",
-      "key": "find the sum of the first # terms of the geometric sequence $a_#=#$, $r=-#$.",
+      "key": "find the sum of the first # terms of the geometric sequence $a_#=#$, $r=#$.",
       "question_ids": [
+        "precalc.series.geometric:kp1:0",
         "precalc.series.geometric:kp2:0",
         "precalc.series.geometric:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -64841,16 +64956,6 @@
         "precalc.vector.basics:kp3:0"
       ],
       "count": 3
-    },
-    {
-      "kind": "near",
-      "concept_id": "precalc.vector.dot",
-      "key": "compute the dot product $\\langle -#, -# \\rangle \\cdot \\langle -#, # \\rangle$.",
-      "question_ids": [
-        "precalc.vector.dot:kp1:0",
-        "precalc.vector.dot:kp2:0"
-      ],
-      "count": 2
     },
     {
       "kind": "near",
@@ -64910,7 +65015,7 @@
     {
       "kind": "near",
       "concept_id": "prob.conv.delta",
-      "key": "a sample mean of n observations has mean μ = # and variance σ² = #. the delta method gives the asymptotic variance of g(sample mean) as σ² times the square of the derivative of g at μ. for g(x) equal to x squared, what is that asymptotic variance? (enter a decimal)",
+      "key": "a sample mean of n observations has mean μ = # and variance σ² = #. the delta method gives the asymptotic variance of g(sample mean) as σ² times the square of the derivative of g at μ. for g(x) equal to the square root of x, what is that asymptotic variance? (enter a decimal)",
       "question_ids": [
         "prob.conv.delta:kp1:0",
         "prob.conv.delta:kp3:0"
@@ -64922,11 +65027,10 @@
       "concept_id": "prob.cov.correlation",
       "key": "x and y have covariance # and standard deviations # and #. what is their correlation? (enter a decimal)",
       "question_ids": [
-        "prob.cov.correlation:kp1:0",
         "prob.cov.correlation:kp2:0",
         "prob.cov.correlation:kp3:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -65119,9 +65223,10 @@
       "key": "a discrete random variable x takes the values #, # with probabilities proportional to the weights #, # (the weights sum to #). what is e[x²]? (enter a decimal)",
       "question_ids": [
         "prob.rv.expectation:kp1:0",
+        "prob.rv.expectation:kp2:0",
         "prob.rv.expectation:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -65159,12 +65264,13 @@
     {
       "kind": "near",
       "concept_id": "prob.rv.pmf",
-      "key": "a discrete random variable x has probabilities proportional to the weights #, #, #, # on its outcomes. what is the probability of the outcome with weight #? (enter a decimal)",
+      "key": "a discrete random variable x has probabilities proportional to the weights #, #, # on its outcomes. what is the probability of the outcome with weight #? (enter a decimal)",
       "question_ids": [
         "prob.rv.pmf:kp1:0",
-        "prob.rv.pmf:kp2:0"
+        "prob.rv.pmf:kp2:0",
+        "prob.rv.pmf:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -65180,7 +65286,7 @@
     {
       "kind": "near",
       "concept_id": "prob.rv.variance",
-      "key": "a discrete random variable x takes the values #, #, # with probabilities proportional to the weights #, #, # (the weights sum to #). what is var(x) = e[x²] − (e[x])²? (enter a decimal)",
+      "key": "a discrete random variable x takes the values #, # with probabilities proportional to the weights #, # (the weights sum to #). what is var(x) = e[x²] − (e[x])²? (enter a decimal)",
       "question_ids": [
         "prob.rv.variance:kp1:0",
         "prob.rv.variance:kp2:0",
@@ -65238,6 +65344,16 @@
       "question_ids": [
         "ra.deriv.mvt:kp1:0",
         "ra.deriv.mvt:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "ra.measure.signed",
+      "key": "a signed measure is supported on three atoms with masses -#, # and -#. what is its total variation? (enter a number)",
+      "question_ids": [
+        "ra.measure.signed:kp2:0",
+        "ra.measure.signed:kp3:0"
       ],
       "count": 2
     },
@@ -65331,16 +65447,6 @@
     },
     {
       "kind": "near",
-      "concept_id": "stat.adv.covariance",
-      "key": "a random variable $x$ has variance $\\operatorname{var}(x) = #$. what is the covariance $\\operatorname{cov}(x, x)$?",
-      "question_ids": [
-        "stat.adv.covariance:kp1:0",
-        "stat.adv.covariance:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
       "concept_id": "stat.adv.geometric_mean",
       "key": "find the geometric mean of # and #.",
       "question_ids": [
@@ -65406,48 +65512,78 @@
     },
     {
       "kind": "near",
-      "concept_id": "stat.data.range",
-      "key": "find the range of: #, #, #, #, #, #, #",
+      "concept_id": "stat.data.mean",
+      "key": "find the mean of: #, #, #, #, #, #, # (enter an exact integer or fraction)",
       "question_ids": [
-        "stat.data.range:kp2:0",
-        "stat.data.range:kp3:0"
+        "stat.data.mean:kp1:0",
+        "stat.data.mean:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "stat.data.median",
+      "key": "find the median of: #, #, #, #, #, #",
+      "question_ids": [
+        "stat.data.median:kp2:0",
+        "stat.data.median:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "stat.data.mode",
+      "key": "find the mode of: #, #, #, #, #, #, #, #, #",
+      "question_ids": [
+        "stat.data.mode:kp1:0",
+        "stat.data.mode:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "stat.dist.bernoulli",
-      "key": "a bernoulli trial has success probability $p = \\frac{#}{#}$. compute the odds in favor of success, defined as the ratio $\\frac{p}{#-p}$.",
+      "key": "a trial modeled as a bernoulli random variable succeeds with probability $p = #$. what is the probability (expressed as an integer percentage from # to #) that the trial fails?",
       "question_ids": [
-        "stat.dist.bernoulli:kp1:0",
+        "stat.dist.bernoulli:kp2:0",
         "stat.dist.bernoulli:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "stat.dist.beta",
-      "key": "let $x \\sim \\operatorname{beta}(\\alpha = #, \\beta = #)$. find the ratio of expected values $\\frac{e[x]}{e[# - x]}$.",
+      "concept_id": "stat.dist.binomial",
+      "key": "let $x_# \\sim \\operatorname{binomial}(#, #)$ and $x_# \\sim \\operatorname{binomial}(#, #)$ be independent random variables. find the expected value of their sum $e[x_# + x_#]$.",
       "question_ids": [
-        "stat.dist.beta:kp2:0",
-        "stat.dist.beta:kp3:0"
+        "stat.dist.binomial:kp1:0",
+        "stat.dist.binomial:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "stat.dist.exponential",
-      "key": "let $x \\sim \\operatorname{exp}(\\lambda)$ have mean $e[x] = #$. calculate the second moment $e[x^#]$.",
+      "concept_id": "stat.dist.geometric",
+      "key": "in independent bernoulli trials each having success probability $p = #$, what is the probability (expressed as an integer percentage from # to #) that the first success occurs on or before trial $k = #$?",
       "question_ids": [
-        "stat.dist.exponential:kp2:0",
-        "stat.dist.exponential:kp3:0"
+        "stat.dist.geometric:kp2:0",
+        "stat.dist.geometric:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "stat.dist.hypergeometric",
+      "key": "a batch of # items contains # defective items and # non-defective items. if # items are sampled without replacement, what is the expected number of non-defective items in the sample?",
+      "question_ids": [
+        "stat.dist.hypergeometric:kp1:0",
+        "stat.dist.hypergeometric:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "stat.dist.student_t",
-      "key": "let $t \\sim t(#)$ follow a student's t-distribution with $\\nu = #$ degrees of freedom. what is the expected value $e[t]$?",
+      "key": "an independent two-sample t-test compares two treatment groups with sample sizes $n_# = #$ and $n_# = #$. assuming pooled variance, calculate the total degrees of freedom $\\nu$.",
       "question_ids": [
         "stat.dist.student_t:kp1:0",
         "stat.dist.student_t:kp2:0"
@@ -65456,21 +65592,11 @@
     },
     {
       "kind": "near",
-      "concept_id": "stat.dist.uniform",
-      "key": "let $x \\sim \\operatorname{uniform}(#, #)$. find the probability $p(# \\le x \\le #)$ expressed as an integer percentage from # to #.",
+      "concept_id": "stat.func.gaussian",
+      "key": "the gaussian curve is given by $f(x) = # \\exp\\left(-\\frac{(x - #)^#}{#}\\right)$. at what value of $x$ does the function reach its maximum peak?",
       "question_ids": [
-        "stat.dist.uniform:kp1:0",
-        "stat.dist.uniform:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "stat.infer.confidence",
-      "key": "a survey report establishes a confidence interval with a margin of error $e = #$. what is the total width $w$ of this confidence interval?",
-      "question_ids": [
-        "stat.infer.confidence:kp1:0",
-        "stat.infer.confidence:kp3:0"
+        "stat.func.gaussian:kp2:0",
+        "stat.func.gaussian:kp3:0"
       ],
       "count": 2
     },
@@ -65530,10 +65656,10 @@
     {
       "kind": "near",
       "concept_id": "stat.prob.bayes",
-      "key": "in a binary hypothesis test, event $a$ has prior probability $p(a) = #\\%$. evidence $b$ occurs with likelihood $p(b \\mid a) = #\\%$ and false alarm probability $p(b \\mid a^c) = #\\%$. compute the posterior probability $p(a \\mid b)$ as an integer percentage.",
+      "key": "a diagnostic screening test has specificity $#\\%$. in a control group of # healthy individuals, how many false positive results are expected?",
       "question_ids": [
-        "stat.prob.bayes:kp2:0",
-        "stat.prob.bayes:kp3:0"
+        "stat.prob.bayes:kp1:0",
+        "stat.prob.bayes:kp2:0"
       ],
       "count": 2
     },
@@ -65562,20 +65688,20 @@
     {
       "kind": "near",
       "concept_id": "stat.prob.continuous_rv",
-      "key": "a continuous variable $x$ is uniformly distributed over $[#, #]$. what is the probability $p(# \\le x \\le #)$ as an integer percentage?",
+      "key": "for a continuous random variable $x$ with cdf $f(x)$, the probability $p(x \\le #) = #\\%$. find the tail probability $p(x \u003e #)$ as an integer percentage.",
       "question_ids": [
-        "stat.prob.continuous_rv:kp2:0",
+        "stat.prob.continuous_rv:kp1:0",
         "stat.prob.continuous_rv:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "stat.prob.expected_value",
-      "key": "a discrete random variable $x$ takes values #, # and # with probabilities #, # and # respectively. calculate the expected value $e[x]$.",
+      "concept_id": "stat.prob.discrete_rv",
+      "key": "a discrete random variable $x$ has support $\\{#, #, #, #\\}$. if $p(x = #) = #\\%$, $p(x = #) = #\\%$ and $p(x = #) = #\\%$, determine $p(x = #)$ as an integer percentage.",
       "question_ids": [
-        "stat.prob.expected_value:kp1:0",
-        "stat.prob.expected_value:kp2:0"
+        "stat.prob.discrete_rv:kp2:0",
+        "stat.prob.discrete_rv:kp3:0"
       ],
       "count": 2
     },
@@ -65592,13 +65718,24 @@
     },
     {
       "kind": "near",
+      "concept_id": "stat.prob.sample_space",
+      "key": "a spinner has # equally likely sections. how many outcomes are in the sample space of one spin?",
+      "question_ids": [
+        "stat.prob.sample_space:kp1:0",
+        "stat.prob.sample_space:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "stat.quartile.value",
       "key": "find the upper quartile of the sorted data set $\\{#, #, #, #, #, #, #, #, #, #, #, #\\}$.",
       "question_ids": [
         "stat.quartile.value:kp1:0",
-        "stat.quartile.value:kp2:0"
+        "stat.quartile.value:kp2:0",
+        "stat.quartile.value:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -65657,7 +65794,7 @@
     {
       "kind": "near",
       "concept_id": "stat.test.chi_square",
-      "key": "a goodness-of-fit test compares observed counts #, #, # with # expected counts of # each. what is $\\text{chi-square} = \\sum (o - e)^#/e$?",
+      "key": "a goodness-of-fit test compares observed counts #, #, #, #, # with # expected counts of # each. what is $\\text{chi-square} = \\sum (o - e)^#/e$?",
       "question_ids": [
         "stat.test.chi_square:kp1:0",
         "stat.test.chi_square:kp3:0"
@@ -65680,7 +65817,7 @@
       "concept_id": "topo.basics.metric",
       "key": "in a metric space $(x, d)$, three points satisfy $d(x, y) = #$ and $d(y, z) = #$. what is the maximum possible value of the distance $d(x, z)$?",
       "question_ids": [
-        "topo.basics.metric:kp2:0",
+        "topo.basics.metric:kp1:0",
         "topo.basics.metric:kp3:0"
       ],
       "count": 2
@@ -65688,37 +65825,37 @@
     {
       "kind": "near",
       "concept_id": "topo.cohomology.de_rham",
-      "key": "by the poincaré lemma, what is the dimension of the de rham cohomology group $h^{#}_{\\mathrm{dr}}(\\mathbb{r}^{#})$?",
+      "key": "what is the total sum of all de rham cohomology dimensions $\\sum_{k=#}^# \\dim h^k_{\\mathrm{dr}}(t^#)$ for the #-dimensional torus $t^#$?",
       "question_ids": [
-        "topo.cohomology.de_rham:kp2:0",
+        "topo.cohomology.de_rham:kp1:0",
         "topo.cohomology.de_rham:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "topo.dimension",
-      "key": "what is the lebesgue covering dimension of $s^{#}$? (enter a number)",
+      "concept_id": "topo.homotopy.fundamental",
+      "key": "what is the rank (number of independent $\\mathbb{z}$ factors) of the fundamental group $\\pi_#(t^{#})$ of the #-dimensional torus $t^{#} = (s^#)^{#}$?",
       "question_ids": [
-        "topo.dimension:kp1:0",
-        "topo.dimension:kp2:0"
+        "topo.homotopy.fundamental:kp1:0",
+        "topo.homotopy.fundamental:kp3:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
-      "concept_id": "topo.homology.cellular",
-      "key": "consider an orientable surface of genus # with # puncture(s). what is its first betti number $b_# = \\operatorname{rank} h_#(s; \\mathbb{z})$?",
+      "concept_id": "topo.invariant.betti",
+      "key": "for a sphere, b# = #, b# = # and b# = #. what is b# - b# + b#? (enter a number)",
       "question_ids": [
-        "topo.homology.cellular:kp2:0",
-        "topo.homology.cellular:kp3:0"
+        "topo.invariant.betti:kp1:0",
+        "topo.invariant.betti:kp2:0"
       ],
       "count": 2
     },
     {
       "kind": "near",
       "concept_id": "topo.invariant.euler",
-      "key": "a #-dimensional cell complex homeomorphic to the real projective plane has # vertices, # edges and # faces. what is its euler characteristic v - e + f? (enter a number)",
+      "key": "a triangulated closed surface of genus # has # vertices, # edges and # faces. what is its euler characteristic v - e + f? (enter a number)",
       "question_ids": [
         "topo.invariant.euler:kp2:0",
         "topo.invariant.euler:kp3:0"
@@ -65730,8 +65867,8 @@
       "concept_id": "topo.invariant.genus",
       "key": "a closed orientable surface has euler characteristic -#. what is its genus? (enter a number)",
       "question_ids": [
-        "topo.invariant.genus:kp2:0",
-        "topo.invariant.genus:kp3:0"
+        "topo.invariant.genus:kp1:0",
+        "topo.invariant.genus:kp2:0"
       ],
       "count": 2
     },
@@ -65759,12 +65896,13 @@
     {
       "kind": "near",
       "concept_id": "topo.metric.convergence",
-      "key": "the sequence $a_n = (#n + #)/(#n + #)$ converges to what limit? (enter a number)",
+      "key": "the sequence $a_n = (#n - #)/(#n + #)$ converges to what limit? (enter a number)",
       "question_ids": [
+        "topo.metric.convergence:kp1:0",
         "topo.metric.convergence:kp2:0",
         "topo.metric.convergence:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -65834,6 +65972,16 @@
     },
     {
       "kind": "near",
+      "concept_id": "trig.adv.vector_magnitude",
+      "key": "what is the magnitude of the vector $\\langle #, # \\rangle$?",
+      "question_ids": [
+        "trig.adv.vector_magnitude:kp1:0",
+        "trig.adv.vector_magnitude:kp2:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
       "concept_id": "trig.basics.angular_velocity",
       "key": "a wheel turns # complete revolutions in # seconds. what is its angular speed, in degrees per second?",
       "question_ids": [
@@ -65849,18 +65997,27 @@
       "key": "a circle has radius #. a central angle of $\\pi/#$ subtends an arc. what is the arc length, written as a multiple of $\\pi$?",
       "question_ids": [
         "trig.basics.arc_length:kp1:0",
-        "trig.basics.arc_length:kp2:0",
-        "trig.basics.arc_length:kp3:0"
+        "trig.basics.arc_length:kp2:0"
       ],
-      "count": 3
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "trig.basics.bearings",
+      "key": "a ship travels on the heading south # degrees west. what is the bearing of that course, in degrees measured clockwise from north?",
+      "question_ids": [
+        "trig.basics.bearings:kp1:0",
+        "trig.basics.bearings:kp2:0"
+      ],
+      "count": 2
     },
     {
       "kind": "near",
       "concept_id": "trig.basics.coterminal",
-      "key": "find the angle in $[#^{\\circ}, #^{\\circ})$ that is coterminal with $-#^{\\circ}$.",
+      "key": "find the angle in $[#^{\\circ}, #^{\\circ})$ that is coterminal with $#^{\\circ}$.",
       "question_ids": [
-        "trig.basics.coterminal:kp2:0",
-        "trig.basics.coterminal:kp3:0"
+        "trig.basics.coterminal:kp1:0",
+        "trig.basics.coterminal:kp2:0"
       ],
       "count": 2
     },
@@ -65888,16 +66045,6 @@
     },
     {
       "kind": "near",
-      "concept_id": "trig.basics.reciprocal",
-      "key": "if $\\cos(\\theta)$ = #/#, what is $\\sec(\\theta)$?",
-      "question_ids": [
-        "trig.basics.reciprocal:kp1:0",
-        "trig.basics.reciprocal:kp2:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
       "concept_id": "trig.basics.reference_angle",
       "key": "how many of these reference angles are correct? (a) the reference angle for # degrees is # degrees (b) the reference angle for # degrees is # degrees (c) the reference angle for # degrees is # degrees (d) the reference angle for # degrees is # degrees (e) the reference angle for # degrees is # degrees (f) the reference angle for # degrees is # degrees (g) the reference angle for # degrees is # degrees (h) the reference angle for # degrees is # degrees (enter a number)",
       "question_ids": [
@@ -65910,9 +66057,9 @@
     {
       "kind": "near",
       "concept_id": "trig.basics.right_triangle",
-      "key": "in a right triangle with sides #, #, #, what is $\\sin$ of the angle opposite the side of length #? (as a fraction)",
+      "key": "in a right triangle with sides #, #, #, what is $\\tan$ of the angle opposite the side of length #? (as a fraction)",
       "question_ids": [
-        "trig.basics.right_triangle:kp1:0",
+        "trig.basics.right_triangle:kp2:0",
         "trig.basics.right_triangle:kp3:0"
       ],
       "count": 2
@@ -65931,17 +66078,18 @@
     {
       "kind": "near",
       "concept_id": "trig.basics.sin_cos_def",
-      "key": "in a right triangle, the leg opposite the acute angle $\\theta$ is # units long and the hypotenuse is # units long. what is $\\sin(\\theta)$?",
+      "key": "in a right triangle, the leg adjacent to the acute angle $\\theta$ is # units long and the hypotenuse is # units long. what is $\\cos(\\theta)$?",
       "question_ids": [
+        "trig.basics.sin_cos_def:kp1:0",
         "trig.basics.sin_cos_def:kp2:0",
         "trig.basics.sin_cos_def:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "trig.basics.tan_def",
-      "key": "for an acute angle $\\theta$, if $\\sin(\\theta) = #/#$ and $\\cos(\\theta) = #/#$, what is $\\tan(\\theta)$?",
+      "key": "in a right triangle, the leg opposite the acute angle $\\theta$ is # units long and the leg adjacent to $\\theta$ is # units long. what is $\\tan(\\theta)$?",
       "question_ids": [
         "trig.basics.tan_def:kp1:0",
         "trig.basics.tan_def:kp2:0"
@@ -65950,11 +66098,21 @@
     },
     {
       "kind": "near",
-      "concept_id": "trig.eq.linear",
-      "key": "solve $#\\sin x = #$ for the smallest nonnegative solution in degrees.",
+      "concept_id": "trig.eq.homogeneous",
+      "key": "solve $\\sin(x) + \\cos(x) = #$ for $#^{\\circ} \\leq x \u003c #^{\\circ}$. enter degrees separated by commas.",
       "question_ids": [
-        "trig.eq.linear:kp2:0",
-        "trig.eq.linear:kp3:0"
+        "trig.eq.homogeneous:kp1:0",
+        "trig.eq.homogeneous:kp3:0"
+      ],
+      "count": 2
+    },
+    {
+      "kind": "near",
+      "concept_id": "trig.eq.linear",
+      "key": "solve $#\\sin x = -#$ for the smallest nonnegative solution in degrees.",
+      "question_ids": [
+        "trig.eq.linear:kp1:0",
+        "trig.eq.linear:kp2:0"
       ],
       "count": 2
     },
@@ -65965,16 +66123,6 @@
       "question_ids": [
         "trig.eq.mixed_angles:kp1:0",
         "trig.eq.mixed_angles:kp3:0"
-      ],
-      "count": 2
-    },
-    {
-      "kind": "near",
-      "concept_id": "trig.eq.quadratic",
-      "key": "how many solutions does $#\\sin^{#}x + #\\sin x + # = #$ have for $#^{\\circ} \\le x \u003c #^{\\circ}$?",
-      "question_ids": [
-        "trig.eq.quadratic:kp2:0",
-        "trig.eq.quadratic:kp3:0"
       ],
       "count": 2
     },
@@ -66049,7 +66197,7 @@
       "concept_id": "trig.graph.amplitude",
       "key": "what is the amplitude of $y = #\\,cos(x)$?",
       "question_ids": [
-        "trig.graph.amplitude:kp2:0",
+        "trig.graph.amplitude:kp1:0",
         "trig.graph.amplitude:kp3:0"
       ],
       "count": 2
@@ -66059,7 +66207,7 @@
       "concept_id": "trig.graph.period",
       "key": "for the trigonometric function $y = # \\sin(#x)$, what is its period in degrees? (enter an integer)",
       "question_ids": [
-        "trig.graph.period:kp1:0",
+        "trig.graph.period:kp2:0",
         "trig.graph.period:kp3:0"
       ],
       "count": 2
@@ -66067,12 +66215,13 @@
     {
       "kind": "near",
       "concept_id": "trig.graph.phase_shift",
-      "key": "what is the phase shift of $y = #\\sin(#x + #^{\\circ})$, in degrees? give a shift to the right as positive and a shift to the left as negative.",
+      "key": "what is the phase shift of $y = #\\sin(#x - #^{\\circ})$, in degrees? give a shift to the right as positive and a shift to the left as negative.",
       "question_ids": [
+        "trig.graph.phase_shift:kp1:0",
         "trig.graph.phase_shift:kp2:0",
         "trig.graph.phase_shift:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
@@ -66099,23 +66248,23 @@
     {
       "kind": "near",
       "concept_id": "trig.ident.double_angle",
-      "key": "if $\\sin\\theta = #/#$ and $\\theta$ is acute, what is $\\sin(#\\theta)$, as a fraction?",
+      "key": "if $\\sin\\theta = #/#$ and $\\theta$ is acute, what is $\\cos(#\\theta)$, as a fraction?",
       "question_ids": [
+        "trig.ident.double_angle:kp1:0",
         "trig.ident.double_angle:kp2:0",
         "trig.ident.double_angle:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "trig.ident.half_angle",
-      "key": "if $\\cos\\theta = #/#$ with $#^{\\circ} \u003c \\theta \u003c #^{\\circ}$, what is $\\cos(\\theta/#)$, as a fraction?",
+      "key": "if $\\cos\\theta = #/#$ with $#^{\\circ} \u003c \\theta \u003c #^{\\circ}$, what is $\\sin(\\theta/#)$, as a fraction?",
       "question_ids": [
         "trig.ident.half_angle:kp1:0",
-        "trig.ident.half_angle:kp2:0",
-        "trig.ident.half_angle:kp3:0"
+        "trig.ident.half_angle:kp2:0"
       ],
-      "count": 3
+      "count": 2
     },
     {
       "kind": "near",
@@ -66130,17 +66279,18 @@
     {
       "kind": "near",
       "concept_id": "trig.ident.pythagorean",
-      "key": "if $\\sin(\\theta) = #/#$, find $\\cos(\\theta)$ using $\\sin^{#}\\theta + \\cos^{#}\\theta = #$ (assume $\\theta$ is acute).",
+      "key": "if $\\cos(\\theta) = #/#$, find $\\sin(\\theta)$ using $\\sin^{#}\\theta + \\cos^{#}\\theta = #$ (assume $\\theta$ is acute).",
       "question_ids": [
         "trig.ident.pythagorean:kp1:0",
+        "trig.ident.pythagorean:kp2:0",
         "trig.ident.pythagorean:kp3:0"
       ],
-      "count": 2
+      "count": 3
     },
     {
       "kind": "near",
       "concept_id": "trig.ident.sum_diff",
-      "key": "if $\\sin\\alpha = #/#$ and $\\cos\\beta = #/#$, with both angles acute, what is $\\sin(\\alpha+\\beta)$, as a fraction?",
+      "key": "if $\\sin\\alpha = #/#$ and $\\cos\\beta = #/#$, with both angles acute, what is $\\cos(\\alpha-\\beta)$, as a fraction?",
       "question_ids": [
         "trig.ident.sum_diff:kp1:0",
         "trig.ident.sum_diff:kp3:0"
