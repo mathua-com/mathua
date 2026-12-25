@@ -1201,26 +1201,27 @@ function drawClassicMonographPoster(
   }
 
   // LANDSCAPE Classic Studio Monograph
-  const startY = 166
-  const bodyH = h - 54 - startY
+  const startY = 162
+  const bodyBottom = h - 66
+  const bodyH = bodyBottom - startY
   const leftW = Math.floor(contentW * 0.46)
   const rightX = padX + leftW + 18
   const rightW = contentW - leftW - 18
   if (input.headline) {
     const gap = 12
     const tw = Math.floor((leftW - gap) / 2)
-    const th = 112
+    const th = 108
     drawMonographStatCell(ctx, padX, startY, tw, th, '01', 'Net XP', input.headline.net_xp.toLocaleString(), plural(input.headline.active_days, 'active day'), pal.accentPrimary, pal, mono, sans)
     drawMonographStatCell(ctx, padX + tw + gap, startY, tw, th, '02', 'Mastered', input.headline.concepts_mastered.toLocaleString(), `${input.headline.accuracy_pct}% acc`, pal.accentTertiary, pal, mono, sans)
     drawMonographStatCell(ctx, padX, startY + th + gap, tw, th, '03', 'Best Streak', `${input.headline.longest_streak_days}d`, plural(input.headline.days_met_daily_goal, 'goal day'), pal.accentSecondary, pal, mono, sans)
     drawMonographStatCell(ctx, padX + tw + gap, startY + th + gap, tw, th, '04', 'Attempts', input.headline.total_attempts.toLocaleString(), `${input.headline.active_answer_minutes}m active`, pal.accentWarm, pal, mono, sans)
   }
-  const domY = startY + 248
-  if (input.domains && input.domains.breakdown.length > 0 && domY + 70 <= h - 54) {
-    drawHairlineBox(ctx, padX, domY, leftW, h - 54 - domY, pal)
+  const domY = startY + 240
+  if (input.domains && input.domains.breakdown.length > 0 && domY + 70 <= bodyBottom) {
+    drawHairlineBox(ctx, padX, domY, leftW, bodyBottom - domY, pal)
     const top = input.domains.breakdown.slice(0, 3)
     const maxV = Math.max(1, ...top.map((d) => d.attempts + d.mastered_in_year * 5))
-    let dy = domY + 24
+    let dy = domY + 26
     for (const d of top) {
       const ratio = Math.max(0.08, (d.attempts + d.mastered_in_year * 5) / maxV)
       ctx.fillStyle = pal.textPrimary
@@ -1236,12 +1237,33 @@ function drawClassicMonographPoster(
     ctx.font = `600 12px ${mono}`
     ctx.fillText(visualMode === 'calendar' ? `05  ${input.year} CONSISTENCY MATRIX` : `05  ${input.year} 3D LEARNING SKYLINE`, rightX + 18, startY + 28)
     if (visualMode === 'calendar') {
-      drawSharpCalendarStrip(ctx, rightX + 18, startY + 84, rightW - 36, 220, grid, pal, mono)
+      if ((input.headline?.consistency_pct ?? 0) > 0) {
+        const cs = `${input.headline!.consistency_pct}% CONSISTENCY`
+        ctx.fillStyle = pal.accentTertiary
+        ctx.fillText(cs, rightX + rightW - 18 - ctx.measureText(cs).width, startY + 28)
+      }
+      drawSharpCalendarStrip(ctx, rightX + 18, startY + 114, rightW - 36, 200, grid, pal, mono)
+      if (input.headline?.longest_streak_start) {
+        ctx.fillStyle = pal.accentSecondary
+        ctx.font = `600 11px ${mono}`
+        ctx.fillText(
+          `PEAK STREAK: ${input.headline.longest_streak_start} → ${input.headline.longest_streak_end} (${input.headline.longest_streak_days}D)`,
+          rightX + 18,
+          startY + bodyH - 22,
+        )
+      }
     } else {
       drawArchitecturalMaquette(ctx, rightX + 6, startY + 34, rightW - 12, bodyH - 42, grid, pal, mono, true)
     }
   }
-  drawFooterBar(ctx, w, h, padX, input.year, false, pal, mono)
+  const footY = h - inset - 18
+  ctx.fillStyle = pal.rule
+  ctx.fillRect(padX, footY - 18, contentW, 1)
+  ctx.fillStyle = pal.textMuted
+  ctx.font = `500 11px ${mono}`
+  ctx.fillText('mathua.com/wrapped · Mastery-gated adaptive learning', padX, footY)
+  const monoRight = `λ MATHUA · ${input.year}`
+  ctx.fillText(monoRight, padX + contentW - ctx.measureText(monoRight).width, footY)
 }
 
 // ============================================================================
@@ -1861,7 +1883,14 @@ function drawReceiptPoster(
     ctx.font = `italic 400 19px ${serif}`
     wrapText(ctx, input.archetype.tagline, rw, 3).forEach((line, i) => ctx.fillText(line, rx, 422 + i * 26))
   }
-  drawFooterBar(ctx, w, h, rx, input.year, false, pal, mono)
+  const recFootY = h - 22
+  ctx.fillStyle = pal.rule
+  ctx.fillRect(rx, recFootY - 18, rw, 1)
+  ctx.fillStyle = pal.textMuted
+  ctx.font = `500 11px ${mono}`
+  ctx.fillText('mathua.com/wrapped · Mastery-gated adaptive learning', rx, recFootY)
+  const recRight = `λ MATHUA · ${input.year}`
+  ctx.fillText(recRight, rx + rw - ctx.measureText(recRight).width, recFootY)
 }
 
 // ============================================================================
@@ -2647,7 +2676,14 @@ function drawMilestoneCertificatePoster(
     ctx.font = `400 12px ${mono}`
     ctx.fillText(wrapText(ctx, item.date || item.detail, colW - 22, 1)[0] ?? '', cx, cy + 62)
   })
-  drawFooterBar(ctx, w, h, rx, input.year, false, pal, mono)
+  const certLandFootY = h - inset - 22
+  ctx.fillStyle = pal.rule
+  ctx.fillRect(rx, certLandFootY - 18, rw, 1)
+  ctx.fillStyle = pal.textMuted
+  ctx.font = `500 11px ${mono}`
+  ctx.fillText('mathua.com/wrapped · Mastery-gated adaptive learning', rx, certLandFootY)
+  const certLandRight = `λ MATHUA · ${input.year}`
+  ctx.fillText(certLandRight, rx + rw - ctx.measureText(certLandRight).width, certLandFootY)
 }
 
 // ============================================================================
@@ -2762,7 +2798,7 @@ function drawEvolutionElevationPoster(
       ctx.fillStyle = pal.textPrimary
       ctx.font = `600 ${isStory ? 13 : 10}px ${mono}`
       const shortLbl = m.label.split(' ').slice(0, 2).join(' ').toUpperCase()
-      ctx.fillText(shortLbl, center - ctx.measureText(shortLbl).width / 2, baseY + (isStory ? 38 : 26))
+      ctx.fillText(shortLbl, center - ctx.measureText(shortLbl).width / 2, baseY + ry + (isStory ? 30 : 24))
     })
   }
 
@@ -3039,28 +3075,86 @@ function drawChampionshipBroadsheetPoster(
   }
 
   // LANDSCAPE Championship Broadsheet
-  draw3DLeagueAvatar(ctx, 152, 272, 74, {
+  draw3DLeagueAvatar(ctx, 162, 294, 78, {
     displayName: input.displayName,
     tier,
     image: rctx.avatarImg,
     preset: input.avatarPreset,
     monoFont: mono,
     portraitBg: pal.portraitBg,
-    badgeText: tier,
+    badgeText: `${tier} league`,
   })
-  ctx.fillStyle = pal.textPrimary
-  ctx.font = `700 74px ${sans}`
-  ctx.fillText(c.annual_rank > 0 ? `#${c.annual_rank}` : tier.toUpperCase(), 280, 272)
-  ctx.fillStyle = accentInk
-  ctx.font = `600 15px ${mono}`
-  ctx.fillText(`${tier.toUpperCase()} LEAGUE · ${c.days_at_rank_1}D AT #1 · ${c.days_in_top_10}D TOP-10`, 280, 310)
 
-  let ty = 382
-  c.titles.slice(0, 3).forEach((t, idx) => {
-    const lbl = `0${idx + 1}  ${t.label.toUpperCase()} · ${t.period_key}`
-    drawStampTag(ctx, padX, ty, lbl, pal.textPrimary, pal.surface, pal.ruleStrong, mono, 12)
-    ty += 44
+  const rightStartX = 316
+  const rightAreaW = w - padX - rightStartX
+  ctx.fillStyle = accentInk
+  ctx.font = `700 13px ${mono}`
+  ctx.fillText(`${input.year} COHORT STANDING`, rightStartX, 206)
+  ctx.fillStyle = pal.textPrimary
+  ctx.font = `700 78px ${sans}`
+  ctx.fillText(c.annual_rank > 0 ? `#${c.annual_rank}` : tier.toUpperCase(), rightStartX, 282)
+  ctx.fillStyle = pal.textSecondary
+  ctx.font = `600 15px ${mono}`
+  ctx.fillText(
+    `${tier.toUpperCase()} LEAGUE  ·  ${c.days_at_rank_1}D AT #1  ·  ${c.days_in_top_10}D TOP-10  ·  ${c.league_weeks_competed}W COMPETED`,
+    rightStartX,
+    318,
+  )
+
+  // Stepped tier ruler along right column
+  const tiersL: AvatarFrameTier[] = ['bronze', 'silver', 'gold', 'platinum', 'diamond']
+  const reachedL = tiersL.indexOf(tier)
+  const rTrackY = 362
+  const rStepW = (rightAreaW - 24) / 4
+  ctx.save()
+  ctx.strokeStyle = pal.rule
+  ctx.lineWidth = 2.5
+  ctx.beginPath()
+  ctx.moveTo(rightStartX + 12, rTrackY)
+  ctx.lineTo(rightStartX + rightAreaW - 12, rTrackY)
+  ctx.stroke()
+  if (reachedL > 0) {
+    ctx.strokeStyle = pal.ruleStrong
+    ctx.lineWidth = 3.5
+    ctx.beginPath()
+    ctx.moveTo(rightStartX + 12, rTrackY)
+    ctx.lineTo(rightStartX + 12 + reachedL * rStepW, rTrackY)
+    ctx.stroke()
+  }
+  tiersL.forEach((t, idx) => {
+    const nx = rightStartX + 12 + idx * rStepW
+    const reached = idx <= reachedL
+    const tMetal = LEAGUE_METALS[t]
+    const sz = idx === reachedL ? 14 : 10
+    ctx.fillStyle = reached ? (pal.isLight ? tMetal.mid : tMetal.hi) : pal.surfaceAlt
+    ctx.fillRect(nx - sz / 2, rTrackY - sz / 2, sz, sz)
+    ctx.strokeStyle = pal.ruleStrong
+    ctx.lineWidth = 1.25
+    ctx.strokeRect(nx - sz / 2, rTrackY - sz / 2, sz, sz)
+    ctx.fillStyle = reached ? pal.textPrimary : pal.textMuted
+    ctx.font = `${idx === reachedL ? '700' : '500'} 10px ${mono}`
+    const tl = t.toUpperCase()
+    const txPos = Math.min(rightStartX + rightAreaW - ctx.measureText(tl).width, Math.max(rightStartX, nx - ctx.measureText(tl).width / 2))
+    ctx.fillText(tl, txPos, rTrackY + 24)
   })
+  ctx.restore()
+
+  // Earned title stamps cleanly positioned below the ruler in the right column (zero avatar overlap!)
+  if (c.titles.length > 0) {
+    let txCursor = rightStartX
+    let tyRow = 424
+    c.titles.slice(0, 3).forEach((t, idx) => {
+      const lbl = `0${idx + 1}  ${t.label.toUpperCase()} · ${t.period_key}`
+      ctx.font = `600 12px ${mono}`
+      const estW = ctx.measureText(lbl).width + 26
+      if (txCursor + estW > rightStartX + rightAreaW && txCursor > rightStartX) {
+        txCursor = rightStartX
+        tyRow += 40
+      }
+      const pw = drawStampTag(ctx, txCursor, tyRow, lbl, pal.textPrimary, pal.surface, pal.ruleStrong, mono, 12)
+      txCursor += pw + 12
+    })
+  }
   drawFooterBar(ctx, w, h, padX, input.year, false, pal, mono)
 }
 
@@ -3093,7 +3187,7 @@ function drawFrontierAtlasPoster(
   ctx.save()
   ctx.strokeStyle = pal.rule
   ctx.lineWidth = 1.2
-  const rings = isStory ? [108, 208, 316, 424] : [74, 144, 214]
+  const rings = isStory ? [108, 208, 316, 424] : [62, 120, 178]
   for (const r of rings) {
     ctx.beginPath()
     ctx.arc(fx, fy, r, 0, Math.PI * 2)
@@ -3104,8 +3198,8 @@ function drawFrontierAtlasPoster(
   ctx.font = `600 11px ${mono}`
   ctx.fillText('000° N', fx - 20, fy - outerR - 10)
   ctx.fillText('180° S', fx - 20, fy + outerR + 18)
-  ctx.fillText('090° E', fx + outerR + 8, fy + 4)
-  ctx.fillText('270° W', fx - outerR - 48, fy + 4)
+  ctx.fillText('090° E', fx + outerR + 8, isStory ? fy + 4 : fy - 8)
+  ctx.fillText('270° W', fx - outerR - 48, isStory ? fy + 4 : fy - 8)
 
   if (typeof ctx.setLineDash === 'function') ctx.setLineDash([4, 7])
   ctx.beginPath()
