@@ -110,19 +110,32 @@ func w7Paracompact(kp int) generator.Problem {
 }
 
 func w7PartitionUnity(kp int) generator.Problem {
-	m := w7TR(2, 12)
-	j := w7TR(1, m)
-	f := map[string]string{"m": strconv.Itoa(m), "j": strconv.Itoa(j)}
 	switch kp {
 	case 1:
-		return w7T(kp, fmt.Sprintf("A partition of unity has %d functions. What is their sum?", m), "1",
-			"A partition of unity sums to the constant function 1.", f)
+		m := w7TR(2, 30)
+		r := w7TR(2, 8)
+		refinement := m * r
+		f := map[string]string{"m": strconv.Itoa(m), "r": strconv.Itoa(r)}
+		return w7T(kp, fmt.Sprintf("A finite open cover has %d members. Each member is refined into %d smaller open sets. How many open sets are in the refinement?", m, r), strconv.Itoa(refinement),
+			fmt.Sprintf("Each of the %d cover members contributes %d refinement sets, so the refinement has \\(%d\\cdot %d=%d\\) open sets.", m, r, m, r, refinement), f)
 	case 2:
-		return w7T(kp, fmt.Sprintf("How many functions are in a partition of unity indexed by a cover with %d members?", m), strconv.Itoa(m),
-			"The partition is indexed by the cover, so it has one function per member.", f)
+		m := w7TR(5, 30)
+		maxHalf := (m - 1) / 2
+		if maxHalf > 4 {
+			maxHalf = 4
+		}
+		r := 2 * w7TR(1, maxHalf)
+		pairs := m * r / 2
+		f := map[string]string{"m": strconv.Itoa(m), "r": strconv.Itoa(r)}
+		return w7T(kp, fmt.Sprintf("A partition of unity has %d functions whose supports overlap. Each support overlaps exactly %d other supports. How many unordered pairs of supports overlap?", m, r), strconv.Itoa(pairs),
+			fmt.Sprintf("Each of the %d supports is paired with %d others, and every pair is counted twice, so \\(%d\\cdot %d/2=%d\\).", m, r, m, r, pairs), f)
 	default:
-		return w7T(kp, fmt.Sprintf("In a partition of unity, does the support of function %d contain the point where that function equals 1? Enter 1 for yes and 0 for no.", j), "1",
-			"The support is the closure of the set where the function is nonzero, so it contains every point where the function is 1.", f)
+		k := w7TR(3, 20)
+		t := w7TR(1, k-1)
+		remaining := k - t
+		f := map[string]string{"k": strconv.Itoa(k), "t": strconv.Itoa(t)}
+		return w7T(kp, fmt.Sprintf("At a point, %d functions in a partition of unity are nonzero. At a nearby point, %d of those functions become zero and no new functions become nonzero. How many of the original functions remain nonzero?", k, t), strconv.Itoa(remaining),
+			fmt.Sprintf("Subtract the %d functions that vanish from the %d original nonzero functions: \\(%d-%d=%d\\).", t, k, k, t, remaining), f)
 	}
 }
 
@@ -282,18 +295,30 @@ func w7SimplicialHomology(kp int) generator.Problem {
 }
 
 func w7SingularHomology(kp int) generator.Problem {
-	m := w7TR(1, 12)
-	f := map[string]string{"m": strconv.Itoa(m)}
 	switch kp {
 	case 1:
-		return w7T(kp, fmt.Sprintf("What is the rank of \\(H_0\\) of a space with %d path components?", m), strconv.Itoa(m),
-			"H0 has one generator per path component.", f)
+		v := w7TR(3, 20)
+		excess := w7TR(1, 20)
+		e := v - 1 + excess
+		rank := e - v + 1
+		f := map[string]string{"v": strconv.Itoa(v), "e": strconv.Itoa(e)}
+		return w7T(kp, fmt.Sprintf("A connected graph has %d vertices and %d edges. What is the rank of its first singular homology group \\(H_1\\)?", v, e), strconv.Itoa(rank),
+			fmt.Sprintf("A connected graph has \\(H_1\\) rank \\(E-V+1=%d-%d+1=%d\\).", e, v, rank), f)
 	case 2:
-		return w7T(kp, fmt.Sprintf("What is the rank of \\(H_1\\) of a wedge of %d circles?", m), strconv.Itoa(m),
-			"The wedge of m circles has free H1 of rank m.", f)
+		c1 := w7TR(2, 15)
+		c2 := w7TR(2, 15)
+		rank := c1 + c2
+		f := map[string]string{"c1": strconv.Itoa(c1), "c2": strconv.Itoa(c2)}
+		return w7T(kp, fmt.Sprintf("A wedge of %d circles and a wedge of %d circles are identified at one point. What is the rank of the first singular homology group \\(H_1\\) of the resulting space?", c1, c2), strconv.Itoa(rank),
+			fmt.Sprintf("Joining two spaces at one point adds their first homology ranks: \\(%d+%d=%d\\).", c1, c2, rank), f)
 	default:
-		return w7T(kp, fmt.Sprintf("What is the Euler characteristic of a wedge of %d circles?", m), strconv.Itoa(1-m),
-			fmt.Sprintf("The wedge has one vertex and %d edges, so \\(\\chi=1-%d=%d\\).", m, m, 1-m), f)
+		v := w7TR(3, 20)
+		excess := w7TR(1, 20)
+		e := v - 1 + excess
+		euler := v - e
+		f := map[string]string{"v": strconv.Itoa(v), "e": strconv.Itoa(e)}
+		return w7T(kp, fmt.Sprintf("A connected graph has %d vertices and %d edges. What is its Euler characteristic \\(V-E\\)?", v, e), strconv.Itoa(euler),
+			fmt.Sprintf("Subtract the number of edges from the number of vertices: \\(V-E=%d-%d=%d\\).", v, e, euler), f)
 	}
 }
 

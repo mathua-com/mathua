@@ -84,14 +84,13 @@ func w7RemTestTopologyAnswer(t *testing.T, kind string, kp int, p generator.Prob
 		}
 		return 1
 	case "partition_unity":
-		m := w7RemTestInt(t, p, "m")
 		if kp == 1 {
-			return 1
+			return w7RemTestInt(t, p, "m") * w7RemTestInt(t, p, "r")
 		}
 		if kp == 2 {
-			return m
+			return w7RemTestInt(t, p, "m") * w7RemTestInt(t, p, "r") / 2
 		}
-		return 1
+		return w7RemTestInt(t, p, "k") - w7RemTestInt(t, p, "t")
 	case "function_space":
 		a, b := w7RemTestInt(t, p, "a"), w7RemTestInt(t, p, "b")
 		if kp == 1 {
@@ -160,11 +159,13 @@ func w7RemTestTopologyAnswer(t *testing.T, kind string, kp int, p generator.Prob
 		}
 		return n + 1
 	case "singular_homology":
-		m := w7RemTestInt(t, p, "m")
-		if kp == 1 || kp == 2 {
-			return m
+		if kp == 1 {
+			return w7RemTestInt(t, p, "e") - w7RemTestInt(t, p, "v") + 1
 		}
-		return 1 - m
+		if kp == 2 {
+			return w7RemTestInt(t, p, "c1") + w7RemTestInt(t, p, "c2")
+		}
+		return w7RemTestInt(t, p, "v") - w7RemTestInt(t, p, "e")
 	case "poincare_duality":
 		n, k := w7RemTestInt(t, p, "n"), w7RemTestInt(t, p, "k")
 		if kp == 1 {

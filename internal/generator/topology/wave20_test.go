@@ -388,7 +388,7 @@ func wave20Cases() []wave20Case {
 		if kp == 1 {
 			return 3 * k
 		}
-		return k
+		return k - 1
 	})
 	add("topo.hom.five_lemma", func(t *testing.T, p generator.Problem, kp int) int {
 		n := wave20Fact(t, p, "n")

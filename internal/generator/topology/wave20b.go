@@ -153,11 +153,11 @@ func w20HomSnakeLemma(kp int) generator.Problem {
 		return w20T(kp, fmt.Sprintf("Starting from \\(H_{%d}\\), the connecting map is applied %d times. Which degree is reached?", n, k),
 			strconv.Itoa(degree), fmt.Sprintf("Each connecting map lowers the degree by one, so \\(%d-%d=%d\\).", n, k, degree), f)
 	default:
-		k := w20R(1, 30)
+		k := w20R(2, 30)
 		w20I(f, "k", k)
-		maps := k
-		return w20T(kp, fmt.Sprintf("A long exact sequence is split into %d segments, each with one connecting map. How many connecting maps are there?", k),
-			strconv.Itoa(maps), fmt.Sprintf("One connecting map per segment gives %d.", maps), f)
+		maps := k - 1
+		return w20T(kp, fmt.Sprintf("A long exact sequence is split into %d consecutive segments. Between each adjacent pair of segments there is one connecting map. How many connecting maps are there?", k),
+			strconv.Itoa(maps), fmt.Sprintf("There are %d segments in a row, so there are %d gaps between adjacent segments.", k, maps), f)
 	}
 }
 
