@@ -612,18 +612,23 @@ function drawIsometricSkylinePanel(
   const cols = grid.weeks.length
   const rows = 7
   // Isometric basis vectors: col goes right-and-slightly-up, row goes down-right.
-  const usableW = w - 72
+  const usableW = w - 68
   const spanX = cols * 0.88 + rows * 0.62
-  const unit = Math.min(usableW / Math.max(1, spanX), compact ? 9.5 : 14.2)
+  const unit = Math.min(usableW / Math.max(1, spanX), compact ? 9.2 : 12.6)
   const dxCol = unit * 0.88
-  const dyCol = -unit * 0.26
+  const dyCol = -unit * 0.22
   const dxRow = unit * 0.62
-  const dyRow = unit * 0.36
+  const dyRow = unit * 0.34
+  const plinthH = compact ? 13 : 18
 
-  // Center the plinth horizontally and position vertically with headroom for tall towers.
+  // Compute exact vertical bounds so neither the tallest Dec towers nor the Jan label clip.
   const totalDx = (cols - 1) * dxCol + (rows - 1) * dxRow
   const startX = x + (w - totalDx) / 2
-  const baseStartY = y + h - (compact ? 48 : 66)
+  const slopeRise = (cols - 1) * Math.abs(dyCol)
+  const bottomMargin = compact ? 16 : 20
+  const labelDrop = (rows - 1) * dyRow + plinthH + (compact ? 18 : 22)
+  const baseStartY = y + h - bottomMargin - labelDrop
+  const headerClearY = y + (compact ? 48 : 56)
 
   // Draw architectural chamfered plinth beneath the grid.
   const pPad = 0.75
@@ -635,7 +640,6 @@ function drawIsometricSkylinePanel(
   const p10 = pt(cols - 1 + pPad, -pPad)
   const p11 = pt(cols - 1 + pPad, rows - 1 + pPad)
   const p01 = pt(-pPad, rows - 1 + pPad)
-  const plinthH = compact ? 14 : 20
 
   // Plinth front-left skirt (p00 -> p01)
   ctx.beginPath()
@@ -672,9 +676,10 @@ function drawIsometricSkylinePanel(
 
   // Render towers back-to-front (painter's order: ascending row, descending col because dyCol < 0).
   const maxAtt = Math.max(1, grid.maxAttempts)
-  const maxTowerH = compact ? Math.min(130, h * 0.44) : Math.min(180, h * 0.48)
   const rx = unit * 0.44
   const ry = unit * 0.24
+  const headroomAtHighestCol = Math.max(44, baseStartY - slopeRise - headerClearY - ry - 4)
+  const maxTowerH = Math.min(compact ? 116 : 138, headroomAtHighestCol)
 
   for (let r = 0; r < rows; r++) {
     for (let c = cols - 1; c >= 0; c--) {
@@ -2310,9 +2315,14 @@ function drawFrontierConstellation(
   ctx.fillText('PREREQUISITE CONSTELLATION · DAG-VERIFIED', x + 22, y + (h > 350 ? 34 : 26))
 
   // Left mastered foundation nodes
+  const prettyDomain = (raw: string) => {
+    const mapped = domainLabel(raw.toLowerCase())
+    return mapped !== raw.toLowerCase() ? mapped : raw
+  }
+  const frontierTitle = frontier.domain ? domainLabel(frontier.domain) : frontier.domain_label
   const prereqs =
     frontier.supporting_domains && frontier.supporting_domains.length > 0
-      ? frontier.supporting_domains.slice(0, 3)
+      ? frontier.supporting_domains.slice(0, 3).map(prettyDomain)
       : ['Core Foundations']
   const leftX = x + w * 0.19
   const prereqCoords: [number, number, string][] = prereqs.map((lbl, idx) => {
@@ -2394,7 +2404,7 @@ function drawFrontierConstellation(
 
   ctx.fillStyle = pal.textPrimary
   ctx.font = `700 ${h > 350 ? 22 : 15}px ${sans}`
-  const fLabel = wrapText(ctx, frontier.domain_label, w * 0.38, 1)[0] ?? frontier.domain_label
+  const fLabel = wrapText(ctx, frontierTitle, w * 0.38, 1)[0] ?? frontierTitle
   ctx.fillText(fLabel, fx - ctx.measureText(fLabel).width / 2, fy + heroR + 34)
 
   // Draw unlocked satellite nodes
@@ -2422,6 +2432,7 @@ function drawFrontierLayout(
   sans: string,
 ) {
   const fr = input.frontier!
+  const frLabel = fr.domain ? domainLabel(fr.domain) : fr.domain_label
   if (isStory) {
     let y = startY
     const mapH = 440
@@ -2439,7 +2450,7 @@ function drawFrontierLayout(
     ctx.fillText('NEXT FRONTIER · REACHABLE FROM MASTERED PREREQUISITES', padX + 26, y + 44)
     ctx.fillStyle = pal.textPrimary
     ctx.font = `700 52px ${sans}`
-    ctx.fillText(wrapText(ctx, fr.domain_label, contentW - 52, 1)[0] ?? fr.domain_label, padX + 26, y + 114)
+    ctx.fillText(wrapText(ctx, frLabel, contentW - 52, 1)[0] ?? frLabel, padX + 26, y + 114)
     ctx.fillStyle = pal.textSecondary
     ctx.font = `400 23px ${sans}`
     wrapText(ctx, fr.explanation, contentW - 52, 3).forEach((line, idx) => {
@@ -2486,7 +2497,7 @@ function drawFrontierLayout(
   ctx.fillText('NEXT FRONTIER (DAG-VERIFIED)', padX + 22, startY + 34)
   ctx.fillStyle = pal.textPrimary
   ctx.font = `700 36px ${sans}`
-  ctx.fillText(wrapText(ctx, fr.domain_label, leftW - 44, 1)[0] ?? fr.domain_label, padX + 22, startY + 82)
+  ctx.fillText(wrapText(ctx, frLabel, leftW - 44, 1)[0] ?? frLabel, padX + 22, startY + 82)
   ctx.fillStyle = pal.textSecondary
   ctx.font = `400 16px ${sans}`
   wrapText(ctx, fr.explanation, leftW - 44, 3).forEach((line, idx) => {
@@ -2533,17 +2544,23 @@ export async function exportWrappedCardBlob(
   })
 }
 
+function buildCardFilename(input: CardRenderInput, options: CardRenderOptions): string {
+  const layout = options.layout ?? 'year'
+  const modeSuffix =
+    layout === 'year' && options.format === 'landscape' ? `-${options.visualMode ?? 'skyline'}` : ''
+  return `mathua-wrapped-${input.year}-${layout}-${options.format}${modeSuffix}-${options.theme}.png`
+}
+
 export async function downloadWrappedCardPng(
   input: CardRenderInput,
   options: CardRenderOptions,
 ): Promise<void> {
   const blob = await exportWrappedCardBlob(input, options)
-  const layout = options.layout ?? 'year'
   const url = URL.createObjectURL(blob)
   try {
     const a = document.createElement('a')
     a.href = url
-    a.download = `mathua-wrapped-${input.year}-${layout}-${options.format}-${options.theme}.png`
+    a.download = buildCardFilename(input, options)
     document.body.appendChild(a)
     a.click()
     a.remove()
@@ -2562,7 +2579,7 @@ export async function shareWrappedCardNative(
 ): Promise<'shared' | 'downloaded'> {
   const blob = await exportWrappedCardBlob(input, options)
   const layout = options.layout ?? 'year'
-  const filename = `mathua-wrapped-${input.year}-${layout}-${options.format}-${options.theme}.png`
+  const filename = buildCardFilename(input, options)
   if (canNativeShareFiles()) {
     const file = new File([blob], filename, { type: 'image/png' })
     const shareData: ShareData = {
