@@ -85,6 +85,7 @@ const NAV_ITEMS: SidebarNavItem[] = [
   { label: 'Friends', href: '/friends', icon: Users },
   { label: 'History', href: '/history', icon: ChartNoAxesColumn },
   { label: 'Reports', href: '/reports', icon: FileText },
+  { label: 'Wrapped', href: '/wrapped', icon: Trophy },
   { label: 'Settings', href: '/settings', icon: Settings },
 ]
 
