@@ -1,5 +1,6 @@
-export type CardArtTheme = 'obsidian' | 'holographic' | 'risograph' | 'solar' | 'gallery'
-export type CardTheme = CardArtTheme | 'dark' | 'light'
+export type CardArtTheme = 'ink' | 'paper' | 'blueprint' | 'terracotta' | 'monochrome'
+export type LegacyCardTheme = 'dark' | 'light' | 'obsidian' | 'holographic' | 'risograph' | 'solar' | 'gallery'
+export type CardTheme = CardArtTheme | LegacyCardTheme
 
 export interface ThemeOption {
   id: CardArtTheme
@@ -8,31 +9,44 @@ export interface ThemeOption {
 }
 
 export const CARD_THEME_OPTIONS: ThemeOption[] = [
-  { id: 'obsidian', label: 'Obsidian Neon', swatch: ['#070b14', '#49a6eb', '#f5b84c'] },
-  { id: 'holographic', label: 'Holographic Foil', swatch: ['#0c091e', '#a855f7', '#22d3ee'] },
-  { id: 'risograph', label: 'Swiss Risograph', swatch: ['#f5efe4', '#1649c6', '#e84a3c'] },
-  { id: 'solar', label: 'Solar Gold', swatch: ['#120c08', '#f59e0b', '#fb7185'] },
-  { id: 'gallery', label: 'Studio White', swatch: ['#f8fafc', '#256fd9', '#059669'] },
+  { id: 'paper', label: 'Editorial Paper', swatch: ['#f4efe4', '#1949bd', '#cf3e2e'] },
+  { id: 'ink', label: 'Archival Ink', swatch: ['#111214', '#3b8de3', '#d49b38'] },
+  { id: 'blueprint', label: 'Drafting Blueprint', swatch: ['#0e2b4e', '#f2f6fb', '#e8bc48'] },
+  { id: 'terracotta', label: 'Studio Ochre', swatch: ['#171412', '#d95f36', '#d8a24a'] },
+  { id: 'monochrome', label: 'Swiss Monochrome', swatch: ['#f8f8f7', '#111111', '#d62828'] },
 ]
 
 export function resolveArtTheme(theme: CardTheme): CardArtTheme {
-  if (theme === 'dark') return 'obsidian'
-  if (theme === 'light') return 'gallery'
-  return theme
+  switch (theme) {
+    case 'ink':
+    case 'paper':
+    case 'blueprint':
+    case 'terracotta':
+    case 'monochrome':
+      return theme
+    case 'dark':
+    case 'obsidian':
+      return 'ink'
+    case 'risograph':
+      return 'paper'
+    case 'holographic':
+      return 'blueprint'
+    case 'solar':
+      return 'terracotta'
+    case 'light':
+    case 'gallery':
+      return 'monochrome'
+  }
 }
 
 export interface StudioPalette {
   id: CardArtTheme
   isLight: boolean
-  bgTop: string
-  bgMid: string
-  bgBottom: string
+  bg: string
   surface: string
-  surfaceElevated: string
-  panelGlass: string
-  panelSpecular: string
-  border: string
-  borderStrong: string
+  surfaceAlt: string
+  rule: string
+  ruleStrong: string
   grid: string
   textPrimary: string
   textSecondary: string
@@ -48,163 +62,143 @@ export interface StudioPalette {
   plinthEdge: string
   watermark: string
   grainAlpha: number
-  holoIntensity: number
+  portraitBg: string
 }
 
 export const STUDIO_PALETTES: Record<CardArtTheme, StudioPalette> = {
-  obsidian: {
-    id: 'obsidian',
+  paper: {
+    id: 'paper',
+    isLight: true,
+    bg: '#f4efe4',
+    surface: '#faf6ed',
+    surfaceAlt: '#e8e0cf',
+    rule: 'rgba(20, 21, 24, 0.20)',
+    ruleStrong: '#141518',
+    grid: 'rgba(25, 73, 189, 0.065)',
+    textPrimary: '#141518',
+    textSecondary: '#3b3d44',
+    textMuted: '#6b6a64',
+    accentPrimary: '#1949bd',
+    accentSecondary: '#cf3e2e',
+    accentTertiary: '#147554',
+    accentWarm: '#c87d1a',
+    heatStops: ['#e4dccb', '#a8c1ee', '#5984dc', '#1949bd', '#cf3e2e'],
+    plinthTop: '#e3dbc9',
+    plinthLeft: '#cfc5b0',
+    plinthRight: '#bcb19a',
+    plinthEdge: '#141518',
+    watermark: 'rgba(25, 73, 189, 0.08)',
+    grainAlpha: 0.065,
+    portraitBg: '#1c1d22',
+  },
+  ink: {
+    id: 'ink',
     isLight: false,
-    bgTop: '#050811',
-    bgMid: '#0b1222',
-    bgBottom: '#070a13',
-    surface: 'rgba(15, 22, 36, 0.88)',
-    surfaceElevated: 'rgba(26, 36, 56, 0.9)',
-    panelGlass: 'rgba(13, 19, 32, 0.82)',
-    panelSpecular: 'rgba(255, 255, 255, 0.09)',
-    border: 'rgba(116, 152, 208, 0.24)',
-    borderStrong: 'rgba(90, 178, 255, 0.5)',
-    grid: 'rgba(104, 146, 210, 0.07)',
-    textPrimary: '#f8fafc',
-    textSecondary: '#cbd5e1',
-    textMuted: '#8896ad',
-    accentPrimary: '#49a6eb',
-    accentSecondary: '#38e8ff',
-    accentTertiary: '#22c58b',
-    accentWarm: '#f5b84c',
-    heatStops: ['#161e2e', '#134272', '#1d6fc4', '#3ca0ff', '#7ce0ff'],
-    plinthTop: '#162033',
-    plinthLeft: '#0e1524',
-    plinthRight: '#090e19',
-    plinthEdge: 'rgba(100, 218, 255, 0.52)',
-    watermark: 'rgba(73, 166, 235, 0.08)',
+    bg: '#111214',
+    surface: '#17191c',
+    surfaceAlt: '#22252a',
+    rule: 'rgba(244, 242, 236, 0.16)',
+    ruleStrong: 'rgba(244, 242, 236, 0.72)',
+    grid: 'rgba(244, 242, 236, 0.045)',
+    textPrimary: '#f4f2ec',
+    textSecondary: '#c4c1b8',
+    textMuted: '#86847d',
+    accentPrimary: '#3b8de3',
+    accentSecondary: '#d96b43',
+    accentTertiary: '#3aa374',
+    accentWarm: '#d49b38',
+    heatStops: ['#1e2024', '#1b436e', '#2669ad', '#3b8de3', '#d49b38'],
+    plinthTop: '#1d2025',
+    plinthLeft: '#14161a',
+    plinthRight: '#0d0e11',
+    plinthEdge: 'rgba(244, 242, 236, 0.28)',
+    watermark: 'rgba(244, 242, 236, 0.05)',
     grainAlpha: 0.055,
-    holoIntensity: 0.14,
+    portraitBg: '#1b1d22',
   },
-  holographic: {
-    id: 'holographic',
+  blueprint: {
+    id: 'blueprint',
     isLight: false,
-    bgTop: '#08061a',
-    bgMid: '#130d2e',
-    bgBottom: '#0a071c',
-    surface: 'rgba(22, 16, 48, 0.86)',
-    surfaceElevated: 'rgba(38, 28, 78, 0.88)',
-    panelGlass: 'rgba(19, 14, 42, 0.82)',
-    panelSpecular: 'rgba(255, 255, 255, 0.14)',
-    border: 'rgba(178, 134, 255, 0.30)',
-    borderStrong: 'rgba(84, 234, 255, 0.58)',
-    grid: 'rgba(168, 128, 255, 0.075)',
-    textPrimary: '#fdfcff',
-    textSecondary: '#dfd7f7',
-    textMuted: '#9e92c4',
-    accentPrimary: '#a855f7',
-    accentSecondary: '#22d3ee',
-    accentTertiary: '#f472b6',
-    accentWarm: '#facc15',
-    heatStops: ['#1c1636', '#432582', '#7c3aed', '#c084fc', '#5eead4'],
-    plinthTop: '#201842',
-    plinthLeft: '#150f2e',
-    plinthRight: '#0e0a21',
-    plinthEdge: 'rgba(244, 114, 182, 0.58)',
-    watermark: 'rgba(168, 85, 247, 0.10)',
-    grainAlpha: 0.06,
-    holoIntensity: 0.42,
+    bg: '#0e2b4e',
+    surface: '#12345e',
+    surfaceAlt: '#1a4273',
+    rule: 'rgba(242, 246, 251, 0.24)',
+    ruleStrong: 'rgba(242, 246, 251, 0.85)',
+    grid: 'rgba(242, 246, 251, 0.09)',
+    textPrimary: '#f2f6fb',
+    textSecondary: '#c7dbf0',
+    textMuted: '#89add4',
+    accentPrimary: '#7bc8f6',
+    accentSecondary: '#e8bc48',
+    accentTertiary: '#63d2a5',
+    accentWarm: '#e8bc48',
+    heatStops: ['#143761', '#1d5491', '#2c77c2', '#7bc8f6', '#e8bc48'],
+    plinthTop: '#153b68',
+    plinthLeft: '#0d2647',
+    plinthRight: '#091c36',
+    plinthEdge: 'rgba(242, 246, 251, 0.55)',
+    watermark: 'rgba(242, 246, 251, 0.065)',
+    grainAlpha: 0.055,
+    portraitBg: '#0c223f',
   },
-  risograph: {
-    id: 'risograph',
-    isLight: true,
-    bgTop: '#f6f0e4',
-    bgMid: '#f2eadb',
-    bgBottom: '#ece2cf',
-    surface: 'rgba(255, 251, 243, 0.90)',
-    surfaceElevated: '#e4dac7',
-    panelGlass: 'rgba(253, 249, 240, 0.86)',
-    panelSpecular: 'rgba(255, 255, 255, 0.75)',
-    border: 'rgba(22, 73, 198, 0.28)',
-    borderStrong: 'rgba(22, 73, 198, 0.65)',
-    grid: 'rgba(22, 73, 198, 0.075)',
-    textPrimary: '#131622',
-    textSecondary: '#353a4a',
-    textMuted: '#6a6860',
-    accentPrimary: '#1649c6',
-    accentSecondary: '#e84a3c',
-    accentTertiary: '#0d8a67',
-    accentWarm: '#d97706',
-    heatStops: ['#e3d9c6', '#9bb9f2', '#4c7be0', '#1649c6', '#e84a3c'],
-    plinthTop: '#dfd5c3',
-    plinthLeft: '#cdc1ac',
-    plinthRight: '#bab09c',
-    plinthEdge: 'rgba(22, 73, 198, 0.5)',
-    watermark: 'rgba(22, 73, 198, 0.09)',
-    grainAlpha: 0.08,
-    holoIntensity: 0,
-  },
-  solar: {
-    id: 'solar',
+  terracotta: {
+    id: 'terracotta',
     isLight: false,
-    bgTop: '#120b07',
-    bgMid: '#1c120b',
-    bgBottom: '#0e0805',
-    surface: 'rgba(34, 22, 14, 0.88)',
-    surfaceElevated: 'rgba(52, 34, 22, 0.9)',
-    panelGlass: 'rgba(30, 19, 12, 0.82)',
-    panelSpecular: 'rgba(255, 226, 174, 0.12)',
-    border: 'rgba(245, 168, 72, 0.28)',
-    borderStrong: 'rgba(251, 191, 36, 0.55)',
-    grid: 'rgba(245, 168, 72, 0.07)',
-    textPrimary: '#fff9f0',
-    textSecondary: '#e8d5bd',
-    textMuted: '#ab9278',
-    accentPrimary: '#f59e0b',
-    accentSecondary: '#fb7185',
-    accentTertiary: '#34d399',
-    accentWarm: '#fde047',
-    heatStops: ['#261912', '#6b3410', '#b45309', '#f59e0b', '#fde047'],
-    plinthTop: '#2c1c12',
-    plinthLeft: '#1e120b',
-    plinthRight: '#140b06',
-    plinthEdge: 'rgba(251, 191, 36, 0.52)',
-    watermark: 'rgba(245, 158, 11, 0.09)',
+    bg: '#171412',
+    surface: '#201b18',
+    surfaceAlt: '#2d2621',
+    rule: 'rgba(243, 236, 224, 0.16)',
+    ruleStrong: 'rgba(243, 236, 224, 0.72)',
+    grid: 'rgba(243, 236, 224, 0.045)',
+    textPrimary: '#f3ece0',
+    textSecondary: '#cbbda8',
+    textMuted: '#918371',
+    accentPrimary: '#d95f36',
+    accentSecondary: '#d8a24a',
+    accentTertiary: '#54a379',
+    accentWarm: '#d8a24a',
+    heatStops: ['#241e1a', '#5c2d1d', '#9c4324', '#d95f36', '#e6b85c'],
+    plinthTop: '#26201c',
+    plinthLeft: '#1a1512',
+    plinthRight: '#110e0c',
+    plinthEdge: 'rgba(216, 162, 74, 0.45)',
+    watermark: 'rgba(243, 236, 224, 0.05)',
     grainAlpha: 0.06,
-    holoIntensity: 0.16,
+    portraitBg: '#1c1815',
   },
-  gallery: {
-    id: 'gallery',
+  monochrome: {
+    id: 'monochrome',
     isLight: true,
-    bgTop: '#f6f9fe',
-    bgMid: '#ffffff',
-    bgBottom: '#eef3fb',
-    surface: 'rgba(255, 255, 255, 0.94)',
-    surfaceElevated: '#e6edf8',
-    panelGlass: 'rgba(255, 255, 255, 0.88)',
-    panelSpecular: 'rgba(255, 255, 255, 0.95)',
-    border: 'rgba(148, 163, 184, 0.36)',
-    borderStrong: 'rgba(37, 111, 217, 0.5)',
-    grid: 'rgba(37, 78, 138, 0.055)',
-    textPrimary: '#0f172a',
-    textSecondary: '#334155',
-    textMuted: '#64748b',
-    accentPrimary: '#256fd9',
-    accentSecondary: '#0284c7',
-    accentTertiary: '#059669',
-    accentWarm: '#d97706',
-    heatStops: ['#e4ebf4', '#b7d5fc', '#69a4ef', '#226bc9', '#0b478f'],
-    plinthTop: '#e3ebf6',
-    plinthLeft: '#cdd9ea',
-    plinthRight: '#b8c8df',
-    plinthEdge: 'rgba(37, 111, 217, 0.42)',
-    watermark: 'rgba(37, 111, 217, 0.075)',
-    grainAlpha: 0.035,
-    holoIntensity: 0,
+    bg: '#f8f8f7',
+    surface: '#ffffff',
+    surfaceAlt: '#ebebea',
+    rule: 'rgba(17, 17, 17, 0.18)',
+    ruleStrong: '#111111',
+    grid: 'rgba(17, 17, 17, 0.05)',
+    textPrimary: '#111111',
+    textSecondary: '#404247',
+    textMuted: '#6c6f75',
+    accentPrimary: '#111111',
+    accentSecondary: '#d62828',
+    accentTertiary: '#1f6f54',
+    accentWarm: '#d62828',
+    heatStops: ['#e7e7e5', '#bebebd', '#7e8084', '#2e3034', '#d62828'],
+    plinthTop: '#eaeae8',
+    plinthLeft: '#d5d5d2',
+    plinthRight: '#bfbfb9',
+    plinthEdge: '#111111',
+    watermark: 'rgba(17, 17, 17, 0.06)',
+    grainAlpha: 0.04,
+    portraitBg: '#16171a',
   },
 }
 
-export const LEAGUE_METALS: Record<string, { hi: string; mid: string; low: string; glow: string }> = {
-  bronze: { hi: '#eab080', mid: '#ba7038', low: '#6e3a16', glow: 'rgba(205, 127, 50, 0.34)' },
-  silver: { hi: '#f1f5f9', mid: '#aeb9c7', low: '#5b6778', glow: 'rgba(174, 185, 199, 0.30)' },
-  gold: { hi: '#ffea9f', mid: '#eab308', low: '#8f5e08', glow: 'rgba(250, 204, 21, 0.36)' },
-  platinum: { hi: '#dcf7ff', mid: '#67cde8', low: '#206d88', glow: 'rgba(103, 205, 232, 0.36)' },
-  diamond: { hi: '#d6eeff', mid: '#60a5fa', low: '#1e40af', glow: 'rgba(96, 165, 250, 0.42)' },
+export const LEAGUE_METALS: Record<string, { hi: string; mid: string; low: string }> = {
+  bronze: { hi: '#e3a87b', mid: '#a8612f', low: '#5c2e10' },
+  silver: { hi: '#eef2f6', mid: '#8e9bab', low: '#465261' },
+  gold: { hi: '#f6d46b', mid: '#c48a14', low: '#664004' },
+  platinum: { hi: '#d6eaf7', mid: '#5f8fb3', low: '#24455e' },
+  diamond: { hi: '#b8ecf5', mid: '#219ab0', low: '#0d4e61' },
 }
 
 export function seededRand(seed: number): () => number {
@@ -255,26 +249,7 @@ export function roundedRectPath(
   ctx.closePath()
 }
 
-export function drawSpotlight(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  radius: number,
-  innerColor: string,
-) {
-  if (typeof ctx.createRadialGradient !== 'function') return
-  ctx.save()
-  const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius)
-  grad.addColorStop(0, innerColor)
-  grad.addColorStop(1, 'rgba(0, 0, 0, 0)')
-  ctx.fillStyle = grad
-  ctx.beginPath()
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.restore()
-}
-
-// Fast deterministic tiled film-grain / paper-fiber overlay (safe in JSDOM).
+// Fast deterministic tiled paper/film grain (safe in JSDOM).
 let cachedGrainTile: HTMLCanvasElement | null = null
 export function drawFilmGrain(
   ctx: CanvasRenderingContext2D,
@@ -298,7 +273,7 @@ export function drawFilmGrain(
         img.data[i] = v
         img.data[i + 1] = v
         img.data[i + 2] = v
-        img.data[i + 3] = Math.floor(rand() * 145)
+        img.data[i + 3] = Math.floor(rand() * 140)
       }
       tctx.putImageData(img, 0, 0)
       cachedGrainTile = tile
@@ -311,117 +286,107 @@ export function drawFilmGrain(
     ctx.fillRect(0, 0, w, h)
     ctx.restore()
   } catch {
-    /* skip grain safely in minimal Canvas mocks */
+    /* skip safely in minimal Canvas mocks */
   }
 }
 
-export function drawHolographicSheen(
+// Print-craft corner registration / crop marks (+).
+export function drawRegistrationMarks(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   w: number,
   h: number,
-  intensity: number,
-  seed = 42,
-) {
-  if (intensity <= 0) return
-  ctx.save()
-  // Iridescent prismatic diagonal band
-  const g = ctx.createLinearGradient(x, y, x + w, y + h)
-  g.addColorStop(0.0, `rgba(255, 86, 200, ${intensity * 0.42})`)
-  g.addColorStop(0.22, `rgba(128, 90, 255, ${intensity * 0.34})`)
-  g.addColorStop(0.45, `rgba(34, 228, 255, ${intensity * 0.46})`)
-  g.addColorStop(0.7, `rgba(52, 235, 168, ${intensity * 0.34})`)
-  g.addColorStop(1.0, `rgba(255, 212, 72, ${intensity * 0.40})`)
-  ctx.fillStyle = g
-  ctx.fillRect(x, y, w, h)
-
-  // Specular foil refraction diagonal beams
-  ctx.strokeStyle = `rgba(255, 255, 255, ${intensity * 0.22})`
-  ctx.lineWidth = Math.max(24, w * 0.06)
-  ctx.beginPath()
-  ctx.moveTo(x - w * 0.1, y + h * 0.35)
-  ctx.lineTo(x + w * 0.55, y - h * 0.1)
-  ctx.moveTo(x + w * 0.25, y + h * 1.1)
-  ctx.lineTo(x + w * 1.1, y + h * 0.42)
-  ctx.stroke()
-
-  // Micro foil sparkles
-  const rand = seededRand(seed)
-  for (let i = 0; i < 24; i++) {
-    const sx = x + rand() * w
-    const sy = y + rand() * h
-    const sr = 2 + rand() * 5
-    ctx.strokeStyle = `rgba(255, 255, 255, ${(0.25 + rand() * 0.5) * intensity})`
-    ctx.lineWidth = 1.25
-    ctx.beginPath()
-    ctx.moveTo(sx - sr, sy)
-    ctx.lineTo(sx + sr, sy)
-    ctx.moveTo(sx, sy - sr)
-    ctx.lineTo(sx, sy + sr)
-    ctx.stroke()
-  }
-  ctx.restore()
-}
-
-export function drawGenerativeFlowField(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  seed: number,
-  colorA: string,
-  colorB: string,
-  strands = 26,
-) {
-  ctx.save()
-  const rand = seededRand(seed)
-  const phase = rand() * Math.PI * 2
-  for (let i = 0; i < strands; i++) {
-    const t = i / Math.max(1, strands - 1)
-    const baseY = y + h * (0.88 - t * 0.62)
-    ctx.beginPath()
-    const steps = 28
-    for (let s = 0; s <= steps; s++) {
-      const u = s / steps
-      const px = x + u * w
-      const rise = -u * h * 0.32
-      const wave =
-        Math.sin(u * Math.PI * 2.4 + phase + t * 2.6) * (h * 0.09) +
-        Math.cos(u * Math.PI * 4.2 - t * 1.8) * (h * 0.035)
-      const py = baseY + rise + wave
-      if (s === 0) ctx.moveTo(px, py)
-      else ctx.lineTo(px, py)
-    }
-    ctx.strokeStyle = t > 0.5 ? hexToRgba(colorB, 0.14 + (1 - t) * 0.25) : hexToRgba(colorA, 0.12 + t * 0.32)
-    ctx.lineWidth = 1.2 + Math.sin(t * Math.PI) * 1.6
-    ctx.stroke()
-  }
-  ctx.restore()
-}
-
-export function drawStarfield(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  seed: number,
   color: string,
-  count = 65,
+  arm = 12,
 ) {
   ctx.save()
-  const rand = seededRand(seed)
-  for (let i = 0; i < count; i++) {
-    const sx = x + rand() * w
-    const sy = y + rand() * h
-    const r = 0.7 + rand() * 1.9
-    ctx.globalAlpha = 0.18 + rand() * 0.65
-    ctx.fillStyle = color
+  ctx.strokeStyle = color
+  ctx.lineWidth = 1.25
+  const corners: [number, number][] = [
+    [x, y],
+    [x + w, y],
+    [x, y + h],
+    [x + w, y + h],
+  ]
+  for (const [cx, cy] of corners) {
     ctx.beginPath()
-    ctx.arc(sx, sy, r, 0, Math.PI * 2)
-    ctx.fill()
+    ctx.moveTo(cx - arm, cy)
+    ctx.lineTo(cx + arm, cy)
+    ctx.moveTo(cx, cy - arm)
+    ctx.lineTo(cx, cy + arm)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
+// Sharp architectural / editorial hairline box (0px corners, zero glassmorphism blur).
+export function drawHairlineBox(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  pal: StudioPalette,
+  opts?: { fill?: string; border?: string; lineWidth?: number },
+) {
+  ctx.save()
+  ctx.fillStyle = opts?.fill ?? pal.surface
+  ctx.fillRect(x, y, w, h)
+  ctx.strokeStyle = opts?.border ?? pal.rule
+  ctx.lineWidth = opts?.lineWidth ?? 1.25
+  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1)
+  ctx.restore()
+}
+
+// Sharp 0px editorial stamp tag (replaces glowing rounded pill badges).
+export function drawStampTag(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  text: string,
+  fg: string,
+  bg: string,
+  border: string,
+  mono: string,
+  fontSize: number,
+): number {
+  ctx.save()
+  ctx.font = `600 ${fontSize}px ${mono}`
+  const tw = ctx.measureText(text).width
+  const padX = Math.round(fontSize * 0.72)
+  const ph = Math.round(fontSize * 1.85)
+  const pw = Math.round(tw + padX * 2)
+  ctx.fillStyle = bg
+  ctx.fillRect(x, y, pw, ph)
+  ctx.strokeStyle = border
+  ctx.lineWidth = 1.25
+  ctx.strokeRect(x + 0.5, y + 0.5, pw - 1, ph - 1)
+  ctx.fillStyle = fg
+  ctx.fillText(text, x + padX, y + Math.round(ph * 0.69))
+  ctx.restore()
+  return pw
+}
+
+// Tactile industrial segmented bar meter (Braun / Teenage Engineering aesthetic).
+export function drawSegmentedMeter(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  ratio: number,
+  activeColor: string,
+  emptyColor: string,
+  segments = 20,
+) {
+  const gap = 3
+  const segW = (w - gap * (segments - 1)) / segments
+  const filled = Math.max(1, Math.round(Math.max(0, Math.min(1, ratio)) * segments))
+  ctx.save()
+  for (let i = 0; i < segments; i++) {
+    ctx.fillStyle = i < filled ? activeColor : emptyColor
+    ctx.fillRect(x + i * (segW + gap), y, Math.max(2, segW), h)
   }
   ctx.restore()
 }
@@ -450,64 +415,8 @@ export function drawHalftoneCircle(
   ctx.restore()
 }
 
-export function drawGlassPanel(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  pal: StudioPalette,
-  opts?: { radius?: number; accentTop?: string; borderColor?: string; fill?: string },
-) {
-  const r = opts?.radius ?? 16
-  ctx.save()
-  roundedRectPath(ctx, x, y, w, h, r)
-  ctx.fillStyle = opts?.fill ?? pal.panelGlass
-  ctx.fill()
-  ctx.strokeStyle = opts?.borderColor ?? pal.border
-  ctx.lineWidth = 1.5
-  ctx.stroke()
-
-  if (opts?.accentTop) {
-    ctx.beginPath()
-    ctx.moveTo(x + r, y + 1.5)
-    ctx.lineTo(x + w - r, y + 1.5)
-    ctx.strokeStyle = opts.accentTop
-    ctx.lineWidth = 3
-    ctx.stroke()
-  }
-  ctx.restore()
-}
-
-export function drawPill(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  text: string,
-  accent: string,
-  bgColor: string,
-  mono: string,
-  fontSize: number,
-): number {
-  ctx.save()
-  ctx.font = `600 ${fontSize}px ${mono}`
-  const tw = ctx.measureText(text).width
-  const padX = Math.round(fontSize * 0.85)
-  const ph = Math.round(fontSize * 1.92)
-  const pw = tw + padX * 2
-  roundedRectPath(ctx, x, y, pw, ph, ph / 2)
-  ctx.fillStyle = bgColor
-  ctx.fill()
-  ctx.strokeStyle = accent
-  ctx.lineWidth = 1.35
-  ctx.stroke()
-  ctx.fillStyle = accent
-  ctx.fillText(text, x + padX, y + Math.round(ph * 0.68))
-  ctx.restore()
-  return pw
-}
-
-export function drawIsoTower(
+// Matte architectural scale-model isometric tower (zero sci-fi neon rays!).
+export function drawIsoMaquetteTower(
   ctx: CanvasRenderingContext2D,
   cx: number,
   baseY: number,
@@ -517,20 +426,9 @@ export function drawIsoTower(
   topCol: string,
   leftCol: string,
   rightCol: string,
-  opts?: { edgeCol?: string; windowCol?: string; beamCol?: string },
+  edgeCol?: string,
 ) {
   const topY = baseY - h
-
-  // Optional upward skyline light beam for hero streak towers
-  if (opts?.beamCol && h > 40) {
-    ctx.save()
-    const bg = ctx.createLinearGradient(cx, topY, cx, topY - Math.min(110, h * 0.85))
-    bg.addColorStop(0, opts.beamCol)
-    bg.addColorStop(1, 'rgba(0, 0, 0, 0)')
-    ctx.fillStyle = bg
-    ctx.fillRect(cx - rx * 0.65, topY - Math.min(110, h * 0.85), rx * 1.3, Math.min(110, h * 0.85))
-    ctx.restore()
-  }
 
   // Left face
   ctx.beginPath()
@@ -552,24 +450,6 @@ export function drawIsoTower(
   ctx.fillStyle = rightCol
   ctx.fill()
 
-  // Lit architectural windows on tall skyscraper faces
-  if (opts?.windowCol && h > 34) {
-    ctx.save()
-    ctx.fillStyle = opts.windowCol
-    const floors = Math.min(8, Math.floor((h - 14) / 12))
-    for (let f = 1; f <= floors; f++) {
-      const fy = topY + f * 11
-      if (fy > baseY - 6) break
-      // Left facade window slit
-      ctx.fillRect(cx - rx * 0.68, fy + ry * 0.35, Math.max(1.5, rx * 0.42), 2.2)
-      // Right facade window slit (alternating)
-      if (f % 2 === 1) {
-        ctx.fillRect(cx + rx * 0.22, fy + ry * 0.45, Math.max(1.5, rx * 0.42), 2.2)
-      }
-    }
-    ctx.restore()
-  }
-
   // Top face
   ctx.beginPath()
   ctx.moveTo(cx, topY - ry)
@@ -580,9 +460,9 @@ export function drawIsoTower(
   ctx.fillStyle = topCol
   ctx.fill()
 
-  if (opts?.edgeCol) {
-    ctx.strokeStyle = opts.edgeCol
-    ctx.lineWidth = 0.8
+  if (edgeCol) {
+    ctx.strokeStyle = edgeCol
+    ctx.lineWidth = 0.7
     ctx.stroke()
   }
 }
@@ -634,14 +514,11 @@ interface FrameMetalPalette {
   mid: string
   deep: string
   rim: string
-  glowA: string
-  glowB?: string
   accent?: string
   violet?: string
   violetHi?: string
 }
 
-// Exact sRGB tokens matching app/globals.css (.dark league palette for crisp studio punch).
 const FRAME_METALS: Record<AvatarFrameTier, FrameMetalPalette> = {
   bronze: {
     hi: '#FFE6CC',
@@ -649,7 +526,6 @@ const FRAME_METALS: Record<AvatarFrameTier, FrameMetalPalette> = {
     mid: '#B7622C',
     deep: '#5A2A0D',
     rim: '#2B1103',
-    glowA: 'rgba(226, 154, 99, 0.34)',
   },
   silver: {
     hi: '#FFFFFF',
@@ -657,7 +533,6 @@ const FRAME_METALS: Record<AvatarFrameTier, FrameMetalPalette> = {
     mid: '#9BA9BE',
     deep: '#485568',
     rim: '#1F2630',
-    glowA: 'rgba(200, 214, 232, 0.32)',
   },
   gold: {
     hi: '#FFFBE2',
@@ -665,7 +540,6 @@ const FRAME_METALS: Record<AvatarFrameTier, FrameMetalPalette> = {
     mid: '#D49312',
     deep: '#6F4300',
     rim: '#361F00',
-    glowA: 'rgba(252, 213, 98, 0.44)',
   },
   platinum: {
     hi: '#FFFFFF',
@@ -674,7 +548,6 @@ const FRAME_METALS: Record<AvatarFrameTier, FrameMetalPalette> = {
     deep: '#2E5272',
     rim: '#15283B',
     accent: '#7CE8FF',
-    glowA: 'rgba(124, 232, 255, 0.40)',
   },
   diamond: {
     hi: '#FFFFFF',
@@ -682,22 +555,20 @@ const FRAME_METALS: Record<AvatarFrameTier, FrameMetalPalette> = {
     mid: '#32D0E8',
     deep: '#0D5674',
     rim: '#072638',
-    violet: '#A17EFF',
-    violetHi: '#E5DBFF',
-    glowA: 'rgba(100, 235, 255, 0.48)',
-    glowB: 'rgba(161, 126, 255, 0.56)',
+    violet: '#6C4CB8',
+    violetHi: '#D8CCFF',
   },
 }
 
 const AVATAR_FALLBACK_PALETTES: { bg: string; fg: string }[] = [
-  { bg: '#5865F2', fg: '#ffffff' },
-  { bg: '#57F287', fg: '#23272A' },
-  { bg: '#FEE75C', fg: '#23272A' },
-  { bg: '#EB459E', fg: '#ffffff' },
-  { bg: '#ED4245', fg: '#ffffff' },
-  { bg: '#2CC9A7', fg: '#23272A' },
-  { bg: '#FAA61A', fg: '#23272A' },
-  { bg: '#80848E', fg: '#ffffff' },
+  { bg: '#2563EB', fg: '#ffffff' },
+  { bg: '#15803D', fg: '#ffffff' },
+  { bg: '#CA8A04', fg: '#141518' },
+  { bg: '#BE185D', fg: '#ffffff' },
+  { bg: '#DC2626', fg: '#ffffff' },
+  { bg: '#0F766E', fg: '#ffffff' },
+  { bg: '#C2410C', fg: '#ffffff' },
+  { bg: '#4B5563', fg: '#ffffff' },
 ]
 
 export function resolveAvatarFrameTier(leagueTier?: string | null, level?: string | null): AvatarFrameTier {
@@ -757,8 +628,6 @@ export async function loadAvatarImage(url?: string): Promise<HTMLImageElement | 
   if (avatarImgCache.has(url)) return avatarImgCache.get(url) ?? null
 
   let result: HTMLImageElement | null = null
-  // Fetch + Blob URL with explicit 512x512 SVG dimensions guarantees Chromium/Safari/Firefox
-  // rasterize DiceBear SVGs cleanly onto HTML5 Canvas 2D without CORS taint or 0-size clipping.
   if (typeof fetch === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
     try {
       const resp = await fetch(url, { mode: url.startsWith('http') ? 'cors' : 'same-origin' })
@@ -796,8 +665,8 @@ export interface Draw3DAvatarOptions {
   image?: HTMLImageElement | null
   preset?: number | null
   monoFont: string
+  portraitBg?: string
   badgeText?: string
-  monochrome?: boolean
 }
 
 function drawPolygon(
@@ -845,24 +714,6 @@ function drawMetallicOrb(
   ctx.restore()
 }
 
-function drawFourPointStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, s: number, fill: string) {
-  const k = s * 0.24
-  ctx.save()
-  ctx.beginPath()
-  ctx.moveTo(cx, cy - s)
-  ctx.lineTo(cx + k, cy - k)
-  ctx.lineTo(cx + s, cy)
-  ctx.lineTo(cx + k, cy + k)
-  ctx.lineTo(cx, cy + s)
-  ctx.lineTo(cx - k, cy + k)
-  ctx.lineTo(cx - s, cy)
-  ctx.lineTo(cx - k, cy - k)
-  ctx.closePath()
-  ctx.fillStyle = fill
-  ctx.fill()
-  ctx.restore()
-}
-
 function drawRotatedEllipseArc(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -889,8 +740,7 @@ function drawRotatedEllipseArc(
   ctx.restore()
 }
 
-// Renders Mathua's exact sculpted 3D LeagueAvatar frame + circular profile picture
-// cleanly in Canvas 2D with zero picture overlap (all frame geometry lives in the outer gutter).
+// Sculpted 3D LeagueAvatar border in Canvas 2D — crisp metallic geometry, zero blurred neon fog.
 export function draw3DLeagueAvatar(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -899,23 +749,14 @@ export function draw3DLeagueAvatar(
   opts: Draw3DAvatarOptions,
 ) {
   const m = FRAME_METALS[opts.tier]
-  const gutter = Math.max(8, imgR * 0.46)
+  const gutter = Math.max(8, imgR * 0.44)
   const outerR = imgR + gutter
 
-  // 0. Radiant tier aura behind avatar
-  if (!opts.monochrome) {
-    drawSpotlight(ctx, cx, cy, outerR * 1.65, m.glowA)
-    if (m.glowB) {
-      drawSpotlight(ctx, cx + outerR * 0.2, cy + outerR * 0.2, outerR * 1.45, m.glowB)
-    }
-  }
-
-  // Metallic linear gradients spanning the frame diameter
   const ringGrad = ctx.createLinearGradient(cx - outerR, cy - outerR, cx + outerR, cy + outerR)
   if (opts.tier === 'diamond' && m.violet) {
     ringGrad.addColorStop(0, m.hi)
     ringGrad.addColorStop(0.35, m.lit)
-    ringGrad.addColorStop(0.68, m.violet)
+    ringGrad.addColorStop(0.7, m.violet)
     ringGrad.addColorStop(1, m.mid)
   } else {
     ringGrad.addColorStop(0, m.hi)
@@ -934,19 +775,17 @@ export function draw3DLeagueAvatar(
     revGrad.addColorStop(1, m.deep)
   }
 
-  // 1. Back 3D Armillary Rings (Silver & Gold) behind the avatar sphere!
+  // 1. Back 3D Armillary Rings (Silver & Gold) behind the circular portrait
   const armRx = imgR + gutter * 0.88
   const armRy = imgR + gutter * 0.16
-  if (!opts.monochrome) {
-    if (opts.tier === 'silver') {
-      drawRotatedEllipseArc(ctx, cx, cy, armRx, armRy, -28, Math.PI, Math.PI * 2, m.deep, gutter * 0.16, 0.78)
-    } else if (opts.tier === 'gold') {
-      drawRotatedEllipseArc(ctx, cx, cy, armRx + gutter * 0.04, armRy + gutter * 0.02, 26, Math.PI, Math.PI * 2, m.deep, gutter * 0.17, 0.78)
-      drawRotatedEllipseArc(ctx, cx, cy, armRx + gutter * 0.04, armRy + gutter * 0.02, -26, Math.PI, Math.PI * 2, m.deep, gutter * 0.17, 0.78)
-    }
+  if (opts.tier === 'silver') {
+    drawRotatedEllipseArc(ctx, cx, cy, armRx, armRy, -28, Math.PI, Math.PI * 2, m.deep, gutter * 0.16, 0.8)
+  } else if (opts.tier === 'gold') {
+    drawRotatedEllipseArc(ctx, cx, cy, armRx + gutter * 0.04, armRy + gutter * 0.02, 26, Math.PI, Math.PI * 2, m.deep, gutter * 0.17, 0.8)
+    drawRotatedEllipseArc(ctx, cx, cy, armRx + gutter * 0.04, armRy + gutter * 0.02, -26, Math.PI, Math.PI * 2, m.deep, gutter * 0.17, 0.8)
   }
 
-  // 2. Circular Profile Picture (loaded image or deterministic Avatar.tsx palette + initial)
+  // 2. Clipped Circular Profile Picture
   ctx.save()
   ctx.beginPath()
   ctx.arc(cx, cy, imgR, 0, Math.PI * 2)
@@ -954,8 +793,7 @@ export function draw3DLeagueAvatar(
   ctx.clip()
 
   if (opts.image && (opts.image.naturalWidth > 0 || opts.image.width > 0)) {
-    // Solid circular portrait backing so transparent-background SVGs (e.g. DiceBear lorelei) pop crisply.
-    ctx.fillStyle = opts.monochrome ? '#f4efe2' : '#161925'
+    ctx.fillStyle = opts.portraitBg ?? '#161922'
     ctx.fillRect(cx - imgR, cy - imgR, imgR * 2, imgR * 2)
     const iw = opts.image.naturalWidth || opts.image.width
     const ih = opts.image.naturalHeight || opts.image.height
@@ -976,32 +814,15 @@ export function draw3DLeagueAvatar(
       typeof opts.preset === 'number'
         ? AVATAR_FALLBACK_PALETTES[Math.abs(opts.preset) % AVATAR_FALLBACK_PALETTES.length]
         : AVATAR_FALLBACK_PALETTES[h % AVATAR_FALLBACK_PALETTES.length]
-    ctx.fillStyle = opts.monochrome ? '#18181b' : fallbackPal.bg
+    ctx.fillStyle = fallbackPal.bg
     ctx.fillRect(cx - imgR, cy - imgR, imgR * 2, imgR * 2)
-
     const initial = (Array.from(opts.displayName.trim())[0] ?? '?').toUpperCase()
-    ctx.fillStyle = opts.monochrome ? '#fbf8f0' : fallbackPal.fg
+    ctx.fillStyle = fallbackPal.fg
     ctx.font = `700 ${Math.round(imgR * 0.92)}px ${opts.monoFont}`
     const tw = ctx.measureText(initial).width
     ctx.fillText(initial, cx - tw / 2, cy + Math.round(imgR * 0.32))
   }
   ctx.restore()
-
-  // Monochrome receipt stamp ring
-  if (opts.monochrome) {
-    ctx.save()
-    ctx.strokeStyle = '#18181b'
-    ctx.lineWidth = 2.5
-    ctx.beginPath()
-    ctx.arc(cx, cy, imgR + 4, 0, Math.PI * 2)
-    ctx.stroke()
-    ctx.lineWidth = 1.2
-    ctx.beginPath()
-    ctx.arc(cx, cy, imgR + 8, 0, Math.PI * 2)
-    ctx.stroke()
-    ctx.restore()
-    return
-  }
 
   // 3. Foreground Sculpted 3D Metallic Frame in the outer gutter
   const r1 = imgR + gutter * 0.22
@@ -1009,7 +830,6 @@ export function draw3DLeagueAvatar(
 
   ctx.save()
   if (opts.tier === 'bronze') {
-    // Compass ring + 36 ticks + top pointer + bottom orb
     ctx.beginPath()
     ctx.arc(cx, cy, r2, 0, Math.PI * 2)
     ctx.strokeStyle = m.rim
@@ -1018,7 +838,6 @@ export function draw3DLeagueAvatar(
     ctx.strokeStyle = ringGrad
     ctx.lineWidth = gutter * 0.26
     ctx.stroke()
-
     ctx.beginPath()
     ctx.arc(cx, cy, r1, 0, Math.PI * 2)
     ctx.strokeStyle = revGrad
@@ -1039,7 +858,6 @@ export function draw3DLeagueAvatar(
       ctx.stroke()
     }
     ctx.globalAlpha = 1
-    // Top compass pointer triangle
     ctx.beginPath()
     ctx.moveTo(cx, cy - r2 - gutter * 0.30)
     ctx.lineTo(cx - gutter * 0.17, cy - r2 - gutter * 0.03)
@@ -1060,24 +878,18 @@ export function draw3DLeagueAvatar(
     ctx.strokeStyle = ringGrad
     ctx.lineWidth = gutter * 0.22
     ctx.stroke()
-
     ctx.beginPath()
     ctx.arc(cx, cy, r1, 0, Math.PI * 2)
     ctx.strokeStyle = revGrad
     ctx.lineWidth = gutter * 0.10
     ctx.stroke()
-
-    // Specular highlight arc
     ctx.beginPath()
     ctx.arc(cx, cy, r2, (-125 * Math.PI) / 180, (-65 * Math.PI) / 180)
     ctx.strokeStyle = '#ffffff'
     ctx.lineWidth = gutter * 0.10
     ctx.stroke()
-
     drawMetallicOrb(ctx, cx, cy - r2, gutter * 0.15, m)
     drawMetallicOrb(ctx, cx, cy + r2, gutter * 0.12, m)
-
-    // Front 3D tilted armillary ring wrapping over bottom half
     drawRotatedEllipseArc(ctx, cx, cy, armRx, armRy, -28, 0, Math.PI, m.rim, gutter * 0.22)
     drawRotatedEllipseArc(ctx, cx, cy, armRx, armRy, -28, 0, Math.PI, ringGrad, gutter * 0.14)
   } else if (opts.tier === 'gold') {
@@ -1091,7 +903,6 @@ export function draw3DLeagueAvatar(
     ctx.strokeStyle = ringGrad
     ctx.lineWidth = gutter * 0.09
     ctx.stroke()
-
     ctx.beginPath()
     ctx.arc(cx, cy, rCore, 0, Math.PI * 2)
     ctx.strokeStyle = m.rim
@@ -1100,19 +911,12 @@ export function draw3DLeagueAvatar(
     ctx.strokeStyle = ringGrad
     ctx.lineWidth = gutter * 0.21
     ctx.stroke()
-
-    // 12 studded perimeter spheres
     for (let i = 0; i < 12; i++) {
       const ang = (i * 30 - 90) * (Math.PI / 180)
       drawMetallicOrb(ctx, cx + rCore * Math.cos(ang), cy + rCore * Math.sin(ang), gutter * 0.075, m)
     }
-    // Dual golden moons on outer track
-    const ma = (-55 * Math.PI) / 180
-    const mb = (125 * Math.PI) / 180
-    drawMetallicOrb(ctx, cx + rOuter * Math.cos(ma), cy + rOuter * Math.sin(ma), gutter * 0.16, m)
-    drawMetallicOrb(ctx, cx + rOuter * Math.cos(mb), cy + rOuter * Math.sin(mb), gutter * 0.13, m)
-
-    // Crossed front 3D dual armillary gimbal rings!
+    drawMetallicOrb(ctx, cx + rOuter * Math.cos((-55 * Math.PI) / 180), cy + rOuter * Math.sin((-55 * Math.PI) / 180), gutter * 0.16, m)
+    drawMetallicOrb(ctx, cx + rOuter * Math.cos((125 * Math.PI) / 180), cy + rOuter * Math.sin((125 * Math.PI) / 180), gutter * 0.13, m)
     drawRotatedEllipseArc(ctx, cx, cy, armRx + gutter * 0.04, armRy + gutter * 0.02, 26, 0, Math.PI, m.rim, gutter * 0.22)
     drawRotatedEllipseArc(ctx, cx, cy, armRx + gutter * 0.04, armRy + gutter * 0.02, 26, 0, Math.PI, ringGrad, gutter * 0.14)
     drawRotatedEllipseArc(ctx, cx, cy, armRx + gutter * 0.04, armRy + gutter * 0.02, -26, 0, Math.PI, m.rim, gutter * 0.22)
@@ -1128,8 +932,6 @@ export function draw3DLeagueAvatar(
     ctx.strokeStyle = ringGrad
     ctx.lineWidth = gutter * 0.18
     ctx.stroke()
-
-    // Dual counter-rotated beveled hexagons
     drawPolygon(ctx, cx, cy, 6, rPoly, 0)
     ctx.strokeStyle = m.rim
     ctx.lineWidth = gutter * 0.23
@@ -1137,7 +939,6 @@ export function draw3DLeagueAvatar(
     ctx.strokeStyle = ringGrad
     ctx.lineWidth = gutter * 0.15
     ctx.stroke()
-
     drawPolygon(ctx, cx, cy, 6, rPoly, 30)
     ctx.strokeStyle = m.rim
     ctx.lineWidth = gutter * 0.19
@@ -1145,17 +946,12 @@ export function draw3DLeagueAvatar(
     ctx.strokeStyle = revGrad
     ctx.lineWidth = gutter * 0.12
     ctx.stroke()
-    if (m.accent) {
-      ctx.strokeStyle = m.accent
-      ctx.lineWidth = gutter * 0.07
-      ctx.stroke()
-    }
     for (let i = 0; i < 6; i++) {
       const ang = (i * 60 - 90) * (Math.PI / 180)
       drawMetallicOrb(ctx, cx + rPoly * Math.cos(ang), cy + rPoly * Math.sin(ang), gutter * 0.12, m)
     }
   } else {
-    // Diamond: 4D Polytope Crystal Gyroscope (dual counter-rotated octagons + 8 diamond gems + twin stars)
+    // Diamond: 4D Polytope Crystal Gyroscope (exact LeagueAvatar geometry, crisp metallic facets)
     const rCore = imgR + gutter * 0.28
     const rPoly = imgR + gutter * 0.80
     ctx.beginPath()
@@ -1166,7 +962,6 @@ export function draw3DLeagueAvatar(
     ctx.strokeStyle = ringGrad
     ctx.lineWidth = gutter * 0.20
     ctx.stroke()
-
     drawPolygon(ctx, cx, cy, 8, rPoly, 0)
     ctx.strokeStyle = m.rim
     ctx.lineWidth = gutter * 0.23
@@ -1174,7 +969,6 @@ export function draw3DLeagueAvatar(
     ctx.strokeStyle = ringGrad
     ctx.lineWidth = gutter * 0.15
     ctx.stroke()
-
     drawPolygon(ctx, cx, cy, 8, rPoly, 22.5)
     ctx.strokeStyle = m.rim
     ctx.lineWidth = gutter * 0.19
@@ -1182,8 +976,6 @@ export function draw3DLeagueAvatar(
     ctx.strokeStyle = revGrad
     ctx.lineWidth = gutter * 0.12
     ctx.stroke()
-
-    // 8 faceted diamond vertex gems
     const gemHalf = gutter * 0.16
     for (let i = 0; i < 8; i++) {
       const ang = (i * 45 - 90) * (Math.PI / 180)
@@ -1201,32 +993,27 @@ export function draw3DLeagueAvatar(
       ctx.lineWidth = 1
       ctx.stroke()
     }
-    // Twin 4-point diamond stars
-    drawFourPointStar(ctx, cx - outerR * 0.72, cy - outerR * 0.72, gutter * 0.28, m.hi)
-    drawFourPointStar(ctx, cx + outerR * 0.72, cy + outerR * 0.72, gutter * 0.24, m.hi)
   }
   ctx.restore()
 
-  // Optional tiny floating level/tier pill centered at bottom rim
+  // Crisp sharp-cornered (0px) engraved tier plate tucked below the 3D frame
   if (opts.badgeText) {
     const label = opts.badgeText.toUpperCase()
-    const fontSz = Math.max(10, Math.round(imgR * 0.22))
+    const fontSz = Math.max(10, Math.round(imgR * 0.20))
     ctx.save()
     ctx.font = `700 ${fontSz}px ${opts.monoFont}`
     const tw = ctx.measureText(label).width
-    const pw = tw + fontSz * 1.4
-    const ph = fontSz * 1.7
-    const bx = cx - pw / 2
-    const by = cy + outerR - ph * 0.45
-    roundedRectPath(ctx, bx, by, pw, ph, ph / 2)
+    const pw = Math.round(tw + fontSz * 1.3)
+    const ph = Math.round(fontSz * 1.75)
+    const bx = Math.round(cx - pw / 2)
+    const by = Math.round(cy + outerR - ph * 0.38)
     ctx.fillStyle = m.rim
-    ctx.fill()
+    ctx.fillRect(bx, by, pw, ph)
     ctx.strokeStyle = m.lit
     ctx.lineWidth = 1.4
-    ctx.stroke()
+    ctx.strokeRect(bx + 0.5, by + 0.5, pw - 1, ph - 1)
     ctx.fillStyle = m.hi
-    ctx.fillText(label, bx + fontSz * 0.7, by + ph * 0.7)
+    ctx.fillText(label, bx + Math.round(fontSz * 0.65), by + Math.round(ph * 0.72))
     ctx.restore()
   }
 }
-

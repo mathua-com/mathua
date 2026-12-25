@@ -34,7 +34,7 @@ function WrappedShareContent() {
   const [loading, setLoading] = useState(true)
   const [exporting, setExporting] = useState(false)
   const [layout, setLayout] = useState<CardLayout>('year')
-  const [cardTheme, setCardTheme] = useState<CardArtTheme>(theme === 'light' ? 'gallery' : 'obsidian')
+  const [cardTheme, setCardTheme] = useState<CardArtTheme>(theme === 'light' ? 'paper' : 'ink')
   const [visualMode, setVisualMode] = useState<CardVisualMode>('skyline')
 
   useEffect(() => {

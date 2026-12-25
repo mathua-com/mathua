@@ -257,8 +257,10 @@ describe('WrappedDeck learner experience', () => {
     expect(screen.getByRole('button', { name: /3D Learning City/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Classic Bento Studio/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /The Learning Receipt/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Specimen Plate/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Swiss Editorial Print/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Holographic Foil/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Editorial Paper/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Drafting Blueprint/ })).toBeTruthy()
   })
 
   it('gracefully omits empty chapters for Light tier without zeroed-out screens', () => {
@@ -484,7 +486,7 @@ describe('Canvas 2D share-card renderer', () => {
         'frontier',
       ])
 
-      const themes = ['obsidian', 'holographic', 'risograph', 'solar', 'gallery'] as const
+      const themes = ['paper', 'ink', 'blueprint', 'terracotta', 'monochrome'] as const
       const tiers = ['bronze', 'silver', 'gold', 'platinum', 'diamond'] as const
       for (let i = 0; i < layouts.length; i++) {
         const layout = layouts[i]
@@ -504,7 +506,7 @@ describe('Canvas 2D share-card renderer', () => {
       }
       const calCard = await renderWrappedCardCanvas(input, {
         format: 'landscape',
-        theme: 'obsidian',
+        theme: 'ink',
         layout: 'studio',
         visualMode: 'calendar',
       })
@@ -513,13 +515,16 @@ describe('Canvas 2D share-card renderer', () => {
 
       expect(fontsUsed.some((f) => f.includes('Space Grotesk'))).toBe(true)
       expect(fontsUsed.some((f) => f.includes('JetBrains Mono'))).toBe(true)
+      expect(fontsUsed.some((f) => f.includes('Georgia'))).toBe(true)
       expect(drawnText.some((t) => t.includes('CLASSIC STUDIO EDITION'))).toBe(true)
       expect(drawnText.some((t) => t.includes('MATHUA RECEIPT'))).toBe(true)
       expect(drawnText.some((t) => t.includes('YEAR IN PIXELS'))).toBe(true)
       expect(drawnText.some((t) => t.includes('MATHUA ARCHIVE'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('MATHUA SPECIMEN'))).toBe(true)
       expect(drawnText.some((t) => t.includes('Mastery-gated adaptive learning'))).toBe(true)
       expect(drawnText.some((t) => t.includes('The Proof Builder'))).toBe(true)
       expect(drawnText.some((t) => t.includes('Real Analysis'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('✦'))).toBe(false)
 
       // Hidden privacy removes the Championship Banner (legacy) layout completely.
       const hiddenInput = cardInputFromPayload(

@@ -94,7 +94,7 @@ export default function WrappedDeck({
   )
   const [chapterIdx, setChapterIdx] = useState(0)
   const [cardFormat, setCardFormat] = useState<CardFormat>('story')
-  const [cardTheme, setCardTheme] = useState<CardArtTheme>(theme === 'light' ? 'gallery' : 'obsidian')
+  const [cardTheme, setCardTheme] = useState<CardArtTheme>(theme === 'light' ? 'paper' : 'ink')
   const [visualMode, setVisualMode] = useState<CardVisualMode>('skyline')
   const [previewUrl, setPreviewUrl] = useState<string>('')
   const [exporting, setExporting] = useState(false)
@@ -176,7 +176,7 @@ export default function WrappedDeck({
   const [cardLayout, setCardLayout] = useState<CardLayout>('year')
 
   useEffect(() => {
-    setCardTheme(theme === 'light' ? 'gallery' : 'obsidian')
+    setCardTheme(theme === 'light' ? 'paper' : 'ink')
   }, [theme])
 
   useEffect(() => {
