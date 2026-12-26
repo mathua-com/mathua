@@ -714,9 +714,9 @@ export default function WrappedDeck({
               </div>
             )}
 
-            {/* Focused Card Stage with touch-swipe, peeking adjacent cards & floating arrows */}
+            {/* Focused Card Stage with touch-swipe, backdrop peeking cards & floating arrows */}
             <div
-              className="relative flex items-center justify-center gap-3 sm:gap-5 py-1 overflow-hidden"
+              className="relative flex items-center justify-center gap-3 sm:gap-6 py-1 overflow-hidden"
               onTouchStart={(e) => {
                 touchStartX.current = e.touches[0]?.clientX ?? null
               }}
@@ -731,50 +731,22 @@ export default function WrappedDeck({
                 }
               }}
             >
-              {layoutOptions.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => stepCardLayout(-1)}
-                  aria-label="Previous card design"
-                  className="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
-                >
-                  <ChevronLeft size={18} />
-                </button>
-              )}
-
               {peekPrevUrl && cardFormat !== 'landscape' && (
                 <button
                   type="button"
                   tabIndex={-1}
                   aria-hidden="true"
                   onClick={() => stepCardLayout(-1)}
-                  className="hidden lg:block shrink-0 opacity-30 hover:opacity-55 transition-opacity"
+                  className="hidden md:block absolute left-2 lg:left-6 top-1/2 -translate-y-1/2 z-0 opacity-25 hover:opacity-45 transition-opacity"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={peekPrevUrl}
                     alt=""
-                    className="max-h-[42vh] w-auto border border-mathua-border scale-95"
+                    className="max-h-[42vh] w-auto border border-mathua-border"
                   />
                 </button>
               )}
-
-              <div className="flex flex-1 max-w-[520px] items-center justify-center min-h-[320px] sm:min-h-[400px]">
-                {previewUrl ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={previewUrl}
-                    alt={`Live preview of ${activeLayoutOption?.label ?? 'Wrapped'} card`}
-                    className={
-                      cardFormat === 'story' || cardFormat === 'carousel'
-                        ? 'max-h-[56vh] w-auto max-w-full border border-mathua-border shadow-xl'
-                        : 'w-full h-auto border border-mathua-border shadow-xl'
-                    }
-                  />
-                ) : (
-                  <p className="font-mono text-xs text-mathua-muted">Rendering card preview…</p>
-                )}
-              </div>
 
               {peekNextUrl && cardFormat !== 'landscape' && (
                 <button
@@ -782,13 +754,13 @@ export default function WrappedDeck({
                   tabIndex={-1}
                   aria-hidden="true"
                   onClick={() => stepCardLayout(1)}
-                  className="hidden lg:block shrink-0 opacity-30 hover:opacity-55 transition-opacity"
+                  className="hidden md:block absolute right-2 lg:right-6 top-1/2 -translate-y-1/2 z-0 opacity-25 hover:opacity-45 transition-opacity"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={peekNextUrl}
                     alt=""
-                    className="max-h-[42vh] w-auto border border-mathua-border scale-95"
+                    className="max-h-[42vh] w-auto border border-mathua-border"
                   />
                 </button>
               )}
@@ -796,9 +768,37 @@ export default function WrappedDeck({
               {layoutOptions.length > 1 && (
                 <button
                   type="button"
+                  onClick={() => stepCardLayout(-1)}
+                  aria-label="Previous card design"
+                  className="relative z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+              )}
+
+              <div className="relative z-10 flex shrink-0 items-center justify-center min-h-[320px] sm:min-h-[400px] max-w-[82%] sm:max-w-[560px]">
+                {previewUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={previewUrl}
+                    alt={`Live preview of ${activeLayoutOption?.label ?? 'Wrapped'} card`}
+                    className={
+                      cardFormat === 'story' || cardFormat === 'carousel'
+                        ? 'max-h-[54vh] w-auto max-w-full border border-mathua-border shadow-2xl'
+                        : 'w-full h-auto border border-mathua-border shadow-2xl'
+                    }
+                  />
+                ) : (
+                  <p className="font-mono text-xs text-mathua-muted">Rendering card preview…</p>
+                )}
+              </div>
+
+              {layoutOptions.length > 1 && (
+                <button
+                  type="button"
                   onClick={() => stepCardLayout(1)}
                   aria-label="Next card design"
-                  className="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
+                  className="relative z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
                 >
                   <ChevronRight size={18} />
                 </button>
@@ -945,14 +945,6 @@ export default function WrappedDeck({
                   className="hover:text-mathua-primary underline-offset-4 hover:underline"
                 >
                   {showOptions ? 'Hide link & options ▲' : 'Share link & options ▾'}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setViewMode('report')}
-                  className="text-mathua-blue hover:underline"
-                >
-                  Full Report →
                 </button>
               </div>
             </div>
