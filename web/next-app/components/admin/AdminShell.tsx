@@ -69,8 +69,8 @@ function AdminSidebar({ items, pathname, loading, me, mounted, toggleTheme, coll
             onNavigate?.()
             onOpenSearch()
           }}
-          aria-label="Search administration"
-          title="Search administration (Ctrl+K or /)"
+          aria-label="Quick find (administration)"
+          title="Quick find (Ctrl+K or /)"
           className={`flex h-9 w-full items-center gap-2 border border-mathua-border bg-mathua-bg font-mono text-xs text-mathua-secondary transition-colors hover:border-mathua-blue hover:text-mathua-primary ${
             collapsed ? 'justify-center px-0' : 'px-2.5'
           }`}
@@ -78,7 +78,7 @@ function AdminSidebar({ items, pathname, loading, me, mounted, toggleTheme, coll
           <Search size={14} isAnimated={false} className="shrink-0" aria-hidden="true" />
           {!collapsed && (
             <>
-              <span className="truncate">Search…</span>
+              <span className="truncate">Quick find…</span>
               <kbd className="ml-auto shrink-0 border border-mathua-border bg-mathua-surface px-1 py-0.5 font-mono text-[9px] leading-none text-mathua-muted">
                 Ctrl K
               </kbd>
@@ -329,11 +329,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                aria-label="Search administration"
+                aria-label="Quick find (administration)"
                 className="flex h-9 items-center gap-1.5 border border-mathua-border bg-mathua-bg px-2.5 font-mono text-[11px] text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue"
               >
                 <Search size={14} isAnimated={false} aria-hidden="true" />
-                Search
+                Find
               </button>
               <Link href="/" className="flex h-11 items-center gap-1.5 font-mono text-[11px] text-mathua-secondary">
                 <House size={14} aria-hidden="true" />

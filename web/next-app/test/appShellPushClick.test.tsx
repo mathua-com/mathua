@@ -22,7 +22,7 @@ vi.mock('../hooks/useAuthState', () => ({
 vi.mock('../lib/dicebear', () => ({ resolveAvatar: () => ({}) }))
 vi.mock('../components/app-sidebar', () => ({ AppSidebar: () => null }))
 vi.mock('../components/BottomTabs', () => ({ default: () => null }))
-vi.mock('../components/icons', () => ({ Bell: () => null, ChevronsRight: () => null }))
+vi.mock('../components/icons', () => ({ Bell: () => null, ChevronsRight: () => null, Search: () => null }))
 vi.mock('../components/ui/sidebar', () => ({
   SidebarProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   SidebarInset: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

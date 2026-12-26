@@ -121,7 +121,7 @@ describe('AdminShell global search modal', () => {
       </AdminShell>,
     )
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Search administration' })[0])
+    fireEvent.click(screen.getAllByRole('button', { name: 'Quick find (administration)' })[0])
     const dialog = await screen.findByRole('dialog', { name: 'Search administration' })
     const input = within(dialog).getByRole('searchbox', { name: 'Search admin query' })
 
