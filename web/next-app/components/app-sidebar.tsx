@@ -189,7 +189,7 @@ export function AppSidebar({
   // click away.
   const [resourcesOpen, setResourcesOpen] = useState(false)
   const router = useRouter()
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, setOpenMobile } = useSidebar()
   const { pending: wrappedUnread } = useWrappedNoticePending(wrappedFeaturedYear)
   // The theme control used to live only in Header, and /profile does not render one, so this
   // sidebar is the only place a learner can switch light/dark from here. It drives the icon
@@ -198,12 +198,16 @@ export function AppSidebar({
   const sunMoonRef = useRef<IconHandle>(null)
 
   useEffect(() => {
-    const onOpenEvent = () => setSearchOpen(true)
+    const onOpenEvent = () => {
+      setOpenMobile(false)
+      setSearchOpen(true)
+    }
     const onKeyDown = (event: KeyboardEvent) => {
       const path = pathname ?? ''
       if (path === '/docs' || path.startsWith('/docs/')) return
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
+        setOpenMobile(false)
         setSearchOpen((prev) => !prev)
         return
       }
@@ -232,6 +236,7 @@ export function AppSidebar({
         return
       }
       event.preventDefault()
+      setOpenMobile(false)
       setSearchOpen(true)
     }
     window.addEventListener(LEARNER_SEARCH_EVENT, onOpenEvent)
@@ -240,7 +245,7 @@ export function AppSidebar({
       window.removeEventListener(LEARNER_SEARCH_EVENT, onOpenEvent)
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [pathname])
+  }, [pathname, setOpenMobile])
   // The Reasoning Lab records attempts against an account, so a guest must not
   // be offered the link. The API rejects guest tokens with 403.
 
@@ -304,7 +309,10 @@ export function AppSidebar({
               type="button"
               tooltip="Search Mathua (Ctrl+K)"
               aria-label="Search Mathua"
-              onClick={() => setSearchOpen(true)}
+              onClick={() => {
+                setOpenMobile(false)
+                setSearchOpen(true)
+              }}
               className="border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent"
             >
               <Search isAnimated={false} className="shrink-0" aria-hidden="true" />

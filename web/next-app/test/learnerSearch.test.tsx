@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { AppSidebar } from '../components/app-sidebar'
-import { SidebarProvider } from '../components/ui/sidebar'
+import { SidebarProvider, SidebarTrigger } from '../components/ui/sidebar'
 import { LEARNER_SEARCH_EVENT } from '../components/LearnerSearchModal'
 import {
   searchLearnerConcepts,
@@ -118,5 +118,51 @@ describe('AppSidebar LearnerSearchModal integration', () => {
 
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
     expect(screen.queryByRole('dialog', { name: 'Search Mathua' })).toBeNull()
+  })
+
+  it('closes the mobile sidebar sheet when Search is clicked inside it', async () => {
+    mockPathname = '/profile'
+    const originalMatchMedia = window.matchMedia
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes('max-width: 767px'),
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      })),
+    })
+    try {
+      render(
+        <SidebarProvider>
+          <SidebarTrigger aria-label="Open mobile nav" />
+          <AppSidebar
+            name="Ada"
+            studentId="s1"
+            username="ada"
+            level="Scholar"
+            streak={5}
+          />
+        </SidebarProvider>,
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open mobile nav' }))
+      const searchBtn = await screen.findByRole('button', { name: 'Search Mathua' })
+      fireEvent.click(searchBtn)
+
+      expect(await screen.findByRole('dialog', { name: 'Search Mathua' })).toBeInTheDocument()
+      await waitFor(() => {
+        expect(document.querySelector('[data-sidebar="sidebar"][data-mobile="true"]')).toBeNull()
+      })
+    } finally {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: originalMatchMedia,
+      })
+    }
   })
 })

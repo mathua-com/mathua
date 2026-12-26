@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { BookOpen, Close, Compass, Layers, Search, Settings } from './icons'
 import {
@@ -92,8 +93,14 @@ export default function LearnerSearchModal({
       setActiveIndex(0)
       return
     }
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 0)
-    return () => window.clearTimeout(timer)
+    const t1 = window.setTimeout(() => inputRef.current?.focus(), 0)
+    const t2 = window.setTimeout(() => {
+      if (document.activeElement !== inputRef.current) inputRef.current?.focus()
+    }, 60)
+    return () => {
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+    }
   }, [open])
 
   useEffect(() => {
@@ -138,9 +145,9 @@ export default function LearnerSearchModal({
   cursor += domains.length
   const settingStart = cursor
 
-  return (
+  const modal = (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 px-4 pt-12 sm:pt-20"
+      className="fixed inset-0 z-[60] flex items-start justify-center bg-black/55 px-4 pt-12 sm:pt-20"
       role="dialog"
       aria-modal="true"
       aria-label="Search Mathua"
@@ -362,4 +369,6 @@ export default function LearnerSearchModal({
       </div>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(modal, document.body) : modal
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { Close, Layers, Search, Users } from '../icons'
 import { searchAdminUsers, type AdminUser } from '../../lib/api'
@@ -58,8 +59,14 @@ export default function AdminSearchModal({
       setUsersError(false)
       return
     }
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 0)
-    return () => window.clearTimeout(timer)
+    const t1 = window.setTimeout(() => inputRef.current?.focus(), 0)
+    const t2 = window.setTimeout(() => {
+      if (document.activeElement !== inputRef.current) inputRef.current?.focus()
+    }, 60)
+    return () => {
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+    }
   }, [open])
 
   useEffect(() => {
@@ -154,9 +161,9 @@ export default function AdminSearchModal({
   runningIndex += users.length
   const conceptStart = runningIndex
 
-  return (
+  const modal = (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 px-4 pt-12 sm:pt-20"
+      className="fixed inset-0 z-[60] flex items-start justify-center bg-black/55 px-4 pt-12 sm:pt-20"
       role="dialog"
       aria-modal="true"
       aria-label="Search administration"
@@ -358,4 +365,6 @@ export default function AdminSearchModal({
       </div>
     </div>
   )
+
+  return typeof document !== 'undefined' ? createPortal(modal, document.body) : modal
 }
