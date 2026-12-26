@@ -854,12 +854,18 @@ describe('AdminWrappedPage monitoring and controls', () => {
     await waitFor(() => expect(runAdminLeaderboardSnapshot).toHaveBeenCalledTimes(1))
     await screen.findByText(/15 snapshot rows inserted/)
 
-    // Preview learner
+    // Preview learner opens full-screen edge-to-edge modal WITH soundtrack controls and in-DOM audio
     fireEvent.change(screen.getByLabelText(/Learner ID, username or email/i), { target: { value: 'ada' } })
     fireEvent.click(screen.getByRole('button', { name: /Preview learner/i }))
     await waitFor(() => expect(previewAdminWrapped).toHaveBeenCalledWith(2026, 'ada'))
-    await screen.findByText(/Previewing student stu-ada/)
-    expect(screen.getByText('The Proof Builder')).toBeTruthy()
+    const dialog = await screen.findByRole('dialog', { name: /Full-screen learner Wrapped preview/i })
+    expect(dialog.textContent).toMatch(/Previewing student stu-ada/)
+    expect(dialog.textContent).toMatch(/The Proof Builder/)
+    expect(dialog.querySelector('audio[src="/audio/overtaken.mp3"]')).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: /Overtaken|Play sound/i }).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: /Exit preview/i }))
+    expect(screen.queryByRole('dialog', { name: /Full-screen learner Wrapped preview/i })).toBeNull()
+    expect(screen.getByRole('button', { name: /Re-open full screen/i })).toBeTruthy()
   })
 
   it('supports per-learner regeneration, title revocation, leaderboard corrections and health warnings', async () => {

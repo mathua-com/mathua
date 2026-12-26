@@ -315,16 +315,16 @@ export default function WrappedDeck({
   }, [soundTrack])
 
   // Autoplay Track 1 (/audio/overtaken.mp3) on visit, unlocking on first user gesture
-  // if browser autoplay policy blocks initial playback. Skip in readOnlyPreview (Admin).
+  // if browser autoplay policy blocks initial playback. Works in both learner view
+  // and Admin QA preview so staff experience the exact same audio flow.
   useEffect(() => {
-    if (readOnlyPreview || payload.eligibility === 'ineligible' || typeof Audio === 'undefined') {
+    if (payload.eligibility === 'ineligible') {
       return
     }
-    const audio = new Audio('/audio/overtaken.mp3')
+    const audio = audioElRef.current
+    if (!audio) return
     audio.loop = true
-    audio.volume = 0.4
-    audio.preload = 'auto'
-    audioElRef.current = audio
+    audio.volume = 0.45
 
     const tryAutoplay = async () => {
       if (soundTrackRef.current !== 'overtaken') return
@@ -378,13 +378,15 @@ export default function WrappedDeck({
       detachUnlock()
       audio.removeEventListener('play', onPlay)
       audio.removeEventListener('pause', onPause)
-      audio.pause()
-      audio.src = ''
-      audioElRef.current = null
+      try {
+        audio.pause()
+      } catch {
+        /* jsdom may not implement pause */
+      }
       soundtrackRef.current?.dispose()
       soundtrackRef.current = null
     }
-  }, [readOnlyPreview, payload.eligibility])
+  }, [payload.eligibility])
 
   // Follow card layout mood when Track 2 (Mathua Score) is playing in auto-follow mode
   useEffect(() => {
@@ -451,15 +453,39 @@ export default function WrappedDeck({
       return
     }
 
-    // From Off -> restart Track 1 (Overtaken)
+    // From Off -> restart Track 1 (Overtaken), falling back to Mathua Score if MP3 cannot start
     soundtrackRef.current?.stop()
     setSoundTrack('overtaken')
     if (audioElRef.current) {
       try {
+        audioElRef.current.volume = 0.45
         await audioElRef.current.play()
         setAudioPlaying(true)
+        return
       } catch {
-        setAudioPlaying(false)
+        /* fallback below */
+      }
+    }
+    if (isWebAudioSupported()) {
+      if (!soundtrackRef.current) {
+        soundtrackRef.current = new MathuaWrappedSoundtrack()
+      }
+      const targetAct = viewMode === 'cards' ? soundtrackActForCardLayout(cardLayout) : musicAct
+      setMusicAct(targetAct)
+      const started = await soundtrackRef.current.start(targetAct)
+      setSoundTrack(started ? 'mathua' : 'off')
+      setAudioPlaying(started)
+    } else {
+      setAudioPlaying(false)
+    }
+  }
+
+  const ensureAudioStartedOnGesture = () => {
+    if (soundTrackRef.current === 'overtaken' && !audioPlaying && audioElRef.current) {
+      audioElRef.current.volume = 0.45
+      const playRes = audioElRef.current.play()
+      if (playRes && typeof playRes.then === 'function') {
+        void playRes.then(() => setAudioPlaying(true)).catch(() => {})
       }
     }
   }
@@ -695,6 +721,16 @@ export default function WrappedDeck({
 
   return (
     <div className="mx-auto w-full max-w-[960px] space-y-5">
+      {/* In-DOM playsInline audio element for reliable iOS Safari / Android Chrome playback */}
+      <audio
+        ref={audioElRef}
+        src="/audio/overtaken.mp3"
+        loop
+        preload="auto"
+        playsInline
+        aria-hidden="true"
+        className="hidden"
+      />
       {/* Compact responsive top bar with 2-track Soundtrack cycler + 3-way View Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center justify-between gap-2 min-w-0">
@@ -712,66 +748,65 @@ export default function WrappedDeck({
               ) : null}
             </p>
           </div>
-          {!readOnlyPreview && (
-            <button
-              ref={soundBtnRef}
-              type="button"
-              data-wrapped-sound-btn="true"
-              onClick={() => void cycleSoundTrack()}
-              aria-pressed={soundTrack !== 'off'}
-              title="Click to switch tracks: Overtaken → Mathua Score → Off"
-              className={`sm:hidden shrink-0 inline-flex items-center gap-1.5 border px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
-                soundTrack !== 'off'
-                  ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
-                  : 'border-mathua-border bg-mathua-surface text-mathua-secondary'
-              }`}
-            >
-              {soundTrack !== 'off' && audioPlaying ? <Pause size={12} /> : <Play size={12} />}
-              <span>
-                {soundTrack === 'overtaken'
-                  ? audioPlaying
-                    ? '1/2 Overtaken'
-                    : 'Play sound'
-                  : soundTrack === 'mathua'
-                    ? '2/2 Mathua'
-                    : 'Sound: Off'}
-              </span>
-            </button>
-          )}
+          <button
+            ref={soundBtnRef}
+            type="button"
+            data-wrapped-sound-btn="true"
+            onClick={() => void cycleSoundTrack()}
+            aria-pressed={soundTrack !== 'off'}
+            title="Click to switch tracks: Overtaken → Mathua Score → Off"
+            className={`sm:hidden shrink-0 inline-flex min-h-[36px] items-center gap-1.5 border px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
+              soundTrack !== 'off'
+                ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                : 'border-mathua-border bg-mathua-surface text-mathua-secondary'
+            }`}
+          >
+            {soundTrack !== 'off' && audioPlaying ? <Pause size={12} /> : <Play size={12} />}
+            <span>
+              {soundTrack === 'overtaken'
+                ? audioPlaying
+                  ? '1/2 Overtaken'
+                  : 'Play sound'
+                : soundTrack === 'mathua'
+                  ? '2/2 Mathua'
+                  : 'Sound: Off'}
+            </span>
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {!readOnlyPreview && (
-            <button
-              type="button"
-              data-wrapped-sound-btn="true"
-              onClick={() => void cycleSoundTrack()}
-              aria-pressed={soundTrack !== 'off'}
-              title="Click to switch tracks: Overtaken (1/2) → Mathua Score (2/2) → Off"
-              className={`hidden sm:inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs transition-colors ${
-                soundTrack !== 'off'
-                  ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
-                  : 'border-mathua-border bg-mathua-surface text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary'
-              }`}
-            >
-              {soundTrack !== 'off' && audioPlaying ? <Pause size={13} /> : <Play size={13} />}
-              <span>
-                {soundTrack === 'overtaken'
-                  ? audioPlaying
-                    ? 'Sound: Overtaken (1/2)'
-                    : 'Tap for sound · Overtaken'
-                  : soundTrack === 'mathua'
-                    ? `Sound: Mathua Score · ${getSoundtrackAct(musicAct).title} (2/2)`
-                    : 'Sound: Off'}
-              </span>
-            </button>
-          )}
+          <button
+            type="button"
+            data-wrapped-sound-btn="true"
+            onClick={() => void cycleSoundTrack()}
+            aria-pressed={soundTrack !== 'off'}
+            title="Click to switch tracks: Overtaken (1/2) → Mathua Score (2/2) → Off"
+            className={`hidden sm:inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs transition-colors ${
+              soundTrack !== 'off'
+                ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                : 'border-mathua-border bg-mathua-surface text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary'
+            }`}
+          >
+            {soundTrack !== 'off' && audioPlaying ? <Pause size={13} /> : <Play size={13} />}
+            <span>
+              {soundTrack === 'overtaken'
+                ? audioPlaying
+                  ? 'Sound: Overtaken (1/2)'
+                  : 'Tap for sound · Overtaken'
+                : soundTrack === 'mathua'
+                  ? `Sound: Mathua Score · ${getSoundtrackAct(musicAct).title} (2/2)`
+                  : 'Sound: Off'}
+            </span>
+          </button>
 
           <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex border border-mathua-border bg-mathua-surface p-0.5" role="group" aria-label="Wrapped view mode">
             <button
               type="button"
               aria-pressed={viewMode === 'story'}
-              onClick={() => setViewMode('story')}
+              onClick={() => {
+                ensureAudioStartedOnGesture()
+                setViewMode('story')
+              }}
               className={`px-2.5 sm:px-3 py-1.5 font-mono text-xs transition-colors text-center ${
                 viewMode === 'story'
                   ? 'bg-mathua-blue text-white'
