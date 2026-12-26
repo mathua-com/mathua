@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import LeagueAvatar from '../LeagueAvatar'
 import ConsistencyCalendar from './ConsistencyCalendar'
@@ -94,6 +94,7 @@ interface WrappedDeckProps {
   share?: WrappedShareState
   history?: LeaderboardHistoryResponse | null
   readOnlyPreview?: boolean
+  defaultView?: 'cards' | 'report'
 }
 
 export default function WrappedDeck({
@@ -101,12 +102,15 @@ export default function WrappedDeck({
   share: initialShare,
   history,
   readOnlyPreview = false,
+  defaultView = 'cards',
 }: WrappedDeckProps) {
   const { theme } = useTheme()
   const chapters = useMemo(
     () => (payload.available_chapters.length > 0 ? payload.available_chapters : ['headline']),
     [payload.available_chapters],
   )
+  const [viewMode, setViewMode] = useState<'cards' | 'report'>(defaultView)
+  const [showOptions, setShowOptions] = useState(false)
   const [chapterIdx, setChapterIdx] = useState(0)
   const [cardFormat, setCardFormat] = useState<CardFormat>('carousel')
   const [cardTheme, setCardTheme] = useState<CardArtTheme>(theme === 'light' ? 'chalk' : 'carbon')
@@ -117,7 +121,6 @@ export default function WrappedDeck({
   const [exportStatus, setExportStatus] = useState('')
   const [exportError, setExportError] = useState('')
   const [imageCopied, setImageCopied] = useState(false)
-  const studioRef = useRef<HTMLElement | null>(null)
 
   const [shareState, setShareState] = useState<WrappedShareState>(
     initialShare ?? {
@@ -250,6 +253,21 @@ export default function WrappedDeck({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (viewMode === 'cards') {
+        if (layoutOptions.length <= 1) return
+        if (e.key === 'ArrowRight') {
+          setCardLayout((cur) => {
+            const idx = Math.max(0, layoutOptions.findIndex((o) => o.id === cur))
+            return layoutOptions[(idx + 1) % layoutOptions.length].id
+          })
+        } else if (e.key === 'ArrowLeft') {
+          setCardLayout((cur) => {
+            const idx = Math.max(0, layoutOptions.findIndex((o) => o.id === cur))
+            return layoutOptions[(idx - 1 + layoutOptions.length) % layoutOptions.length].id
+          })
+        }
+        return
+      }
       if (e.key === 'ArrowRight') {
         setChapterIdx((i) => Math.min(chapters.length - 1, i + 1))
       } else if (e.key === 'ArrowLeft') {
@@ -258,7 +276,7 @@ export default function WrappedDeck({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [chapters.length])
+  }, [chapters.length, layoutOptions, viewMode])
 
   if (payload.eligibility === 'ineligible') {
     return (
@@ -297,14 +315,17 @@ export default function WrappedDeck({
       ? `${window.location.origin}/wrapped/share?token=${encodeURIComponent(shareState.token)}`
       : ''
 
-  const jumpToCardStudio = (chapterKey?: string) => {
+  const openCardViewForChapter = (chapterKey?: string) => {
     if (chapterKey) {
       const target = CHAPTER_TO_CARD[chapterKey]
       if (target && layoutOptions.some((opt) => opt.id === target)) {
         setCardLayout(target)
       }
     }
-    studioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    setViewMode('cards')
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
   }
 
   const activeLayoutIdx = Math.max(
@@ -435,74 +456,484 @@ export default function WrappedDeck({
   const earnedTitles = payload.competitive.titles.length > 0 ? payload.competitive.titles : history?.titles ?? []
 
   return (
-    <div className="mx-auto w-full max-w-[960px] space-y-6">
-      {/* Header banner */}
-      <div className="border border-mathua-border bg-mathua-surface p-5 sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <LeagueAvatar
-              tier={effectiveFrameTier}
-              weeklyXp={Math.max(1, payload.headline.net_xp)}
-              seed={payload.identity.username || payload.identity.display_name}
-              name={payload.identity.display_name}
-              size={62}
-              url={payloadAvatarUrl}
-              preset={liveAvatar.preset ?? payload.identity.avatar_preset ?? undefined}
-            />
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-mathua-blue">
-                λ Mathua Wrapped · {payload.year} · {payload.eligibility === 'light' ? 'Quick Recap' : 'Full Edition'}
-              </p>
-              <h1 className="mt-1.5 font-serif text-2xl sm:text-3xl text-mathua-primary">
-                {payload.identity.display_name}
-              </h1>
-              <p className="mt-1 font-mono text-xs text-mathua-muted">
-                {payload.identity.level} · UTC window {payload.window_start.slice(0, 10)} to {payload.window_end.slice(0, 10)}
-                {payload.is_partial_year ? ' (partial year snapshot)' : ''}
-              </p>
-              {payload.personal_headline && (
-                <p className="mt-2 text-sm text-mathua-secondary max-w-[58ch]">
-                  {payload.personal_headline}
-                </p>
+    <div className="mx-auto w-full max-w-[960px] space-y-5">
+      {/* Compact top bar with 2-way View Switcher (Cards Theater vs. Full Report) */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-mathua-blue">
+            λ Mathua Wrapped · {payload.year} · {payload.eligibility === 'light' ? 'Quick Recap' : 'Full Edition'}
+          </p>
+          <p className="font-serif text-lg text-mathua-primary truncate">
+            {payload.identity.display_name}
+            {viewMode === 'cards' && payload.archetype ? (
+              <>
+                <span className="text-mathua-muted font-sans text-xs mx-1.5" aria-hidden="true">·</span>
+                <span className="text-mathua-muted font-sans text-xs">{payload.archetype.title}</span>
+              </>
+            ) : null}
+          </p>
+        </div>
+
+        <div className="inline-flex border border-mathua-border bg-mathua-surface p-0.5" role="group" aria-label="Wrapped view mode">
+          <button
+            type="button"
+            aria-pressed={viewMode === 'cards'}
+            onClick={() => setViewMode('cards')}
+            className={`px-3.5 py-1.5 font-mono text-xs transition-colors ${
+              viewMode === 'cards'
+                ? 'bg-mathua-blue text-white'
+                : 'text-mathua-secondary hover:text-mathua-primary'
+            }`}
+          >
+            View Cards
+          </button>
+          <button
+            type="button"
+            aria-pressed={viewMode === 'report'}
+            onClick={() => setViewMode('report')}
+            className={`px-3.5 py-1.5 font-mono text-xs transition-colors ${
+              viewMode === 'report'
+                ? 'bg-mathua-blue text-white'
+                : 'text-mathua-secondary hover:text-mathua-primary'
+            }`}
+          >
+            Full Report
+          </button>
+        </div>
+      </div>
+
+      {payload.is_guest && (
+        <div className="border border-mathua-border bg-mathua-surface p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-mathua-secondary">
+            You are viewing your guest recap. You can save or copy a PNG share card right now, or sign up with a
+            username and password to keep this progress on a permanent account and publish a share link.
+          </p>
+          <Link
+            href="/login?tab=signup"
+            className="shrink-0 border border-mathua-blue px-3 py-1.5 font-mono text-xs text-mathua-blue hover:bg-mathua-blue-faint"
+          >
+            Save progress
+          </Link>
+        </div>
+      )}
+
+      {/* =====================================================================
+          VIEW 1: CARD THEATER (Default — clutter-free story-style card deck)
+         ===================================================================== */}
+      {viewMode === 'cards' && (
+        <div className="space-y-4">
+          <section
+            aria-label="Wrapped card theater"
+            className="border border-mathua-border bg-mathua-surface px-4 py-5 sm:px-8 sm:py-7 space-y-5"
+          >
+            {/* Segmented story progress bar across all available cards */}
+            {layoutOptions.length > 1 && (
+              <div
+                className="mx-auto max-w-[540px] grid gap-1.5"
+                style={{ gridTemplateColumns: `repeat(${layoutOptions.length}, minmax(0, 1fr))` }}
+              >
+                {layoutOptions.map((opt, idx) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-label={`${opt.shortLabel} (${opt.label})`}
+                    onClick={() => setCardLayout(opt.id)}
+                    className={`h-1.5 transition-colors ${
+                      idx <= activeLayoutIdx
+                        ? 'bg-mathua-blue'
+                        : 'bg-mathua-border hover:bg-mathua-muted'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* Focused Card Stage with floating Left / Right arrows */}
+            <div className="relative flex items-center justify-center gap-3 sm:gap-6 py-1">
+              {layoutOptions.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => stepCardLayout(-1)}
+                  aria-label="Previous card design"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+              )}
+
+              <div className="flex flex-1 max-w-[560px] items-center justify-center min-h-[380px] sm:min-h-[500px]">
+                {previewUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={previewUrl}
+                    alt={`Live preview of ${activeLayoutOption?.label ?? 'Wrapped'} card`}
+                    className={
+                      cardFormat === 'story' || cardFormat === 'carousel'
+                        ? 'max-h-[66vh] w-auto max-w-full border border-mathua-border shadow-xl'
+                        : 'w-full h-auto border border-mathua-border shadow-xl'
+                    }
+                  />
+                ) : (
+                  <p className="font-mono text-xs text-mathua-muted">Rendering card preview…</p>
+                )}
+              </div>
+
+              {layoutOptions.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => stepCardLayout(1)}
+                  aria-label="Next card design"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
+                >
+                  <ChevronRight size={18} />
+                </button>
+              )}
+            </div>
+
+            {/* Minimal Centered Dock directly under the card */}
+            <div className="mx-auto max-w-[560px] space-y-4 text-center">
+              {/* Card label + 6 circular color swatches */}
+              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5">
+                {activeLayoutOption && (
+                  <span className="font-mono text-xs uppercase tracking-wider text-mathua-primary">
+                    {activeLayoutOption.shortLabel}
+                    <span className="text-mathua-muted ml-2">
+                      {activeLayoutIdx + 1} / {layoutOptions.length}
+                    </span>
+                  </span>
+                )}
+
+                <div className="flex items-center gap-2" role="group" aria-label="Card color theme">
+                  {CARD_THEME_OPTIONS.map((t) => {
+                    const active = cardTheme === t.id
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        title={t.label}
+                        aria-label={t.label}
+                        aria-pressed={active}
+                        onClick={() => setCardTheme(t.id)}
+                        className={`relative flex h-6 w-6 items-center justify-center rounded-full border transition-transform ${
+                          active
+                            ? 'border-mathua-blue scale-110 ring-2 ring-mathua-blue ring-offset-2 ring-offset-mathua-surface'
+                            : 'border-mathua-border hover:scale-105'
+                        }`}
+                        style={{
+                          background: `linear-gradient(135deg, ${t.swatch[0]} 50%, ${t.swatch[1]} 50%)`,
+                        }}
+                      />
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Primary 1-tap Share Buttons */}
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                {canNativeShareFiles() && (
+                  <button
+                    type="button"
+                    onClick={() => void handleNativeShare()}
+                    disabled={exporting}
+                    className="border border-mathua-blue bg-mathua-blue px-5 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover disabled:opacity-50"
+                  >
+                    {exporting ? 'Preparing…' : 'Share card'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void handleDownloadCard()}
+                  disabled={exporting}
+                  className={
+                    canNativeShareFiles()
+                      ? 'border border-mathua-border px-5 py-2 font-mono text-xs text-mathua-primary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50'
+                      : 'border border-mathua-blue bg-mathua-blue px-5 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover disabled:opacity-50'
+                  }
+                >
+                  {exporting ? 'Saving PNG…' : 'Save PNG'}
+                </button>
+                {canCopyCardImage() && (
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyCardImage()}
+                    disabled={exporting}
+                    className="inline-flex items-center gap-1.5 border border-mathua-border px-4 py-2 font-mono text-xs text-mathua-primary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50"
+                  >
+                    {imageCopied ? <CopyCheck size={14} /> : <Copy size={14} />}
+                    <span>{imageCopied ? 'Image copied' : 'Copy image'}</span>
+                  </button>
+                )}
+              </div>
+
+              {exportStatus && <p className="font-mono text-xs text-mathua-green">{exportStatus}</p>}
+              {exportError && <p className="font-mono text-xs text-mathua-red">{exportError}</p>}
+
+              {/* Quiet utility micro-bar (Replay · Size · Share link & options · Full Report) */}
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-mathua-border pt-3.5 font-mono text-[11px] text-mathua-muted">
+                {layoutOptions.length > 1 && activeLayoutIdx > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setCardLayout(layoutOptions[0].id)}
+                    className="inline-flex items-center gap-1 hover:text-mathua-primary"
+                  >
+                    <RotateCcw size={12} />
+                    <span>Replay</span>
+                  </button>
+                )}
+
+                <div className="inline-flex items-center gap-1" role="group" aria-label="Card size">
+                  {(
+                    [
+                      { id: 'carousel', label: 'Feed 4:5' },
+                      { id: 'story', label: 'Story 9:16' },
+                      { id: 'landscape', label: 'Wide 16:9' },
+                    ] as const
+                  ).map((fmt) => (
+                    <button
+                      key={fmt.id}
+                      type="button"
+                      onClick={() => setCardFormat(fmt.id)}
+                      className={`px-2 py-0.5 border ${
+                        cardFormat === fmt.id
+                          ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                          : 'border-transparent hover:text-mathua-primary'
+                      }`}
+                    >
+                      {fmt.label}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  aria-expanded={showOptions}
+                  onClick={() => setShowOptions((v) => !v)}
+                  className="hover:text-mathua-primary underline-offset-4 hover:underline"
+                >
+                  {showOptions ? 'Hide link & options ▲' : 'Share link & options ▾'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setViewMode('report')}
+                  className="text-mathua-blue hover:underline"
+                >
+                  Full Report →
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* Expandable Share Link, Custom Caption & Privacy Controls */}
+          {showOptions && (
+            <section className="border border-mathua-border bg-mathua-surface p-5 space-y-5">
+              {layoutOptions.length > 1 && (
+                <div className="space-y-1.5">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Jump to card</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {layoutOptions.map((opt) => (
+                      <button
+                        key={`jump-${opt.id}`}
+                        type="button"
+                        onClick={() => setCardLayout(opt.id)}
+                        className={`border px-2.5 py-1 font-mono text-[11px] ${
+                          cardLayout === opt.id
+                            ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                            : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
+                        }`}
+                      >
+                        {opt.shortLabel}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {(cardLayout === 'year' || cardLayout === 'studio') && cardFormat === 'landscape' && (filteredCardInput.activityHeatmap?.length ?? 0) > 0 && (
+                <div className="space-y-1.5">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Wide visual</p>
+                  <div className="flex flex-wrap gap-2">
+                    {(['skyline', 'calendar'] as CardVisualMode[]).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setVisualMode(mode)}
+                        className={`border px-3 py-1.5 font-mono text-xs ${
+                          visualMode === mode
+                            ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                            : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
+                        }`}
+                      >
+                        {mode === 'skyline' ? '3D Skyline' : 'Yearly Calendar'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="grid gap-5 md:grid-cols-2">
+                {!readOnlyPreview && (
+                  <div className="border border-mathua-border bg-mathua-bg p-4 space-y-3">
+                    <div>
+                      <p className="font-mono text-xs text-mathua-primary">Public share link</p>
+                      <p className="text-[11px] text-mathua-muted">
+                        Share an interactive page without uploading an image.
+                      </p>
+                    </div>
+
+                    {!shareState.can_share_link ? (
+                      <p className="text-xs text-mathua-secondary">
+                        {payload.is_guest
+                          ? 'Sign up with a password account to publish a permanent share link while keeping your guest progress.'
+                          : 'Complete at least one activity in the reporting window to enable public sharing.'}
+                      </p>
+                    ) : shareState.enabled && shareUrl ? (
+                      <div className="space-y-2">
+                        <input
+                          readOnly
+                          value={shareUrl}
+                          aria-label="Wrapped share link"
+                          onFocus={(e) => e.currentTarget.select()}
+                          className="w-full border border-mathua-border bg-mathua-code px-3 py-1.5 font-mono text-xs text-mathua-primary"
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (navigator.clipboard?.writeText) {
+                                void navigator.clipboard.writeText(shareUrl).catch(() => {})
+                              }
+                              setCopied(true)
+                              setTimeout(() => setCopied(false), 2000)
+                            }}
+                            className="inline-flex items-center gap-1.5 border border-mathua-blue bg-mathua-blue-faint px-3 py-1.5 font-mono text-xs text-mathua-blue hover:bg-mathua-blue hover:text-white"
+                          >
+                            {copied ? <CopyCheck size={14} /> : <Copy size={14} />}
+                            <span>{copied ? 'Copied' : 'Copy link'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={shareBusy}
+                            onClick={() => void handleShareSave({ enabled: true, rotate: true })}
+                            className="border border-mathua-border px-3 py-1.5 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50"
+                          >
+                            Rotate link
+                          </button>
+                          <button
+                            type="button"
+                            disabled={shareBusy}
+                            onClick={() => void handleShareSave({ enabled: false })}
+                            className="border border-mathua-red px-3 py-1.5 font-mono text-xs text-mathua-red hover:bg-mathua-red hover:text-white disabled:opacity-50"
+                          >
+                            Revoke link
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={shareBusy}
+                        onClick={() => void handleShareSave({ enabled: true })}
+                        className="border border-mathua-blue px-3.5 py-1.5 font-mono text-xs text-mathua-blue hover:bg-mathua-blue-faint disabled:opacity-50"
+                      >
+                        {shareBusy ? 'Creating link…' : 'Enable public share link'}
+                      </button>
+                    )}
+                    {shareError && <p className="font-mono text-xs text-mathua-red">{shareError}</p>}
+                  </div>
+                )}
+
+                <div className="space-y-4">
+                  <div className="space-y-1">
+                    <label htmlFor="wrapped-custom-caption" className="block font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
+                      Personal card line (optional)
+                    </label>
+                    <input
+                      id="wrapped-custom-caption"
+                      type="text"
+                      maxLength={90}
+                      value={customCaption}
+                      onChange={(e) => setCustomCaption(e.target.value)}
+                      placeholder={payload.personal_headline || 'Add a short line for your exported card'}
+                      className="w-full border border-mathua-border bg-mathua-bg px-3 py-1.5 font-mono text-xs text-mathua-primary placeholder:text-mathua-muted"
+                    />
+                  </div>
+
+                  {!readOnlyPreview && (
+                    <div className="space-y-1.5">
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
+                        Included on exported cards and public link
+                      </p>
+                      <div className="grid sm:grid-cols-2 gap-1.5">
+                        {SHARE_SECTION_OPTIONS.filter(
+                          (opt) => !(opt.key === 'competitive' && payload.competitive.hidden_by_privacy),
+                        ).map((opt) => {
+                          const checked = shareState.approved_sections.includes(opt.key)
+                          return (
+                            <label key={opt.key} className="flex items-center gap-2 text-xs text-mathua-secondary cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleApprovedSection(opt.key)}
+                                className="accent-mathua-blue"
+                              />
+                              <span>{opt.label}</span>
+                            </label>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+
+      {/* =====================================================================
+          VIEW 2: FULL REPORT (Interactive 3D Skyline, Heatmap & 10 Chapters)
+         ===================================================================== */}
+      {viewMode === 'report' && (
+        <div className="space-y-6">
+          {/* Header banner */}
+          <div className="border border-mathua-border bg-mathua-surface p-5 sm:p-7">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <LeagueAvatar
+                  tier={effectiveFrameTier}
+                  weeklyXp={Math.max(1, payload.headline.net_xp)}
+                  seed={payload.identity.username || payload.identity.display_name}
+                  name={payload.identity.display_name}
+                  size={62}
+                  url={payloadAvatarUrl}
+                  preset={liveAvatar.preset ?? payload.identity.avatar_preset ?? undefined}
+                />
+                <div>
+                  <h1 className="font-serif text-2xl sm:text-3xl text-mathua-primary">
+                    {payload.identity.display_name}
+                  </h1>
+                  <p className="mt-1 font-mono text-xs text-mathua-muted">
+                    {payload.identity.level} · UTC window {payload.window_start.slice(0, 10)} to {payload.window_end.slice(0, 10)}
+                    {payload.is_partial_year ? ' (partial year snapshot)' : ''}
+                  </p>
+                  {payload.personal_headline && (
+                    <p className="mt-2 text-sm text-mathua-secondary max-w-[58ch]">
+                      {payload.personal_headline}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {payload.archetype && (
+                <div className="border border-mathua-blue bg-mathua-blue-faint px-3.5 py-2">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-blue">
+                    {payload.archetype.is_light_fallback ? 'Early Identity' : 'Identity'}
+                  </p>
+                  <p className="font-serif text-base text-mathua-primary">{payload.archetype.title}</p>
+                </div>
               )}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            {payload.archetype && (
-              <div className="border border-mathua-blue bg-mathua-blue-faint px-3.5 py-2">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-blue">
-                  {payload.archetype.is_light_fallback ? 'Early Identity' : 'Identity'}
-                </p>
-                <p className="font-serif text-base text-mathua-primary">{payload.archetype.title}</p>
-              </div>
-            )}
-            {layoutOptions.length > 0 && (
-              <button
-                type="button"
-                onClick={() => jumpToCardStudio(activeChapter)}
-                className="border border-mathua-blue bg-mathua-blue px-4 py-2.5 font-mono text-xs text-white hover:bg-mathua-blue-hover"
-              >
-                Share a card ↓
-              </button>
-            )}
-          </div>
-        </div>
-
-        {payload.is_guest && (
-          <div className="mt-4 border border-mathua-border bg-mathua-bg p-3.5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-mathua-secondary">
-              You are viewing your guest recap. You can download a PNG share card right now, or sign up with a
-              username and password to keep this progress on a permanent account and publish a share link.
-            </p>
-            <Link
-              href="/login?tab=signup"
-              className="shrink-0 border border-mathua-blue px-3 py-1.5 font-mono text-xs text-mathua-blue hover:bg-mathua-blue-faint"
-            >
-              Save progress
-            </Link>
-          </div>
-        )}
-      </div>
 
       {/* Story progress bar + clean scrollable chapter selector */}
       <div className="space-y-3">
@@ -1011,10 +1442,10 @@ export default function WrappedDeck({
           {layoutOptions.length > 0 && (
             <button
               type="button"
-              onClick={() => jumpToCardStudio(activeChapter)}
+              onClick={() => openCardViewForChapter(activeChapter)}
               className="font-mono text-xs text-mathua-blue hover:underline"
             >
-              Share this chapter as a card ↓
+              View this chapter as a card →
             </button>
           )}
           <button
@@ -1033,338 +1464,6 @@ export default function WrappedDeck({
         </div>
       </section>
 
-      {/* Streamlined Share & Card Studio */}
-      <section ref={studioRef} id="wrapped-card-studio" className="border border-mathua-border bg-mathua-surface p-5 sm:p-6 space-y-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h2 className="font-serif text-xl text-mathua-primary">Share your {payload.year} card</h2>
-            <p className="text-xs text-mathua-muted mt-0.5">
-              Pick a card, choose a color, then copy or save in one tap.
-            </p>
-          </div>
-          {layoutOptions.length > 1 && activeLayoutOption && (
-            <span className="font-mono text-xs text-mathua-muted">
-              {activeLayoutOption.shortLabel} · {activeLayoutIdx + 1} / {layoutOptions.length}
-            </span>
-          )}
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-12 items-start">
-          {/* Left: Visual Card Stage with intuitive Prev/Next deck navigation */}
-          <div className="lg:col-span-6 space-y-3">
-            <div className="border border-mathua-border bg-mathua-bg p-4 flex flex-col items-center justify-center min-h-[340px]">
-              {previewUrl ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={previewUrl}
-                  alt={`Live preview of ${activeLayoutOption?.label ?? 'Wrapped'} card`}
-                  className={
-                    cardFormat === 'story' || cardFormat === 'carousel'
-                      ? 'max-h-[460px] w-auto border border-mathua-border'
-                      : 'w-full h-auto border border-mathua-border'
-                  }
-                />
-              ) : (
-                <p className="font-mono text-xs text-mathua-muted">Rendering card preview…</p>
-              )}
-            </div>
-
-            {layoutOptions.length > 1 && (
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => stepCardLayout(-1)}
-                    aria-label="Previous card design"
-                    className="inline-flex items-center gap-1 border border-mathua-border px-3 py-1.5 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary"
-                  >
-                    <ChevronLeft size={14} />
-                    <span>Prev card</span>
-                  </button>
-                  <span className="font-mono text-xs text-mathua-primary truncate">
-                    {activeLayoutOption?.shortLabel}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => stepCardLayout(1)}
-                    aria-label="Next card design"
-                    className="inline-flex items-center gap-1 border border-mathua-border px-3 py-1.5 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary"
-                  >
-                    <span>Next card</span>
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1" aria-label="Card designs">
-                  {layoutOptions.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setCardLayout(opt.id)}
-                      aria-label={`${opt.shortLabel} (${opt.label})`}
-                      className={`shrink-0 whitespace-nowrap border px-2.5 py-1 font-mono text-[11px] ${
-                        cardLayout === opt.id
-                          ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
-                          : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
-                      }`}
-                    >
-                      {opt.shortLabel}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Right: Clean 3-step controls + 1-tap share actions */}
-          <div className="lg:col-span-6 space-y-5">
-            {/* Step 1: Color */}
-            <div className="space-y-2">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Color</p>
-              <div className="flex flex-wrap gap-1.5">
-                {CARD_THEME_OPTIONS.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setCardTheme(t.id)}
-                    className={`inline-flex items-center gap-2 border px-2.5 py-1.5 font-mono text-[11px] ${
-                      cardTheme === t.id
-                        ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
-                        : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
-                    }`}
-                  >
-                    <span className="inline-flex items-center -space-x-1" aria-hidden="true">
-                      {t.swatch.map((col, idx) => (
-                        <span
-                          key={idx}
-                          className="inline-block h-2.5 w-2.5 rounded-full border border-mathua-border"
-                          style={{ backgroundColor: col }}
-                        />
-                      ))}
-                    </span>
-                    <span>{t.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Step 2: Size */}
-            <div className="space-y-2">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Size</p>
-              <div className="flex flex-wrap gap-2">
-                {(
-                  [
-                    { id: 'carousel', label: 'Feed 4:5', hint: 'Instagram & LinkedIn' },
-                    { id: 'story', label: 'Story 9:16', hint: 'Stories & Shorts' },
-                    { id: 'landscape', label: 'Wide 16:9', hint: 'X & Discord' },
-                  ] as const
-                ).map((fmt) => (
-                  <button
-                    key={fmt.id}
-                    type="button"
-                    onClick={() => setCardFormat(fmt.id)}
-                    className={`border px-3 py-1.5 text-left ${
-                      cardFormat === fmt.id
-                        ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
-                        : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
-                    }`}
-                  >
-                    <span className="block font-mono text-xs">{fmt.label}</span>
-                    <span className="block text-[10px] text-mathua-muted">{fmt.hint}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {(cardLayout === 'year' || cardLayout === 'studio') && cardFormat === 'landscape' && (filteredCardInput.activityHeatmap?.length ?? 0) > 0 && (
-              <div className="space-y-1.5">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Wide visual</p>
-                <div className="flex flex-wrap gap-2">
-                  {(['skyline', 'calendar'] as CardVisualMode[]).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => setVisualMode(mode)}
-                      className={`border px-3 py-1.5 font-mono text-xs ${
-                        visualMode === mode
-                          ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
-                          : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
-                      }`}
-                    >
-                      {mode === 'skyline' ? '3D Skyline' : 'Yearly Calendar'}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Step 3: 1-tap share actions */}
-            <div className="space-y-2 border-t border-mathua-border pt-4">
-              <div className="flex flex-wrap gap-2">
-                {canNativeShareFiles() && (
-                  <button
-                    type="button"
-                    onClick={() => void handleNativeShare()}
-                    disabled={exporting}
-                    className="border border-mathua-blue bg-mathua-blue px-4 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover disabled:opacity-50"
-                  >
-                    {exporting ? 'Preparing…' : 'Share card'}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void handleDownloadCard()}
-                  disabled={exporting}
-                  className={
-                    canNativeShareFiles()
-                      ? 'border border-mathua-border px-4 py-2 font-mono text-xs text-mathua-primary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50'
-                      : 'border border-mathua-blue bg-mathua-blue px-4 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover disabled:opacity-50'
-                  }
-                >
-                  {exporting ? 'Saving PNG…' : 'Save PNG'}
-                </button>
-                {canCopyCardImage() && (
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyCardImage()}
-                    disabled={exporting}
-                    className="inline-flex items-center gap-1.5 border border-mathua-border px-4 py-2 font-mono text-xs text-mathua-primary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50"
-                  >
-                    {imageCopied ? <CopyCheck size={14} /> : <Copy size={14} />}
-                    <span>{imageCopied ? 'Image copied' : 'Copy image'}</span>
-                  </button>
-                )}
-              </div>
-              {exportStatus && <p className="font-mono text-xs text-mathua-green">{exportStatus}</p>}
-              {exportError && <p className="font-mono text-xs text-mathua-red">{exportError}</p>}
-            </div>
-
-            {/* Public Share Link (compact, always 1 click away) */}
-            {!readOnlyPreview && (
-              <div className="border border-mathua-border bg-mathua-bg p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="font-mono text-xs text-mathua-primary">Public share link</p>
-                    <p className="text-[11px] text-mathua-muted">
-                      Share an interactive page without uploading an image.
-                    </p>
-                  </div>
-                </div>
-
-                {!shareState.can_share_link ? (
-                  <p className="text-xs text-mathua-secondary">
-                    {payload.is_guest
-                      ? 'Sign up with a password account to publish a permanent share link while keeping your guest progress.'
-                      : 'Complete at least one activity in the reporting window to enable public sharing.'}
-                  </p>
-                ) : shareState.enabled && shareUrl ? (
-                  <div className="space-y-2">
-                    <input
-                      readOnly
-                      value={shareUrl}
-                      aria-label="Wrapped share link"
-                      onFocus={(e) => e.currentTarget.select()}
-                      className="w-full border border-mathua-border bg-mathua-code px-3 py-1.5 font-mono text-xs text-mathua-primary"
-                    />
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (navigator.clipboard?.writeText) {
-                            void navigator.clipboard.writeText(shareUrl).catch(() => {})
-                          }
-                          setCopied(true)
-                          setTimeout(() => setCopied(false), 2000)
-                        }}
-                        className="inline-flex items-center gap-1.5 border border-mathua-blue bg-mathua-blue-faint px-3 py-1.5 font-mono text-xs text-mathua-blue hover:bg-mathua-blue hover:text-white"
-                      >
-                        {copied ? <CopyCheck size={14} /> : <Copy size={14} />}
-                        <span>{copied ? 'Copied' : 'Copy link'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={shareBusy}
-                        onClick={() => void handleShareSave({ enabled: true, rotate: true })}
-                        className="border border-mathua-border px-3 py-1.5 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50"
-                      >
-                        Rotate link
-                      </button>
-                      <button
-                        type="button"
-                        disabled={shareBusy}
-                        onClick={() => void handleShareSave({ enabled: false })}
-                        className="border border-mathua-red px-3 py-1.5 font-mono text-xs text-mathua-red hover:bg-mathua-red hover:text-white disabled:opacity-50"
-                      >
-                        Revoke link
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={shareBusy}
-                    onClick={() => void handleShareSave({ enabled: true })}
-                    className="border border-mathua-blue px-3.5 py-1.5 font-mono text-xs text-mathua-blue hover:bg-mathua-blue-faint disabled:opacity-50"
-                  >
-                    {shareBusy ? 'Creating link…' : 'Enable public share link'}
-                  </button>
-                )}
-                {shareError && <p className="font-mono text-xs text-mathua-red">{shareError}</p>}
-              </div>
-            )}
-
-            {/* Progressive disclosure: optional caption & metric visibility toggles */}
-            <details className="border border-mathua-border bg-mathua-bg p-3.5">
-              <summary className="cursor-pointer font-mono text-xs text-mathua-secondary hover:text-mathua-primary">
-                Customize caption and visible metrics ({shareState.approved_sections.length} shown)
-              </summary>
-              <div className="mt-4 space-y-4">
-                <div className="space-y-1">
-                  <label htmlFor="wrapped-custom-caption" className="block font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
-                    Personal card line (optional)
-                  </label>
-                  <input
-                    id="wrapped-custom-caption"
-                    type="text"
-                    maxLength={90}
-                    value={customCaption}
-                    onChange={(e) => setCustomCaption(e.target.value)}
-                    placeholder={payload.personal_headline || 'Add a short line for your exported card'}
-                    className="w-full border border-mathua-border bg-mathua-surface px-3 py-1.5 font-mono text-xs text-mathua-primary placeholder:text-mathua-muted"
-                  />
-                </div>
-
-                {!readOnlyPreview && (
-                  <div className="space-y-1.5">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
-                      Included on exported cards and public link
-                    </p>
-                    <div className="grid sm:grid-cols-2 gap-1.5">
-                      {SHARE_SECTION_OPTIONS.filter(
-                        (opt) => !(opt.key === 'competitive' && payload.competitive.hidden_by_privacy),
-                      ).map((opt) => {
-                        const checked = shareState.approved_sections.includes(opt.key)
-                        return (
-                          <label key={opt.key} className="flex items-center gap-2 text-xs text-mathua-secondary cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleApprovedSection(opt.key)}
-                              className="accent-mathua-blue"
-                            />
-                            <span>{opt.label}</span>
-                          </label>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </details>
-          </div>
-        </div>
-      </section>
-
       {/* Data honesty disclosures */}
       {payload.unavailable_notes.length > 0 && (
         <details className="border border-mathua-border bg-mathua-surface p-4 text-xs text-mathua-muted">
@@ -1377,6 +1476,8 @@ export default function WrappedDeck({
             ))}
           </ul>
         </details>
+      )}
+        </div>
       )}
     </div>
   )

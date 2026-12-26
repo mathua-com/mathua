@@ -242,6 +242,11 @@ describe('WrappedDeck learner experience', () => {
   it('renders Full tier chapters, archetype, comeback, transformation, frontier and methodology notes', () => {
     render(<WrappedDeck payload={makeFullPayload()} share={DEFAULT_SHARE} />)
     expect(screen.getByText(/Ada Lovelace/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'View Cards' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Full Report' })).toBeTruthy()
+
+    // Switch from the default Card Theater into the Full Report view.
+    fireEvent.click(screen.getByRole('button', { name: 'Full Report' }))
     expect(screen.getByText('2,450')).toBeTruthy()
     expect(screen.getByText('The Proof Builder')).toBeTruthy()
     expect(screen.getByText(/Chain Rule/)).toBeTruthy()
@@ -258,10 +263,9 @@ describe('WrappedDeck learner experience', () => {
     expect(screen.getByText(/Real Analysis is your next frontier/)).toBeTruthy()
   })
 
-  it('renders the 52-week ConsistencyCalendar and 3D Learning Skyline fallback on Overview', () => {
+  it('renders the Card Theater by default and 52-week Calendar + 3D Skyline in Full Report', () => {
     render(<WrappedDeck payload={makeFullPayload()} share={DEFAULT_SHARE} />)
-    expect(screen.getByText(/52-Week UTC Calendar/)).toBeTruthy()
-    expect(screen.getByText(/3D Learning Skyline/)).toBeTruthy()
+    // Default Card Theater view: progress segments, circular color swatches, size toggles and Save PNG
     expect(screen.getByRole('button', { name: /3D Learning City/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Classic Bento Studio/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /The Learning Receipt/ })).toBeTruthy()
@@ -273,6 +277,11 @@ describe('WrappedDeck learner experience', () => {
     expect(screen.getByRole('button', { name: /Feed 4:5/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Save PNG/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Next card design/ })).toBeTruthy()
+
+    // Switch to Full Report to inspect interactive heatmap and 3D skyline
+    fireEvent.click(screen.getByRole('button', { name: 'Full Report' }))
+    expect(screen.getByText(/52-Week UTC Calendar/)).toBeTruthy()
+    expect(screen.getByText(/3D Learning Skyline/)).toBeTruthy()
   })
 
   it('gracefully omits empty chapters for Light tier without zeroed-out screens', () => {
@@ -390,9 +399,11 @@ describe('WrappedDeck learner experience', () => {
       available_chapters: ['headline', 'monthly', 'domains', 'archetype'],
     })
     render(<WrappedDeck payload={hiddenPayload} share={DEFAULT_SHARE} />)
+    fireEvent.click(screen.getByRole('button', { name: /Share link & options/i }))
+    expect(screen.queryByLabelText(/Rank, league peak and titles/i)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Full Report' }))
     expect(screen.queryByRole('tab', { name: 'Competitive Legacy' })).toBeNull()
     expect(screen.queryByText(/Weekly #1/i)).toBeNull()
-    expect(screen.queryByLabelText(/Rank, league peak and titles/i)).toBeNull()
   })
 
   it('enables, rotates and revokes share links via updateWrappedShare', async () => {
@@ -402,6 +413,7 @@ describe('WrappedDeck learner experience', () => {
       .mockResolvedValueOnce({ year: 2026, enabled: false, token: '', approved_sections: ['headline', 'archetype', 'domains'] })
 
     render(<WrappedDeck payload={makeFullPayload()} share={DEFAULT_SHARE} />)
+    fireEvent.click(screen.getByRole('button', { name: /Share link & options/i }))
 
     fireEvent.click(screen.getByRole('button', { name: /Enable public share link/i }))
     await waitFor(() => expect(updateWrappedShare).toHaveBeenCalledWith(expect.objectContaining({ year: 2026, enabled: true })))
