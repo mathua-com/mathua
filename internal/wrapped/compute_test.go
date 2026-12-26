@@ -179,6 +179,56 @@ func TestComputeLearnerPayload_FullAndPrivacyScrubbing(t *testing.T) {
 	}
 }
 
+func TestBuildPublicSharePayload_ScrubsFrontierWeakPrereqs(t *testing.T) {
+	payload := Payload{
+		Year:        2026,
+		Eligibility: EligibilityFull,
+		Identity: IdentitySummary{
+			DisplayName:        "Ada Lovelace",
+			Level:              "Level 12",
+			LeaderboardPrivacy: "named",
+		},
+		Frontier: &FrontierRecommendation{
+			Domain:              "real_analysis",
+			DomainLabel:         "Real Analysis",
+			Explanation:         "You built strong foundations in Calculus. Real Analysis is your next frontier.",
+			Evidence:            "4 concept(s) in Real Analysis have all prerequisites satisfied (8 demonstrated prerequisite concepts).",
+			MasteredPrereqCount: 8,
+			SupportingDomains:   []string{"Calculus"},
+			WeakPrereqNote:      "Tip: review Epsilon-Delta Limits soon to keep prerequisite recall strong (stability 2.5 days).",
+			ReadyConcepts: []FrontierConcept{
+				{
+					ConceptID:    "ra.sequences",
+					Label:        "Convergence of Sequences",
+					Domain:       "real_analysis",
+					PrereqLabels: []string{"Epsilon-Delta Limits", "Series Tests"},
+				},
+			},
+		},
+	}
+
+	pub := BuildPublicSharePayload(payload, []string{"frontier"}, "stu-ada")
+	if pub.Frontier == nil {
+		t.Fatalf("expected frontier in public share when approved")
+	}
+	if pub.Frontier.WeakPrereqNote != "" {
+		t.Fatalf("public share leaked WeakPrereqNote: %q", pub.Frontier.WeakPrereqNote)
+	}
+	if len(pub.Frontier.ReadyConcepts) != 1 {
+		t.Fatalf("expected 1 ready concept, got %d", len(pub.Frontier.ReadyConcepts))
+	}
+	if len(pub.Frontier.ReadyConcepts[0].PrereqLabels) != 0 {
+		t.Fatalf("public share leaked ReadyConcepts.PrereqLabels: %v", pub.Frontier.ReadyConcepts[0].PrereqLabels)
+	}
+	if pub.Frontier.DomainLabel != "Real Analysis" || pub.Frontier.ReadyConcepts[0].Label != "Convergence of Sequences" {
+		t.Fatalf("expected celebratory frontier fields preserved, got %+v", pub.Frontier)
+	}
+	// Original learner payload must remain untouched for private viewing.
+	if payload.Frontier.WeakPrereqNote == "" || len(payload.Frontier.ReadyConcepts[0].PrereqLabels) != 2 {
+		t.Fatalf("BuildPublicSharePayload mutated input payload: %+v", payload.Frontier)
+	}
+}
+
 func TestComputeLearnerPayload_GuestExcludedFromCohortPercentiles(t *testing.T) {
 	start, end := YearWindow(2026)
 	now := time.Date(2026, 12, 25, 12, 0, 0, 0, time.UTC)

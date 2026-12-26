@@ -1962,6 +1962,23 @@ func BuildPublicSharePayload(p Payload, approvedSections []string, studentID str
 	}
 	if allowed["frontier"] && p.Frontier != nil {
 		fr := *p.Frontier
+		// Public share payloads expose celebratory aggregate goals only, never
+		// private weak-spot advisories or granular prerequisite history.
+		fr.WeakPrereqNote = ""
+		if len(p.Frontier.SupportingDomains) > 0 {
+			fr.SupportingDomains = append([]string(nil), p.Frontier.SupportingDomains...)
+		}
+		if len(p.Frontier.ReadyConcepts) > 0 {
+			ready := make([]FrontierConcept, len(p.Frontier.ReadyConcepts))
+			for i, rc := range p.Frontier.ReadyConcepts {
+				ready[i] = FrontierConcept{
+					ConceptID: rc.ConceptID,
+					Label:     rc.Label,
+					Domain:    rc.Domain,
+				}
+			}
+			fr.ReadyConcepts = ready
+		}
 		pub.Frontier = &fr
 	}
 	if allowed["fsrs"] && p.FSRS.ReviewsCompleted > 0 {
