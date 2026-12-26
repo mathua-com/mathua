@@ -6,11 +6,19 @@ import {
   STUDIO_PALETTES,
   availableCardLayouts,
   cardInputFromPayload,
+  renderFriendCompareCardCanvas,
   renderWrappedCardCanvas,
+  renderYearCompareCardCanvas,
   resolveStudioPalette,
   selectCarouselPackLayouts,
   wcagContrastRatio,
 } from '../lib/wrappedCardCanvas'
+import { buildDemoWrappedPayload } from '../lib/wrappedDemoData'
+import {
+  SOUNDTRACK_ACTS,
+  SOUNDTRACK_BPM,
+  soundtrackActForCardLayout,
+} from '../lib/wrappedSoundtrack'
 import {
   freezeAdminWrapped,
   getAdminWrapped,
@@ -586,6 +594,8 @@ describe('Canvas 2D share-card renderer', () => {
       expect(drawnText.some((t) => t.includes('days you'))).toBe(true)
       expect(drawnText.some((t) => t.includes('The Proof Builder'))).toBe(true)
       expect(drawnText.some((t) => t.includes('Real Analysis'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('Top 97.5% of learners'))).toBe(true)
+      expect(drawnText.some((t) => /Top [\d.]+% of \d+ learners/.test(t))).toBe(false)
       expect(drawnText.some((t) => t.includes('✦'))).toBe(false)
       expect(drawnText.some((t) => /^0[1-5]\s+/.test(t))).toBe(false)
 
@@ -614,6 +624,60 @@ describe('Canvas 2D share-card renderer', () => {
     } finally {
       restore()
     }
+  })
+
+  it('renders VS a Friend and Year-over-Year comparison PNGs and validates soundtrack and demo payload', async () => {
+    const { drawnText, restore } = mockCanvas()
+    try {
+      const demo = buildDemoWrappedPayload(2026)
+      expect(demo.payload.identity.league_tier).toBe('platinum')
+      expect(demo.payload.eligibility).toBe('full')
+
+      // Original soundtrack spec: 100-115 BPM, 6 distinct emotional movements
+      expect(SOUNDTRACK_BPM).toBeGreaterThanOrEqual(100)
+      expect(SOUNDTRACK_BPM).toBeLessThanOrEqual(115)
+      expect(SOUNDTRACK_ACTS.map((a) => a.id)).toEqual([
+        'curiosity',
+        'discovery',
+        'achievement',
+        'intensity',
+        'reflection',
+        'optimism',
+      ])
+      expect(soundtrackActForCardLayout('legacy')).toBe('intensity')
+      expect(soundtrackActForCardLayout('frontier')).toBe('optimism')
+
+      const cur = cardInputFromPayload(demo.payload)
+      const friend = cardInputFromPayload(makeFullPayload())
+      const vsCanvas = await renderFriendCompareCardCanvas(cur, friend, 'cobalt')
+      expect(vsCanvas.width).toBe(1080)
+      expect(vsCanvas.height).toBe(1350)
+      expect(drawnText.some((t) => t.includes('Emmy Noether vs Ada Lovelace'))).toBe(true)
+
+      const prev = cardInputFromPayload(makeFullPayload({ year: 2025 }))
+      const yoyCanvas = await renderYearCompareCardCanvas(cur, prev, 'blueprint')
+      expect(yoyCanvas.width).toBe(1080)
+      expect(yoyCanvas.height).toBe(1350)
+      expect(drawnText.some((t) => t.includes('2025 to 2026.'))).toBe(true)
+    } finally {
+      restore()
+    }
+  })
+
+  it('switches into Play Story, opens VS a Friend and renders Year-over-Year button when previousPayload exists', () => {
+    const prev = makeFullPayload({ year: 2025 })
+    render(<WrappedDeck payload={makeFullPayload()} previousPayload={prev} share={DEFAULT_SHARE} />)
+    expect(screen.getByRole('button', { name: /Play Story/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Soundtrack/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /VS a friend/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /You vs 2025/i })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /Play Story/i }))
+    expect(screen.getByText(/here is the year you built/i)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /Skip to cards/i }))
+    fireEvent.click(screen.getByRole('button', { name: /VS a friend/i }))
+    expect(screen.getByRole('dialog', { name: /Compare with a friend/i })).toBeTruthy()
   })
 })
 

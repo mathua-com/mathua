@@ -7,21 +7,26 @@ import AppShell from '../../components/app-shell'
 import Footer from '../../components/Footer'
 import Loading from '../../components/Loading'
 import WrappedDeck from '../../components/wrapped/WrappedDeck'
+import { getConfig } from '../../lib/api'
 import { ensureGuestToken, isLoggedIn } from '../../lib/auth'
+import { buildDemoWrappedPayload } from '../../lib/wrappedDemoData'
 import {
   getLeaderboardHistory,
   getWrapped,
   type LeaderboardHistoryResponse,
+  type WrappedPayload,
   type WrappedResponse,
 } from '../../lib/wrappedApi'
 
 function WrappedPageContent() {
   const searchParams = useSearchParams()
+  const isDemo = searchParams.get('demo') === '1'
   const rawYear = searchParams.get('year')
   const parsedYear = rawYear ? Number.parseInt(rawYear, 10) : 2026
   const year = Number.isFinite(parsedYear) && parsedYear >= 2024 && parsedYear <= 2100 ? parsedYear : 2026
 
   const [data, setData] = useState<WrappedResponse | null>(null)
+  const [previousPayload, setPreviousPayload] = useState<WrappedPayload | null>(null)
   const [history, setHistory] = useState<LeaderboardHistoryResponse | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -31,19 +36,40 @@ function WrappedPageContent() {
     const run = async () => {
       setLoading(true)
       setError('')
+      setPreviousPayload(null)
+      if (isDemo) {
+        const demo = buildDemoWrappedPayload(year)
+        if (active) {
+          setData({ available: true, year, status: 'published', wrapped: demo.payload, share: demo.share })
+          setLoading(false)
+        }
+        return
+      }
       try {
         // Unclaimed guests mint or reuse their guest bearer automatically so they can
         // view their own eligible Light/Full recap without forced signup.
         if (!isLoggedIn()) {
           await ensureGuestToken()
         }
-        const res = await getWrapped(year)
+        const [res, cfg] = await Promise.all([getWrapped(year), getConfig().catch(() => null)])
         if (!active) return
         setData(res)
         if (isLoggedIn()) {
           getLeaderboardHistory()
             .then((h) => {
               if (active) setHistory(h)
+            })
+            .catch(() => {})
+        }
+        // Automatically load previous published year (when available) to unlock Year-over-Year comparison.
+        const publishedYears = cfg?.wrapped_published_years ?? []
+        const prevYear = publishedYears.find((y) => y < year)
+        if (prevYear && res.available) {
+          getWrapped(prevYear)
+            .then((prevRes) => {
+              if (active && prevRes.available && prevRes.wrapped && prevRes.wrapped.eligibility !== 'ineligible') {
+                setPreviousPayload(prevRes.wrapped)
+              }
             })
             .catch(() => {})
         }
@@ -57,7 +83,7 @@ function WrappedPageContent() {
     return () => {
       active = false
     }
-  }, [year])
+  }, [year, isDemo])
 
   return (
     <AppShell>
@@ -100,6 +126,12 @@ function WrappedPageContent() {
                 Take diagnostic
               </Link>
               <Link
+                href={`/wrapped?demo=1&year=${year}`}
+                className="border border-mathua-border px-4 py-2 font-mono text-xs text-mathua-blue hover:border-mathua-blue"
+              >
+                Watch a demo →
+              </Link>
+              <Link
                 href="/profile"
                 className="border border-mathua-border px-4 py-2 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue"
               >
@@ -108,7 +140,14 @@ function WrappedPageContent() {
             </div>
           </div>
         ) : (
-          <WrappedDeck payload={data.wrapped} share={data.share} history={history} />
+          <WrappedDeck
+            payload={data.wrapped}
+            previousPayload={previousPayload}
+            share={data.share}
+            history={history}
+            isDemo={isDemo}
+            readOnlyPreview={isDemo}
+          />
         )}
       </div>
       <Footer />

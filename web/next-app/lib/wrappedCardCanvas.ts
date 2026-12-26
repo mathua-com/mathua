@@ -2723,7 +2723,7 @@ function drawChampionshipBroadsheetPoster(
     ctx.fillStyle = pal.textSecondary
     ctx.font = `500 24px ${sans}`
     ctx.fillText(
-      c.annual_rank > 0 ? `Top ${c.top_percentile}% of ${c.cohort_size} learners` : `${c.league_weeks_competed} weeks competed`,
+      c.annual_rank > 0 ? `Top ${c.top_percentile}% of learners` : `${c.league_weeks_competed} weeks competed`,
       tx,
       isCarousel ? 400 : 430,
     )
@@ -3329,6 +3329,375 @@ export async function shareWrappedCardNative(
     const a = document.createElement('a')
     a.href = url
     a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+  return 'downloaded'
+}
+
+// ============================================================================
+// COMPARISON CARDS — VS A FRIEND (DUAL AVATAR) & YEAR-OVER-YEAR DIFF
+// ============================================================================
+
+export async function renderFriendCompareCardCanvas(
+  left: CardRenderInput,
+  right: CardRenderInput,
+  theme: CardTheme = 'carbon',
+): Promise<HTMLCanvasElement> {
+  if (typeof document !== 'undefined' && 'fonts' in document) {
+    try {
+      await document.fonts.ready
+    } catch {
+      /* continue with fallback fonts */
+    }
+  }
+  const w = 1080
+  const h = 1350
+  const pal = resolveStudioPalette(theme, left.domains?.top_domain)
+  const mono = getFontFamily('mono')
+  const sans = getFontFamily('sans')
+  const serif = EDITORIAL_SERIF
+  const [imgA, imgB] = await Promise.all([loadAvatarImage(left.avatarUrl), loadAvatarImage(right.avatarUrl)])
+  const tierA = resolveAvatarFrameTier(left.leagueTier, left.level)
+  const tierB = resolveAvatarFrameTier(right.leagueTier, right.level)
+
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Canvas 2D context unavailable')
+
+  fillFlatSurface(ctx, w, h, pal)
+  drawDraftingGrid(ctx, w, h, pal, 54)
+
+  const padX = 66
+  const contentW = w - padX * 2
+
+  // Headline
+  ctx.fillStyle = pal.textPrimary
+  ctx.font = `700 54px ${serif}`
+  const title = `${left.year} side by side.`
+  ctx.fillText(title, padX, 114)
+  drawInkSlabHighlight(
+    ctx,
+    padX,
+    166,
+    `${left.displayName} vs ${right.displayName}`,
+    `700 24px ${sans}`,
+    pal.accentPrimary,
+    pal.accentOnPrimary,
+    14,
+    6,
+  )
+
+  // Dual 3D Avatar Portraits
+  const cardTop = 212
+  const halfW = Math.floor((contentW - 22) / 2)
+  const drawPortraitBox = (
+    bx: number,
+    inp: CardRenderInput,
+    img: HTMLImageElement | null,
+    tier: AvatarFrameTier,
+  ) => {
+    ctx.fillStyle = pal.surface
+    ctx.fillRect(bx, cardTop, halfW, 310)
+    draw3DLeagueAvatar(ctx, bx + halfW / 2, cardTop + 120, 74, {
+      displayName: inp.displayName,
+      tier,
+      image: img,
+      preset: inp.avatarPreset,
+      monoFont: mono,
+      portraitBg: pal.portraitBg,
+      badgeText: tier,
+    })
+    ctx.fillStyle = pal.textPrimary
+    ctx.font = `700 28px ${serif}`
+    const nLine = wrapText(ctx, inp.displayName, halfW - 36, 1)[0] ?? inp.displayName
+    ctx.fillText(nLine, bx + (halfW - ctx.measureText(nLine).width) / 2, cardTop + 258)
+    const role = inp.archetype?.title || inp.level
+    ctx.fillStyle = pal.textMuted
+    ctx.font = `500 18px ${sans}`
+    const rLine = wrapText(ctx, role, halfW - 36, 1)[0] ?? role
+    ctx.fillText(rLine, bx + (halfW - ctx.measureText(rLine).width) / 2, cardTop + 290)
+  }
+
+  drawPortraitBox(padX, left, imgA, tierA)
+  drawPortraitBox(padX + halfW + 22, right, imgB, tierB)
+
+  // Head-to-head bar rows (only verified shared metrics)
+  type CompareRow = { label: string; aNum: number; bNum: number; aText: string; bText: string }
+  const rows: CompareRow[] = []
+  if (left.headline && right.headline) {
+    rows.push(
+      {
+        label: 'Net XP earned',
+        aNum: left.headline.net_xp,
+        bNum: right.headline.net_xp,
+        aText: left.headline.net_xp.toLocaleString(),
+        bText: right.headline.net_xp.toLocaleString(),
+      },
+      {
+        label: 'Active UTC days',
+        aNum: left.headline.active_days,
+        bNum: right.headline.active_days,
+        aText: `${left.headline.active_days}d`,
+        bText: `${right.headline.active_days}d`,
+      },
+      {
+        label: 'Longest streak',
+        aNum: left.headline.longest_streak_days,
+        bNum: right.headline.longest_streak_days,
+        aText: `${left.headline.longest_streak_days}d`,
+        bText: `${right.headline.longest_streak_days}d`,
+      },
+      {
+        label: 'Concepts mastered',
+        aNum: left.headline.concepts_mastered,
+        bNum: right.headline.concepts_mastered,
+        aText: left.headline.concepts_mastered.toLocaleString(),
+        bText: right.headline.concepts_mastered.toLocaleString(),
+      },
+      {
+        label: 'Practice accuracy',
+        aNum: left.headline.accuracy_pct,
+        bNum: right.headline.accuracy_pct,
+        aText: `${left.headline.accuracy_pct}%`,
+        bText: `${right.headline.accuracy_pct}%`,
+      },
+    )
+  }
+
+  let ry = 574
+  const midX = padX + contentW / 2
+  const barHalf = contentW / 2 - 20
+  for (const row of rows) {
+    const maxV = Math.max(1, row.aNum, row.bNum)
+    ctx.fillStyle = pal.textMuted
+    ctx.font = `600 18px ${sans}`
+    const lw = ctx.measureText(row.label).width
+    ctx.fillText(row.label, midX - lw / 2, ry)
+
+    ctx.fillStyle = row.aNum >= row.bNum ? pal.accentPrimary : pal.textPrimary
+    ctx.font = `700 28px ${mono}`
+    ctx.fillText(row.aText, padX, ry + 4)
+
+    ctx.fillStyle = row.bNum >= row.aNum ? pal.accentTertiary : pal.textPrimary
+    const bwText = ctx.measureText(row.bText).width
+    ctx.fillText(row.bText, padX + contentW - bwText, ry + 4)
+
+    const barY = ry + 22
+    const aW = Math.max(12, Math.round((row.aNum / maxV) * barHalf))
+    const bW = Math.max(12, Math.round((row.bNum / maxV) * barHalf))
+    ctx.fillStyle = pal.surfaceAlt
+    ctx.fillRect(padX, barY, barHalf, 12)
+    ctx.fillRect(midX + 20, barY, barHalf, 12)
+    ctx.fillStyle = pal.accentPrimary
+    ctx.fillRect(padX + barHalf - aW, barY, aW, 12)
+    ctx.fillStyle = pal.accentTertiary
+    ctx.fillRect(midX + 20, barY, bW, 12)
+
+    ry += 108
+  }
+
+  // Top domains footer strip
+  const topA = left.domains?.top_domain ? prettyDomainName(left.domains.top_domain) : ''
+  const topB = right.domains?.top_domain ? prettyDomainName(right.domains.top_domain) : ''
+  if (topA || topB) {
+    ctx.fillStyle = pal.surface
+    ctx.fillRect(padX, h - 188, contentW, 88)
+    ctx.fillStyle = pal.textMuted
+    ctx.font = `500 16px ${mono}`
+    ctx.fillText('Top subject', padX + 24, h - 154)
+    ctx.fillStyle = pal.textPrimary
+    ctx.font = `700 24px ${serif}`
+    ctx.fillText(topA || '—', padX + 24, h - 118)
+    const rTop = topB || '—'
+    ctx.fillText(rTop, padX + contentW - 24 - ctx.measureText(rTop).width, h - 118)
+  }
+
+  drawCleanFooter(ctx, padX, w - padX, h - 42, left.year, false, pal, mono, left.username)
+  drawFilmGrain(ctx, w, h, pal.grainAlpha, seedFromInput(left) ^ seedFromInput(right))
+  return canvas
+}
+
+export async function renderYearCompareCardCanvas(
+  current: CardRenderInput,
+  previous: CardRenderInput,
+  theme: CardTheme = 'blueprint',
+): Promise<HTMLCanvasElement> {
+  if (typeof document !== 'undefined' && 'fonts' in document) {
+    try {
+      await document.fonts.ready
+    } catch {
+      /* continue with fallback fonts */
+    }
+  }
+  const w = 1080
+  const h = 1350
+  const pal = resolveStudioPalette(theme, current.domains?.top_domain)
+  const mono = getFontFamily('mono')
+  const sans = getFontFamily('sans')
+  const serif = EDITORIAL_SERIF
+  const avatarImg = await loadAvatarImage(current.avatarUrl)
+  const tier = resolveAvatarFrameTier(current.leagueTier, current.level)
+
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Canvas 2D context unavailable')
+
+  fillFlatSurface(ctx, w, h, pal)
+  drawDraftingGrid(ctx, w, h, pal, 54)
+
+  const padX = 68
+  const contentW = w - padX * 2
+
+  draw3DLeagueAvatar(ctx, w - padX - 58, 124, 48, {
+    displayName: current.displayName,
+    tier,
+    image: avatarImg,
+    preset: current.avatarPreset,
+    monoFont: mono,
+    portraitBg: pal.portraitBg,
+  })
+
+  ctx.fillStyle = pal.textPrimary
+  ctx.font = `700 58px ${serif}`
+  ctx.fillText(`${previous.year} to ${current.year}.`, padX, 118)
+  drawInkSlabHighlight(
+    ctx,
+    padX,
+    172,
+    `${current.displayName} · Year over year`,
+    `700 22px ${sans}`,
+    pal.accentPrimary,
+    pal.accentOnPrimary,
+    14,
+    6,
+  )
+
+  const curH = current.headline
+  const prevH = previous.headline
+  const metrics = [
+    {
+      label: 'Net XP earned',
+      prev: prevH?.net_xp ?? 0,
+      cur: curH?.net_xp ?? 0,
+      fmt: (v: number) => v.toLocaleString(),
+      deltaFmt: (d: number) => `${d >= 0 ? '+' : ''}${d.toLocaleString()}`,
+    },
+    {
+      label: 'Concepts mastered',
+      prev: prevH?.concepts_mastered ?? 0,
+      cur: curH?.concepts_mastered ?? 0,
+      fmt: (v: number) => v.toLocaleString(),
+      deltaFmt: (d: number) => `${d >= 0 ? '+' : ''}${d.toLocaleString()}`,
+    },
+    {
+      label: 'Active UTC days',
+      prev: prevH?.active_days ?? 0,
+      cur: curH?.active_days ?? 0,
+      fmt: (v: number) => `${v}d`,
+      deltaFmt: (d: number) => `${d >= 0 ? '+' : ''}${d}d`,
+    },
+    {
+      label: 'Longest streak',
+      prev: prevH?.longest_streak_days ?? 0,
+      cur: curH?.longest_streak_days ?? 0,
+      fmt: (v: number) => `${v}d`,
+      deltaFmt: (d: number) => `${d >= 0 ? '+' : ''}${d}d`,
+    },
+    {
+      label: 'Practice accuracy',
+      prev: prevH?.accuracy_pct ?? 0,
+      cur: curH?.accuracy_pct ?? 0,
+      fmt: (v: number) => `${v.toFixed(1)}%`,
+      deltaFmt: (d: number) => `${d >= 0 ? '+' : ''}${d.toFixed(1)}%`,
+    },
+  ]
+
+  let y = 264
+  for (const m of metrics) {
+    const delta = m.cur - m.prev
+    ctx.fillStyle = pal.surface
+    ctx.fillRect(padX, y, contentW, 152)
+
+    ctx.fillStyle = pal.textMuted
+    ctx.font = `600 20px ${sans}`
+    ctx.fillText(m.label, padX + 28, y + 42)
+
+    ctx.fillStyle = pal.textPrimary
+    ctx.font = `700 44px ${sans}`
+    ctx.fillText(`${m.fmt(m.prev)}  →  ${m.fmt(m.cur)}`, padX + 28, y + 108)
+
+    const dText = m.deltaFmt(delta)
+    ctx.font = `700 28px ${mono}`
+    const dw = ctx.measureText(dText).width
+    if (delta > 0) {
+      drawInkSlabHighlight(
+        ctx,
+        padX + contentW - 28 - dw - 24,
+        y + 98,
+        dText,
+        `700 28px ${mono}`,
+        pal.accentPrimary,
+        pal.accentOnPrimary,
+        12,
+        6,
+      )
+    } else {
+      ctx.fillStyle = pal.textSecondary
+      ctx.fillText(dText, padX + contentW - 28 - dw, y + 98)
+    }
+    y += 174
+  }
+
+  drawCleanFooter(ctx, padX, w - padX, h - 42, current.year, false, pal, mono, current.username)
+  drawFilmGrain(ctx, w, h, pal.grainAlpha, seedFromInput(current))
+  return canvas
+}
+
+export async function downloadCanvasPng(canvas: HTMLCanvasElement, filename: string): Promise<void> {
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not encode PNG'))), 'image/png')
+  })
+  const url = URL.createObjectURL(blob)
+  try {
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+}
+
+export async function copyCanvasPng(
+  canvas: HTMLCanvasElement,
+  fallbackFilename: string,
+): Promise<'copied' | 'downloaded'> {
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not encode PNG'))), 'image/png')
+  })
+  if (canCopyCardImage()) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+      return 'copied'
+    } catch {
+      /* fallback to download */
+    }
+  }
+  const url = URL.createObjectURL(blob)
+  try {
+    const a = document.createElement('a')
+    a.href = url
+    a.download = fallbackFilename
     document.body.appendChild(a)
     a.click()
     a.remove()

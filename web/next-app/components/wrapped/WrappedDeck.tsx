@@ -1,10 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import LeagueAvatar from '../LeagueAvatar'
 import ConsistencyCalendar from './ConsistencyCalendar'
+import WrappedCompareModal from './WrappedCompareModal'
 import WrappedSkyline3D from './WrappedSkyline3D'
+import WrappedStoryPlayer from './WrappedStoryPlayer'
 import {
   ChartNoAxesColumn,
   ChevronLeft,
@@ -14,9 +16,12 @@ import {
   CopyCheck,
   Layers,
   Lightbulb,
+  Pause,
+  Play,
   RotateCcw,
   Shield,
   Trophy,
+  Users,
 } from '../icons'
 import { getSettings } from '../../lib/api'
 import { getUserInfo } from '../../lib/auth'
@@ -46,6 +51,14 @@ import {
   type CardLayout,
   type CardVisualMode,
 } from '../../lib/wrappedCardCanvas'
+import {
+  MathuaWrappedSoundtrack,
+  SOUNDTRACK_ACTS,
+  getSoundtrackAct,
+  isWebAudioSupported,
+  soundtrackActForCardLayout,
+  type SoundtrackActId,
+} from '../../lib/wrappedSoundtrack'
 
 const CHAPTER_TO_CARD: Record<string, CardLayout> = {
   headline: 'year',
@@ -91,17 +104,21 @@ const SHARE_SECTION_OPTIONS: { key: string; label: string }[] = [
 
 interface WrappedDeckProps {
   payload: WrappedPayload
+  previousPayload?: WrappedPayload | null
   share?: WrappedShareState
   history?: LeaderboardHistoryResponse | null
   readOnlyPreview?: boolean
-  defaultView?: 'cards' | 'report'
+  isDemo?: boolean
+  defaultView?: 'story' | 'cards' | 'report'
 }
 
 export default function WrappedDeck({
   payload,
+  previousPayload = null,
   share: initialShare,
   history,
   readOnlyPreview = false,
+  isDemo = false,
   defaultView = 'cards',
 }: WrappedDeckProps) {
   const { theme } = useTheme()
@@ -109,18 +126,28 @@ export default function WrappedDeck({
     () => (payload.available_chapters.length > 0 ? payload.available_chapters : ['headline']),
     [payload.available_chapters],
   )
-  const [viewMode, setViewMode] = useState<'cards' | 'report'>(defaultView)
+  const [viewMode, setViewMode] = useState<'story' | 'cards' | 'report'>(defaultView)
   const [showOptions, setShowOptions] = useState(false)
+  const [compareModal, setCompareModal] = useState<'friend' | 'year' | null>(null)
   const [chapterIdx, setChapterIdx] = useState(0)
   const [cardFormat, setCardFormat] = useState<CardFormat>('carousel')
   const [cardTheme, setCardTheme] = useState<CardArtTheme>(theme === 'light' ? 'chalk' : 'carbon')
   const [visualMode, setVisualMode] = useState<CardVisualMode>('skyline')
   const [customCaption, setCustomCaption] = useState('')
   const [previewUrl, setPreviewUrl] = useState<string>('')
+  const [peekPrevUrl, setPeekPrevUrl] = useState<string>('')
+  const [peekNextUrl, setPeekNextUrl] = useState<string>('')
   const [exporting, setExporting] = useState(false)
   const [exportStatus, setExportStatus] = useState('')
   const [exportError, setExportError] = useState('')
   const [imageCopied, setImageCopied] = useState(false)
+
+  // Original Mathua Wrapped Web Audio soundtrack (opt-in; off by default)
+  const soundtrackRef = useRef<MathuaWrappedSoundtrack | null>(null)
+  const [musicOn, setMusicOn] = useState(false)
+  const [musicAct, setMusicAct] = useState<SoundtrackActId>('curiosity')
+  const [musicAutoFollow, setMusicAutoFollow] = useState(true)
+  const touchStartX = useRef<number | null>(null)
 
   const [shareState, setShareState] = useState<WrappedShareState>(
     initialShare ?? {
@@ -213,23 +240,39 @@ export default function WrappedDeck({
   useEffect(() => {
     if (payload.eligibility === 'ineligible' || layoutOptions.length === 0) return
     let cancelled = false
-    renderWrappedCardCanvas(filteredCardInput, {
-      format: cardFormat,
-      theme: cardTheme,
-      layout: cardLayout,
-      visualMode,
-      includedSections: shareState.approved_sections,
-      customCaption: customCaption.trim() || undefined,
-    })
-      .then((canvas) => {
-        if (cancelled) return
-        try {
-          const url = typeof canvas.toDataURL === 'function' ? canvas.toDataURL('image/png') : ''
-          if (url && url.startsWith('data:image/png')) {
-            setPreviewUrl(url)
-          }
-        } catch {
-          /* ignore non-canvas environments */
+    const renderOne = async (layout: CardLayout): Promise<string> => {
+      const canvas = await renderWrappedCardCanvas(filteredCardInput, {
+        format: cardFormat,
+        theme: cardTheme,
+        layout,
+        visualMode,
+        includedSections: shareState.approved_sections,
+        customCaption: customCaption.trim() || undefined,
+      })
+      try {
+        const url = typeof canvas.toDataURL === 'function' ? canvas.toDataURL('image/png') : ''
+        return url && url.startsWith('data:image/png') ? url : ''
+      } catch {
+        return ''
+      }
+    }
+
+    const idx = Math.max(0, layoutOptions.findIndex((o) => o.id === cardLayout))
+    const prevLayout = layoutOptions.length > 1 ? layoutOptions[(idx - 1 + layoutOptions.length) % layoutOptions.length].id : null
+    const nextLayout = layoutOptions.length > 1 ? layoutOptions[(idx + 1) % layoutOptions.length].id : null
+
+    renderOne(cardLayout)
+      .then((url) => {
+        if (!cancelled && url) setPreviewUrl(url)
+        if (!cancelled && viewMode === 'cards' && prevLayout && nextLayout && cardFormat !== 'landscape') {
+          void Promise.all([renderOne(prevLayout), renderOne(nextLayout)]).then(([pUrl, nUrl]) => {
+            if (cancelled) return
+            setPeekPrevUrl(pUrl)
+            setPeekNextUrl(nUrl)
+          })
+        } else if (!cancelled) {
+          setPeekPrevUrl('')
+          setPeekNextUrl('')
         }
       })
       .catch(() => {
@@ -240,7 +283,7 @@ export default function WrappedDeck({
     }
   }, [
     payload.eligibility,
-    layoutOptions.length,
+    layoutOptions,
     filteredCardInput,
     cardFormat,
     cardTheme,
@@ -248,10 +291,70 @@ export default function WrappedDeck({
     visualMode,
     shareState.approved_sections,
     customCaption,
+    viewMode,
   ])
+
+  // Dispose Web Audio soundtrack cleanly on unmount
+  useEffect(() => {
+    return () => {
+      soundtrackRef.current?.dispose()
+      soundtrackRef.current = null
+    }
+  }, [])
+
+  // Follow card layout mood when soundtrack is playing in auto-follow mode
+  useEffect(() => {
+    if (!musicOn || !musicAutoFollow || viewMode !== 'cards') return
+    const nextAct = soundtrackActForCardLayout(cardLayout)
+    setMusicAct(nextAct)
+    soundtrackRef.current?.setAct(nextAct, true)
+  }, [cardLayout, musicOn, musicAutoFollow, viewMode])
+
+  const handleStoryActChange = useCallback(
+    (act: SoundtrackActId) => {
+      if (!musicAutoFollow) return
+      setMusicAct(act)
+      if (musicOn) {
+        soundtrackRef.current?.setAct(act, true)
+      }
+    },
+    [musicOn, musicAutoFollow],
+  )
+
+  const toggleMusic = async () => {
+    if (!isWebAudioSupported()) return
+    if (musicOn) {
+      soundtrackRef.current?.stop()
+      setMusicOn(false)
+      return
+    }
+    if (!soundtrackRef.current) {
+      soundtrackRef.current = new MathuaWrappedSoundtrack()
+    }
+    const targetAct = viewMode === 'cards' ? soundtrackActForCardLayout(cardLayout) : musicAct
+    setMusicAct(targetAct)
+    const started = await soundtrackRef.current.start(targetAct)
+    setMusicOn(started)
+  }
+
+  const selectMusicAct = (act: SoundtrackActId) => {
+    setMusicAutoFollow(false)
+    setMusicAct(act)
+    soundtrackRef.current?.setAct(act, true)
+  }
+
+  const previousCardInput = useMemo(
+    () => (previousPayload ? cardInputFromPayload(previousPayload, shareState.approved_sections, liveAvatar) : null),
+    [previousPayload, shareState.approved_sections, liveAvatar],
+  )
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (compareModal) {
+        if (e.key === 'Escape') setCompareModal(null)
+        return
+      }
+      if (viewMode === 'story') return
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
       if (viewMode === 'cards') {
         if (layoutOptions.length <= 1) return
@@ -276,7 +379,7 @@ export default function WrappedDeck({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [chapters.length, layoutOptions, viewMode])
+  }, [chapters.length, layoutOptions, viewMode, compareModal])
 
   if (payload.eligibility === 'ineligible') {
     return (
@@ -303,6 +406,12 @@ export default function WrappedDeck({
             className="border border-mathua-border px-5 py-2.5 font-mono text-xs text-mathua-primary hover:border-mathua-blue hover:text-mathua-blue"
           >
             Start learning
+          </Link>
+          <Link
+            href={`/wrapped?demo=1&year=${payload.year}`}
+            className="border border-mathua-border px-5 py-2.5 font-mono text-xs text-mathua-blue hover:border-mathua-blue"
+          >
+            Watch a demo →
           </Link>
         </div>
       </div>
@@ -457,15 +566,15 @@ export default function WrappedDeck({
 
   return (
     <div className="mx-auto w-full max-w-[960px] space-y-5">
-      {/* Compact top bar with 2-way View Switcher (Cards Theater vs. Full Report) */}
+      {/* Compact top bar with Soundtrack toggle + 3-way View Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-mathua-blue">
-            λ Mathua Wrapped · {payload.year} · {payload.eligibility === 'light' ? 'Quick Recap' : 'Full Edition'}
+            λ Mathua Wrapped · {payload.year} · {isDemo ? 'Sample Preview' : payload.eligibility === 'light' ? 'Quick Recap' : 'Full Edition'}
           </p>
           <p className="font-serif text-lg text-mathua-primary truncate">
             {payload.identity.display_name}
-            {viewMode === 'cards' && payload.archetype ? (
+            {viewMode !== 'report' && payload.archetype ? (
               <>
                 <span className="text-mathua-muted font-sans text-xs mx-1.5" aria-hidden="true">·</span>
                 <span className="text-mathua-muted font-sans text-xs">{payload.archetype.title}</span>
@@ -474,35 +583,78 @@ export default function WrappedDeck({
           </p>
         </div>
 
-        <div className="inline-flex border border-mathua-border bg-mathua-surface p-0.5" role="group" aria-label="Wrapped view mode">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            aria-pressed={viewMode === 'cards'}
-            onClick={() => setViewMode('cards')}
-            className={`px-3.5 py-1.5 font-mono text-xs transition-colors ${
-              viewMode === 'cards'
-                ? 'bg-mathua-blue text-white'
-                : 'text-mathua-secondary hover:text-mathua-primary'
+            onClick={() => void toggleMusic()}
+            aria-pressed={musicOn}
+            aria-label={musicOn ? `Pause soundtrack (${getSoundtrackAct(musicAct).title})` : 'Play Mathua Wrapped soundtrack'}
+            className={`inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs transition-colors ${
+              musicOn
+                ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                : 'border-mathua-border bg-mathua-surface text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary'
             }`}
           >
-            View Cards
+            {musicOn ? <Pause size={13} /> : <Play size={13} />}
+            <span>{musicOn ? `Soundtrack · ${getSoundtrackAct(musicAct).title}` : 'Soundtrack: Off'}</span>
           </button>
-          <button
-            type="button"
-            aria-pressed={viewMode === 'report'}
-            onClick={() => setViewMode('report')}
-            className={`px-3.5 py-1.5 font-mono text-xs transition-colors ${
-              viewMode === 'report'
-                ? 'bg-mathua-blue text-white'
-                : 'text-mathua-secondary hover:text-mathua-primary'
-            }`}
-          >
-            Full Report
-          </button>
+
+          <div className="inline-flex border border-mathua-border bg-mathua-surface p-0.5" role="group" aria-label="Wrapped view mode">
+            <button
+              type="button"
+              aria-pressed={viewMode === 'story'}
+              onClick={() => setViewMode('story')}
+              className={`px-3 py-1.5 font-mono text-xs transition-colors ${
+                viewMode === 'story'
+                  ? 'bg-mathua-blue text-white'
+                  : 'text-mathua-secondary hover:text-mathua-primary'
+              }`}
+            >
+              Play Story
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === 'cards'}
+              onClick={() => setViewMode('cards')}
+              className={`px-3 py-1.5 font-mono text-xs transition-colors ${
+                viewMode === 'cards'
+                  ? 'bg-mathua-blue text-white'
+                  : 'text-mathua-secondary hover:text-mathua-primary'
+              }`}
+            >
+              View Cards
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === 'report'}
+              onClick={() => setViewMode('report')}
+              className={`px-3 py-1.5 font-mono text-xs transition-colors ${
+                viewMode === 'report'
+                  ? 'bg-mathua-blue text-white'
+                  : 'text-mathua-secondary hover:text-mathua-primary'
+              }`}
+            >
+              Full Report
+            </button>
+          </div>
         </div>
       </div>
 
-      {payload.is_guest && (
+      {isDemo && (
+        <div className="border border-mathua-blue bg-mathua-blue-faint p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-mathua-primary">
+            You are exploring an interactive Platinum sample preview. Sign in or start practicing to build your own verified {payload.year} recap.
+          </p>
+          <Link
+            href="/login?tab=signup"
+            className="shrink-0 border border-mathua-blue bg-mathua-blue px-3.5 py-1.5 font-mono text-xs text-white hover:bg-mathua-blue-hover"
+          >
+            Start learning →
+          </Link>
+        </div>
+      )}
+
+      {payload.is_guest && !isDemo && (
         <div className="border border-mathua-border bg-mathua-surface p-3.5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-mathua-secondary">
             You are viewing your guest recap. You can save or copy a PNG share card right now, or sign up with a
@@ -515,6 +667,20 @@ export default function WrappedDeck({
             Save progress
           </Link>
         </div>
+      )}
+
+      {/* =====================================================================
+          VIEW 0: ANIMATED PLAY STORY (6-act reveal synced to soundtrack)
+         ===================================================================== */}
+      {viewMode === 'story' && (
+        <WrappedStoryPlayer
+          payload={payload}
+          avatarUrl={payloadAvatarUrl}
+          avatarPreset={liveAvatar.preset ?? payload.identity.avatar_preset ?? null}
+          frameTier={effectiveFrameTier}
+          onActChange={handleStoryActChange}
+          onFinishToCards={() => setViewMode('cards')}
+        />
       )}
 
       {/* =====================================================================
@@ -548,20 +714,52 @@ export default function WrappedDeck({
               </div>
             )}
 
-            {/* Focused Card Stage with floating Left / Right arrows */}
-            <div className="relative flex items-center justify-center gap-3 sm:gap-6 py-1">
+            {/* Focused Card Stage with touch-swipe, peeking adjacent cards & floating arrows */}
+            <div
+              className="relative flex items-center justify-center gap-3 sm:gap-5 py-1 overflow-hidden"
+              onTouchStart={(e) => {
+                touchStartX.current = e.touches[0]?.clientX ?? null
+              }}
+              onTouchEnd={(e) => {
+                const startX = touchStartX.current
+                touchStartX.current = null
+                if (startX === null) return
+                const endX = e.changedTouches[0]?.clientX ?? startX
+                const dx = endX - startX
+                if (Math.abs(dx) >= 44) {
+                  stepCardLayout(dx < 0 ? 1 : -1)
+                }
+              }}
+            >
               {layoutOptions.length > 1 && (
                 <button
                   type="button"
                   onClick={() => stepCardLayout(-1)}
                   aria-label="Previous card design"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
+                  className="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
                 >
                   <ChevronLeft size={18} />
                 </button>
               )}
 
-              <div className="flex flex-1 max-w-[560px] items-center justify-center min-h-[320px] sm:min-h-[400px]">
+              {peekPrevUrl && cardFormat !== 'landscape' && (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onClick={() => stepCardLayout(-1)}
+                  className="hidden lg:block shrink-0 opacity-30 hover:opacity-55 transition-opacity"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={peekPrevUrl}
+                    alt=""
+                    className="max-h-[42vh] w-auto border border-mathua-border scale-95"
+                  />
+                </button>
+              )}
+
+              <div className="flex flex-1 max-w-[520px] items-center justify-center min-h-[320px] sm:min-h-[400px]">
                 {previewUrl ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
@@ -578,12 +776,29 @@ export default function WrappedDeck({
                 )}
               </div>
 
+              {peekNextUrl && cardFormat !== 'landscape' && (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  onClick={() => stepCardLayout(1)}
+                  className="hidden lg:block shrink-0 opacity-30 hover:opacity-55 transition-opacity"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={peekNextUrl}
+                    alt=""
+                    className="max-h-[42vh] w-auto border border-mathua-border scale-95"
+                  />
+                </button>
+              )}
+
               {layoutOptions.length > 1 && (
                 <button
                   type="button"
                   onClick={() => stepCardLayout(1)}
                   aria-label="Next card design"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
+                  className="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
                 >
                   <ChevronRight size={18} />
                 </button>
@@ -706,6 +921,25 @@ export default function WrappedDeck({
 
                 <button
                   type="button"
+                  onClick={() => setCompareModal('friend')}
+                  className="inline-flex items-center gap-1 hover:text-mathua-primary"
+                >
+                  <Users size={12} />
+                  <span>VS a friend</span>
+                </button>
+
+                {previousPayload && (
+                  <button
+                    type="button"
+                    onClick={() => setCompareModal('year')}
+                    className="hover:text-mathua-primary"
+                  >
+                    You vs {previousPayload.year} ↑
+                  </button>
+                )}
+
+                <button
+                  type="button"
                   aria-expanded={showOptions}
                   onClick={() => setShowOptions((v) => !v)}
                   className="hover:text-mathua-primary underline-offset-4 hover:underline"
@@ -724,9 +958,40 @@ export default function WrappedDeck({
             </div>
           </section>
 
-          {/* Expandable Share Link, Custom Caption & Privacy Controls */}
+          {/* Expandable Share Link, Soundtrack Movements, Custom Caption & Privacy Controls */}
           {showOptions && (
             <section className="border border-mathua-border bg-mathua-surface p-5 space-y-5">
+              {/* Soundtrack movement selector (6 emotional acts) */}
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
+                    Annual soundtrack movements (108 BPM original hybrid score)
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setMusicAutoFollow((v) => !v)}
+                    className="font-mono text-[10px] text-mathua-blue hover:underline"
+                  >
+                    {musicAutoFollow ? 'Auto-follow cards: On' : 'Auto-follow cards: Off'}
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {SOUNDTRACK_ACTS.map((act) => (
+                    <button
+                      key={act.id}
+                      type="button"
+                      onClick={() => selectMusicAct(act.id)}
+                      className={`border px-2.5 py-1 font-mono text-[11px] ${
+                        musicAct === act.id
+                          ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                          : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
+                      }`}
+                    >
+                      {act.number}. {act.title}
+                    </button>
+                  ))}
+                </div>
+              </div>
               {layoutOptions.length > 1 && (
                 <div className="space-y-1.5">
                   <p className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Jump to card</p>
@@ -1264,7 +1529,7 @@ export default function WrappedDeck({
                   <StatCard
                     label={`${payload.year} Standing`}
                     value={`#${payload.competitive.annual_rank}`}
-                    sub={`Top ${payload.competitive.top_percentile}% of ${payload.competitive.cohort_size}${payload.competitive.annual_tied_count > 1 ? ` · tied with ${payload.competitive.annual_tied_count}` : ''}`}
+                    sub={`Top ${payload.competitive.top_percentile}% of learners${payload.competitive.annual_tied_count > 1 ? ` · tied with ${payload.competitive.annual_tied_count}` : ''}`}
                   />
                 )}
                 {payload.competitive.league_weeks_competed > 0 && (
@@ -1478,6 +1743,16 @@ export default function WrappedDeck({
         </details>
       )}
         </div>
+      )}
+
+      {compareModal && (
+        <WrappedCompareModal
+          mode={compareModal}
+          currentInput={filteredCardInput}
+          previousInput={previousCardInput}
+          initialTheme={cardTheme}
+          onClose={() => setCompareModal(null)}
+        />
       )}
     </div>
   )
