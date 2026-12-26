@@ -14,7 +14,8 @@ import StrugglesSection from '../../components/StrugglesSection'
 import WrappedReadyNotice from '../../components/wrapped/WrappedReadyNotice'
 import ProfileSkeleton from '../../components/skeletons/ProfileSkeleton'
 import { AppSidebar, type AppSidebarProps } from '../../components/app-sidebar'
-import { ChevronsRight } from '../../components/icons'
+import { ChevronsRight, Search } from '../../components/icons'
+import { LEARNER_SEARCH_EVENT } from '../../components/LearnerSearchModal'
 import BottomTabs from '../../components/BottomTabs'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '../../components/ui/sidebar'
 import RecommendedTaskList from '../../components/RecommendedTaskList'
@@ -58,11 +59,20 @@ function ProfileShell({
               rather than a button, the exact thing 114a3e25 fixed on the desktop rail and the
               reason this opener was missed here. On mobile the nav slides in from the left, so
               right is also the honest direction for it to point. */}
-          <div className="mb-2 flex justify-start md:hidden px-4 sm:px-6 pt-8">
+          <div className="mb-2 flex items-center justify-between md:hidden px-4 sm:px-6 pt-8">
             <SidebarTrigger variant="ghost" className="flex-col gap-0.5">
               <span aria-hidden="true" className="font-mono text-sm text-mathua-blue">λ</span>
               <ChevronsRight size={10} className="text-mathua-muted" />
             </SidebarTrigger>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(LEARNER_SEARCH_EVENT))}
+              aria-label="Search Mathua"
+              title="Search Mathua"
+              className="flex h-11 w-11 items-center justify-center text-mathua-muted hover:text-mathua-blue"
+            >
+              <Search isAnimated={false} aria-hidden="true" />
+            </button>
           </div>
           {children}
         </SidebarInset>

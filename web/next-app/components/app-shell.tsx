@@ -3,15 +3,15 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AppSidebar, type AppSidebarProps } from './app-sidebar'
-import { Bell, ChevronsRight } from './icons'
+import { Bell, ChevronsRight, Search } from './icons'
+import { LEARNER_SEARCH_EVENT } from './LearnerSearchModal'
 import BottomTabs from './BottomTabs'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from './ui/sidebar'
 import { useAuthState } from '../hooks/useAuthState'
 import { useMyLeagueFrame } from '../hooks/useMyLeagueFrame'
-import { canOpenAdminConsole } from '../lib/auth'
+import { canOpenAdminConsole, ensureGuestToken } from '../lib/auth'
 import { adminOverview, getConfig, getDueReviews, getEntitlements, getNotificationUnreadCount, getSettings, listAnnouncements, listMyReports, type AccountBadgeKind } from '../lib/api'
 import { resolveAccountBadge } from './AccountBadge'
-import { ensureGuestToken } from '../lib/auth'
 import { resolveAvatar } from '../lib/dicebear'
 import WrappedReadyNotice from './wrapped/WrappedReadyNotice'
 
@@ -319,26 +319,37 @@ export default function AppShell({
                 <span aria-hidden="true" className="font-mono text-sm text-mathua-blue">λ</span>
                 <ChevronsRight size={10} className="text-mathua-muted" />
               </SidebarTrigger>
-              <Link
-                href="/my-reports"
-                aria-label={
-                  notificationUnread === 0
-                    ? 'Notifications'
-                    : notificationUnread === 1
-                      ? '1 unread notification'
-                      : `${notificationUnread} unread notifications`
-                }
-                title="Open notifications"
-                className="relative flex h-11 w-11 items-center justify-center text-mathua-muted hover:text-mathua-blue"
-              >
-                <Bell />
-                {notificationUnread > 0 && (
-                  <span
-                    className="absolute right-2 top-2 h-2 w-2 rounded-full bg-mathua-red"
-                    aria-hidden="true"
-                  />
-                )}
-              </Link>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event(LEARNER_SEARCH_EVENT))}
+                  aria-label="Search Mathua"
+                  title="Search Mathua"
+                  className="flex h-11 w-11 items-center justify-center text-mathua-muted hover:text-mathua-blue"
+                >
+                  <Search isAnimated={false} aria-hidden="true" />
+                </button>
+                <Link
+                  href="/my-reports"
+                  aria-label={
+                    notificationUnread === 0
+                      ? 'Notifications'
+                      : notificationUnread === 1
+                        ? '1 unread notification'
+                        : `${notificationUnread} unread notifications`
+                  }
+                  title="Open notifications"
+                  className="relative flex h-11 w-11 items-center justify-center text-mathua-muted hover:text-mathua-blue"
+                >
+                  <Bell />
+                  {notificationUnread > 0 && (
+                    <span
+                      className="absolute right-2 top-2 h-2 w-2 rounded-full bg-mathua-red"
+                      aria-hidden="true"
+                    />
+                  )}
+                </Link>
+              </div>
             </div>
           )}
           <WrappedReadyNotice year={overrides.wrappedFeaturedYear ?? wrappedFeaturedYear} variant="banner" />

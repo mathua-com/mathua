@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { AccountBadgeKind } from '../lib/api'
 import {
   Bell,
@@ -26,6 +26,7 @@ import {
   Pencil,
   Play,
   Plus,
+  Search,
   Settings,
   SunMoon,
   Trophy,
@@ -52,6 +53,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import ProfileMenu from './ProfileMenu'
+import LearnerSearchModal, { LEARNER_SEARCH_EVENT } from './LearnerSearchModal'
 import { useTheme } from '../hooks/useTheme'
 import { signOut } from '../lib/auth'
 import { useWrappedNoticePending } from '../lib/wrappedNotice'
@@ -180,6 +182,7 @@ export function AppSidebar({
   // Contact is one control, not two destinations: the page and the Discord
   // server answer different needs, so the choice belongs after the click.
   const [contactOpen, setContactOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   // The five reference links are not part of the daily learning loop, so they
   // stay folded away. Eight primary destinations plus one disclosure is a
   // shorter rail than thirteen links, and every reference page remains one
@@ -193,6 +196,51 @@ export function AppSidebar({
   // through a ref rather than hover, because a touch device never fires hover.
   const { mounted, toggleTheme } = useTheme()
   const sunMoonRef = useRef<IconHandle>(null)
+
+  useEffect(() => {
+    const onOpenEvent = () => setSearchOpen(true)
+    const onKeyDown = (event: KeyboardEvent) => {
+      const path = pathname ?? ''
+      if (path === '/docs' || path.startsWith('/docs/')) return
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearchOpen((prev) => !prev)
+        return
+      }
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return
+      // Keep `/` free on pages with math fields or their own inline slash search.
+      const slashBlockedPrefixes = [
+        '/settings',
+        '/learn',
+        '/review',
+        '/diagnose',
+        '/session',
+        '/timed-quiz',
+        '/reasoning',
+      ]
+      if (slashBlockedPrefixes.some((p) => path === p || path.startsWith(p + '/'))) return
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.tagName === 'MATH-FIELD' ||
+          target.isContentEditable ||
+          Boolean(target.closest?.('math-field')))
+      ) {
+        return
+      }
+      event.preventDefault()
+      setSearchOpen(true)
+    }
+    window.addEventListener(LEARNER_SEARCH_EVENT, onOpenEvent)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener(LEARNER_SEARCH_EVENT, onOpenEvent)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [pathname])
   // The Reasoning Lab records attempts against an account, so a guest must not
   // be offered the link. The API rejects guest tokens with 403.
 
@@ -205,6 +253,7 @@ export function AppSidebar({
   }
 
   return (
+    <>
     <Sidebar collapsible="icon" data-testid="profile-sidebar">
       <SidebarHeader>
         <div className="flex items-center gap-1">
@@ -249,6 +298,23 @@ export function AppSidebar({
             <ChevronsLeft />
           </button>
         </div>
+        <SidebarMenu className="mt-1">
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              type="button"
+              tooltip="Search Mathua (Ctrl+K)"
+              aria-label="Search Mathua"
+              onClick={() => setSearchOpen(true)}
+              className="border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent"
+            >
+              <Search isAnimated={false} className="shrink-0" aria-hidden="true" />
+              <span className="truncate group-data-[collapsible=icon]:hidden">Search…</span>
+              <kbd className="ml-auto shrink-0 border border-mathua-border bg-mathua-surface px-1 py-0.5 font-mono text-[9px] leading-none text-mathua-muted group-data-[collapsible=icon]:hidden">
+                Ctrl K
+              </kbd>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarHeader>
 
       <SidebarContent>
@@ -477,5 +543,16 @@ export function AppSidebar({
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
+    {searchOpen && (
+      <LearnerSearchModal
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        isGuest={mounted ? isGuest : false}
+        showLeaderboards={showLeaderboards}
+        showFriends={showFriends}
+        wrappedFeaturedYear={wrappedFeaturedYear}
+      />
+    )}
+    </>
   )
 }
