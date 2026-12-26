@@ -1,19 +1,19 @@
 /**
- * Mathua Wrapped — Original Annual Soundtrack Engine
+ * Mathua Wrapped: Original Annual Soundtrack Engine
  *
  * Musical direction: Cinematic electronic / orchestral hybrid (108 BPM).
- * Original procedural Web Audio API composition — instrumental only, no vocals,
+ * Original procedural Web Audio API composition: instrumental only, no vocals,
  * no copyrighted melodies, zero external MP3/asset bloat, consistent loudness
  * via master dynamics compression and procedural stereo reverb.
  *
  * Six seamlessly loopable emotional movements sharing one recurring four-note
  * Mathua melodic motif (D - A - F# - E -> D):
- *   1. curiosity   — Curiosity and anticipation
- *   2. discovery   — Discovery and exploration
- *   3. achievement — Personal achievement
- *   4. intensity   — Competitive intensity
- *   5. reflection  — Reflection and emotional resolution
- *   6. optimism    — Optimism about future possibilities
+ *   1. curiosity: Curiosity and anticipation
+ *   2. discovery: Discovery and exploration
+ *   3. achievement: Personal achievement
+ *   4. intensity: Competitive intensity
+ *   5. reflection: Reflection and emotional resolution
+ *   6. optimism: Optimism about future possibilities
  */
 
 export type SoundtrackActId =

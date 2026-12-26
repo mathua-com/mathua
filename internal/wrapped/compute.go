@@ -2276,7 +2276,7 @@ func computeStudyRhythm(weekdayCounts [7]int, hourCounts [24]int, totalAttempts 
 		WeekdayCounts:       weekdayCounts,
 		PeakHourUTC:         peakHour,
 		Chronotype:          chronotype,
-		ChronotypeDetail:    fmt.Sprintf("%d%% of your attempts landed between %s, peaking on %ss.", pct, windowDesc, weekdayNames[peakWD]),
+		ChronotypeDetail:    fmt.Sprintf("%d%% of your practice happened between %s, with %ss as your biggest day.", pct, windowDesc, weekdayNames[peakWD]),
 	}
 }
 
@@ -2312,7 +2312,7 @@ func buildPersonalHeadline(
 		return fmt.Sprintf("Finished #1 in %d with %d concepts mastered across %d %s.", year, h.ConceptsMastered, h.ActiveDays, dayWord)
 	}
 	if comeback != nil && comeback.MissesBefore >= 3 {
-		return fmt.Sprintf("%s took %d misses before you mastered it — one of %d concepts you conquered in %d.", comeback.Label, comeback.MissesBefore, h.ConceptsMastered, year)
+		return fmt.Sprintf("%s took %d misses before it clicked. It became one of %d concepts you mastered in %d.", comeback.Label, comeback.MissesBefore, h.ConceptsMastered, year)
 	}
 	if fsrsSummary.LapsesRecovered >= 5 && h.ConceptsMastered > 0 {
 		return fmt.Sprintf("%d %s, %d concepts mastered and %d forgotten ideas rescued under review.", h.ActiveDays, dayWord, h.ConceptsMastered, fsrsSummary.LapsesRecovered)
@@ -2323,5 +2323,5 @@ func buildPersonalHeadline(
 	if rhythm != nil && h.TotalAttempts >= 10 {
 		return fmt.Sprintf("%d attempts across %d %s, doing your sharpest work on %ss.", h.TotalAttempts, h.ActiveDays, dayWord, rhythm.PeakWeekday)
 	}
-	return fmt.Sprintf("%d verified attempts across %d active %s in %d.", h.TotalAttempts, h.ActiveDays, dayWord, year)
+	return fmt.Sprintf("%d problems worked through across %d active %s in %d.", h.TotalAttempts, h.ActiveDays, dayWord, year)
 }

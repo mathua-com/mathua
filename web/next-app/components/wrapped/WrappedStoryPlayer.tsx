@@ -18,6 +18,7 @@ interface StorySlide {
   detail: string
   subDetail?: string
   showAvatar?: boolean
+  isWelcome?: boolean
   bars?: { label: string; value: string; pct: number }[]
 }
 
@@ -27,6 +28,7 @@ interface WrappedStoryPlayerProps {
   avatarPreset?: number | null
   frameTier: AvatarFrameTier
   onActChange?: (act: SoundtrackActId) => void
+  onStartAudio?: () => void
   onFinishToCards: () => void
 }
 
@@ -38,26 +40,41 @@ export default function WrappedStoryPlayer({
   avatarPreset,
   frameTier,
   onActChange,
+  onStartAudio,
   onFinishToCards,
 }: WrappedStoryPlayerProps) {
   const slides = useMemo<StorySlide[]>(() => {
     const list: StorySlide[] = []
     const h = payload.headline
 
+    // Slide 0: Warm personal welcome
+    list.push({
+      id: 'welcome',
+      act: 'curiosity',
+      kicker: `Mathua Wrapped · ${payload.year}`,
+      hook: `Welcome, ${payload.identity.display_name}.`,
+      heroValue: `Your ${payload.year}`,
+      heroUnit: 'in review',
+      detail: `Take a moment to look back at everything you worked through in ${payload.year}. Turn sound on if you want the soundtrack, then step through your highlights.`,
+      subDetail: 'Swipe or tap Next to move at your own pace.',
+      showAvatar: true,
+      isWelcome: true,
+    })
+
     // Act 1: Curiosity & anticipation
     list.push({
       id: 'curiosity',
       act: 'curiosity',
-      kicker: `Mathua Wrapped · ${payload.year}`,
+      kicker: 'Showing up',
       hook: `${payload.identity.display_name}, here is the year you built.`,
       heroValue: `${h.active_days}`,
       heroUnit: h.active_days === 1 ? 'active day' : 'active days',
       detail:
         payload.personal_headline ||
-        `${h.total_attempts.toLocaleString()} verified attempts across ${payload.year} UTC.`,
+        `${h.total_attempts.toLocaleString()} problems worked through in ${payload.year}.`,
       subDetail: payload.study_rhythm
         ? `${payload.study_rhythm.chronotype} · ${payload.study_rhythm.chronotype_detail}`
-        : `${h.active_answer_minutes.toLocaleString()} minutes of focused solving.`,
+        : `${h.active_answer_minutes.toLocaleString()} minutes spent solving.`,
       showAvatar: true,
     })
 
@@ -68,10 +85,10 @@ export default function WrappedStoryPlayer({
       list.push({
         id: 'discovery',
         act: 'discovery',
-        kicker: 'Discovery & exploration',
-        hook: 'These subjects pulled you back most.',
+        kicker: 'Where you spent your time',
+        hook: 'These topics pulled you back most.',
         heroValue: domainLabel(payload.domains.top_domain || top[0].domain),
-        detail: `Practiced across ${payload.domains.domains_explored} ${payload.domains.domains_explored === 1 ? 'domain' : 'domains'} with a ${h.longest_streak_days}-day peak streak.`,
+        detail: `Practiced across ${payload.domains.domains_explored} ${payload.domains.domains_explored === 1 ? 'subject' : 'subjects'} with a ${h.longest_streak_days}-day best streak.`,
         bars: top.map((d) => ({
           label: domainLabel(d.domain),
           value: `${d.mastered_in_year} mastered`,
@@ -88,8 +105,8 @@ export default function WrappedStoryPlayer({
     list.push({
       id: 'achievement',
       act: 'achievement',
-      kicker: 'Personal achievement',
-      hook: heroAch ? heroAch.title : 'Steady mastery earned step by step.',
+      kicker: 'Standout moment',
+      hook: heroAch ? heroAch.title : 'Steady progress, earned one step at a time.',
       heroValue: heroAch ? heroAch.value : `${h.concepts_mastered}`,
       heroUnit: heroAch ? undefined : h.concepts_mastered === 1 ? 'concept mastered' : 'concepts mastered',
       detail: heroAch
@@ -97,9 +114,9 @@ export default function WrappedStoryPlayer({
         : `${h.net_xp.toLocaleString()} Net XP earned at ${h.accuracy_pct}% accuracy.`,
       subDetail:
         payload.proofs.reasoning_solved > 0
-          ? `${payload.proofs.reasoning_solved} Reasoning Lab ${payload.proofs.reasoning_solved === 1 ? 'proof' : 'proofs'} verified · ${payload.fsrs.reviews_completed} FSRS reviews.`
+          ? `${payload.proofs.reasoning_solved} Reasoning Lab ${payload.proofs.reasoning_solved === 1 ? 'proof' : 'proofs'} solved · ${payload.fsrs.reviews_completed} reviews completed.`
           : payload.mastery.comeback
-            ? `Hardest comeback: ${payload.mastery.comeback.label} (${payload.mastery.comeback.misses_before} tries before mastery).`
+            ? `Hardest comeback: ${payload.mastery.comeback.label} (${payload.mastery.comeback.misses_before} tries before it clicked).`
             : undefined,
     })
 
@@ -112,7 +129,7 @@ export default function WrappedStoryPlayer({
       list.push({
         id: 'intensity',
         act: 'intensity',
-        kicker: 'Competitive standing',
+        kicker: 'On the leaderboard',
         hook:
           payload.competitive.annual_rank > 0 &&
           payload.competitive.top_percentile > 0 &&
@@ -143,7 +160,7 @@ export default function WrappedStoryPlayer({
       list.push({
         id: 'reflection',
         act: 'reflection',
-        kicker: `${payload.year} identity`,
+        kicker: `Your ${payload.year} style`,
         hook: 'How your work came together.',
         heroValue: payload.archetype.title,
         detail: payload.archetype.tagline,
@@ -157,8 +174,8 @@ export default function WrappedStoryPlayer({
       list.push({
         id: 'optimism',
         act: 'optimism',
-        kicker: 'What opens next',
-        hook: 'Your prerequisites unlocked a new frontier.',
+        kicker: 'Up next',
+        hook: 'Your foundation opened a new frontier.',
         heroValue: payload.frontier.domain_label,
         detail: payload.frontier.explanation,
         subDetail:
@@ -206,9 +223,12 @@ export default function WrappedStoryPlayer({
     return () => clearTimeout(t)
   }, [idx, reducedMotion])
 
-  // Auto-advance progress timer
+  // Auto-advance progress timer (hold calmly on the welcome slide until the user starts)
   useEffect(() => {
-    if (paused) return
+    if (paused || active?.isWelcome) {
+      setProgress(active?.isWelcome ? 100 : 0)
+      return
+    }
     setProgress(0)
     const start = Date.now()
     const tick = setInterval(() => {
@@ -224,7 +244,7 @@ export default function WrappedStoryPlayer({
       }
     }, 50)
     return () => clearInterval(tick)
-  }, [idx, paused, slides.length, onFinishToCards])
+  }, [idx, paused, active?.isWelcome, slides.length, onFinishToCards])
 
   // Keyboard navigation inside Play Story
   useEffect(() => {
@@ -377,9 +397,23 @@ export default function WrappedStoryPlayer({
                 {active.subDetail}
               </p>
             )}
+            {active.isWelcome && slides.length > 1 && (
+              <div className="pt-2 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onStartAudio?.()
+                    setIdx(1)
+                  }}
+                  className="border border-mathua-blue bg-mathua-blue px-6 py-2.5 font-mono text-xs text-white hover:bg-mathua-blue-hover"
+                >
+                  Start my story →
+                </button>
+              </div>
+            )}
             {idx === slides.length - 1 && (
               <p className="border-t border-mathua-border pt-3 text-xs text-mathua-secondary">
-                Help more learners find Mathua — pick a card and share your {payload.year} on the next screen.
+                Help more learners find Mathua. Pick a card and share your {payload.year} on the next screen.
               </p>
             )}
           </div>

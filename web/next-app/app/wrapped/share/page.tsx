@@ -370,7 +370,7 @@ function WrappedShareContent() {
                   Master mathematics from first principles on Mathua.
                 </p>
                 <p className="mt-1 text-xs text-mathua-secondary">
-                  Adaptive practice, spaced repetition and Reasoning Lab proofs — free to start, no account required.
+                  Adaptive practice, spaced repetition and Reasoning Lab proofs. Free to start, no account needed.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

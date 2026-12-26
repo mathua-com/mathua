@@ -760,8 +760,8 @@ export default function AdminWrappedPage() {
                         <tr key={rec.record_key} className="border-b border-mathua-border text-mathua-secondary">
                           <td className="py-2 pr-4 text-mathua-primary break-all">{rec.record_key}</td>
                           <td className="py-2 pr-4 whitespace-nowrap">{rec.scope}</td>
-                          <td className="py-2 pr-4 whitespace-nowrap">{rec.board_kind || '—'}</td>
-                          <td className="py-2 pr-4 whitespace-nowrap">{rec.period_key || '—'}</td>
+                          <td className="py-2 pr-4 whitespace-nowrap">{rec.board_kind || 'none'}</td>
+                          <td className="py-2 pr-4 whitespace-nowrap">{rec.period_key || 'none'}</td>
                           <td className="py-2 pr-4 text-mathua-primary whitespace-nowrap">
                             {rec.record_key === 'instrumentation:started_at'
                               ? formatTimestamp(new Date(Math.floor(rec.metric_value / 1_000_000)).toISOString())

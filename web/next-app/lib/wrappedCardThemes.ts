@@ -85,7 +85,7 @@ export interface StudioPalette {
 }
 
 // ============================================================================
-// WCAG 2.2 CONTRAST MATH — CALCULATED, NEVER EYEBALLED
+// WCAG 2.2 CONTRAST MATH: CALCULATED, NEVER EYEBALLED
 // ============================================================================
 
 function parseHexRgb(hex: string): [number, number, number] {

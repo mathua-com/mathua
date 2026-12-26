@@ -120,12 +120,12 @@ function WrappedPageContent() {
               Mathua Wrapped · {year}
             </p>
             <h1 className="font-serif text-2xl sm:text-3xl text-mathua-primary">
-              {data?.status === 'draft' ? 'Snapshots frozen — publishing soon' : `Mathua Wrapped ${year} is coming soon`}
+              {data?.status === 'draft' ? `Your ${year} Wrapped is almost ready` : `Mathua Wrapped ${year} is coming soon`}
             </h1>
             <p className="text-sm text-mathua-secondary leading-relaxed">
               {data?.status === 'draft'
-                ? `Your ${year} UTC statistics have been frozen for final verification. Check back shortly once the edition opens.`
-                : `The ${year} Mathua Wrapped edition has not been published yet. Every verified attempt, mastered concept and FSRS review you complete in ${year} UTC will count toward your recap.`}
+                ? `We are putting the finishing touches on your ${year} recap. Check back shortly once it opens.`
+                : `Mathua Wrapped ${year} is not open yet. Every question you solve, concept you master and review you finish in ${year} counts toward your recap.`}
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Link

@@ -251,7 +251,7 @@ beforeEach(() => {
 describe('WrappedDeck learner experience', () => {
   it('renders Full tier chapters, archetype, comeback, transformation, frontier and methodology notes', () => {
     render(<WrappedDeck payload={makeFullPayload()} share={DEFAULT_SHARE} />)
-    expect(screen.getByText(/Ada Lovelace/)).toBeTruthy()
+    expect(screen.getAllByText(/Ada Lovelace/).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: 'View Cards' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Full Report' })).toBeTruthy()
 
@@ -273,9 +273,15 @@ describe('WrappedDeck learner experience', () => {
     expect(screen.getByText(/Real Analysis is your next frontier/)).toBeTruthy()
   })
 
-  it('renders the Card Theater by default and 52-week Calendar + 3D Skyline in Full Report', () => {
+  it('opens on the Story welcome screen by default, then switches to Card Theater and Full Report', () => {
     render(<WrappedDeck payload={makeFullPayload()} share={DEFAULT_SHARE} />)
-    // Default Card Theater view: progress segments, circular color swatches, size toggles and Save PNG
+    // Story opens first with a warm welcome message and Start my story CTA
+    expect(screen.getByText(/Welcome, Ada Lovelace/i)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Start my story/i }))
+    expect(screen.getByText(/here is the year you built/i)).toBeTruthy()
+
+    // Switch to Card Theater: progress segments, circular color swatches, size toggles and Save PNG
+    fireEvent.click(screen.getByRole('button', { name: 'View Cards' }))
     expect(screen.getByRole('button', { name: /3D Learning City/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Classic Bento Studio/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /The Learning Receipt/ })).toBeTruthy()
@@ -361,7 +367,7 @@ describe('WrappedDeck learner experience', () => {
       available_chapters: [],
     })
     render(<WrappedDeck payload={empty} share={DEFAULT_SHARE} />)
-    expect(screen.getByText(/no graded activity for this account/i)).toBeTruthy()
+    expect(screen.getByText(/do not have any recorded practice/i)).toBeTruthy()
     expect(screen.getByRole('link', { name: /Start learning/i })).toBeTruthy()
   })
 
@@ -408,7 +414,7 @@ describe('WrappedDeck learner experience', () => {
       },
       available_chapters: ['headline', 'monthly', 'domains', 'archetype'],
     })
-    render(<WrappedDeck payload={hiddenPayload} share={DEFAULT_SHARE} />)
+    render(<WrappedDeck payload={hiddenPayload} share={DEFAULT_SHARE} defaultView="cards" />)
     fireEvent.click(screen.getByRole('button', { name: /Share link & options/i }))
     expect(screen.queryByLabelText(/Rank, league peak and titles/i)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Full Report' }))
@@ -422,7 +428,7 @@ describe('WrappedDeck learner experience', () => {
       .mockResolvedValueOnce({ year: 2026, enabled: true, token: 'tok-xyz-789', approved_sections: ['headline', 'archetype', 'domains'] })
       .mockResolvedValueOnce({ year: 2026, enabled: false, token: '', approved_sections: ['headline', 'archetype', 'domains'] })
 
-    render(<WrappedDeck payload={makeFullPayload()} share={DEFAULT_SHARE} />)
+    render(<WrappedDeck payload={makeFullPayload()} share={DEFAULT_SHARE} defaultView="cards" />)
     fireEvent.click(screen.getByRole('button', { name: /Share link & options/i }))
 
     fireEvent.click(screen.getByRole('button', { name: /Enable public share link/i }))
@@ -673,21 +679,23 @@ describe('Canvas 2D share-card renderer', () => {
     }
   })
 
-  it('switches into Play Story, opens VS a Friend and renders Year-over-Year button when previousPayload exists', () => {
+  it('opens in Play Story first, then opens VS a Friend and renders Year-over-Year button in View Cards', () => {
     const prev = makeFullPayload({ year: 2025 })
     render(<WrappedDeck payload={makeFullPayload()} previousPayload={prev} share={DEFAULT_SHARE} />)
     expect(screen.getByRole('button', { name: /Play Story/i })).toBeTruthy()
     expect(screen.getAllByRole('button', { name: /Overtaken|sound/i }).length).toBeGreaterThan(0)
+    expect(screen.getByText(/Welcome, Ada Lovelace/i)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /Start my story/i }))
+    expect(screen.getByText(/here is the year you built/i)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /Skip to cards/i }))
     expect(screen.getByRole('button', { name: /VS a friend/i })).toBeTruthy()
     expect(screen.getByRole('button', { name: /You vs 2025/i })).toBeTruthy()
     expect(screen.getByRole('link', { name: /Post on X/i })).toBeTruthy()
     expect(screen.getByRole('link', { name: /Share on LinkedIn/i })).toBeTruthy()
     expect(screen.getByText(/helps new learners discover Mathua/i)).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: /Play Story/i }))
-    expect(screen.getByText(/here is the year you built/i)).toBeTruthy()
-
-    fireEvent.click(screen.getByRole('button', { name: /Skip to cards/i }))
     fireEvent.click(screen.getByRole('button', { name: /VS a friend/i }))
     expect(screen.getByRole('dialog', { name: /Compare with a friend/i })).toBeTruthy()
   })

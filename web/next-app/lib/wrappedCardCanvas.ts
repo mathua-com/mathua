@@ -428,7 +428,7 @@ function traceSmoothCurve(ctx: CanvasRenderingContext2D, pts: [number, number][]
 }
 
 // ============================================================================
-// MAIN RENDER ENTRYPOINT — ROUTES TO ALL 10 UNVIBE + FLYER CAROUSEL EDITIONS
+// MAIN RENDER ENTRYPOINT: ROUTES TO ALL 10 UNVIBE + FLYER CAROUSEL EDITIONS
 // ============================================================================
 
 export async function renderWrappedCardCanvas(
@@ -857,7 +857,7 @@ function drawLearningCityMaquettePoster(
       y = ly + 44
     }
 
-    // Bottom quiet personal note (Study Rhythm or Archetype sentence) — zero box clutter!
+    // Bottom quiet personal note (Study Rhythm or Archetype sentence), zero box clutter!
     const bottomNote =
       input.studyRhythm?.chronotype_detail ||
       (input.archetype ? `${input.archetype.title}. ${input.archetype.tagline}` : '')
@@ -969,7 +969,7 @@ function drawLearningCityMaquettePoster(
 }
 
 // ============================================================================
-// 2. CLASSIC BENTO STUDIO (Sharp Architectural Monograph — Zero Fake Numbers!)
+// 2. CLASSIC BENTO STUDIO (Sharp Architectural Monograph, Zero Fake Numbers!)
 // ============================================================================
 
 function drawClassicMonographPoster(
@@ -1235,7 +1235,7 @@ function drawCalendarAlmanacPoster(
       portraitBg: pal.portraitBg,
     })
 
-    // Human scroll-stopping headline — ZERO uppercase eyebrow!
+    // Human scroll-stopping headline, ZERO uppercase eyebrow!
     ctx.fillStyle = pal.textPrimary
     ctx.font = `700 ${isCarousel ? 136 : 156}px ${sans}`
     const bigNum = String(activeDays)
@@ -1264,7 +1264,7 @@ function drawCalendarAlmanacPoster(
     ctx.font = `500 24px ${sans}`
     ctx.fillText(`${consistency}% of ${input.year}, ${input.displayName}`, padX + slabW + 18, isCarousel ? 236 : 264)
 
-    // 52-week consistency tapestry (flat surface block — no cramped double border!)
+    // 52-week consistency tapestry (flat surface block, no cramped double border!)
     const calY = isCarousel ? 286 : 326
     const calH = isCarousel ? 380 : 410
     ctx.fillStyle = pal.surface
@@ -1478,7 +1478,7 @@ function drawCalendarAlmanacPoster(
   )
   ctx.fillStyle = pal.textMuted
   ctx.font = `500 17px ${sans}`
-  ctx.fillText(`${consistency}% of ${input.year} — ${input.displayName}`, padX + nw + 216, 134)
+  ctx.fillText(`${consistency}% of ${input.year} · ${input.displayName}`, padX + nw + 216, 134)
 
   ctx.fillStyle = pal.surface
   ctx.fillRect(padX, 174, contentW, 386)
@@ -1496,7 +1496,7 @@ function drawCalendarAlmanacPoster(
 }
 
 // ============================================================================
-// 4. THE LEARNING RECEIPT (Real-World Thermal Slip — Flyer Carousel Format!)
+// 4. THE LEARNING RECEIPT (Real-World Thermal Slip, Flyer Carousel Format!)
 // ============================================================================
 
 function drawSerratedReceiptPaper(
@@ -1743,7 +1743,7 @@ function drawReceiptPoster(
   ctx.fillText('λ MATHUA RECEIPT', px, y)
   ctx.fillStyle = inkMuted
   ctx.font = `500 14px ${mono}`
-  ctx.fillText(`${input.year} STATEMENT — ${input.displayName.toUpperCase()}`, px, y + 24)
+  ctx.fillText(`${input.year} STATEMENT · ${input.displayName.toUpperCase()}`, px, y + 24)
   y += 42
   dashLine(px, y, pw)
   y += 28
@@ -1786,7 +1786,7 @@ function drawReceiptPoster(
 }
 
 // ============================================================================
-// 5. SPECIMEN PLATE (Collector Portrait Card — Picture-First, Zero Clutter!)
+// 5. SPECIMEN PLATE (Collector Portrait Card, Picture-First, Zero Clutter!)
 // ============================================================================
 
 function drawDraftedRadar(
@@ -1966,7 +1966,7 @@ function drawSpecimenPlateCard(
       ctx.fillText(line, px + (pw - tw) / 2, winY + winH - 54 + i * 32)
     })
 
-    // Data Section (clean surface blocks — no heavy nested borders!)
+    // Data Section (clean surface blocks, no heavy nested borders!)
     const statsY = winY + winH + 26
     const statsH = isCarousel ? 340 : 420
     const leftW = Math.floor(pw * 0.48)
@@ -2121,7 +2121,7 @@ function drawSpecimenPlateCard(
 }
 
 // ============================================================================
-// 6. SWISS EDITORIAL PRINT (Risograph Overprint — Zero Fake Eyebrows/Numbers)
+// 6. SWISS EDITORIAL PRINT (Risograph Overprint, Zero Fake Eyebrows/Numbers)
 // ============================================================================
 
 function drawSwissRisographPoster(
@@ -2313,7 +2313,7 @@ function drawSwissRisographPoster(
 }
 
 // ============================================================================
-// 7. HALL OF MILESTONES (Engraved Certificate — Zero Eyebrows/Fake Numbers!)
+// 7. HALL OF MILESTONES (Engraved Certificate, Zero Eyebrows/Fake Numbers!)
 // ============================================================================
 
 function drawCornerBrackets(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string, len = 24) {
@@ -2428,7 +2428,7 @@ function drawMilestoneCertificatePoster(
       }
       ctx.fillStyle = pal.textSecondary
       ctx.font = `400 21px ${sans}`
-      const detailLine = `${item.title} — ${item.detail}`
+      const detailLine = `${item.title}: ${item.detail}`
       ctx.fillText(wrapText(ctx, detailLine, contentW, 1)[0] ?? detailLine, padX, y + 34)
       y += isCarousel ? 96 : 118
     })
@@ -2451,7 +2451,7 @@ function drawMilestoneCertificatePoster(
   const rw = w - rx - 54
   ctx.fillStyle = pal.textMuted
   ctx.font = `600 15px ${sans}`
-  ctx.fillText(`${input.displayName} — ${input.year} milestones`, rx, 82)
+  ctx.fillText(`${input.displayName} · ${input.year} milestones`, rx, 82)
   if (hero) {
     drawInkSlabHighlight(
       ctx,
@@ -2494,7 +2494,7 @@ function drawMilestoneCertificatePoster(
 }
 
 // ============================================================================
-// 8. EVOLUTION ARC (Technical Elevation Study — Clean, Unboxed, Readable)
+// 8. EVOLUTION ARC (Technical Elevation Study, Clean, Unboxed, Readable)
 // ============================================================================
 
 function drawEvolutionElevationPoster(
@@ -2525,7 +2525,7 @@ function drawEvolutionElevationPoster(
     portraitBg: pal.portraitBg,
   })
 
-  // Direct human headline — no eyebrow!
+  // Direct human headline, no eyebrow!
   const headlineStr =
     tr.mastered_end > tr.mastered_start
       ? `From ${tr.mastered_start} to ${tr.mastered_end} concepts mastered.`
@@ -2658,7 +2658,7 @@ function drawEvolutionElevationPoster(
 }
 
 // ============================================================================
-// 9. CHAMPIONSHIP BANNER (Broadsheet Honor Roll — Zero Fake Numbers/Eyebrows)
+// 9. CHAMPIONSHIP BANNER (Broadsheet Honor Roll, Zero Fake Numbers/Eyebrows)
 // ============================================================================
 
 function drawChampionshipBroadsheetPoster(
@@ -2697,7 +2697,7 @@ function drawChampionshipBroadsheetPoster(
     ctx,
     padX,
     isLand ? 142 : 182,
-    `${input.displayName} — ${tierCap} League`,
+    `${input.displayName} · ${tierCap} League`,
     `700 ${isLand ? 18 : 24}px ${sans}`,
     pal.accentPrimary,
     pal.accentOnPrimary,
@@ -2840,7 +2840,7 @@ function drawChampionshipBroadsheetPoster(
         ctx.fillText(ev.date, padX + 28, ey + 14)
         ctx.fillStyle = pal.textPrimary
         ctx.font = `500 20px ${sans}`
-        ctx.fillText(wrapText(ctx, `${ev.title} — ${ev.detail}`, contentW - 180, 1)[0] ?? ev.title, padX + 168, ey + 14)
+        ctx.fillText(wrapText(ctx, `${ev.title}: ${ev.detail}`, contentW - 180, 1)[0] ?? ev.title, padX + 168, ey + 14)
       })
     }
 
@@ -3320,7 +3320,7 @@ export async function shareWrappedCardNative(
     const file = new File([blob], filename, { type: 'image/png' })
     const shareData: ShareData = {
       title: `Mathua Wrapped ${input.year}`,
-      text: `${layoutBannerTitle(layout)} — Mathua Wrapped ${input.year}`,
+      text: `${layoutBannerTitle(layout)} · Mathua Wrapped ${input.year}`,
       files: [file],
     }
     if (!navigator.canShare || navigator.canShare({ files: [file] })) {
@@ -3343,7 +3343,7 @@ export async function shareWrappedCardNative(
 }
 
 // ============================================================================
-// COMPARISON CARDS — VS A FRIEND (DUAL AVATAR) & YEAR-OVER-YEAR DIFF
+// COMPARISON CARDS: VS A FRIEND (DUAL AVATAR) & YEAR-OVER-YEAR DIFF
 // ============================================================================
 
 export async function renderFriendCompareCardCanvas(
@@ -3517,8 +3517,8 @@ export async function renderFriendCompareCardCanvas(
     ctx.fillText('Top subject', padX + 24, h - 154)
     ctx.fillStyle = pal.textPrimary
     ctx.font = `700 24px ${serif}`
-    ctx.fillText(topA || '—', padX + 24, h - 118)
-    const rTop = topB || '—'
+    ctx.fillText(topA || 'None', padX + 24, h - 118)
+    const rTop = topB || 'None'
     ctx.fillText(rTop, padX + contentW - 24 - ctx.measureText(rTop).width, h - 118)
   }
 

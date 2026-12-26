@@ -120,7 +120,7 @@ export default function WrappedDeck({
   history,
   readOnlyPreview = false,
   isDemo = false,
-  defaultView = 'cards',
+  defaultView = 'story',
 }: WrappedDeckProps) {
   const { theme } = useTheme()
   const chapters = useMemo(
@@ -144,9 +144,9 @@ export default function WrappedDeck({
   const [imageCopied, setImageCopied] = useState(false)
 
   // Dual-track autoplay soundtrack:
-  //   1. 'overtaken' — Overtaken MP3 (/audio/overtaken.mp3), default & autoplayed on visit
-  //   2. 'mathua'    — Original 108 BPM 6-movement Mathua hybrid Web Audio score
-  //   3. 'off'       — Muted by user (explicit choice respected across interactions)
+  //   1. 'overtaken': Overtaken MP3 (/audio/overtaken.mp3), default & autoplayed on visit
+  //   2. 'mathua': Original 108 BPM 6-movement Mathua hybrid Web Audio score
+  //   3. 'off': Muted by user (explicit choice respected across interactions)
   const audioElRef = useRef<HTMLAudioElement | null>(null)
   const soundBtnRef = useRef<HTMLButtonElement | null>(null)
   const soundtrackRef = useRef<MathuaWrappedSoundtrack | null>(null)
@@ -546,8 +546,8 @@ export default function WrappedDeck({
           Your next chapter starts here
         </h1>
         <p className="mt-3 text-sm text-mathua-secondary leading-relaxed">
-          We found no graded activity for this account inside the {payload.year} UTC reporting window.
-          Solve a diagnostic or practice your first concept to unlock your personalized recap next season.
+          You do not have any recorded practice in {payload.year} yet.
+          Take a quick diagnostic or work through your first concept to start building your next recap.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
@@ -620,9 +620,9 @@ export default function WrappedDeck({
       if (outcome === 'copied') {
         setImageCopied(true)
         setTimeout(() => setImageCopied(false), 2200)
-        setExportStatus('Card copied — paste it into any post or chat and tag #MathuaWrapped so we can celebrate with you.')
+        setExportStatus('Card copied. Paste it into any post or chat and tag #MathuaWrapped so we can celebrate with you.')
       } else {
-        setExportStatus('Saved PNG card — share it with #MathuaWrapped to help new learners discover Mathua.')
+        setExportStatus('Saved PNG card. Share it with #MathuaWrapped to help more learners find Mathua.')
       }
     } catch (e) {
       setExportError(e instanceof Error ? e.message : 'Could not copy PNG card')
@@ -644,7 +644,7 @@ export default function WrappedDeck({
         includedSections: shareState.approved_sections,
         customCaption: customCaption.trim() || undefined,
       })
-      setExportStatus('PNG card saved — post it with #MathuaWrapped to help others discover Mathua.')
+      setExportStatus('PNG card saved. Post it with #MathuaWrapped to help others find Mathua.')
     } catch (e) {
       setExportError(e instanceof Error ? e.message : 'Could not export PNG card')
     } finally {
@@ -667,8 +667,8 @@ export default function WrappedDeck({
       })
       setExportStatus(
         outcome === 'shared'
-          ? 'Shared card via device share sheet.'
-          : 'Native file sharing unavailable on this browser; downloaded PNG instead.',
+          ? 'Shared card through your device share sheet.'
+          : 'Downloaded your PNG card so you can post it anywhere.',
       )
     } catch (e) {
       if (e instanceof Error && e.name === 'AbortError') {
@@ -846,7 +846,7 @@ export default function WrappedDeck({
       {isDemo && (
         <div className="border border-mathua-blue bg-mathua-blue-faint p-3.5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-mathua-primary">
-            You are exploring an interactive Platinum sample preview. Sign in or start practicing to build your own verified {payload.year} recap.
+            You are looking at a sample Platinum recap. Sign in or start practicing to build your own {payload.year} story.
           </p>
           <Link
             href="/login?tab=signup"
@@ -860,8 +860,7 @@ export default function WrappedDeck({
       {payload.is_guest && !isDemo && (
         <div className="border border-mathua-border bg-mathua-surface p-3.5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-mathua-secondary">
-            You are viewing your guest recap. You can save or copy a PNG share card right now, or sign up with a
-            username and password to keep this progress on a permanent account and publish a share link.
+            You are viewing a guest recap. You can save or copy any card right now, or create a free account to keep your progress and get a shareable link.
           </p>
           <Link
             href="/login?tab=signup"
@@ -882,12 +881,13 @@ export default function WrappedDeck({
           avatarPreset={liveAvatar.preset ?? payload.identity.avatar_preset ?? null}
           frameTier={effectiveFrameTier}
           onActChange={handleStoryActChange}
+          onStartAudio={ensureAudioStartedOnGesture}
           onFinishToCards={() => setViewMode('cards')}
         />
       )}
 
       {/* =====================================================================
-          VIEW 1: CARD THEATER (Default — clutter-free story-style card deck)
+          VIEW 1: CARD THEATER (clutter-free story-style card deck)
          ===================================================================== */}
       {viewMode === 'cards' && (
         <div className="space-y-4">

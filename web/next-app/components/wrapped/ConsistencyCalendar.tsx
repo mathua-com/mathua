@@ -226,7 +226,7 @@ export default function ConsistencyCalendar({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-mono text-[10px] text-mathua-muted">
-        <span>UTC calendar days (Sunday–Saturday columns)</span>
+        <span>Daily activity calendar (Sunday to Saturday)</span>
         <div className="flex items-center gap-1.5">
           <span>Less</span>
           {stops.map((c, idx) => (

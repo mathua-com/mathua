@@ -52,7 +52,7 @@ export default function WrappedReadyNotice({ year, variant }: WrappedReadyNotice
               λ {year}
             </span>
             <p className="text-xs text-mathua-primary truncate">
-              Your {year} Mathua Wrapped is ready — unwrap your cards and share your year.
+              Your {year} Mathua Wrapped is ready. Open your story and share your year.
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -95,7 +95,7 @@ export default function WrappedReadyNotice({ year, variant }: WrappedReadyNotice
             Your {year} Mathua Wrapped is ready.
           </h2>
           <p className="text-xs sm:text-sm text-mathua-secondary max-w-[56ch] leading-relaxed">
-            Explore your 3D learning skyline, consistency map, mathematical identity and next frontier — then share a card to help new learners discover Mathua.
+            Walk through your {year} story, 3D learning skyline, consistency map and next frontier, then share a card to help new learners find Mathua.
           </p>
           <div className="pt-1 flex flex-wrap items-center gap-2.5">
             <Link
