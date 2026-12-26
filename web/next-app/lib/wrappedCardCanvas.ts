@@ -73,16 +73,16 @@ export interface CardLayoutOption {
 }
 
 export const ALL_CARD_LAYOUTS: CardLayoutOption[] = [
-  { id: 'year', label: '3D Learning City', shortLabel: '3D City', styleTag: 'Maquette' },
-  { id: 'studio', label: 'Classic Bento Studio', shortLabel: 'Studio', styleTag: 'Monograph' },
+  { id: 'year', label: '3D Learning City', shortLabel: 'Year in 3D', styleTag: 'Maquette' },
+  { id: 'studio', label: 'Classic Bento Studio', shortLabel: 'Overview', styleTag: 'Monograph' },
   { id: 'calendar', label: 'Year in Pixels', shortLabel: 'Calendar', styleTag: 'Almanac' },
   { id: 'receipt', label: 'The Learning Receipt', shortLabel: 'Receipt', styleTag: 'Thermal' },
-  { id: 'identity', label: 'Specimen Plate', shortLabel: 'Specimen', styleTag: 'Collector' },
-  { id: 'poster', label: 'Swiss Editorial Print', shortLabel: 'Swiss Print', styleTag: 'Risograph' },
+  { id: 'identity', label: 'Specimen Plate', shortLabel: 'Identity', styleTag: 'Collector' },
+  { id: 'poster', label: 'Swiss Editorial Print', shortLabel: 'Swiss Poster', styleTag: 'Risograph' },
   { id: 'achievement', label: 'Hall of Milestones', shortLabel: 'Milestones', styleTag: 'Certificate' },
-  { id: 'transformation', label: 'Evolution Arc', shortLabel: 'Evolution', styleTag: 'Elevation' },
-  { id: 'legacy', label: 'Championship Banner', shortLabel: 'Legacy', styleTag: 'Honor Roll' },
-  { id: 'frontier', label: 'Next Frontier Atlas', shortLabel: 'Atlas', styleTag: 'Cartography' },
+  { id: 'transformation', label: 'Evolution Arc', shortLabel: 'Growth', styleTag: 'Elevation' },
+  { id: 'legacy', label: 'Championship Banner', shortLabel: 'Leaderboard', styleTag: 'Honor Roll' },
+  { id: 'frontier', label: 'Next Frontier Atlas', shortLabel: 'Next Frontier', styleTag: 'Cartography' },
 ]
 
 export interface CardRenderInput {
@@ -3263,6 +3263,46 @@ export async function downloadCarouselPackPngs(
 
 export function canNativeShareFiles(): boolean {
   return typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof File !== 'undefined'
+}
+
+export function canCopyCardImage(): boolean {
+  return (
+    typeof navigator !== 'undefined' &&
+    Boolean(navigator.clipboard) &&
+    typeof navigator.clipboard.write === 'function' &&
+    typeof ClipboardItem !== 'undefined'
+  )
+}
+
+/**
+ * Copies the rendered PNG card directly to the clipboard so learners can paste
+ * straight into WhatsApp, Discord, Slack, X or LinkedIn without saving a file.
+ */
+export async function copyWrappedCardImage(
+  input: CardRenderInput,
+  options: CardRenderOptions,
+): Promise<'copied' | 'downloaded'> {
+  const blob = await exportWrappedCardBlob(input, options)
+  if (canCopyCardImage()) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+      return 'copied'
+    } catch {
+      /* Fall back to PNG download if clipboard permissions block image writes */
+    }
+  }
+  const url = URL.createObjectURL(blob)
+  try {
+    const a = document.createElement('a')
+    a.href = url
+    a.download = buildCardFilename(input, options)
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+  return 'downloaded'
 }
 
 export async function shareWrappedCardNative(

@@ -283,13 +283,14 @@ function WrappedShareContent() {
                       key={opt.id}
                       type="button"
                       onClick={() => setLayout(opt.id)}
+                      aria-label={`${opt.shortLabel} (${opt.label})`}
                       className={`border px-2.5 py-1 font-mono text-[11px] ${
                         layout === opt.id
                           ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
                           : 'border-mathua-border text-mathua-secondary hover:border-mathua-blue'
                       }`}
                     >
-                      {opt.label}
+                      {opt.shortLabel}
                     </button>
                   ))}
                 </div>

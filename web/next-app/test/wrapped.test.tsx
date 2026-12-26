@@ -270,8 +270,9 @@ describe('WrappedDeck learner experience', () => {
     expect(screen.getByRole('button', { name: /Studio Chalk/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Poster Cobalt/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Personal Ink/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /4:5 Feed 1080×1350/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Download 4:5 Carousel Pack/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Feed 4:5/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Save PNG/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Next card design/ })).toBeTruthy()
   })
 
   it('gracefully omits empty chapters for Light tier without zeroed-out screens', () => {
