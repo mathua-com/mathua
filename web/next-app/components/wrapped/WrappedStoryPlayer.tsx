@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import LeagueAvatar from '../LeagueAvatar'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from '../icons'
 import { domainLabel } from '../../lib/graphDomains'
@@ -172,6 +172,7 @@ export default function WrappedStoryPlayer({
   const [progress, setProgress] = useState(0)
   const [beatTwo, setBeatTwo] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(false)
+  const touchStartX = useRef<number | null>(null)
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
@@ -270,19 +271,39 @@ export default function WrappedStoryPlayer({
         })}
       </div>
 
-      {/* Centered 9:16-proportioned story theater */}
-      <div className="flex items-center justify-center gap-3 sm:gap-6">
+      {/* Centered 9:16-proportioned story theater (full-width & swipeable on mobile) */}
+      <div
+        className="flex items-center justify-center gap-3 sm:gap-6"
+        onTouchStart={(e) => {
+          touchStartX.current = e.touches[0]?.clientX ?? null
+        }}
+        onTouchEnd={(e) => {
+          const startX = touchStartX.current
+          touchStartX.current = null
+          if (startX === null) return
+          const endX = e.changedTouches[0]?.clientX ?? startX
+          const dx = endX - startX
+          if (Math.abs(dx) >= 44) {
+            if (dx < 0) {
+              if (idx < slides.length - 1) setIdx((i) => i + 1)
+              else onFinishToCards()
+            } else {
+              setIdx((i) => Math.max(0, i - 1))
+            }
+          }
+        }}
+      >
         <button
           type="button"
           onClick={() => setIdx((i) => Math.max(0, i - 1))}
           disabled={idx <= 0}
           aria-label="Previous story slide"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary disabled:opacity-30"
+          className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary disabled:opacity-30"
         >
           <ChevronLeft size={18} />
         </button>
 
-        <div className="w-full max-w-[460px] min-h-[430px] sm:min-h-[480px] border border-mathua-border bg-mathua-bg p-6 sm:p-8 flex flex-col justify-between">
+        <div className="w-full max-w-[460px] min-h-[410px] sm:min-h-[480px] border border-mathua-border bg-mathua-bg p-5 sm:p-8 flex flex-col justify-between">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-mathua-blue">
@@ -354,23 +375,47 @@ export default function WrappedStoryPlayer({
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-t border-mathua-border pt-3 font-mono text-[11px] text-mathua-muted">
-            <button
-              type="button"
-              onClick={() => setPaused((p) => !p)}
-              className="inline-flex items-center gap-1.5 hover:text-mathua-primary"
-            >
-              {paused ? <Play size={13} /> : <Pause size={13} />}
-              <span>{paused ? 'Resume' : 'Pause'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setIdx(0)}
-              className="inline-flex items-center gap-1 hover:text-mathua-primary"
-            >
-              <RotateCcw size={12} />
-              <span>Restart</span>
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-mathua-border pt-3 font-mono text-[11px] text-mathua-muted">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setPaused((p) => !p)}
+                className="inline-flex items-center gap-1.5 hover:text-mathua-primary"
+              >
+                {paused ? <Play size={13} /> : <Pause size={13} />}
+                <span>{paused ? 'Resume' : 'Pause'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIdx(0)}
+                className="inline-flex items-center gap-1 hover:text-mathua-primary"
+              >
+                <RotateCcw size={12} />
+                <span>Restart</span>
+              </button>
+            </div>
+            <div className="flex sm:hidden items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setIdx((i) => Math.max(0, i - 1))}
+                disabled={idx <= 0}
+                aria-label="Previous slide"
+                className="flex h-7 w-7 items-center justify-center border border-mathua-border disabled:opacity-30"
+              >
+                <ChevronLeft size={13} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (idx < slides.length - 1) setIdx((i) => i + 1)
+                  else onFinishToCards()
+                }}
+                aria-label="Next slide"
+                className="flex h-7 w-7 items-center justify-center border border-mathua-border"
+              >
+                <ChevronRight size={13} />
+              </button>
+            </div>
             <button
               type="button"
               onClick={onFinishToCards}
@@ -388,7 +433,7 @@ export default function WrappedStoryPlayer({
             else onFinishToCards()
           }}
           aria-label="Next story slide"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary"
+          className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary"
         >
           <ChevronRight size={18} />
         </button>

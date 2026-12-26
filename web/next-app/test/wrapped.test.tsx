@@ -668,7 +668,7 @@ describe('Canvas 2D share-card renderer', () => {
     const prev = makeFullPayload({ year: 2025 })
     render(<WrappedDeck payload={makeFullPayload()} previousPayload={prev} share={DEFAULT_SHARE} />)
     expect(screen.getByRole('button', { name: /Play Story/i })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Soundtrack/i })).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: /Overtaken|sound/i }).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: /VS a friend/i })).toBeTruthy()
     expect(screen.getByRole('button', { name: /You vs 2025/i })).toBeTruthy()
 

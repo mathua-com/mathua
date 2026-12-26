@@ -142,11 +142,18 @@ export default function WrappedDeck({
   const [exportError, setExportError] = useState('')
   const [imageCopied, setImageCopied] = useState(false)
 
-  // Original Mathua Wrapped Web Audio soundtrack (opt-in; off by default)
+  // Dual-track autoplay soundtrack:
+  //   1. 'overtaken' — Overtaken MP3 (/audio/overtaken.mp3), default & autoplayed on visit
+  //   2. 'mathua'    — Original 108 BPM 6-movement Mathua hybrid Web Audio score
+  //   3. 'off'       — Muted by user (explicit choice respected across interactions)
+  const audioElRef = useRef<HTMLAudioElement | null>(null)
+  const soundBtnRef = useRef<HTMLButtonElement | null>(null)
   const soundtrackRef = useRef<MathuaWrappedSoundtrack | null>(null)
-  const [musicOn, setMusicOn] = useState(false)
+  const [soundTrack, setSoundTrack] = useState<'overtaken' | 'mathua' | 'off'>('overtaken')
+  const [audioPlaying, setAudioPlaying] = useState(false)
   const [musicAct, setMusicAct] = useState<SoundtrackActId>('curiosity')
   const [musicAutoFollow, setMusicAutoFollow] = useState(true)
+  const soundTrackRef = useRef<'overtaken' | 'mathua' | 'off'>('overtaken')
   const touchStartX = useRef<number | null>(null)
 
   const [shareState, setShareState] = useState<WrappedShareState>(
@@ -294,53 +301,167 @@ export default function WrappedDeck({
     viewMode,
   ])
 
-  // Dispose Web Audio soundtrack cleanly on unmount
+  // Keep ref synced for gesture-unlock listener without re-binding Audio element
   useEffect(() => {
+    soundTrackRef.current = soundTrack
+  }, [soundTrack])
+
+  // Autoplay Track 1 (/audio/overtaken.mp3) on visit, unlocking on first user gesture
+  // if browser autoplay policy blocks initial playback. Skip in readOnlyPreview (Admin).
+  useEffect(() => {
+    if (readOnlyPreview || payload.eligibility === 'ineligible' || typeof Audio === 'undefined') {
+      return
+    }
+    const audio = new Audio('/audio/overtaken.mp3')
+    audio.loop = true
+    audio.volume = 0.4
+    audio.preload = 'auto'
+    audioElRef.current = audio
+
+    const tryAutoplay = async () => {
+      if (soundTrackRef.current !== 'overtaken') return
+      if (!audio.paused) return
+      try {
+        await audio.play()
+        setAudioPlaying(true)
+      } catch {
+        // Browser gated autoplay until first user gesture
+      }
+    }
+
+    const onGestureUnlock = (e: Event) => {
+      if (soundTrackRef.current !== 'overtaken') return
+      if (e.target instanceof Element && e.target.closest('[data-wrapped-sound-btn]')) return
+      void tryAutoplay()
+    }
+
+    const detachUnlock = () => {
+      window.removeEventListener('pointerup', onGestureUnlock)
+      window.removeEventListener('touchend', onGestureUnlock)
+      window.removeEventListener('click', onGestureUnlock)
+      window.removeEventListener('keydown', onGestureUnlock)
+    }
+
+    const onPlay = () => {
+      setAudioPlaying(true)
+      detachUnlock()
+    }
+    const onPause = () => {
+      if (soundTrackRef.current === 'overtaken') setAudioPlaying(false)
+    }
+
+    audio.addEventListener('play', onPlay)
+    audio.addEventListener('pause', onPause)
+
+    const rafId =
+      typeof requestAnimationFrame === 'function'
+        ? requestAnimationFrame(() => void tryAutoplay())
+        : -1
+
+    window.addEventListener('pointerup', onGestureUnlock, { passive: true })
+    window.addEventListener('touchend', onGestureUnlock, { passive: true })
+    window.addEventListener('click', onGestureUnlock, { passive: true })
+    window.addEventListener('keydown', onGestureUnlock, { passive: true })
+
     return () => {
+      if (rafId !== -1 && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(rafId)
+      }
+      detachUnlock()
+      audio.removeEventListener('play', onPlay)
+      audio.removeEventListener('pause', onPause)
+      audio.pause()
+      audio.src = ''
+      audioElRef.current = null
       soundtrackRef.current?.dispose()
       soundtrackRef.current = null
     }
-  }, [])
+  }, [readOnlyPreview, payload.eligibility])
 
-  // Follow card layout mood when soundtrack is playing in auto-follow mode
+  // Follow card layout mood when Track 2 (Mathua Score) is playing in auto-follow mode
   useEffect(() => {
-    if (!musicOn || !musicAutoFollow || viewMode !== 'cards') return
+    if (soundTrack !== 'mathua' || !musicAutoFollow || viewMode !== 'cards') return
     const nextAct = soundtrackActForCardLayout(cardLayout)
     setMusicAct(nextAct)
     soundtrackRef.current?.setAct(nextAct, true)
-  }, [cardLayout, musicOn, musicAutoFollow, viewMode])
+  }, [cardLayout, soundTrack, musicAutoFollow, viewMode])
 
   const handleStoryActChange = useCallback(
     (act: SoundtrackActId) => {
       if (!musicAutoFollow) return
       setMusicAct(act)
-      if (musicOn) {
+      if (soundTrack === 'mathua') {
         soundtrackRef.current?.setAct(act, true)
       }
     },
-    [musicOn, musicAutoFollow],
+    [soundTrack, musicAutoFollow],
   )
 
-  const toggleMusic = async () => {
-    if (!isWebAudioSupported()) return
-    if (musicOn) {
-      soundtrackRef.current?.stop()
-      setMusicOn(false)
+  // 3-state sound button cycle:
+  //   1. Overtaken (Track 1) -> 2. Mathua Score (Track 2) -> 3. Off -> back to Overtaken
+  const cycleSoundTrack = async () => {
+    // If Track 1 is selected but browser gated autoplay prior to this tap, start Track 1 first
+    if (soundTrack === 'overtaken' && !audioPlaying && audioElRef.current) {
+      try {
+        await audioElRef.current.play()
+        setAudioPlaying(true)
+        return
+      } catch {
+        /* continue to Track 2 */
+      }
+    }
+
+    if (soundTrack === 'overtaken') {
+      // Switch to Track 2: Original 108 BPM Mathua hybrid score
+      if (audioElRef.current) {
+        audioElRef.current.pause()
+      }
+      if (!isWebAudioSupported()) {
+        setSoundTrack('off')
+        setAudioPlaying(false)
+        return
+      }
+      if (!soundtrackRef.current) {
+        soundtrackRef.current = new MathuaWrappedSoundtrack()
+      }
+      const targetAct = viewMode === 'cards' ? soundtrackActForCardLayout(cardLayout) : musicAct
+      setMusicAct(targetAct)
+      const started = await soundtrackRef.current.start(targetAct)
+      setSoundTrack(started ? 'mathua' : 'off')
+      setAudioPlaying(started)
       return
     }
-    if (!soundtrackRef.current) {
-      soundtrackRef.current = new MathuaWrappedSoundtrack()
+
+    if (soundTrack === 'mathua') {
+      // Third click: turn music off cleanly
+      soundtrackRef.current?.stop()
+      if (audioElRef.current) {
+        audioElRef.current.pause()
+      }
+      setSoundTrack('off')
+      setAudioPlaying(false)
+      return
     }
-    const targetAct = viewMode === 'cards' ? soundtrackActForCardLayout(cardLayout) : musicAct
-    setMusicAct(targetAct)
-    const started = await soundtrackRef.current.start(targetAct)
-    setMusicOn(started)
+
+    // From Off -> restart Track 1 (Overtaken)
+    soundtrackRef.current?.stop()
+    setSoundTrack('overtaken')
+    if (audioElRef.current) {
+      try {
+        await audioElRef.current.play()
+        setAudioPlaying(true)
+      } catch {
+        setAudioPlaying(false)
+      }
+    }
   }
 
   const selectMusicAct = (act: SoundtrackActId) => {
     setMusicAutoFollow(false)
     setMusicAct(act)
-    soundtrackRef.current?.setAct(act, true)
+    if (soundTrack === 'mathua') {
+      soundtrackRef.current?.setAct(act, true)
+    }
   }
 
   const previousCardInput = useMemo(
@@ -566,45 +687,84 @@ export default function WrappedDeck({
 
   return (
     <div className="mx-auto w-full max-w-[960px] space-y-5">
-      {/* Compact top bar with Soundtrack toggle + 3-way View Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-mathua-blue">
-            λ Mathua Wrapped · {payload.year} · {isDemo ? 'Sample Preview' : payload.eligibility === 'light' ? 'Quick Recap' : 'Full Edition'}
-          </p>
-          <p className="font-serif text-lg text-mathua-primary truncate">
-            {payload.identity.display_name}
-            {viewMode !== 'report' && payload.archetype ? (
-              <>
-                <span className="text-mathua-muted font-sans text-xs mx-1.5" aria-hidden="true">·</span>
-                <span className="text-mathua-muted font-sans text-xs">{payload.archetype.title}</span>
-              </>
-            ) : null}
-          </p>
+      {/* Compact responsive top bar with 2-track Soundtrack cycler + 3-way View Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <div className="min-w-0">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-mathua-blue">
+              λ Mathua Wrapped · {payload.year} · {isDemo ? 'Sample Preview' : payload.eligibility === 'light' ? 'Quick Recap' : 'Full Edition'}
+            </p>
+            <p className="font-serif text-lg text-mathua-primary truncate">
+              {payload.identity.display_name}
+              {viewMode !== 'report' && payload.archetype ? (
+                <>
+                  <span className="text-mathua-muted font-sans text-xs mx-1.5" aria-hidden="true">·</span>
+                  <span className="text-mathua-muted font-sans text-xs">{payload.archetype.title}</span>
+                </>
+              ) : null}
+            </p>
+          </div>
+          {!readOnlyPreview && (
+            <button
+              ref={soundBtnRef}
+              type="button"
+              data-wrapped-sound-btn="true"
+              onClick={() => void cycleSoundTrack()}
+              aria-pressed={soundTrack !== 'off'}
+              title="Click to switch tracks: Overtaken → Mathua Score → Off"
+              className={`sm:hidden shrink-0 inline-flex items-center gap-1.5 border px-2.5 py-1.5 font-mono text-[11px] transition-colors ${
+                soundTrack !== 'off'
+                  ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                  : 'border-mathua-border bg-mathua-surface text-mathua-secondary'
+              }`}
+            >
+              {soundTrack !== 'off' && audioPlaying ? <Pause size={12} /> : <Play size={12} />}
+              <span>
+                {soundTrack === 'overtaken'
+                  ? audioPlaying
+                    ? '1/2 Overtaken'
+                    : 'Play sound'
+                  : soundTrack === 'mathua'
+                    ? '2/2 Mathua'
+                    : 'Sound: Off'}
+              </span>
+            </button>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void toggleMusic()}
-            aria-pressed={musicOn}
-            aria-label={musicOn ? `Pause soundtrack (${getSoundtrackAct(musicAct).title})` : 'Play Mathua Wrapped soundtrack'}
-            className={`inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs transition-colors ${
-              musicOn
-                ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
-                : 'border-mathua-border bg-mathua-surface text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary'
-            }`}
-          >
-            {musicOn ? <Pause size={13} /> : <Play size={13} />}
-            <span>{musicOn ? `Soundtrack · ${getSoundtrackAct(musicAct).title}` : 'Soundtrack: Off'}</span>
-          </button>
+          {!readOnlyPreview && (
+            <button
+              type="button"
+              data-wrapped-sound-btn="true"
+              onClick={() => void cycleSoundTrack()}
+              aria-pressed={soundTrack !== 'off'}
+              title="Click to switch tracks: Overtaken (1/2) → Mathua Score (2/2) → Off"
+              className={`hidden sm:inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs transition-colors ${
+                soundTrack !== 'off'
+                  ? 'border-mathua-blue bg-mathua-blue-faint text-mathua-blue'
+                  : 'border-mathua-border bg-mathua-surface text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary'
+              }`}
+            >
+              {soundTrack !== 'off' && audioPlaying ? <Pause size={13} /> : <Play size={13} />}
+              <span>
+                {soundTrack === 'overtaken'
+                  ? audioPlaying
+                    ? 'Sound: Overtaken (1/2)'
+                    : 'Tap for sound · Overtaken'
+                  : soundTrack === 'mathua'
+                    ? `Sound: Mathua Score · ${getSoundtrackAct(musicAct).title} (2/2)`
+                    : 'Sound: Off'}
+              </span>
+            </button>
+          )}
 
-          <div className="inline-flex border border-mathua-border bg-mathua-surface p-0.5" role="group" aria-label="Wrapped view mode">
+          <div className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex border border-mathua-border bg-mathua-surface p-0.5" role="group" aria-label="Wrapped view mode">
             <button
               type="button"
               aria-pressed={viewMode === 'story'}
               onClick={() => setViewMode('story')}
-              className={`px-3 py-1.5 font-mono text-xs transition-colors ${
+              className={`px-2.5 sm:px-3 py-1.5 font-mono text-xs transition-colors text-center ${
                 viewMode === 'story'
                   ? 'bg-mathua-blue text-white'
                   : 'text-mathua-secondary hover:text-mathua-primary'
@@ -616,7 +776,7 @@ export default function WrappedDeck({
               type="button"
               aria-pressed={viewMode === 'cards'}
               onClick={() => setViewMode('cards')}
-              className={`px-3 py-1.5 font-mono text-xs transition-colors ${
+              className={`px-2.5 sm:px-3 py-1.5 font-mono text-xs transition-colors text-center ${
                 viewMode === 'cards'
                   ? 'bg-mathua-blue text-white'
                   : 'text-mathua-secondary hover:text-mathua-primary'
@@ -628,7 +788,7 @@ export default function WrappedDeck({
               type="button"
               aria-pressed={viewMode === 'report'}
               onClick={() => setViewMode('report')}
-              className={`px-3 py-1.5 font-mono text-xs transition-colors ${
+              className={`px-2.5 sm:px-3 py-1.5 font-mono text-xs transition-colors text-center ${
                 viewMode === 'report'
                   ? 'bg-mathua-blue text-white'
                   : 'text-mathua-secondary hover:text-mathua-primary'
@@ -770,13 +930,13 @@ export default function WrappedDeck({
                   type="button"
                   onClick={() => stepCardLayout(-1)}
                   aria-label="Previous card design"
-                  className="relative z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
+                  className="hidden sm:flex relative z-20 h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
                 >
                   <ChevronLeft size={18} />
                 </button>
               )}
 
-              <div className="relative z-10 flex shrink-0 items-center justify-center min-h-[320px] sm:min-h-[400px] max-w-[82%] sm:max-w-[560px]">
+              <div className="relative z-10 flex shrink-0 items-center justify-center min-h-[300px] sm:min-h-[400px] max-w-full sm:max-w-[560px]">
                 {previewUrl ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
@@ -798,7 +958,7 @@ export default function WrappedDeck({
                   type="button"
                   onClick={() => stepCardLayout(1)}
                   aria-label="Next card design"
-                  className="relative z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
+                  className="hidden sm:flex relative z-20 h-10 w-10 shrink-0 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary transition-colors"
                 >
                   <ChevronRight size={18} />
                 </button>
@@ -806,11 +966,40 @@ export default function WrappedDeck({
             </div>
 
             {/* Minimal Centered Dock directly under the card */}
-            <div className="mx-auto max-w-[560px] space-y-4 text-center">
-              {/* Card label + 6 circular color swatches */}
-              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5">
+            <div className="mx-auto max-w-[560px] space-y-3.5 text-center">
+              {/* Mobile swipe/arrow controls + Card label + 6 circular color swatches */}
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2.5">
+                {layoutOptions.length > 1 && (
+                  <div className="flex sm:hidden items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => stepCardLayout(-1)}
+                      aria-label="Previous card"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary"
+                    >
+                      <ChevronLeft size={15} />
+                    </button>
+                    {activeLayoutOption && (
+                      <span className="font-mono text-xs uppercase tracking-wider text-mathua-primary">
+                        {activeLayoutOption.shortLabel}
+                        <span className="text-mathua-muted ml-1.5">
+                          {activeLayoutIdx + 1}/{layoutOptions.length}
+                        </span>
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => stepCardLayout(1)}
+                      aria-label="Next card"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-mathua-border bg-mathua-bg text-mathua-secondary"
+                    >
+                      <ChevronRight size={15} />
+                    </button>
+                  </div>
+                )}
+
                 {activeLayoutOption && (
-                  <span className="font-mono text-xs uppercase tracking-wider text-mathua-primary">
+                  <span className="hidden sm:inline font-mono text-xs uppercase tracking-wider text-mathua-primary">
                     {activeLayoutOption.shortLabel}
                     <span className="text-mathua-muted ml-2">
                       {activeLayoutIdx + 1} / {layoutOptions.length}
