@@ -524,7 +524,7 @@ export default function WrappedDeck({
         <div className="space-y-4">
           <section
             aria-label="Wrapped card theater"
-            className="border border-mathua-border bg-mathua-surface px-4 py-5 sm:px-8 sm:py-7 space-y-5"
+            className="border border-mathua-border bg-mathua-surface px-4 py-4 sm:px-7 sm:py-5 space-y-4"
           >
             {/* Segmented story progress bar across all available cards */}
             {layoutOptions.length > 1 && (
@@ -561,7 +561,7 @@ export default function WrappedDeck({
                 </button>
               )}
 
-              <div className="flex flex-1 max-w-[560px] items-center justify-center min-h-[380px] sm:min-h-[500px]">
+              <div className="flex flex-1 max-w-[560px] items-center justify-center min-h-[320px] sm:min-h-[400px]">
                 {previewUrl ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
@@ -569,7 +569,7 @@ export default function WrappedDeck({
                     alt={`Live preview of ${activeLayoutOption?.label ?? 'Wrapped'} card`}
                     className={
                       cardFormat === 'story' || cardFormat === 'carousel'
-                        ? 'max-h-[66vh] w-auto max-w-full border border-mathua-border shadow-xl'
+                        ? 'max-h-[56vh] w-auto max-w-full border border-mathua-border shadow-xl'
                         : 'w-full h-auto border border-mathua-border shadow-xl'
                     }
                   />
