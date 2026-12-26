@@ -256,7 +256,9 @@ function WrappedShareContent() {
                 <p className="font-serif text-lg text-mathua-primary">
                   {[
                     share.competitive.annual_rank > 0
-                      ? `#${share.competitive.annual_rank} · Top ${share.competitive.top_percentile}% of learners`
+                      ? share.competitive.top_percentile > 0 && share.competitive.top_percentile <= 50
+                        ? `#${share.competitive.annual_rank} · Top ${share.competitive.top_percentile}% of learners`
+                        : `Ranked #${share.competitive.annual_rank}`
                       : null,
                     share.competitive.peak_league_tier ? `Peak ${share.competitive.peak_league_tier.toUpperCase()} League` : null,
                   ]

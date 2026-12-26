@@ -114,9 +114,13 @@ export default function WrappedStoryPlayer({
         act: 'intensity',
         kicker: 'Competitive standing',
         hook:
-          payload.competitive.annual_rank > 0
+          payload.competitive.annual_rank > 0 &&
+          payload.competitive.top_percentile > 0 &&
+          payload.competitive.top_percentile <= 50
             ? `Finished in the top ${payload.competitive.top_percentile}% of learners.`
-            : `Competed across ${payload.competitive.league_weeks_competed} league weeks.`,
+            : payload.competitive.annual_rank > 0
+              ? `Ranked #${payload.competitive.annual_rank} across ${payload.year}.`
+              : `Competed across ${payload.competitive.league_weeks_competed} league weeks.`,
         heroValue:
           payload.competitive.annual_rank > 0
             ? `#${payload.competitive.annual_rank}`

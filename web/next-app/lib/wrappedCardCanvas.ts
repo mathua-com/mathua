@@ -2723,7 +2723,11 @@ function drawChampionshipBroadsheetPoster(
     ctx.fillStyle = pal.textSecondary
     ctx.font = `500 24px ${sans}`
     ctx.fillText(
-      c.annual_rank > 0 ? `Top ${c.top_percentile}% of learners` : `${c.league_weeks_competed} weeks competed`,
+      c.annual_rank > 0
+        ? c.top_percentile > 0 && c.top_percentile <= 50
+          ? `Top ${c.top_percentile}% of learners`
+          : `Ranked #${c.annual_rank} overall`
+        : `${c.league_weeks_competed} weeks competed`,
       tx,
       isCarousel ? 400 : 430,
     )

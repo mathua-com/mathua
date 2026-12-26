@@ -195,7 +195,7 @@ function makeFullPayload(overrides: Partial<WrappedPayload> = {}): WrappedPayloa
       annual_rank: 4,
       annual_tied_count: 1,
       cohort_size: 120,
-      top_percentile: 97.5,
+      top_percentile: 3.3,
       league_weeks_competed: 8,
       peak_league_tier: 'gold',
       league_promotions: 2,
@@ -594,8 +594,15 @@ describe('Canvas 2D share-card renderer', () => {
       expect(drawnText.some((t) => t.includes('days you'))).toBe(true)
       expect(drawnText.some((t) => t.includes('The Proof Builder'))).toBe(true)
       expect(drawnText.some((t) => t.includes('Real Analysis'))).toBe(true)
-      expect(drawnText.some((t) => t.includes('Top 97.5% of learners'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('Top 3.3% of learners'))).toBe(true)
       expect(drawnText.some((t) => /Top [\d.]+% of \d+ learners/.test(t))).toBe(false)
+      // Bottom-half percentiles (> 50%) show "Ranked #X overall" instead of "Top 88%".
+      const lowerRankInput = cardInputFromPayload(
+        makeFullPayload({ competitive: { ...payload.competitive, annual_rank: 88, cohort_size: 100, top_percentile: 88 } }),
+      )
+      await renderWrappedCardCanvas(lowerRankInput, { format: 'carousel', theme: 'cobalt', layout: 'legacy' })
+      expect(drawnText.some((t) => t.includes('Ranked #88 overall'))).toBe(true)
+      expect(drawnText.some((t) => t.includes('Top 88%'))).toBe(false)
       expect(drawnText.some((t) => t.includes('✦'))).toBe(false)
       expect(drawnText.some((t) => /^0[1-5]\s+/.test(t))).toBe(false)
 

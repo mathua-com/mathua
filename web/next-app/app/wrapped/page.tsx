@@ -22,9 +22,10 @@ function WrappedPageContent() {
   const searchParams = useSearchParams()
   const isDemo = searchParams.get('demo') === '1'
   const rawYear = searchParams.get('year')
-  const parsedYear = rawYear ? Number.parseInt(rawYear, 10) : 2026
-  const year = Number.isFinite(parsedYear) && parsedYear >= 2024 && parsedYear <= 2100 ? parsedYear : 2026
+  const explicitYear = rawYear ? Number.parseInt(rawYear, 10) : NaN
+  const hasExplicitYear = Number.isFinite(explicitYear) && explicitYear >= 2024 && explicitYear <= 2100
 
+  const [resolvedYear, setResolvedYear] = useState<number>(hasExplicitYear ? explicitYear : 2026)
   const [data, setData] = useState<WrappedResponse | null>(null)
   const [previousPayload, setPreviousPayload] = useState<WrappedPayload | null>(null)
   const [history, setHistory] = useState<LeaderboardHistoryResponse | null>(null)
@@ -38,9 +39,11 @@ function WrappedPageContent() {
       setError('')
       setPreviousPayload(null)
       if (isDemo) {
-        const demo = buildDemoWrappedPayload(year)
+        const demoYear = hasExplicitYear ? explicitYear : 2026
+        setResolvedYear(demoYear)
+        const demo = buildDemoWrappedPayload(demoYear)
         if (active) {
-          setData({ available: true, year, status: 'published', wrapped: demo.payload, share: demo.share })
+          setData({ available: true, year: demoYear, status: 'published', wrapped: demo.payload, share: demo.share })
           setLoading(false)
         }
         return
@@ -51,7 +54,17 @@ function WrappedPageContent() {
         if (!isLoggedIn()) {
           await ensureGuestToken()
         }
-        const [res, cfg] = await Promise.all([getWrapped(year), getConfig().catch(() => null)])
+        const cfg = await getConfig().catch(() => null)
+        const targetYear = hasExplicitYear
+          ? explicitYear
+          : cfg?.wrapped_featured_year ||
+            (cfg?.wrapped_published_years && cfg.wrapped_published_years.length > 0
+              ? cfg.wrapped_published_years[0]
+              : Math.max(2026, new Date().getUTCFullYear()))
+        if (!active) return
+        setResolvedYear(targetYear)
+
+        const res = await getWrapped(targetYear)
         if (!active) return
         setData(res)
         if (isLoggedIn()) {
@@ -63,7 +76,7 @@ function WrappedPageContent() {
         }
         // Automatically load previous published year (when available) to unlock Year-over-Year comparison.
         const publishedYears = cfg?.wrapped_published_years ?? []
-        const prevYear = publishedYears.find((y) => y < year)
+        const prevYear = publishedYears.find((y) => y < targetYear)
         if (prevYear && res.available) {
           getWrapped(prevYear)
             .then((prevRes) => {
@@ -83,7 +96,9 @@ function WrappedPageContent() {
     return () => {
       active = false
     }
-  }, [year, isDemo])
+  }, [explicitYear, hasExplicitYear, isDemo])
+
+  const year = resolvedYear
 
   return (
     <AppShell>

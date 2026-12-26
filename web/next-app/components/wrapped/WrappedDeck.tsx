@@ -1710,7 +1710,11 @@ export default function WrappedDeck({
                   <StatCard
                     label={`${payload.year} Standing`}
                     value={`#${payload.competitive.annual_rank}`}
-                    sub={`Top ${payload.competitive.top_percentile}% of learners${payload.competitive.annual_tied_count > 1 ? ` · tied with ${payload.competitive.annual_tied_count}` : ''}`}
+                    sub={`${
+                      payload.competitive.top_percentile > 0 && payload.competitive.top_percentile <= 50
+                        ? `Top ${payload.competitive.top_percentile}% of learners`
+                        : 'Annual XP standing'
+                    }${payload.competitive.annual_tied_count > 1 ? ` · tied with ${payload.competitive.annual_tied_count}` : ''}`}
                   />
                 )}
                 {payload.competitive.league_weeks_competed > 0 && (
