@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import WrappedDeck from '../components/wrapped/WrappedDeck'
+import WrappedReadyNotice from '../components/wrapped/WrappedReadyNotice'
 import AdminWrappedPage from '../app/admin/wrapped/page'
+import { isWrappedNoticePending, markWrappedOpened } from '../lib/wrappedNotice'
 import {
   STUDIO_PALETTES,
   availableCardLayouts,
@@ -678,6 +680,9 @@ describe('Canvas 2D share-card renderer', () => {
     expect(screen.getAllByRole('button', { name: /Overtaken|sound/i }).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: /VS a friend/i })).toBeTruthy()
     expect(screen.getByRole('button', { name: /You vs 2025/i })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Post on X/i })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Share on LinkedIn/i })).toBeTruthy()
+    expect(screen.getByText(/helps new learners discover Mathua/i)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /Play Story/i }))
     expect(screen.getByText(/here is the year you built/i)).toBeTruthy()
@@ -685,6 +690,24 @@ describe('Canvas 2D share-card renderer', () => {
     fireEvent.click(screen.getByRole('button', { name: /Skip to cards/i }))
     fireEvent.click(screen.getByRole('button', { name: /VS a friend/i }))
     expect(screen.getByRole('dialog', { name: /Compare with a friend/i })).toBeTruthy()
+  })
+
+  it('shows seasonal WrappedReadyNotice on /profile and app pages until opened or cleared', () => {
+    window.localStorage.removeItem('mathua_wrapped_notice_v1_2026')
+    expect(isWrappedNoticePending(2026)).toBe(true)
+
+    const { unmount } = render(<WrappedReadyNotice year={2026} variant="card" />)
+    expect(screen.getByText(/Your 2026 Mathua Wrapped is ready/i)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Clear notice/i }))
+    expect(screen.queryByText(/Your 2026 Mathua Wrapped is ready/i)).toBeNull()
+    expect(isWrappedNoticePending(2026)).toBe(false)
+    unmount()
+
+    window.localStorage.removeItem('mathua_wrapped_notice_v1_2026')
+    render(<WrappedReadyNotice year={2026} variant="banner" />)
+    expect(screen.getByText(/Your 2026 Mathua Wrapped is ready/i)).toBeTruthy()
+    markWrappedOpened(2026)
+    expect(isWrappedNoticePending(2026)).toBe(false)
   })
 })
 

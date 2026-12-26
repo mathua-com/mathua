@@ -363,6 +363,31 @@ function WrappedShareContent() {
                 </Link>
               </div>
             </div>
+
+            <section className="border border-mathua-blue bg-mathua-blue-faint p-5 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="font-serif text-lg text-mathua-primary">
+                  Master mathematics from first principles on Mathua.
+                </p>
+                <p className="mt-1 text-xs text-mathua-secondary">
+                  Adaptive practice, spaced repetition and Reasoning Lab proofs — free to start, no account required.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href="/diagnose"
+                  className="border border-mathua-blue bg-mathua-blue px-4 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover"
+                >
+                  Start learning free →
+                </Link>
+                <Link
+                  href={`/wrapped?demo=1&year=${share.year}`}
+                  className="border border-mathua-border bg-mathua-surface px-3.5 py-2 font-mono text-xs text-mathua-primary hover:border-mathua-blue"
+                >
+                  Preview Wrapped
+                </Link>
+              </div>
+            </section>
           </div>
         )}
       </div>

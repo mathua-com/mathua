@@ -13,6 +13,7 @@ import { adminOverview, getConfig, getDueReviews, getEntitlements, getNotificati
 import { resolveAccountBadge } from './AccountBadge'
 import { ensureGuestToken } from '../lib/auth'
 import { resolveAvatar } from '../lib/dicebear'
+import WrappedReadyNotice from './wrapped/WrappedReadyNotice'
 
 type AppShellProps = {
   children: React.ReactNode
@@ -340,6 +341,7 @@ export default function AppShell({
               </Link>
             </div>
           )}
+          <WrappedReadyNotice year={overrides.wrappedFeaturedYear ?? wrappedFeaturedYear} variant="banner" />
           {/* A block child keeps page wrappers with mx-auto centred and full
               width. As flex items their auto margins would shrink-wrap them.
               It also fills the inset and pushes a direct footer to the bottom,

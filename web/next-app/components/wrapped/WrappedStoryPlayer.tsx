@@ -377,6 +377,11 @@ export default function WrappedStoryPlayer({
                 {active.subDetail}
               </p>
             )}
+            {idx === slides.length - 1 && (
+              <p className="border-t border-mathua-border pt-3 text-xs text-mathua-secondary">
+                Help more learners find Mathua — pick a card and share your {payload.year} on the next screen.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-mathua-border pt-3 font-mono text-[11px] text-mathua-muted">

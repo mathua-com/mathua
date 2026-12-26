@@ -59,6 +59,7 @@ import {
   soundtrackActForCardLayout,
   type SoundtrackActId,
 } from '../../lib/wrappedSoundtrack'
+import { markWrappedOpened } from '../../lib/wrappedNotice'
 
 const CHAPTER_TO_CARD: Record<string, CardLayout> = {
   headline: 'year',
@@ -300,6 +301,13 @@ export default function WrappedDeck({
     customCaption,
     viewMode,
   ])
+
+  // Clear seasonal "Wrapped is ready" notice across the app once the learner opens their recap.
+  useEffect(() => {
+    if (!readOnlyPreview && !isDemo && payload.year > 0) {
+      markWrappedOpened(payload.year)
+    }
+  }, [readOnlyPreview, isDemo, payload.year])
 
   // Keep ref synced for gesture-unlock listener without re-binding Audio element
   useEffect(() => {
@@ -586,9 +594,9 @@ export default function WrappedDeck({
       if (outcome === 'copied') {
         setImageCopied(true)
         setTimeout(() => setImageCopied(false), 2200)
-        setExportStatus('Card copied to clipboard. Paste it into any chat or post.')
+        setExportStatus('Card copied — paste it into any post or chat and tag #MathuaWrapped so we can celebrate with you.')
       } else {
-        setExportStatus('Clipboard image copy unavailable on this browser; saved PNG instead.')
+        setExportStatus('Saved PNG card — share it with #MathuaWrapped to help new learners discover Mathua.')
       }
     } catch (e) {
       setExportError(e instanceof Error ? e.message : 'Could not copy PNG card')
@@ -610,7 +618,7 @@ export default function WrappedDeck({
         includedSections: shareState.approved_sections,
         customCaption: customCaption.trim() || undefined,
       })
-      setExportStatus('PNG card downloaded.')
+      setExportStatus('PNG card saved — post it with #MathuaWrapped to help others discover Mathua.')
     } catch (e) {
       setExportError(e instanceof Error ? e.message : 'Could not export PNG card')
     } finally {
@@ -1032,14 +1040,18 @@ export default function WrappedDeck({
                 </div>
               </div>
 
-              {/* Primary 1-tap Share Buttons */}
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
+              {/* Warm sharing invitation + Primary 1-tap Share Buttons */}
+              <p className="text-xs text-mathua-secondary">
+                Proud of what you built? Sharing a card helps new learners discover Mathua.
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-2">
                 {canNativeShareFiles() && (
                   <button
                     type="button"
                     onClick={() => void handleNativeShare()}
                     disabled={exporting}
-                    className="border border-mathua-blue bg-mathua-blue px-5 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover disabled:opacity-50"
+                    className="border border-mathua-blue bg-mathua-blue px-4 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover disabled:opacity-50"
                   >
                     {exporting ? 'Preparing…' : 'Share card'}
                   </button>
@@ -1050,8 +1062,8 @@ export default function WrappedDeck({
                   disabled={exporting}
                   className={
                     canNativeShareFiles()
-                      ? 'border border-mathua-border px-5 py-2 font-mono text-xs text-mathua-primary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50'
-                      : 'border border-mathua-blue bg-mathua-blue px-5 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover disabled:opacity-50'
+                      ? 'border border-mathua-border px-4 py-2 font-mono text-xs text-mathua-primary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50'
+                      : 'border border-mathua-blue bg-mathua-blue px-4 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover disabled:opacity-50'
                   }
                 >
                   {exporting ? 'Saving PNG…' : 'Save PNG'}
@@ -1061,12 +1073,32 @@ export default function WrappedDeck({
                     type="button"
                     onClick={() => void handleCopyCardImage()}
                     disabled={exporting}
-                    className="inline-flex items-center gap-1.5 border border-mathua-border px-4 py-2 font-mono text-xs text-mathua-primary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 border border-mathua-border px-3.5 py-2 font-mono text-xs text-mathua-primary hover:border-mathua-blue hover:text-mathua-blue disabled:opacity-50"
                   >
                     {imageCopied ? <CopyCheck size={14} /> : <Copy size={14} />}
                     <span>{imageCopied ? 'Image copied' : 'Copy image'}</span>
                   </button>
                 )}
+                <a
+                  href={`https://x.com/intent/tweet?text=${encodeURIComponent(
+                    `${payload.personal_headline || `${payload.headline.active_days} active days and ${payload.headline.concepts_mastered} concepts mastered on Mathua in ${payload.year}.`}${payload.archetype ? ` (${payload.archetype.title})` : ''} #MathuaWrapped`,
+                  )}&url=${encodeURIComponent(shareUrl || 'https://mathua.com/wrapped')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border border-mathua-border px-3 py-2 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary"
+                >
+                  Post on X
+                </a>
+                <a
+                  href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
+                    shareUrl || 'https://mathua.com/wrapped',
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border border-mathua-border px-3 py-2 font-mono text-xs text-mathua-secondary hover:border-mathua-blue hover:text-mathua-primary"
+                >
+                  Share on LinkedIn
+                </a>
               </div>
 
               {exportStatus && <p className="font-mono text-xs text-mathua-green">{exportStatus}</p>}

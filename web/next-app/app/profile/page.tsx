@@ -11,6 +11,7 @@ import { resolveAccountBadge } from '../../components/AccountBadge'
 import ProfileHeader from '../../components/ProfileHeader'
 import ActivityHeatmap from '../../components/ActivityHeatmap'
 import StrugglesSection from '../../components/StrugglesSection'
+import WrappedReadyNotice from '../../components/wrapped/WrappedReadyNotice'
 import ProfileSkeleton from '../../components/skeletons/ProfileSkeleton'
 import { AppSidebar, type AppSidebarProps } from '../../components/app-sidebar'
 import { ChevronsRight } from '../../components/icons'
@@ -413,6 +414,7 @@ export default function ProfilePage() {
         </a>
         <div id="profile-main" className="mx-auto w-full max-w-[820px] min-w-0 px-4 sm:px-6 py-8 sm:py-12 overflow-x-hidden">
           <div className="min-w-0">
+        <WrappedReadyNotice year={wrappedFeaturedYear} variant="card" />
         {/* One header: identity, XP, where you are, and the small actions folded onto it so they
             do not each become their own block. */}
         <ProfileHeader

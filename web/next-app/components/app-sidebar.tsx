@@ -54,6 +54,7 @@ import {
 import ProfileMenu from './ProfileMenu'
 import { useTheme } from '../hooks/useTheme'
 import { signOut } from '../lib/auth'
+import { useWrappedNoticePending } from '../lib/wrappedNotice'
 
 // Navigate group: destinations only. Never Diagnostic / Quiz / Review, 
 // those have dedicated cards in main content (no CTA duplication). Review is
@@ -186,6 +187,7 @@ export function AppSidebar({
   const [resourcesOpen, setResourcesOpen] = useState(false)
   const router = useRouter()
   const { toggleSidebar } = useSidebar()
+  const { pending: wrappedUnread } = useWrappedNoticePending(wrappedFeaturedYear)
   // The theme control used to live only in Header, and /profile does not render one, so this
   // sidebar is the only place a learner can switch light/dark from here. It drives the icon
   // through a ref rather than hover, because a touch device never fires hover.
@@ -285,8 +287,14 @@ export function AppSidebar({
                         <SidebarMenuBadge>{dueReviews}</SidebarMenuBadge>
                       )}
                       {item.href === '/wrapped' && wrappedFeaturedYear > 0 && (
-                        <SidebarMenuBadge className="font-mono text-[10px] text-mathua-blue">
-                          {wrappedFeaturedYear}
+                        <SidebarMenuBadge className="font-mono text-[10px] text-mathua-blue inline-flex items-center gap-1">
+                          {wrappedUnread && (
+                            <span
+                              className="h-1.5 w-1.5 rounded-full bg-mathua-blue"
+                              aria-label="New Wrapped ready"
+                            />
+                          )}
+                          <span>{wrappedFeaturedYear}</span>
                         </SidebarMenuBadge>
                       )}
                       {hasPlus === false && PLUS_NAV_HREFS.has(item.href) && (
