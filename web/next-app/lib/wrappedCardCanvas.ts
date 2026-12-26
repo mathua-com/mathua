@@ -1,6 +1,6 @@
 import { buildYearCalendarGrid, type YearCalendarGrid } from '../components/wrapped/ConsistencyCalendar'
 import { dicebearUrl, isDicebearStyle } from './dicebear'
-import { domainColor, domainLabel } from './graphDomains'
+import { domainLabel } from './graphDomains'
 import type {
   WrappedAchievementHighlight,
   WrappedAchievementsSummary,

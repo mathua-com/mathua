@@ -172,13 +172,13 @@ export default function WrappedCompareModal({
               onChange={(e) => setFriendUrl(e.target.value)}
               placeholder="Paste friend's /wrapped/share?token=... link"
               aria-label="Friend Wrapped share link"
-              className="flex-1 border border-mathua-border bg-mathua-bg px-3 py-2 font-mono text-xs text-mathua-primary placeholder:text-mathua-muted"
+              className="flex-1 min-h-[44px] border border-mathua-border bg-mathua-bg px-3 py-2 font-mono text-xs text-mathua-primary placeholder:text-mathua-muted"
             />
             <button
               type="button"
               disabled={loadingFriend}
               onClick={() => void handleLoadFriend()}
-              className="border border-mathua-blue bg-mathua-blue px-4 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover disabled:opacity-50"
+              className="min-h-[44px] border border-mathua-blue bg-mathua-blue px-4 py-2 font-mono text-xs text-white hover:bg-mathua-blue-hover disabled:opacity-50"
             >
               {loadingFriend ? 'Loading…' : 'Compare'}
             </button>

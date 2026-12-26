@@ -106,11 +106,11 @@ type WrappedSocraticSummary struct {
 // inside [windowStart, windowEnd). Unrecorded historical signals are never
 // synthesized here.
 type WrappedRawActivity struct {
-	Student              Student
-	Role                 Role
-	IsRegistered         bool
-	DiagnosticCompletedAt *time.Time
-	GoalConceptID        string
+	Student                  Student
+	Role                     Role
+	IsRegistered             bool
+	DiagnosticCompletedAt    *time.Time
+	GoalConceptID            string
 	Attempts                 []AttemptEntry
 	PreWindowAttempts        int
 	PreWindowCorrect         int
@@ -120,18 +120,18 @@ type WrappedRawActivity struct {
 	PreWindowMastered        int
 	PreWindowMasteredDomains []string
 	TotalMasteredAllTime     int
-	ReviewEvents         []ReviewEvent
-	ReviewRuns           []ReviewRun
-	TimedQuizRuns        []TimedQuizRun
-	QuizCompletions      []QuizCompletion
-	ReasoningAttempts    []ReasoningAttempt
-	SocraticSessions     []WrappedSocraticSummary
-	LeagueWeeks          []WrappedLeagueWeek
-	DiagnosticEvents     []time.Time
-	LeaderboardSnapshots []LeaderboardSnapshotRow
-	LeaderboardTitles    []LeaderboardTitleRow
-	SnapshotStartedAt    *time.Time
-	IsDisqualifiedAnnual bool
+	ReviewEvents             []ReviewEvent
+	ReviewRuns               []ReviewRun
+	TimedQuizRuns            []TimedQuizRun
+	QuizCompletions          []QuizCompletion
+	ReasoningAttempts        []ReasoningAttempt
+	SocraticSessions         []WrappedSocraticSummary
+	LeagueWeeks              []WrappedLeagueWeek
+	DiagnosticEvents         []time.Time
+	LeaderboardSnapshots     []LeaderboardSnapshotRow
+	LeaderboardTitles        []LeaderboardTitleRow
+	SnapshotStartedAt        *time.Time
+	IsDisqualifiedAnnual     bool
 }
 
 // WrappedCohortRow is one non-guest, non-staff registered learner's annual XP
@@ -677,15 +677,15 @@ func (a wrappedAccess) LoadWrappedRawActivity(studentID string, windowStart, win
 		MasteredInWindow:         []WrappedMasteredConcept{},
 		PreWindowMasteredDomains: []string{},
 		ReviewEvents:             []ReviewEvent{},
-		ReviewRuns:           []ReviewRun{},
-		TimedQuizRuns:        []TimedQuizRun{},
-		QuizCompletions:      []QuizCompletion{},
-		ReasoningAttempts:    []ReasoningAttempt{},
-		SocraticSessions:     []WrappedSocraticSummary{},
-		LeagueWeeks:          []WrappedLeagueWeek{},
-		DiagnosticEvents:     []time.Time{},
-		LeaderboardSnapshots: []LeaderboardSnapshotRow{},
-		LeaderboardTitles:    []LeaderboardTitleRow{},
+		ReviewRuns:               []ReviewRun{},
+		TimedQuizRuns:            []TimedQuizRun{},
+		QuizCompletions:          []QuizCompletion{},
+		ReasoningAttempts:        []ReasoningAttempt{},
+		SocraticSessions:         []WrappedSocraticSummary{},
+		LeagueWeeks:              []WrappedLeagueWeek{},
+		DiagnosticEvents:         []time.Time{},
+		LeaderboardSnapshots:     []LeaderboardSnapshotRow{},
+		LeaderboardTitles:        []LeaderboardTitleRow{},
 	}
 
 	var (
@@ -762,10 +762,10 @@ func (a wrappedAccess) LoadWrappedRawActivity(studentID string, windowStart, win
 	}
 	for attRows.Next() {
 		var (
-			e       AttemptEntry
-			corr    int
-			tsRaw   string
-			diff    sql.NullFloat64
+			e     AttemptEntry
+			corr  int
+			tsRaw string
+			diff  sql.NullFloat64
 		)
 		if err := attRows.Scan(&e.ID, &e.SessionID, &e.ConceptID, &e.Answer, &e.Expected, &corr, &e.ElapsedSeconds, &tsRaw, &e.Source, &diff); err != nil {
 			attRows.Close()
@@ -916,11 +916,11 @@ func (a wrappedAccess) LoadWrappedRawActivity(studentID string, windowStart, win
 	}
 	for revRows.Next() {
 		var (
-			ev                           ReviewEvent
-			corr                         int
-			revNS                        int64
-			sBef, dBef, sAft, dAft       sql.NullFloat64
-			dueBefRaw, dueAftRaw         sql.NullString
+			ev                     ReviewEvent
+			corr                   int
+			revNS                  int64
+			sBef, dBef, sAft, dAft sql.NullFloat64
+			dueBefRaw, dueAftRaw   sql.NullString
 		)
 		if err := revRows.Scan(&ev.ConceptID, &ev.AttemptID, &ev.Rating, &corr, &ev.ElapsedSeconds, &revNS,
 			&sBef, &dBef, &dueBefRaw, &sAft, &dAft, &dueAftRaw); err != nil {
@@ -970,8 +970,8 @@ func (a wrappedAccess) LoadWrappedRawActivity(studentID string, windowStart, win
 	}
 	for runRows.Next() {
 		var (
-			r                   ReviewRun
-			sAt, cAt, fAt       int64
+			r             ReviewRun
+			sAt, cAt, fAt int64
 		)
 		if err := runRows.Scan(&r.ID, &sAt, &cAt, &fAt, &r.Status, &r.XPAdjustment); err != nil {
 			runRows.Close()

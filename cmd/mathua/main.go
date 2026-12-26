@@ -955,8 +955,7 @@ func main() {
 					Run: func(ctx context.Context) error {
 						res, err := lbRunner.RunOnce(ctx)
 						if err != nil {
-							log.Printf("leaderboard snapshot worker: %v", err)
-							return err
+							return fmt.Errorf("leaderboard snapshot worker: %w", err)
 						}
 						if res.SnapshotsInserted > 0 || res.TitlesAwarded > 0 {
 							log.Printf("leaderboard snapshot (%s): inserted %d rows, awarded %d titles",

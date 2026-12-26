@@ -70,7 +70,7 @@ The architecture is streamlined with a single UI delivery method through the RES
 
 ### Schema Overview
 
-The schema has 87 tables. The five that carry the learning loop are `students`, `concept_progress`,
+The schema has 93 tables. The five that carry the learning loop are `students`, `concept_progress`,
 `sessions`, `attempts` and `questions`. The rest support the product around them, including
 `active_sessions`, `student_topic_speed`, `quiz_completions`, `avatar_images`,
 `password_resets`, `identities`, `email_verifications`, `link_tokens`, `question_reports`,
@@ -619,7 +619,7 @@ Trade-off: generation latency. Complex polynomial questions require a SymPy subp
 
 ### Why No ORM?
 
-The schema has 87 tables with straightforward relationships. Raw SQL with `database/sql` gives:
+The schema has 93 tables with straightforward relationships. Raw SQL with `database/sql` gives:
 - Full control over query optimization (especially the FSRS-6 review upsert and leaderboard queries)
 - No query generation overhead
 - Transparent SQL for debugging
@@ -692,7 +692,7 @@ The commercial tables are `entitlements`, `billing_subscriptions`, `billing_even
 `billing_transactions`, `contributors` and `contributor_audit`. Course Mapper adds seven
 owner-scoped tables, and MCP plus the global AI ecosystem add `personal_access_tokens`,
 `ai_connections`, `ai_routing_prefs` and `ai_usage_events`. All are included in the
-87-table count.
+93-table count.
 
 ## 13. Production Operations and Backup
 

@@ -522,13 +522,13 @@ func (s *Server) handleAdminWrapped(w http.ResponseWriter, r *http.Request) {
 		"cohort":              cohortSummary,
 		"leaderboard_history": lbHistory,
 		"health": map[string]any{
-			"stale_version_rows":     coverage.StaleVersionRows,
-			"corrupt_payload_rows":   corruptPayloads,
+			"stale_version_rows":      coverage.StaleVersionRows,
+			"corrupt_payload_rows":    corruptPayloads,
 			"missing_instrumentation": !startedAtSet,
-			"revoked_titles_count":   revokedTitlesCount,
-			"corrections_count":      correctionsCount,
-			"active_share_links":     coverage.SharedCount,
-			"integrity_warnings":     warnings,
+			"revoked_titles_count":    revokedTitlesCount,
+			"corrections_count":       correctionsCount,
+			"active_share_links":      coverage.SharedCount,
+			"integrity_warnings":      warnings,
 		},
 	})
 }

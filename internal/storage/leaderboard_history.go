@@ -22,7 +22,7 @@ type LeaderboardSnapshotRow struct {
 	PeriodKey    string    `json:"period_key"`
 	SnapshotDate string    `json:"snapshot_date"` // YYYY-MM-DD UTC
 	StudentID    string    `json:"student_id"`
-	Rank         int       `json:"rank"`       // standard competition rank (1, 1, 3)
+	Rank         int       `json:"rank"` // standard competition rank (1, 1, 3)
 	XP           int       `json:"xp"`
 	TiedCount    int       `json:"tied_count"` // how many accounts share this rank
 	CapturedAt   time.Time `json:"captured_at"`
@@ -735,6 +735,7 @@ func (a leaderboardHistoryAccess) ListRank1DatesByStudent(boardKind string) (map
 	}
 	return out, rows.Err()
 }
+
 // standard competition ranks (1, 1, 3) with explicit TiedCount. When multiple
 // accounts tie at the limit boundary, every tied account at that rank is kept
 // so no co-leader is silently dropped.

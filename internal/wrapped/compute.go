@@ -360,7 +360,8 @@ func ComputeLearnerPayload(
 	}
 	sort.Slice(heatmap, func(i, j int) bool { return heatmap[i].Date < heatmap[j].Date })
 	sort.Strings(activeDateKeys)
-	longestStreak, streakStart, streakEnd := longestConsecutiveUTCDaysWithBounds(activeDateKeys)
+	streakSpan := longestConsecutiveUTCDaysWithBounds(activeDateKeys)
+	longestStreak, streakStart, streakEnd := streakSpan.days, streakSpan.start, streakSpan.end
 
 	breakdown := make([]DomainStat, 0, len(domainAgg))
 	for _, ds := range domainAgg {
@@ -1626,7 +1627,7 @@ func computeCompetitiveSummary(raw *storage.WrappedRawActivity, cohort *CohortSt
 		})
 		detail := fmt.Sprintf("%s · %d XP", t.PeriodKey, t.XP)
 		if t.SharedTie {
-			detail += " (shared #1)"
+			detail = fmt.Sprintf("%s · %d XP (shared #1)", t.PeriodKey, t.XP)
 		}
 		comp.LeadershipTimeline = append(comp.LeadershipTimeline, LeadershipMilestone{
 			Date:      t.AwardedAt.UTC().Format("2006-01-02"),
@@ -2023,14 +2024,19 @@ func ParseCohortStats(raw string) (*CohortStats, error) {
 	return &c, nil
 }
 
-func longestConsecutiveUTCDays(sortedDates []string) int {
-	best, _, _ := longestConsecutiveUTCDaysWithBounds(sortedDates)
-	return best
+type utcStreakSpan struct {
+	days  int
+	start string
+	end   string
 }
 
-func longestConsecutiveUTCDaysWithBounds(sortedDates []string) (int, string, string) {
+func longestConsecutiveUTCDays(sortedDates []string) int {
+	return longestConsecutiveUTCDaysWithBounds(sortedDates).days
+}
+
+func longestConsecutiveUTCDaysWithBounds(sortedDates []string) utcStreakSpan {
 	if len(sortedDates) == 0 {
-		return 0, "", ""
+		return utcStreakSpan{}
 	}
 	best := 1
 	bestStart := sortedDates[0]
@@ -2039,7 +2045,7 @@ func longestConsecutiveUTCDaysWithBounds(sortedDates []string) (int, string, str
 	curStart := sortedDates[0]
 	prev, err := time.Parse("2006-01-02", sortedDates[0])
 	if err != nil {
-		return 0, "", ""
+		return utcStreakSpan{}
 	}
 	for i := 1; i < len(sortedDates); i++ {
 		next, err := time.Parse("2006-01-02", sortedDates[i])
@@ -2060,7 +2066,7 @@ func longestConsecutiveUTCDaysWithBounds(sortedDates []string) (int, string, str
 		}
 		prev = next
 	}
-	return best, bestStart, bestEnd
+	return utcStreakSpan{days: best, start: bestStart, end: bestEnd}
 }
 
 func sortedKeys(m map[string]bool) []string {
@@ -2112,27 +2118,27 @@ func parseAvatarSettings(settingsJSON string) (*AvatarDicebearPick, *int) {
 }
 
 var domainDisplayOverrides = map[string]string{
-	"calc1":                        "Calculus I",
-	"calc2":                        "Calculus II",
-	"calc3":                        "Calculus III",
-	"linear_algebra":               "Linear Algebra",
-	"probability_theory":           "Probability Theory",
-	"real_analysis":                "Real Analysis",
-	"complex_analysis":             "Complex Analysis",
-	"complex_numbers":              "Complex Numbers",
-	"abstract_algebra":             "Abstract Algebra",
-	"differential_equations":       "Differential Equations",
-	"differential_geometry":        "Differential Geometry",
-	"algebraic_geometry":           "Algebraic Geometry",
-	"discrete_math":                "Discrete Mathematics",
-	"number_theory":                "Number Theory",
-	"numerical_analysis":           "Numerical Analysis",
-	"data_structures_algorithms":   "Data Structures & Algorithms",
-	"classical_mechanics":          "Classical Mechanics",
-	"continuum_fluid_mechanics":    "Continuum & Fluid Mechanics",
-	"actuarial_math":               "Actuarial Mathematics",
-	"category_theory":              "Category Theory",
-	"precalculus":                  "Precalculus",
+	"calc1":                      "Calculus I",
+	"calc2":                      "Calculus II",
+	"calc3":                      "Calculus III",
+	"linear_algebra":             "Linear Algebra",
+	"probability_theory":         "Probability Theory",
+	"real_analysis":              "Real Analysis",
+	"complex_analysis":           "Complex Analysis",
+	"complex_numbers":            "Complex Numbers",
+	"abstract_algebra":           "Abstract Algebra",
+	"differential_equations":     "Differential Equations",
+	"differential_geometry":      "Differential Geometry",
+	"algebraic_geometry":         "Algebraic Geometry",
+	"discrete_math":              "Discrete Mathematics",
+	"number_theory":              "Number Theory",
+	"numerical_analysis":         "Numerical Analysis",
+	"data_structures_algorithms": "Data Structures & Algorithms",
+	"classical_mechanics":        "Classical Mechanics",
+	"continuum_fluid_mechanics":  "Continuum & Fluid Mechanics",
+	"actuarial_math":             "Actuarial Mathematics",
+	"category_theory":            "Category Theory",
+	"precalculus":                "Precalculus",
 }
 
 func formatDomainLabel(domain string) string {
