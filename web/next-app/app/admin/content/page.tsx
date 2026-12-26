@@ -19,6 +19,11 @@ export default function AdminContentPage() {
   const [error, setError] = useState('')
 
   useEffect(() => {
+    const initial = new URLSearchParams(window.location.search).get('q')
+    if (initial) setQ(initial)
+  }, [])
+
+  useEffect(() => {
     let cancelled = false
     const t = setTimeout(() => {
       listAdminContent(q)

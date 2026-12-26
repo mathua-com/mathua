@@ -7,9 +7,9 @@ import { useAdminMe } from '../../hooks/useAdminMe'
 import { useTheme } from '../../hooks/useTheme'
 import { listAdminMessages } from '../../lib/api'
 import { ADMIN_GROUPS, ADMIN_ITEMS, adminActiveHref, type AdminNavItem } from './nav'
-import { ChevronsLeft, ChevronsRight, Close, House, PanelLeft, SunMoon } from '../icons'
-import { SheetClose } from '../ui/sheet'
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '../ui/sheet'
+import { ChevronsLeft, ChevronsRight, Close, House, PanelLeft, Search, SunMoon } from '../icons'
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '../ui/sheet'
+import AdminSearchModal from './AdminSearchModal'
 
 // The admin surface is its own window, not a tab inside the learner shell. It
 // has its own navigation, its own width and one explicit way back to the
@@ -29,11 +29,12 @@ type SidebarProps = {
   toggleTheme: () => void
   collapsed: boolean
   unreadMessages: number
+  onOpenSearch: () => void
   onToggle?: () => void
   onNavigate?: () => void
 }
 
-function AdminSidebar({ items, pathname, loading, me, mounted, toggleTheme, collapsed, unreadMessages, onToggle, onNavigate }: SidebarProps) {
+function AdminSidebar({ items, pathname, loading, me, mounted, toggleTheme, collapsed, unreadMessages, onOpenSearch, onToggle, onNavigate }: SidebarProps) {
   const activeHref = adminActiveHref(items, pathname ?? '')
   return (
     <>
@@ -59,6 +60,31 @@ function AdminSidebar({ items, pathname, loading, me, mounted, toggleTheme, coll
             {collapsed ? <ChevronsRight size={15} aria-hidden="true" /> : <ChevronsLeft size={15} aria-hidden="true" />}
           </button>
         )}
+      </div>
+
+      <div className={`border-b border-mathua-border ${collapsed ? 'px-1.5 py-2.5' : 'px-3 py-2.5'}`}>
+        <button
+          type="button"
+          onClick={() => {
+            onNavigate?.()
+            onOpenSearch()
+          }}
+          aria-label="Search administration"
+          title="Search administration (Ctrl+K or /)"
+          className={`flex h-9 w-full items-center gap-2 border border-mathua-border bg-mathua-bg font-mono text-xs text-mathua-secondary transition-colors hover:border-mathua-blue hover:text-mathua-primary ${
+            collapsed ? 'justify-center px-0' : 'px-2.5'
+          }`}
+        >
+          <Search size={14} isAnimated={false} className="shrink-0" aria-hidden="true" />
+          {!collapsed && (
+            <>
+              <span className="truncate">Search…</span>
+              <kbd className="ml-auto shrink-0 border border-mathua-border bg-mathua-surface px-1 py-0.5 font-mono text-[9px] leading-none text-mathua-muted">
+                Ctrl K
+              </kbd>
+            </>
+          )}
+        </button>
       </div>
 
       <nav aria-label="Admin sections" className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
@@ -157,9 +183,36 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const { can, loading, me } = useAdminMe()
   const { mounted, toggleTheme } = useTheme()
   const [navOpen, setNavOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const [unreadMessages, setUnreadMessages] = useState(0)
   const canReadMessages = !loading && can('users.read')
+  const canReadContent = !loading && can('content.read')
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearchOpen((prev) => !prev)
+        return
+      }
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+      event.preventDefault()
+      setSearchOpen(true)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   useEffect(() => {
     if (!canReadMessages) {
@@ -223,6 +276,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           toggleTheme={toggleTheme}
           collapsed={collapsed}
           unreadMessages={unreadMessages}
+          onOpenSearch={() => setSearchOpen(true)}
           onToggle={toggleCollapsed}
         />
       </aside>
@@ -260,6 +314,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                       toggleTheme={toggleTheme}
                       collapsed={false}
                       unreadMessages={unreadMessages}
+                      onOpenSearch={() => setSearchOpen(true)}
                       onNavigate={() => setNavOpen(false)}
                     />
                   </div>
@@ -270,10 +325,21 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 <span className="font-mono text-[11px] uppercase tracking-wider text-mathua-primary">Mathua Admin</span>
               </Link>
             </div>
-            <Link href="/" className="flex h-11 items-center gap-1.5 font-mono text-[11px] text-mathua-secondary">
-              <House size={14} aria-hidden="true" />
-              Site
-            </Link>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Search administration"
+                className="flex h-9 items-center gap-1.5 border border-mathua-border bg-mathua-bg px-2.5 font-mono text-[11px] text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue"
+              >
+                <Search size={14} isAnimated={false} aria-hidden="true" />
+                Search
+              </button>
+              <Link href="/" className="flex h-11 items-center gap-1.5 font-mono text-[11px] text-mathua-secondary">
+                <House size={14} aria-hidden="true" />
+                Site
+              </Link>
+            </div>
           </div>
         </header>
 
@@ -284,6 +350,16 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </footer>
         </div>
       </div>
+
+      {searchOpen && (
+        <AdminSearchModal
+          open={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          items={items}
+          canReadUsers={canReadMessages}
+          canReadContent={canReadContent}
+        />
+      )}
     </div>
   )
 }
