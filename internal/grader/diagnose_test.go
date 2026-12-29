@@ -29,6 +29,23 @@ func TestDiagnose_Numeric(t *testing.T) {
 			"That is the answer rounded to fewer decimal places than it needs, 3.14 keeps them.",
 			"the answer is the right value with precision lost",
 		},
+		"rounded up": {
+			GradingNumeric, "2.75", "2.8",
+			"That is the answer rounded to fewer decimal places than it needs, 2.75 keeps them.",
+			"rounding up loses precision in the same way",
+		},
+		"unrelated decimals": {
+			GradingNumeric, "12.61", "3.5", "",
+			"fewer decimal places alone do not make an answer a rounding",
+		},
+		"truncated, not rounded": {
+			GradingNumeric, "3.17", "3.1", "",
+			"3.17 rounds to 3.2, so 3.1 is not the rounded value",
+		},
+		"unrelated fraction": {
+			GradingNumeric, "0.75", "1/2", "",
+			"a fraction has no decimal places to compare",
+		},
 		"unrelated numbers": {
 			GradingNumeric, "42", "17", "",
 			"nothing distinguishes these, so say nothing",

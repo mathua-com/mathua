@@ -51,10 +51,13 @@ func diagnoseNumeric(expected, answer string) string {
 	case math.Abs(e-a) == 1:
 		return "You are exactly one away, so a count or a boundary is off by one."
 	}
-	// Fewer decimal places than the expected value usually means the answer was
-	// rounded rather than found.
+	// Fewer decimal places alone say nothing. The answer was rounded when it is
+	// also the expected value rounded to that many places, so within half a unit
+	// of its last one. A fraction has no decimal places to compare.
 	if eIsFloat && aIsFloat {
-		if decimalsOf(strings.TrimSpace(answer)) < decimalsOf(strings.TrimSpace(expected)) {
+		places := decimalsOf(strings.TrimSpace(answer))
+		half := 0.5 / math.Pow(10, float64(places))
+		if places > 0 && places < decimalsOf(strings.TrimSpace(expected)) && math.Abs(e-a) <= half+floatTolerance {
 			return fmt.Sprintf("That is the answer rounded to fewer decimal places than it needs, %s keeps them.", strings.TrimSpace(expected))
 		}
 	}

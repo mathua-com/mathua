@@ -383,33 +383,6 @@ func (g *vectorDotGen) Generate(ctx generator.GeneratorContext) generator.Proble
 	}
 }
 
-type matrixConceptGen struct{}
-
-func (g *matrixConceptGen) Generate(ctx generator.GeneratorContext) generator.Problem {
-	scale := int(1 + ctx.Difficulty*5)
-	var rows, cols int
-	if rand.Intn(2) == 0 {
-		rows, cols = 2, 2
-	} else {
-		rows, cols = 3, 3
-	}
-	m := make([][]int, rows)
-	for i := range m {
-		m[i] = make([]int, cols)
-		for j := range m[i] {
-			m[i][j] = rand.Intn(max(1, scale*3)) + 1
-		}
-	}
-	r := rand.Intn(rows) + 1
-	c := rand.Intn(cols) + 1
-	answer := m[r-1][c-1]
-	return generator.Problem{
-		Question:    fmt.Sprintf("In the matrix \\(%s\\), what is the \\((%d,%d)\\) entry?", formatMatrix(m), r, c),
-		Answer:      fmt.Sprintf("%d", answer),
-		Explanation: fmt.Sprintf("The entry at row %d, column %d is %d.", r, c, answer),
-	}
-}
-
 type matrixAddGen struct{}
 
 // A matrix answer is written with brackets and commas. The concept is numeric,

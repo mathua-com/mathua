@@ -693,7 +693,6 @@
 "linalg.inner_product",
 "linalg.lintrans.concept",
 "linalg.matrix.add",
-"linalg.matrix.concept",
 "linalg.matrix.condition",
 "linalg.matrix.identity",
 "linalg.matrix.inverse_2x2",
