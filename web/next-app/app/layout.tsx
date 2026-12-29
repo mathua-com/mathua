@@ -40,23 +40,26 @@ const spaceGrotesk = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Mathua',
+  title: 'Mathua — Adaptive, Mastery-Gated Learning',
   applicationName: 'Mathua',
-  description: 'An open-source adaptive math learning platform. Mastery-gated, 4035 concepts, generated problems, mastery checks.',
+  description: 'An open-source adaptive, mastery-gated learning platform across math and the sciences. 4035 concepts across 43 domains, generated problems and spaced review.',
+  alternates: {
+    canonical: '/',
+  },
   manifest: '/manifest.webmanifest',
   openGraph: {
-    title: 'Mathua',
-    description: 'Master prerequisites before you advance. Open-source, 4035 concepts, spaced repetition, mastery checks.',
+    title: 'Mathua — Adaptive, Mastery-Gated Learning',
+    description: 'Adaptive, mastery-gated learning across math and the sciences. Open-source, 4035 concepts across 43 domains, symbolic grading and spaced review.',
     type: 'website',
     siteName: 'Mathua',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Mathua: an adaptive math learning platform' }],
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Mathua: adaptive, mastery-gated learning' }],
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@wisdomsglow',
+    site: '@mathua__',
     creator: '@wisdomsglow',
-    title: 'Mathua',
-    description: 'Master prerequisites before you advance. Open-source, 4035 concepts, spaced repetition.',
+    title: 'Mathua — Adaptive, Mastery-Gated Learning',
+    description: 'Adaptive, mastery-gated learning across math and the sciences. Open-source, 4035 concepts, symbolic grading and spaced review.',
     images: ['/og.png'],
   },
   icons: {
@@ -88,16 +91,6 @@ export default function RootLayout({
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="dark light" />
-        {/* KaTeX builds some glyphs (≠, ≤, overlays) from private-use codepoints
-            that render as tofu until KaTeX_Main arrives. katex.min.css uses
-            font-display:block with no preload, so slow networks show broken
-            math. Preload the Main faces up front. Filenames are content hashes
-            from the katex package, refresh these hrefs when katex upgrades
-            (a stale href 404s and degrades gracefully to status quo). */}
-        <link rel="preload" href="/_next/static/media/KaTeX_Main-Regular.1ryvsdzh2w1_e.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/_next/static/media/KaTeX_Main-Bold.3-rowy8o6_4ky.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/_next/static/media/KaTeX_Main-Italic.0lig0v9j0700p.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/_next/static/media/KaTeX_Main-BoldItalic.14r2naom8mrec.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className={`${jetbrainsMono.variable} ${spaceGrotesk.variable}`}>
         <SkipLink />

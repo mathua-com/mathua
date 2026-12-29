@@ -1,60 +1,52 @@
 'use client'
 
-import Footer from '../components/Footer'
+import dynamic from 'next/dynamic'
 import Header from '../components/Header'
 import { useHomeRedirect } from '../hooks/useHomeRedirect'
-import { useScrollReveal } from '../hooks/useScrollReveal'
-import { useTheme } from '../hooks/useTheme'
-import LaunchFilmSection from './home/LaunchFilmSection'
-import {
-  AdaptiveSection,
-  ClosingCta,
-  CourseToolsSection,
-  CoverageSection,
-  FaqSection,
-  FiguresSection,
-  HeroSection,
-  OpenSourceSection,
-  PracticePreview,
-  StepsSection,
-} from './home/sections'
+import RefractiveMathHero from './home/gallery/RefractiveMathHero'
+import ConstellationLoupe from './home/gallery/ConstellationLoupe'
+import DitheredMathLab from './home/gallery/DitheredMathLab'
+import FsrsFireLab from './home/gallery/FsrsFireLab'
+import { PlusAndFaqBand, SymbolicCheckBand } from './home/ProductProofSections'
+import InverseHeroFooter from './home/gallery/InverseHeroFooter'
+
+// Keep Three.js out of First Load JS on /; the 3D Lookdev Cinema Studio sits
+// below the fold and hydrates smoothly once the browser is ready.
+const Studio3DCinema = dynamic(() => import('./home/gallery/Studio3DCinema'), {
+  ssr: false,
+  loading: () => (
+    <section className="mx-auto max-w-[1360px] px-4 py-12 sm:px-8 sm:py-16">
+      <div className="aspect-[16/9] max-h-[620px] w-full bg-mathua-surface" aria-hidden="true" />
+    </section>
+  ),
+})
 
 const LINKS = [
   { label: 'Learn', href: '/learn' },
   { label: 'How it works', href: '/how-it-works' },
   { label: 'Plus', href: '/upgrade' },
   { label: 'Docs', href: '/docs' },
-  { label: 'Note', href: '/note' },
-  { label: 'Leaderboard', href: '/leaderboard' },
   { label: 'Login', href: '/login' },
 ]
 
 export default function HomePage() {
-  const { mounted } = useTheme()
-  const homeChecked = useHomeRedirect(mounted)
-  useScrollReveal(mounted && homeChecked)
-
-  if (!mounted || !homeChecked) {
-    return <div style={{ background: 'var(--bg)', minHeight: '100vh' }} />
-  }
+  // Redirect signed-in visits to /profile after mount without blocking static
+  // HTML export or first paint behind an empty shell.
+  useHomeRedirect(true)
 
   return (
-    <>
+    <div className="min-h-screen bg-mathua-bg text-mathua-primary">
       <Header links={LINKS} />
-      <main className="max-w-container mx-auto px-4 sm:px-6 overflow-x-clip min-w-0">
-        <HeroSection />
-        <LaunchFilmSection />
-        <PracticePreview />
-        <StepsSection />
-        <FiguresSection />
-        <AdaptiveSection />
-        <CoverageSection />
-        <CourseToolsSection />
-        <OpenSourceSection />
-        <ClosingCta />
-        <FaqSection />
+      <main className="min-w-0 overflow-x-clip">
+        <RefractiveMathHero subtitle="Adaptive, mastery-gated learning." />
+        <Studio3DCinema compactTop />
+        <ConstellationLoupe />
+        <DitheredMathLab />
+        <SymbolicCheckBand />
+        <FsrsFireLab />
+        <PlusAndFaqBand />
       </main>
-      <Footer />
-    </>
+      <InverseHeroFooter />
+    </div>
   )
 }

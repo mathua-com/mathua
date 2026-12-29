@@ -10,7 +10,7 @@ import SectionHeader from '../../components/SectionHeader'
 import { signup, login, validateToken, requestPasswordReset, completePasswordReset, startOAuthLogin, googleOneTap, OAUTH_LABELS, type OAuthProvider, API_BASE, getConfig } from '../../lib/api'
 import { clearGuest, establishSession, exchangeLoginCode, getGuestId, isLoggedIn } from '../../lib/auth'
 import { Chrome, Discord, Facebook, Github, LayoutGrid } from '../../components/icons'
-import { LOGIN_HERO } from '../../lib/loginHero'
+import RefractiveMathHero from '../home/gallery/RefractiveMathHero'
 
 // Turnstile is opt-in. An empty site key omits the widget, and the server
 // skips verification when TURNSTILE_SECRET is empty, so local development and
@@ -507,41 +507,10 @@ function LoginInner() {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-2 lg:items-stretch">
-      {/* Hero. Desktop only: below lg it is hidden rather than stacked, because a
-          panel beside a form does not exist on a phone, and the form is the
-          reason to be on this page. It is decorative and carries no information
-          the form does not, so it is aria-hidden.
-
-          The picture fills the column top to bottom. The column is a grid item
-          that stretches to the row, and the row is the taller of the viewport and
-          the form beside it, so the picture is exactly as tall as the page is --
-          and on a window shorter than the form it scrolls with it. Whitespace
-          above or below the art would be a letterbox, and letterboxing a panel
-          this size reads as a mistake.
-
-          The image is absolutely positioned, and that is load-bearing. It used to
-          be `size-full` in normal flow, which is circular: the panel's height came
-          from the grid row, and the grid row's height came back from the image
-          resolving against that same panel. The row settled 14px taller than the
-          viewport -- 914px on an 860px one -- so the page scrolled by 54px for no
-          reason anyone could see. `absolute inset-0` takes the image out of flow,
-          so it contributes nothing to intrinsic height and the row is simply
-          max(viewport, form).
-
-          object-cover rather than object-fill: filling would stretch the drawing
-          to whatever the column happens to be. See LOGIN_HERO for the crop trade.
-
-          width/height are the real intrinsic size. Eagerly loaded, not lazy: it is
-          in the first viewport here, so lazy would only delay it. */}
-      <div aria-hidden="true" className="relative hidden lg:block overflow-hidden">
-        <img
-          src={LOGIN_HERO.file}
-          alt=""
-          width={LOGIN_HERO.width}
-          height={LOGIN_HERO.height}
-          decoding="async"
-          className="absolute inset-0 size-full object-cover"
-        />
+      {/* Interactive refractive crystal λ hero panel beside the auth form on desktop (lg+).
+          Hidden on smaller screens so mobile stays focused directly on the form. */}
+      <div className="relative hidden overflow-hidden border-r border-mathua-division lg:block">
+        <RefractiveMathHero mode="panel" subtitle="Adaptive, mastery-gated learning." />
       </div>
 
       <div className="flex flex-col px-4 sm:px-6 lg:px-10 xl:px-16 pb-[env(safe-area-inset-bottom)] overflow-x-hidden min-w-0">

@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { useEffect, useLayoutEffect, useState } from 'react'
-import { DICEBEAR_VERSION } from '../lib/dicebear'
 import { CREATOR_LINKS, SUPPORT_URL } from '../lib/creatorLinks'
 import { SITE_URL } from '../lib/site'
 import { useAuthState } from '../hooks/useAuthState'
@@ -95,9 +94,29 @@ export const FOOTER_ART: FooterArt[] = [
   },
 ]
 
-const FOOTER_SHAPES = ['alpha', 'beta', 'gamma']
-const shapeUrl = (seed: string) =>
-  `https://api.dicebear.com/${DICEBEAR_VERSION}/shapes/svg?seed=${seed}&backgroundColor=1c3a5e`
+// Inline geometric marks rather than remote DiceBear fetches so offline
+// sessions and strict content blockers never render broken image icons.
+function FooterGeometricMarks() {
+  return (
+    <div className="mt-2 flex gap-2 md:mt-3" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="size-6 ring-1 ring-white/10 md:size-8">
+        <rect width="24" height="24" fill="#1c3a5e" />
+        <polygon points="4,20 12,4 20,20" fill="#49a6eb" opacity="0.85" />
+        <circle cx="12" cy="14" r="3" fill="#ffffff" opacity="0.9" />
+      </svg>
+      <svg viewBox="0 0 24 24" className="size-6 ring-1 ring-white/10 md:size-8">
+        <rect width="24" height="24" fill="#1c3a5e" />
+        <circle cx="9" cy="12" r="6" fill="none" stroke="#49a6eb" strokeWidth="2" />
+        <circle cx="15" cy="12" r="6" fill="none" stroke="#ffffff" strokeWidth="1.5" opacity="0.75" />
+      </svg>
+      <svg viewBox="0 0 24 24" className="size-6 ring-1 ring-white/10 md:size-8">
+        <rect width="24" height="24" fill="#1c3a5e" />
+        <path d="M3 16 Q8 5 12 12 T21 8" fill="none" stroke="#49a6eb" strokeWidth="2" />
+        <line x1="3" y1="12" x2="21" y2="12" stroke="#ffffff" strokeWidth="1" opacity="0.4" />
+      </svg>
+    </div>
+  )
+}
 
 // Every word here is drawn on the artwork, so the ink comes from the picture's
 // tone rather than from the page theme.
@@ -254,20 +273,7 @@ export default function Footer({ className = '' }: FooterProps) {
           <div className="md:max-w-[34ch]">
             <div>
               <div className="font-sans text-lg">λ Mathua</div>
-              <div className="mt-2 flex gap-2 md:mt-3">
-                {FOOTER_SHAPES.map(seed => (
-                  <img
-                    key={seed}
-                    src={shapeUrl(seed)}
-                    alt=""
-                    width={24}
-                    height={24}
-                    className="size-6 ring-1 ring-white/10 md:size-8"
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                  />
-                ))}
-              </div>
+              <FooterGeometricMarks />
             </div>
             <p className="mt-3 text-sm leading-relaxed text-[var(--footer-ink-muted)]">
               Open-source adaptive math learning engine.
@@ -427,16 +433,16 @@ export default function Footer({ className = '' }: FooterProps) {
           <Link href="/refund-policy" className="underline hover:no-underline">
             Refunds
           </Link>
+          <p className="mt-3 font-mono text-[10px] leading-4 text-[var(--footer-ink-muted)]">
+            Original source material, products with readable and accessible math content and other
+            information are freely available at{' '}
+            <a href="https://pcc.edu/orcca" className="underline hover:no-underline">
+              pcc.edu/orcca
+            </a>
+            .
+          </p>
         </div>
       </div>
-        <p className="mt-4 font-mono text-[10px] leading-4 text-mathua-muted">
-          Original source material, products with readable and accessible math content and other
-          information are freely available at{' '}
-          <a href="https://pcc.edu/orcca" className="text-mathua-blue hover:underline">
-            pcc.edu/orcca
-          </a>
-          .
-        </p>
     </footer>
   )
 }
