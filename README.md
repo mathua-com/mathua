@@ -1,10 +1,6 @@
-
-
 https://github.com/user-attachments/assets/6e7a8add-89f4-4d1b-b4a9-25607140f616
 
 <div align="center">
-
-<img src="web/next-app/public/og-github.png" alt="The Mathua landing page, showing the adaptive mathematics hero" width="100%">
 
 **Math Understanding Agent**
 
