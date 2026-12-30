@@ -1,0 +1,43 @@
+<svg width="580" height="242" viewBox="0 0 580 242" xmlns="http://www.w3.org/2000/svg">
+  <title>Place value chart to the left and right of the decimal point</title>
+  <rect x="14" y="14" width="552" height="28" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.2"/>
+  <text x="290.0" y="32.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text-primary)">Place Value</text>
+  <rect x="14" y="42" width="46" height="152" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <rect x="14" y="194" width="46" height="34" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <text x="41.0" y="184.0" text-anchor="start" font-size="10.5" fill="var(--text-primary)" transform="rotate(-90 41.0 184.0)">Hundred thousands</text>
+  <rect x="60" y="42" width="46" height="152" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <rect x="60" y="194" width="46" height="34" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <text x="87.0" y="184.0" text-anchor="start" font-size="10.5" fill="var(--text-primary)" transform="rotate(-90 87.0 184.0)">Ten thousands</text>
+  <rect x="106" y="42" width="46" height="152" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <rect x="106" y="194" width="46" height="34" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <text x="133.0" y="184.0" text-anchor="start" font-size="10.5" fill="var(--text-primary)" transform="rotate(-90 133.0 184.0)">Thousands</text>
+  <rect x="152" y="42" width="46" height="152" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <rect x="152" y="194" width="46" height="34" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <text x="179.0" y="184.0" text-anchor="start" font-size="10.5" fill="var(--text-primary)" transform="rotate(-90 179.0 184.0)">Hundreds</text>
+  <rect x="198" y="42" width="46" height="152" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <rect x="198" y="194" width="46" height="34" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <text x="225.0" y="184.0" text-anchor="start" font-size="10.5" fill="var(--text-primary)" transform="rotate(-90 225.0 184.0)">Tens</text>
+  <rect x="244" y="42" width="46" height="152" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <rect x="244" y="194" width="46" height="34" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <text x="271.0" y="184.0" text-anchor="start" font-size="10.5" fill="var(--text-primary)" transform="rotate(-90 271.0 184.0)">Ones</text>
+  <rect x="290" y="42" width="46" height="152" fill="var(--surface-elevated)" stroke="var(--border)" stroke-width="0.9"/>
+  <rect x="290" y="194" width="46" height="34" fill="var(--surface-elevated)" stroke="var(--border)" stroke-width="0.9"/>
+  <text x="317.0" y="184.0" text-anchor="start" font-size="10.5" font-weight="600" fill="var(--accent-blue)" transform="rotate(-90 317.0 184.0)">Decimal point</text>
+  <circle cx="313.0" cy="211.0" r="3.5" fill="var(--accent-blue)"/>
+  <rect x="336" y="42" width="46" height="152" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <rect x="336" y="194" width="46" height="34" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <text x="363.0" y="184.0" text-anchor="start" font-size="10.5" fill="var(--accent-blue)" transform="rotate(-90 363.0 184.0)">Tenths</text>
+  <rect x="382" y="42" width="46" height="152" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <rect x="382" y="194" width="46" height="34" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <text x="409.0" y="184.0" text-anchor="start" font-size="10.5" fill="var(--accent-blue)" transform="rotate(-90 409.0 184.0)">Hundredths</text>
+  <rect x="428" y="42" width="46" height="152" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <rect x="428" y="194" width="46" height="34" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <text x="455.0" y="184.0" text-anchor="start" font-size="10.5" fill="var(--accent-blue)" transform="rotate(-90 455.0 184.0)">Thousandths</text>
+  <rect x="474" y="42" width="46" height="152" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <rect x="474" y="194" width="46" height="34" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <text x="501.0" y="184.0" text-anchor="start" font-size="10.5" fill="var(--accent-blue)" transform="rotate(-90 501.0 184.0)">Ten-thousandths</text>
+  <rect x="520" y="42" width="46" height="152" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <rect x="520" y="194" width="46" height="34" fill="var(--bg)" stroke="var(--border)" stroke-width="0.9"/>
+  <text x="547.0" y="184.0" text-anchor="start" font-size="10.5" fill="var(--accent-blue)" transform="rotate(-90 547.0 184.0)">Hundred-thousandths</text>
+  <rect x="14" y="14" width="552" height="214" fill="none" stroke="var(--border-strong)" stroke-width="1.3"/>
+</svg>

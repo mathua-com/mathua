@@ -1,0 +1,127 @@
+<svg width="470" height="192" viewBox="0 0 470 192" xmlns="http://www.w3.org/2000/svg">
+  <title>3 horizontal rows of 8 pennies showing 3 times 8 equals 24</title>
+  <g transform="translate(78,36)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(126,36)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(174,36)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(222,36)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(270,36)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(318,36)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(366,36)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(414,36)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(78,80)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(126,80)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(174,80)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(222,80)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(270,80)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(318,80)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(366,80)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(414,80)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(78,124)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(126,124)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(174,124)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(222,124)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(270,124)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(318,124)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(366,124)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <g transform="translate(414,124)">
+    <circle r="16" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.4"/>
+    <circle r="12.5" fill="none" stroke="var(--border)" stroke-width="0.9" stroke-dasharray="2 1.5"/>
+    <text x="0" y="4" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-primary)">1¢</text>
+  </g>
+  <path d="M 48 22 L 42 22 L 42 138 L 48 138" fill="none" stroke="var(--accent-blue)" stroke-width="1.4"/>
+  <text x="22" y="84" text-anchor="middle" font-size="11" fill="var(--accent-blue)">3</text>
+  <line x1="62" y1="158" x2="430" y2="158" stroke="var(--border)" stroke-width="1"/>
+  <text x="246" y="177" text-anchor="middle" font-size="12" fill="var(--text-secondary)">3 rows of 8 pennies  ·  3 × 8 = <tspan fill="var(--accent-blue)" font-weight="600">24</tspan></text>
+</svg>

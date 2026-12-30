@@ -23,6 +23,29 @@ describe('lesson diagram and public media quality guards', () => {
     expect(offenders).toEqual([])
   })
 
+  it('ships all 21 prealgebra diagrams as theme-native SVGs with zero legacy PNG rasters', () => {
+    const dir = path.join(APP_ROOT, 'public', 'diagrams', 'prealgebra')
+    const entries = fs.readdirSync(dir)
+    const pngs = entries.filter((f) => f.endsWith('.png'))
+    const svgs = entries.filter((f) => f.endsWith('.svg'))
+
+    expect(pngs).toEqual([])
+    expect(svgs.length).toBe(21)
+
+    const offenders: string[] = []
+    for (const file of svgs) {
+      const text = fs.readFileSync(path.join(dir, file), 'utf-8')
+      if (!text.includes('var(--')) offenders.push(`${file} (missing CSS token)`)
+      if (/<(?:script|style|foreignObject|use)\b/i.test(text)) {
+        offenders.push(`${file} (forbidden SVG tag)`)
+      }
+      if (!/viewBox="0 0 \d+ \d+"/.test(text)) {
+        offenders.push(`${file} (missing viewBox)`)
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
   it('preserves local #id <use> glyphs while stripping external <use> references and scripts', () => {
     const texSvg =
       '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">' +

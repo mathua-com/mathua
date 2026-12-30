@@ -20,7 +20,7 @@ A percent is a ratio whose denominator is 100.
 
 According to data from the American Association of Community Colleges $(2015)\text{,}$ about $\text{57\%}$ of community college students are female. This means 57 out of every 100 community college students are female, as Figure 6.2 shows. Out of the 100 squares on the grid, 57 are shaded, which we write as the ratio $\frac{57}{100}.$
 
-![Among every 100 community college students, 57 are female.](/diagrams/prealgebra/6.2.png)
+![Among every 100 community college students, 57 are female.](/diagrams/prealgebra/6.2.svg)
 
 *Figure 6.2 Among every 100 community college students, 57 are female.*
 
@@ -307,7 +307,7 @@ There are four suits of cards in a deck of cards, hearts, diamonds, clubs, and s
 1.  (a) a fraction
 2.  (b) a decimal
 
-![The figure shows someone holding a deck of cards.](/diagrams/prealgebra/6.4.png)
+![The figure shows someone holding a deck of cards.](/diagrams/prealgebra/6.4.svg)
 
 *Figure 6.4 (credit: Riles32807, Wikimedia Commons)*
 

@@ -32,7 +32,7 @@ Do you pay a tax when you shop in your city or state? In many parts of the Unite
 
 To find the sales tax multiply the purchase price by the sales tax rate. Remember to convert the sales tax rate from a percent to a decimal number. Once the sales tax is calculated, it is added to the purchase price. The result is the total cost, this is what the customer pays.
 
-![The sales tax is calculated as a percent of the purchase price.](/diagrams/prealgebra/6.7.png)
+![The sales tax is calculated as a percent of the purchase price.](/diagrams/prealgebra/6.7.svg)
 
 *Figure 6.7 The sales tax is calculated as a percent of the purchase price.*
 
@@ -256,7 +256,7 @@ Bernice earned $\text{\$451}$ commission when she sold an $\text{\$8,200}$ livin
 
 Applications of discount are very common in retail settings Figure 6.8. When you buy an item on sale, the **original price** of the item has been reduced by some dollar amount. The **discount rate**, usually given as a percent, is used to determine the amount of the discount. To determine the **amount of discount**, we multiply the discount rate by the original price. We summarize the discount model in the box below.
 
-![Applications of discounts are common in everyday life. (credit: Charleston's TheDigitel, Flickr)](/diagrams/prealgebra/6.8.png)
+![Applications of discounts are common in everyday life. (credit: Charleston's TheDigitel, Flickr)](/diagrams/prealgebra/6.8.svg)
 
 *Figure 6.8 Applications of discounts are common in everyday life. (credit: Charleston's TheDigitel, Flickr)*
 

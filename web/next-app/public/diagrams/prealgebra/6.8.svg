@@ -1,0 +1,17 @@
+<svg width="464" height="196" viewBox="0 0 464 196" xmlns="http://www.w3.org/2000/svg">
+  <title>Retail discount tag showing up to 75 percent off and the sale price formula</title>
+  <path d="M 38 60 L 74 28 L 194 28 L 194 148 L 74 148 L 38 116 Z" fill="var(--surface-elevated)" stroke="var(--accent-blue)" stroke-width="1.7"/>
+  <circle cx="62" cy="88" r="6" fill="var(--bg)" stroke="var(--accent-blue)" stroke-width="1.4"/>
+  <path d="M 56 88 Q 28 88 22 62" fill="none" stroke="var(--border-strong)" stroke-width="1.3"/>
+  <text x="132" y="64" text-anchor="middle" font-size="10" letter-spacing="1.6" fill="var(--text-muted)">SALE · UP TO</text>
+  <text x="132" y="98" text-anchor="middle" font-size="25" font-weight="600" fill="var(--accent-blue)">75%</text>
+  <text x="132" y="120" text-anchor="middle" font-size="11.5" letter-spacing="1.5" fill="var(--text-primary)">OFF</text>
+  <rect x="228" y="28" width="210" height="34" fill="var(--bg)" stroke="var(--border)" stroke-width="1.1"/>
+  <text x="333" y="49" text-anchor="middle" font-size="11.5" fill="var(--text-primary)">Original Price</text>
+  <text x="333" y="77" text-anchor="middle" font-size="13" fill="var(--accent-blue)">−</text>
+  <rect x="228" y="84" width="210" height="34" fill="var(--surface-elevated)" stroke="var(--accent-blue)" stroke-width="1.3"/>
+  <text x="333" y="105" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--accent-blue)">Discount = rate × original</text>
+  <text x="333" y="133" text-anchor="middle" font-size="13" fill="var(--text-secondary)">=</text>
+  <rect x="228" y="140" width="210" height="34" fill="var(--bg)" stroke="var(--border-strong)" stroke-width="1.3"/>
+  <text x="333" y="161" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-primary)">Sale Price</text>
+</svg>

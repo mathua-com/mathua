@@ -118,7 +118,7 @@ For a vendored Algebrica asset, `upstream` is the `github.com/antoniolupetti/alg
 Mathua's own work, `source` is `local` and `license` is `Mathua (own work)`.
 
 **Publish the copy.** The audit and the engine read `data/diagrams/meta.json`; the page fetches
-`web/next-app/public/diagrams/meta.json` through `LessonDiagram.tsx:44`. Nothing generates one
+`web/next-app/public/diagrams/meta.json` through `LessonDiagram.tsx:96`. Nothing generates one
 from the other, so a mapping is only live after the copy:
 
 ```bash

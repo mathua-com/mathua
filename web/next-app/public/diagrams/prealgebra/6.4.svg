@@ -1,0 +1,32 @@
+<svg width="442" height="200" viewBox="0 0 442 200" xmlns="http://www.w3.org/2000/svg">
+  <title>Four suits of playing cards with hearts highlighted as 25 percent</title>
+  <g transform="translate(42,20)">
+    <rect x="0" y="0" width="76" height="114" rx="6" fill="var(--bg)" stroke="var(--border-strong)" stroke-width="1.2"/>
+    <text x="11" y="18" font-size="11" font-weight="600" fill="var(--text-secondary)">A</text>
+    <g fill="var(--text-secondary)"><path d="M 38.0 40.9 C 57.5 56.1, 57.5 69.8, 44.0 67.5 C 41.1 66.9, 38.0 64.7, 38.0 63.0 C 38.0 64.7, 34.9 66.9, 32.0 67.5 C 18.5 69.8, 18.5 56.1, 38.0 40.9 Z"/><polygon points="38.0,60.4 32.6,73.2 43.4,73.2"/></g>
+    <text x="65" y="105" text-anchor="end" font-size="11" font-weight="600" fill="var(--text-secondary)">A</text>
+    <text x="38" y="135" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">Spades</text>
+  </g>
+  <g transform="translate(136,20)">
+    <rect x="0" y="0" width="76" height="114" rx="6" fill="var(--bg)" stroke="var(--border-strong)" stroke-width="1.2"/>
+    <text x="11" y="18" font-size="11" font-weight="600" fill="var(--text-secondary)">A</text>
+    <g fill="var(--text-secondary)"><circle cx="38.0" cy="49.9" r="7.1"/><circle cx="30.5" cy="59.0" r="7.1"/><circle cx="45.5" cy="59.0" r="7.1"/><polygon points="38.0,57.9 32.9,72.6 43.1,72.6"/></g>
+    <text x="65" y="105" text-anchor="end" font-size="11" font-weight="600" fill="var(--text-secondary)">A</text>
+    <text x="38" y="135" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">Clubs</text>
+  </g>
+  <g transform="translate(230,20)">
+    <rect x="0" y="0" width="76" height="114" rx="6" fill="var(--bg)" stroke="var(--border-strong)" stroke-width="1.2"/>
+    <text x="11" y="18" font-size="11" font-weight="600" fill="var(--text-secondary)">A</text>
+    <polygon points="38.0,40.0 51.3,57.0 38.0,74.0 24.7,57.0" fill="var(--text-secondary)"/>
+    <text x="65" y="105" text-anchor="end" font-size="11" font-weight="600" fill="var(--text-secondary)">A</text>
+    <text x="38" y="135" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">Diamonds</text>
+  </g>
+  <g transform="translate(324,20)">
+    <rect x="0" y="0" width="76" height="114" rx="6" fill="var(--surface-elevated)" stroke="var(--accent-blue)" stroke-width="1.8"/>
+    <text x="11" y="18" font-size="11" font-weight="600" fill="var(--accent-blue)">A</text>
+    <path d="M 38.0 72.3 C 15.9 58.7, 17.6 40.9, 30.4 40.9 C 36.0 40.9, 38.0 46.8, 38.0 49.4 C 38.0 46.8, 40.0 40.9, 45.6 40.9 C 58.4 40.9, 60.1 58.7, 38.0 72.3 Z" fill="var(--accent-blue)"/>
+    <text x="65" y="105" text-anchor="end" font-size="11" font-weight="600" fill="var(--accent-blue)">A</text>
+    <text x="38" y="135" text-anchor="middle" font-size="10.5" fill="var(--accent-blue)">Hearts</text>
+  </g>
+  <text x="221" y="184" text-anchor="middle" font-size="12" fill="var(--text-secondary)">1 of 4 suits is hearts  ·  <tspan fill="var(--accent-blue)" font-weight="600">25% = 1/4 = 0.25</tspan></text>
+</svg>

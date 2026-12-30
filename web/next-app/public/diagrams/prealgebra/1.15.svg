@@ -1,0 +1,123 @@
+<svg width="520" height="218" viewBox="0 0 520 218" xmlns="http://www.w3.org/2000/svg">
+  <title>28 cookies arranged into 3 groups of 8 with 4 cookies remaining outside</title>
+  <rect x="24" y="16" width="116" height="150" rx="22" fill="var(--surface)" stroke="var(--accent-blue)" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="82.0" y="184" text-anchor="middle" font-size="11" fill="var(--accent-blue)">group of 8</text>
+  <rect x="156" y="16" width="114" height="150" rx="22" fill="var(--surface)" stroke="var(--accent-blue)" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="213.0" y="184" text-anchor="middle" font-size="11" fill="var(--accent-blue)">group of 8</text>
+  <rect x="284" y="16" width="114" height="150" rx="22" fill="var(--surface)" stroke="var(--accent-blue)" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="341.0" y="184" text-anchor="middle" font-size="11" fill="var(--accent-blue)">group of 8</text>
+  <text x="456" y="184" text-anchor="middle" font-size="11" fill="var(--text-secondary)">4 left over</text>
+  <g transform="translate(46.0,48.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(84.0,34.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(118.0,52.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(62.0,82.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(98.0,86.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(48.0,118.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(86.0,122.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(116.0,146.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(176.0,38.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(214.0,46.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(248.0,36.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(186.0,78.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(226.0,84.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(178.0,120.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(216.0,126.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(246.0,148.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(304.0,42.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(344.0,36.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(378.0,54.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(312.0,84.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(352.0,86.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(306.0,124.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(344.0,126.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(376.0,148.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(438.0,42.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--accent-blue)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(474.0,62.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--accent-blue)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(442.0,102.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--accent-blue)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(472.0,138.0)">
+    <circle r="12.5" fill="var(--surface-elevated)" stroke="var(--accent-blue)" stroke-width="1.35"/>
+    <circle cx="-4.3" cy="-3.8" r="1.8" fill="var(--text-secondary)"/><circle cx="3.8" cy="-3.1" r="1.6" fill="var(--text-secondary)"/><circle cx="-1.1" cy="1.1" r="1.9" fill="var(--text-secondary)"/><circle cx="4.3" cy="3.4" r="1.7" fill="var(--text-secondary)"/><circle cx="-4.0" cy="4.1" r="1.5" fill="var(--text-secondary)"/>
+  </g>
+  <text x="260" y="206" text-anchor="middle" font-size="12" fill="var(--text-primary)">28 ÷ 8 = <tspan fill="var(--accent-blue)" font-weight="600">3 R4</tspan>  (3 × 8 + 4 = 28)</text>
+</svg>

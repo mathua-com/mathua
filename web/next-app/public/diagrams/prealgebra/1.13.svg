@@ -1,0 +1,53 @@
+<svg width="350" height="202" viewBox="0 0 350 202" xmlns="http://www.w3.org/2000/svg">
+  <title>Three rows of four cookies showing twelve cookies</title>
+  <g transform="translate(82.0,38.0)">
+    <circle r="17.0" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-5.8" cy="-5.1" r="2.4" fill="var(--text-secondary)"/><circle cx="5.1" cy="-4.2" r="2.2" fill="var(--text-secondary)"/><circle cx="-1.5" cy="1.5" r="2.6" fill="var(--text-secondary)"/><circle cx="5.8" cy="4.6" r="2.3" fill="var(--text-secondary)"/><circle cx="-5.5" cy="5.6" r="2.1" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(144.0,38.0)">
+    <circle r="17.0" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-5.8" cy="-5.1" r="2.4" fill="var(--text-secondary)"/><circle cx="5.1" cy="-4.2" r="2.2" fill="var(--text-secondary)"/><circle cx="-1.5" cy="1.5" r="2.6" fill="var(--text-secondary)"/><circle cx="5.8" cy="4.6" r="2.3" fill="var(--text-secondary)"/><circle cx="-5.5" cy="5.6" r="2.1" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(206.0,38.0)">
+    <circle r="17.0" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-5.8" cy="-5.1" r="2.4" fill="var(--text-secondary)"/><circle cx="5.1" cy="-4.2" r="2.2" fill="var(--text-secondary)"/><circle cx="-1.5" cy="1.5" r="2.6" fill="var(--text-secondary)"/><circle cx="5.8" cy="4.6" r="2.3" fill="var(--text-secondary)"/><circle cx="-5.5" cy="5.6" r="2.1" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(268.0,38.0)">
+    <circle r="17.0" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-5.8" cy="-5.1" r="2.4" fill="var(--text-secondary)"/><circle cx="5.1" cy="-4.2" r="2.2" fill="var(--text-secondary)"/><circle cx="-1.5" cy="1.5" r="2.6" fill="var(--text-secondary)"/><circle cx="5.8" cy="4.6" r="2.3" fill="var(--text-secondary)"/><circle cx="-5.5" cy="5.6" r="2.1" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(82.0,86.0)">
+    <circle r="17.0" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-5.8" cy="-5.1" r="2.4" fill="var(--text-secondary)"/><circle cx="5.1" cy="-4.2" r="2.2" fill="var(--text-secondary)"/><circle cx="-1.5" cy="1.5" r="2.6" fill="var(--text-secondary)"/><circle cx="5.8" cy="4.6" r="2.3" fill="var(--text-secondary)"/><circle cx="-5.5" cy="5.6" r="2.1" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(144.0,86.0)">
+    <circle r="17.0" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-5.8" cy="-5.1" r="2.4" fill="var(--text-secondary)"/><circle cx="5.1" cy="-4.2" r="2.2" fill="var(--text-secondary)"/><circle cx="-1.5" cy="1.5" r="2.6" fill="var(--text-secondary)"/><circle cx="5.8" cy="4.6" r="2.3" fill="var(--text-secondary)"/><circle cx="-5.5" cy="5.6" r="2.1" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(206.0,86.0)">
+    <circle r="17.0" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-5.8" cy="-5.1" r="2.4" fill="var(--text-secondary)"/><circle cx="5.1" cy="-4.2" r="2.2" fill="var(--text-secondary)"/><circle cx="-1.5" cy="1.5" r="2.6" fill="var(--text-secondary)"/><circle cx="5.8" cy="4.6" r="2.3" fill="var(--text-secondary)"/><circle cx="-5.5" cy="5.6" r="2.1" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(268.0,86.0)">
+    <circle r="17.0" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-5.8" cy="-5.1" r="2.4" fill="var(--text-secondary)"/><circle cx="5.1" cy="-4.2" r="2.2" fill="var(--text-secondary)"/><circle cx="-1.5" cy="1.5" r="2.6" fill="var(--text-secondary)"/><circle cx="5.8" cy="4.6" r="2.3" fill="var(--text-secondary)"/><circle cx="-5.5" cy="5.6" r="2.1" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(82.0,134.0)">
+    <circle r="17.0" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-5.8" cy="-5.1" r="2.4" fill="var(--text-secondary)"/><circle cx="5.1" cy="-4.2" r="2.2" fill="var(--text-secondary)"/><circle cx="-1.5" cy="1.5" r="2.6" fill="var(--text-secondary)"/><circle cx="5.8" cy="4.6" r="2.3" fill="var(--text-secondary)"/><circle cx="-5.5" cy="5.6" r="2.1" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(144.0,134.0)">
+    <circle r="17.0" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-5.8" cy="-5.1" r="2.4" fill="var(--text-secondary)"/><circle cx="5.1" cy="-4.2" r="2.2" fill="var(--text-secondary)"/><circle cx="-1.5" cy="1.5" r="2.6" fill="var(--text-secondary)"/><circle cx="5.8" cy="4.6" r="2.3" fill="var(--text-secondary)"/><circle cx="-5.5" cy="5.6" r="2.1" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(206.0,134.0)">
+    <circle r="17.0" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-5.8" cy="-5.1" r="2.4" fill="var(--text-secondary)"/><circle cx="5.1" cy="-4.2" r="2.2" fill="var(--text-secondary)"/><circle cx="-1.5" cy="1.5" r="2.6" fill="var(--text-secondary)"/><circle cx="5.8" cy="4.6" r="2.3" fill="var(--text-secondary)"/><circle cx="-5.5" cy="5.6" r="2.1" fill="var(--text-secondary)"/>
+  </g>
+  <g transform="translate(268.0,134.0)">
+    <circle r="17.0" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.35"/>
+    <circle cx="-5.8" cy="-5.1" r="2.4" fill="var(--text-secondary)"/><circle cx="5.1" cy="-4.2" r="2.2" fill="var(--text-secondary)"/><circle cx="-1.5" cy="1.5" r="2.6" fill="var(--text-secondary)"/><circle cx="5.8" cy="4.6" r="2.3" fill="var(--text-secondary)"/><circle cx="-5.5" cy="5.6" r="2.1" fill="var(--text-secondary)"/>
+  </g>
+  <line x1="56" y1="168" x2="294" y2="168" stroke="var(--border)" stroke-width="1"/>
+  <text x="175" y="187" text-anchor="middle" font-size="12" fill="var(--text-secondary)">3 rows of 4 cookies  ·  12 ÷ 3 = <tspan fill="var(--accent-blue)" font-weight="600">4</tspan></text>
+</svg>
