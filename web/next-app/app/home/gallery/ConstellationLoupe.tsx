@@ -607,7 +607,7 @@ export default function ConstellationLoupe() {
               </div>
               <div className="mt-2.5 flex items-center gap-4 border-t border-mathua-division pt-2 font-mono text-[10px]">
                 <Link
-                  href={`/concept?id=${encodeURIComponent(focused.id)}`}
+                  href={`/learn?concept=${encodeURIComponent(focused.id)}`}
                   className="text-mathua-blue hover:underline"
                 >
                   Open concept lesson ↗

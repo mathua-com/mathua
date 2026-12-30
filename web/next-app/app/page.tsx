@@ -2,12 +2,12 @@
 
 import dynamic from 'next/dynamic'
 import Header from '../components/Header'
+import Footer from '../components/Footer'
 import { useHomeRedirect } from '../hooks/useHomeRedirect'
 import RefractiveMathHero from './home/gallery/RefractiveMathHero'
 import ConstellationLoupe from './home/gallery/ConstellationLoupe'
 import DitheredMathLab from './home/gallery/DitheredMathLab'
 import { PlusAndFaqBand, SymbolicCheckBand } from './home/ProductProofSections'
-import InverseHeroFooter from './home/gallery/InverseHeroFooter'
 
 // Keep Three.js out of First Load JS on /; the 3D Lookdev Cinema Studio sits
 // below the fold and hydrates smoothly once the browser is ready.
@@ -56,7 +56,7 @@ export default function HomePage() {
         <FsrsFireLab />
         <PlusAndFaqBand />
       </main>
-      <InverseHeroFooter />
+      <Footer compactTop />
     </div>
   )
 }
