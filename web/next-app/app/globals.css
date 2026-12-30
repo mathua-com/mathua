@@ -1484,3 +1484,60 @@ select:focus {
     filter: drop-shadow(0 0 8px var(--league-diamond-glow-a)) drop-shadow(0 1.5px 2.5px rgba(0, 0, 0, 0.34));
   }
 }
+
+/* Precision hairline range slider for landing and lab parameter bars */
+.mathua-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mathua-range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.mathua-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 9px;
+  height: 13px;
+  margin-top: -6px;
+  border: 1px solid var(--accent-blue);
+  background: var(--bg);
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.mathua-range:hover::-webkit-slider-thumb,
+.mathua-range:focus-visible::-webkit-slider-thumb {
+  background: var(--accent-blue);
+  transform: scaleY(1.12);
+}
+
+.mathua-range::-moz-range-track {
+  height: 1px;
+  background: var(--border-strong);
+  border: none;
+}
+
+.mathua-range::-moz-range-thumb {
+  width: 9px;
+  height: 13px;
+  border-radius: 0;
+  border: 1px solid var(--accent-blue);
+  background: var(--bg);
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.mathua-range:hover::-moz-range-thumb,
+.mathua-range:focus-visible::-moz-range-thumb {
+  background: var(--accent-blue);
+  transform: scaleY(1.12);
+}
+
+.mathua-range:focus-visible {
+  outline: 1px solid var(--accent-blue);
+  outline-offset: 2px;
+}

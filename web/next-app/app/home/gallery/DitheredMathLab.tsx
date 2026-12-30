@@ -454,7 +454,7 @@ export default function DitheredMathLab() {
               ))}
             </div>
             <label className="flex items-center gap-3 text-mathua-muted">
-              <span>Flow {swirl.toFixed(1)}</span>
+              <span className="tabular-nums">Flow {swirl.toFixed(1)}</span>
               <input
                 type="range"
                 min={0.4}
@@ -462,7 +462,7 @@ export default function DitheredMathLab() {
                 step={0.1}
                 value={swirl}
                 onChange={(e) => setSwirl(Number(e.target.value))}
-                className="w-28 accent-mathua-blue"
+                className="mathua-range w-28"
               />
             </label>
           </>
@@ -498,7 +498,7 @@ export default function DitheredMathLab() {
               </button>
             </div>
             <label className="flex items-center gap-3 text-mathua-muted">
-              <span>Wavelength {wavelength}px</span>
+              <span className="tabular-nums">Wavelength {wavelength}px</span>
               <input
                 type="range"
                 min={14}
@@ -506,7 +506,7 @@ export default function DitheredMathLab() {
                 step={2}
                 value={wavelength}
                 onChange={(e) => setWavelength(Number(e.target.value))}
-                className="w-28 accent-mathua-blue"
+                className="mathua-range w-28"
               />
             </label>
           </>

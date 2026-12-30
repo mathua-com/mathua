@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, Close, Search } from '../../../components/icons'
 import { useTheme } from '../../../hooks/useTheme'
 import { DOMAIN_ORDER, domainColor, domainLabel } from '../../../lib/graphDomains'
 import { conceptCount } from '../data'
@@ -29,12 +30,17 @@ export default function ConstellationLoupe() {
   const { theme } = useTheme()
   const dark = theme !== 'light'
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const railRef = useRef<HTMLDivElement | null>(null)
   const [stars, setStars] = useState<ConceptStar[]>([])
   const [edges, setEdges] = useState<[number, number][]>([])
   const [filter, setFilter] = useState<string>('all')
   const [focused, setFocused] = useState<ConceptStar | null>(null)
+  const [pinned, setPinned] = useState(false)
+  const [query, setQuery] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
 
-  const pointerRef = useRef({ x: 0.64, y: 0.44, tx: 0.64, ty: 0.44, active: false })
+  const pointerRef = useRef({ x: 0.64, y: 0.44, tx: 0.64, ty: 0.44, active: false, pinned: false })
+  pointerRef.current.pinned = pinned
 
   useEffect(() => {
     let alive = true
@@ -55,7 +61,6 @@ export default function ConstellationLoupe() {
 
           const rawPts: [number, number][] = graph.nodes.map(([id], idx) => {
             const pos = positions[id]
-            // Project 3D coordinates slightly tilted so clusters form an organic constellation
             const px = pos ? pos[0] * 0.92 + pos[2] * 0.38 : Math.cos(idx * 2.399) * 8
             const py = pos ? pos[1] * 0.94 - pos[2] * 0.24 : Math.sin(idx * 2.399) * 8
             if (px < minX) minX = px
@@ -89,7 +94,6 @@ export default function ConstellationLoupe() {
 
           setStars(built)
           setEdges(graph.edges)
-          // Seed initial spotlight on a famous high-importance concept
           const seed =
             built.find((s) => s.domain === 'calc1' && s.prereqs.length > 0 && s.unlocks.length > 0) ??
             built[Math.floor(built.length / 2)]
@@ -108,9 +112,9 @@ export default function ConstellationLoupe() {
     }
   }, [])
 
-  // When a domain filter is clicked, glide the magnifying loupe right into that cluster
   const selectFilter = (domainId: string) => {
     setFilter(domainId)
+    setPinned(false)
     pointerRef.current.active = false
     if (domainId === 'all' || stars.length === 0) return
     const matching = stars.filter((s) => s.domain === domainId)
@@ -120,6 +124,37 @@ export default function ConstellationLoupe() {
     pointerRef.current.ty = best.ny
     setFocused(best)
   }
+
+  const jumpToStar = (star: ConceptStar) => {
+    if (filter !== 'all' && filter !== star.domain) {
+      setFilter('all')
+    }
+    pointerRef.current.active = false
+    pointerRef.current.tx = star.nx
+    pointerRef.current.ty = star.ny
+    setFocused(star)
+    setPinned(true)
+    setSearchOpen(false)
+    setQuery('')
+  }
+
+  const scrollRail = (dir: -1 | 1) => {
+    railRef.current?.scrollBy({ left: dir * 280, behavior: 'smooth' })
+  }
+
+  const searchMatches = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q || stars.length === 0) return []
+    const hits: ConceptStar[] = []
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i]
+      if (s.label.toLowerCase().includes(q) || s.id.toLowerCase().includes(q) || domainLabel(s.domain).toLowerCase().includes(q)) {
+        hits.push(s)
+        if (hits.length >= 6) break
+      }
+    }
+    return hits
+  }, [query, stars])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -158,24 +193,22 @@ export default function ConstellationLoupe() {
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      // Smooth spring follow for the loupe
       const p = pointerRef.current
-      const driftX = p.active ? p.tx : p.tx + Math.sin(t * 0.4) * 0.015
-      const driftY = p.active ? p.ty : p.ty + Math.cos(t * 0.35) * 0.015
+      const driftX = p.active || p.pinned ? p.tx : p.tx + Math.sin(t * 0.4) * 0.015
+      const driftY = p.active || p.pinned ? p.ty : p.ty + Math.cos(t * 0.35) * 0.015
       p.x += (driftX - p.x) * 0.14
       p.y += (driftY - p.y) * 0.14
 
       const lx = p.x * w
       const ly = p.y * h
-      const loupeR = Math.min(138, Math.max(88, Math.min(w, h) * 0.24))
+      const loupeR = Math.min(144, Math.max(92, Math.min(w, h) * 0.25))
 
-      // Exact Mathua ground: dark #0c0d0f or crisp light #f6f7f9
       ctx.fillStyle = dark ? '#0c0d0f' : '#f6f7f9'
       ctx.fillRect(0, 0, w, h)
 
       // Faint structural filaments across the starfield
       ctx.lineWidth = 0.65
-      ctx.strokeStyle = dark ? 'rgba(130, 175, 220, 0.06)' : 'rgba(20, 45, 95, 0.10)'
+      ctx.strokeStyle = dark ? 'rgba(130, 175, 220, 0.065)' : 'rgba(20, 45, 95, 0.10)'
       ctx.beginPath()
       for (let i = 0; i < edges.length; i += 4) {
         const [a, b] = edges[i]
@@ -188,7 +221,7 @@ export default function ConstellationLoupe() {
       }
       ctx.stroke()
 
-      // Draw all 4,035 concepts as crisp points (richer contrast in light mode so never washed out)
+      // Draw all 4,035 concepts as crisp circular stars with subtle glow on major hubs
       let nearestIdx = -1
       let nearestDist = Infinity
       for (let i = 0; i < stars.length; i++) {
@@ -202,14 +235,27 @@ export default function ConstellationLoupe() {
           nearestIdx = i
         }
         const twinkle = 0.78 + 0.22 * Math.sin(t * 1.8 + i * 0.37)
-        const baseR = matches ? (s.importance > 6 ? (dark ? 1.9 : 2.3) : (dark ? 1.2 : 1.55)) : (dark ? 0.8 : 1.0)
-        ctx.globalAlpha = matches ? twinkle * (dark ? 0.88 : 0.92) : (dark ? 0.12 : 0.26)
-        ctx.fillStyle = matches ? domainColor(s.domain, dark ? 'dark' : 'light') : (dark ? '#7a8494' : '#8b95a5')
-        ctx.fillRect(sx - baseR * 0.5, sy - baseR * 0.5, baseR, baseR)
+        const isHub = matches && s.importance > 6
+        const radius = matches ? (isHub ? (dark ? 1.55 : 1.75) : (dark ? 0.95 : 1.15)) : (dark ? 0.6 : 0.75)
+        const col = matches ? domainColor(s.domain, dark ? 'dark' : 'light') : (dark ? '#7a8494' : '#8b95a5')
+
+        if (isHub) {
+          ctx.globalAlpha = dark ? 0.2 : 0.16
+          ctx.fillStyle = col
+          ctx.beginPath()
+          ctx.arc(sx, sy, radius * 2.4, 0, Math.PI * 2)
+          ctx.fill()
+        }
+
+        ctx.globalAlpha = matches ? twinkle * (dark ? 0.9 : 0.94) : (dark ? 0.12 : 0.26)
+        ctx.fillStyle = col
+        ctx.beginPath()
+        ctx.arc(sx, sy, radius, 0, Math.PI * 2)
+        ctx.fill()
       }
       ctx.globalAlpha = 1
 
-      if (nearestIdx !== -1 && nearestIdx !== lastFocusIdx) {
+      if (!p.pinned && nearestIdx !== -1 && nearestIdx !== lastFocusIdx) {
         lastFocusIdx = nearestIdx
         setFocused(stars[nearestIdx])
       }
@@ -222,7 +268,7 @@ export default function ConstellationLoupe() {
 
       const grad = ctx.createRadialGradient(lx - loupeR * 0.25, ly - loupeR * 0.25, loupeR * 0.1, lx, ly, loupeR)
       if (dark) {
-        grad.addColorStop(0, '#101520')
+        grad.addColorStop(0, '#111723')
         grad.addColorStop(1, '#08090c')
       } else {
         grad.addColorStop(0, '#ffffff')
@@ -259,11 +305,11 @@ export default function ConstellationLoupe() {
           ctx.moveTo(cx, cy)
           ctx.lineTo(ox, oy)
           ctx.strokeStyle = color
-          ctx.lineWidth = 1.25
+          ctx.lineWidth = 1.35
           ctx.stroke()
         }
-        for (const pre of centerStar.prereqs) drawLink(pre, dark ? 'rgba(232, 196, 136, 0.72)' : 'rgba(180, 118, 28, 0.75)')
-        for (const nxt of centerStar.unlocks) drawLink(nxt, dark ? 'rgba(73, 166, 235, 0.85)' : 'rgba(37, 99, 235, 0.85)')
+        for (const pre of centerStar.prereqs) drawLink(pre, dark ? 'rgba(232, 196, 136, 0.78)' : 'rgba(180, 118, 28, 0.78)')
+        for (const nxt of centerStar.unlocks) drawLink(nxt, dark ? 'rgba(73, 166, 235, 0.88)' : 'rgba(37, 99, 235, 0.88)')
       }
 
       inLens.sort((a, b) => a.dist - b.dist)
@@ -278,15 +324,15 @@ export default function ConstellationLoupe() {
         const col = domainColor(star.domain, dark ? 'dark' : 'light')
 
         ctx.beginPath()
-        ctx.arc(mx, my, isNearest ? 4.5 : 2.5, 0, Math.PI * 2)
+        ctx.arc(mx, my, isNearest ? 4.5 : 2.6, 0, Math.PI * 2)
         ctx.fillStyle = isNearest ? '#2d7be5' : col
         ctx.fill()
 
         if (isNearest) {
           ctx.beginPath()
-          ctx.arc(mx, my, 9, 0, Math.PI * 2)
-          ctx.strokeStyle = 'rgba(73, 166, 235, 0.75)'
-          ctx.lineWidth = 1
+          ctx.arc(mx, my, p.pinned ? 11 : 9, 0, Math.PI * 2)
+          ctx.strokeStyle = p.pinned ? 'rgba(73, 166, 235, 0.95)' : 'rgba(73, 166, 235, 0.75)'
+          ctx.lineWidth = p.pinned ? 1.5 : 1
           ctx.stroke()
         }
 
@@ -295,7 +341,6 @@ export default function ConstellationLoupe() {
           const maxChars = narrow ? 16 : 25
           const text = star.label.length > maxChars ? star.label.slice(0, maxChars - 1) + '…' : star.label
           const tw = ctx.measureText(text).width + 6
-          // Flip label to left side of node if placing it to the right would clip the circular rim
           const placeLeft = mx + 8 + tw > lx + loupeR - 8
           const tx = placeLeft ? mx - 8 - tw + 6 : mx + 8
           const ty = my
@@ -308,7 +353,7 @@ export default function ConstellationLoupe() {
             placedBoxes.push(box)
             ctx.fillStyle = isNearest
               ? (dark ? '#ffffff' : '#0c0d0f')
-              : (dark ? 'rgba(235, 238, 245, 0.84)' : 'rgba(18, 22, 28, 0.85)')
+              : (dark ? 'rgba(235, 238, 245, 0.86)' : 'rgba(18, 22, 28, 0.86)')
             ctx.fillText(text, tx, ty)
           }
         }
@@ -316,21 +361,21 @@ export default function ConstellationLoupe() {
 
       ctx.beginPath()
       ctx.arc(lx, ly, loupeR - 1.5, Math.PI * 1.12, Math.PI * 1.48)
-      ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.85)'
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.88)'
       ctx.lineWidth = 2
       ctx.stroke()
       ctx.restore()
 
       const rings: [number, number, string][] = [
-        [-1.3, 0, 'rgba(73, 166, 235, 0.62)'],
+        [-1.3, 0, 'rgba(73, 166, 235, 0.65)'],
         [1.3, 0, 'rgba(232, 168, 73, 0.45)'],
-        [0, 0, dark ? 'rgba(255, 255, 255, 0.5)' : 'rgba(17, 18, 20, 0.45)'],
+        [0, 0, p.pinned ? '#49a6eb' : (dark ? 'rgba(255, 255, 255, 0.52)' : 'rgba(17, 18, 20, 0.46)')],
       ]
       for (const [ox, oy, stroke] of rings) {
         ctx.beginPath()
         ctx.arc(lx + ox, ly + oy, loupeR, 0, Math.PI * 2)
         ctx.strokeStyle = stroke
-        ctx.lineWidth = 1.2
+        ctx.lineWidth = p.pinned && ox === 0 ? 1.6 : 1.2
         ctx.stroke()
       }
 
@@ -368,34 +413,62 @@ export default function ConstellationLoupe() {
 
   return (
     <section className="mx-auto max-w-[1360px] px-4 py-16 sm:px-8 sm:py-24">
-      {/* Minimal domain mood bar — single horizontally scrollable rail covering every domain */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between">
-        <div
-          className="flex min-w-0 flex-1 flex-nowrap items-center gap-x-5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          role="tablist"
-          aria-label="Filter constellation by domain"
-        >
-          {DOMAIN_FILTERS.map((item) => {
-            const active = filter === item.id
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => selectFilter(item.id)}
-                className={`shrink-0 cursor-pointer whitespace-nowrap border-b-2 pb-0.5 font-serif text-base tracking-tight transition-colors sm:text-xl ${
-                  active
-                    ? 'border-mathua-blue text-mathua-primary'
-                    : 'border-transparent text-mathua-muted hover:text-mathua-primary'
-                }`}
-              >
-                {item.label}
-              </button>
-            )
-          })}
+      {/* Scrollable 43-domain filter rail with explicit scroll controls and fade cue */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex min-w-0 flex-1 items-center gap-1">
+          <button
+            type="button"
+            onClick={() => scrollRail(-1)}
+            aria-label="Scroll domains left"
+            className="hidden h-7 w-7 shrink-0 cursor-pointer items-center justify-center border border-mathua-division text-mathua-muted transition-colors hover:border-mathua-blue hover:text-mathua-primary sm:inline-flex"
+          >
+            <ChevronLeft size={14} />
+          </button>
+
+          <div className="relative min-w-0 flex-1">
+            <div
+              ref={railRef}
+              className="flex min-w-0 flex-nowrap items-center gap-x-5 overflow-x-auto pb-1 pr-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              role="tablist"
+              aria-label="Filter constellation by domain"
+            >
+              {DOMAIN_FILTERS.map((item) => {
+                const active = filter === item.id
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => selectFilter(item.id)}
+                    className={`shrink-0 cursor-pointer whitespace-nowrap border-b-2 pb-0.5 font-serif text-base tracking-tight transition-colors sm:text-xl ${
+                      active
+                        ? 'border-mathua-blue text-mathua-primary'
+                        : 'border-transparent text-mathua-muted hover:text-mathua-primary'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                )
+              })}
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-mathua-bg to-transparent"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollRail(1)}
+            aria-label="Scroll domains right"
+            className="hidden h-7 w-7 shrink-0 cursor-pointer items-center justify-center border border-mathua-division text-mathua-muted transition-colors hover:border-mathua-blue hover:text-mathua-primary sm:inline-flex"
+          >
+            <ChevronRight size={14} />
+          </button>
         </div>
-        <Link href="/graph" className="shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-mathua-blue hover:underline">
+
+        <Link href="/graph" className="shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-mathua-blue hover:underline sm:ml-4">
           Open 3D graph ↗
         </Link>
       </div>
@@ -403,8 +476,9 @@ export default function ConstellationLoupe() {
       {/* Full-bleed 4,035-concept starfield + chromatic loupe */}
       <CropFrame className="mt-6">
         <div
-          className="relative h-[460px] w-full overflow-hidden sm:h-[560px]"
+          className="relative h-[470px] w-full overflow-hidden sm:h-[560px]"
           onPointerMove={(e) => {
+            if (pointerRef.current.pinned) return
             const rect = e.currentTarget.getBoundingClientRect()
             pointerRef.current.active = true
             pointerRef.current.tx = Math.min(0.95, Math.max(0.05, (e.clientX - rect.left) / rect.width))
@@ -416,20 +490,112 @@ export default function ConstellationLoupe() {
         >
           <canvas
             ref={canvasRef}
+            onClick={() => {
+              if (!focused) return
+              setPinned((prev) => {
+                const next = !prev
+                if (next) {
+                  pointerRef.current.tx = focused.nx
+                  pointerRef.current.ty = focused.ny
+                }
+                return next
+              })
+            }}
             aria-label="Interactive 4,035-concept constellation with chromatic magnifying loupe"
             className="block h-full w-full cursor-crosshair"
           />
 
-          {/* Bottom-left giant specimen overlay (Bleed Fonts specimen feel) */}
+          {/* Top-left inline concept search jump */}
+          <div className="absolute left-3 top-3 z-20 w-[230px] sm:left-4 sm:top-4 sm:w-[270px]">
+            <div className="flex items-center gap-2 border border-mathua-border bg-white/95 px-2.5 py-1.5 font-mono text-[11px] text-mathua-primary shadow-sm backdrop-blur-sm dark:bg-[#111318]/95">
+              <Search size={13} className="shrink-0 text-mathua-muted" />
+              <input
+                type="text"
+                value={query}
+                onFocus={() => setSearchOpen(true)}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  setSearchOpen(true)
+                }}
+                placeholder={`Jump to any of ${conceptCount.toLocaleString()}…`}
+                aria-label="Search concepts in the constellation"
+                className="min-w-0 flex-1 bg-transparent text-[11px] text-mathua-primary placeholder:text-mathua-muted focus:outline-none"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('')
+                    setSearchOpen(false)
+                  }}
+                  aria-label="Clear concept search"
+                  className="cursor-pointer text-mathua-muted hover:text-mathua-primary"
+                >
+                  <Close size={12} />
+                </button>
+              )}
+            </div>
+
+            {searchOpen && searchMatches.length > 0 && (
+              <ul
+                role="listbox"
+                aria-label="Matching concepts"
+                className="mt-1 border border-mathua-border-strong bg-white font-mono text-[11px] shadow-md dark:bg-[#14161c]"
+              >
+                {searchMatches.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => jumpToStar(item)}
+                      className="flex w-full cursor-pointer items-baseline justify-between gap-2 border-b border-mathua-division px-2.5 py-2 text-left transition-colors last:border-b-0 hover:bg-mathua-surface"
+                    >
+                      <span className="truncate text-mathua-primary">{item.label}</span>
+                      <span className="shrink-0 text-[9px] uppercase tracking-[0.12em] text-mathua-muted">
+                        {domainLabel(item.domain)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {/* Top-right legend & interaction hint */}
+          <div className="pointer-events-none absolute right-4 top-3.5 hidden items-center gap-4 border border-mathua-division bg-white/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-mathua-muted backdrop-blur-sm dark:bg-[#111318]/90 md:flex">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#e8c488]" aria-hidden="true" />
+              prereqs
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-mathua-blue" aria-hidden="true" />
+              unlocks
+            </span>
+            <span className="text-mathua-secondary">
+              {pinned ? 'pinned · click to release' : 'click to pin'}
+            </span>
+          </div>
+
+          {/* Bottom-left frosted specimen plate so bright stars never obscure typography */}
           {focused && (
-            <div className="pointer-events-none absolute bottom-5 left-5 max-w-[420px] sm:bottom-7 sm:left-7">
-              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-mathua-blue">
-                {domainLabel(focused.domain)} · {focused.id}
+            <div className="absolute bottom-3 left-3 z-10 max-w-[min(440px,calc(100%-24px))] border border-mathua-division bg-white/95 px-4 py-3 backdrop-blur-sm dark:bg-[#0e1015]/95 sm:bottom-5 sm:left-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
+                <span className="text-mathua-blue">
+                  {domainLabel(focused.domain)} · {focused.id}
+                </span>
+                {pinned && (
+                  <button
+                    type="button"
+                    onClick={() => setPinned(false)}
+                    className="cursor-pointer text-mathua-muted hover:text-mathua-primary"
+                  >
+                    unpin ✕
+                  </button>
+                )}
               </div>
-              <div className="mt-1 font-serif text-2xl font-medium leading-tight tracking-tight text-mathua-primary sm:text-4xl">
+              <div className="mt-1 font-serif text-xl font-medium leading-tight tracking-tight text-mathua-primary sm:text-3xl">
                 {focused.label}
               </div>
-              <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[11px] text-mathua-secondary">
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-mathua-secondary">
                 <span>
                   <span className="text-mathua-muted">prereqs: </span>
                   {prereqNames.length > 0 ? prereqNames.join(', ') : 'entry node'}
@@ -439,12 +605,19 @@ export default function ConstellationLoupe() {
                   {unlockNames.length > 0 ? unlockNames.join(', ') : 'capstone'}
                 </span>
               </div>
+              <div className="mt-2.5 flex items-center gap-4 border-t border-mathua-division pt-2 font-mono text-[10px]">
+                <Link
+                  href={`/concept?id=${encodeURIComponent(focused.id)}`}
+                  className="text-mathua-blue hover:underline"
+                >
+                  Open concept lesson ↗
+                </Link>
+                <span className="text-mathua-muted">
+                  {focused.prereqs.length} in · {focused.unlocks.length} out
+                </span>
+              </div>
             </div>
           )}
-
-          <div className="pointer-events-none absolute right-5 top-4 font-mono text-[10px] uppercase tracking-[0.16em] text-mathua-muted">
-            {stars.length > 0 ? `${stars.length.toLocaleString()} live concepts · sweep loupe to inspect` : `loading ${conceptCount.toLocaleString()} concepts…`}
-          </div>
         </div>
       </CropFrame>
     </section>

@@ -6,7 +6,6 @@ import { useHomeRedirect } from '../hooks/useHomeRedirect'
 import RefractiveMathHero from './home/gallery/RefractiveMathHero'
 import ConstellationLoupe from './home/gallery/ConstellationLoupe'
 import DitheredMathLab from './home/gallery/DitheredMathLab'
-import FsrsFireLab from './home/gallery/FsrsFireLab'
 import { PlusAndFaqBand, SymbolicCheckBand } from './home/ProductProofSections'
 import InverseHeroFooter from './home/gallery/InverseHeroFooter'
 
@@ -17,6 +16,17 @@ const Studio3DCinema = dynamic(() => import('./home/gallery/Studio3DCinema'), {
   loading: () => (
     <section className="mx-auto max-w-[1360px] px-4 py-12 sm:px-8 sm:py-16">
       <div className="aspect-[16/9] max-h-[620px] w-full bg-mathua-surface" aria-hidden="true" />
+    </section>
+  ),
+})
+
+// Keep Recharts out of First Load JS on /; the interactive FSRS-6 / FIRe
+// charts sit below the fold and hydrate cleanly in the browser.
+const FsrsFireLab = dynamic(() => import('./home/gallery/FsrsFireLab'), {
+  ssr: false,
+  loading: () => (
+    <section id="spaced-repetition" className="mx-auto max-w-[1360px] px-4 py-16 sm:px-8 sm:py-24">
+      <div className="h-[420px] w-full bg-mathua-surface" aria-hidden="true" />
     </section>
   ),
 })

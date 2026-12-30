@@ -187,6 +187,19 @@ function evaluateTokens(tokens: Token[], x: number): number | null {
   return out
 }
 
+export function evaluateExpression(
+  raw: string,
+  x: number,
+  allowVariable = true,
+): number | null {
+  const cleaned = cleanExpression(raw)
+  if (!cleaned) return null
+  const tokens = tokenize(cleaned)
+  if (!tokens) return null
+  if (!allowVariable && tokens.some((t) => t.kind === 'var')) return null
+  return evaluateTokens(tokens, x)
+}
+
 export function isEquivalentExpression(
   raw: string,
   expected: (x: number) => number,
