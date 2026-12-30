@@ -47,12 +47,12 @@ const FREE_FEATURES = [
 const PLUS_FEATURES = [
   {
     title: 'Course Mapper',
-    body: 'Upload a PDF, DOCX, Markdown, public link, pasted outline or cloud document up to 64 MB. Clean and group topics into units with AI, review every mapping and build an exam-paced study plan. Scanned documents are detected and reported; OCR is not yet supported.',
+    body: 'Upload a PDF, DOCX, Markdown, public link, pasted outline or cloud document up to 64 MB. Scanned PDFs run through OCR automatically on the first 24 pages so syllabi and textbook tables of contents import cleanly. Map topics onto the concept graph, review every match, optionally clean or group units with a connected AI model and build an exam-paced study plan.',
     href: '/course-mapper',
   },
   {
     title: 'Reasoning Lab',
-    body: 'Practice 150 proof, assumption and counterexample exercises across eight domains, plus multi-turn Socratic coaching on both Reasoning Lab drills and your Course Mapper topics without giving away answers.',
+    body: 'Practice 466 proof, assumption, counterexample and formal Lean 4 verification exercises across all 43 domains (including 4 free samplers), plus multi-turn Socratic coaching on both Reasoning Lab drills and your Course Mapper topics without giving away answers.',
     href: '/reasoning',
   },
   {
@@ -67,7 +67,7 @@ const PLUS_FEATURES = [
   },
   {
     title: 'Bring Your Own AI & MCP',
-    body: 'Connect your own API key or local Ollama model across 30 providers with per-task routing, or connect ChatGPT, Claude, Cursor and VS Code read-only to your Mathua study plan via MCP.',
+    body: 'Connect your own API key or local runtime (Ollama, LM Studio or vLLM) across 30 supported providers with per-task routing. Connect ChatGPT, Claude, Cursor and VS Code read-only to your Mathua study plan via MCP.',
     href: '/settings',
   },
 ]
@@ -232,7 +232,8 @@ export default function UpgradePage() {
         <p className="max-w-3xl font-mono text-[12px] leading-6 text-mathua-secondary">
           Extra learning tools built on top of the free Mathua curriculum: Course Mapper for syllabi
           and textbooks, Socratic Tutor and Reasoning Lab, exam readiness, cited Document Q&amp;A
-          and Bring Your Own AI / MCP integrations. One price in US dollars for every learner.
+          and Bring Your Own AI / MCP integrations. One base price in US dollars (Paddle converts
+          to your local currency and handles tax at checkout).
         </p>
 
         {error ? (

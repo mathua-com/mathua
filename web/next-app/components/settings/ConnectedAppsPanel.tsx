@@ -550,7 +550,7 @@ export default function ConnectedAppsPanel({
                               ) : null}
                               <p className="text-mathua-muted text-[11px] mt-2">
                                 Reading keeps every attempt as its own version, so a later run never replaces text you
-                                have already used. A scanned file has no selectable text and needs OCR first.
+                                have already used. Scanned PDFs are OCR-read automatically across the first 24 pages.
                               </p>
                             </div>
                           ) : null}
