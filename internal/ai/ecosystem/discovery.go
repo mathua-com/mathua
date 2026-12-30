@@ -260,6 +260,7 @@ func parseDiscoveredModels(m ProviderManifest, raw []byte, verifiedAt string) []
 	var env struct {
 		Data []struct {
 			ID                  string   `json:"id"`
+			Type                string   `json:"type"`
 			Name                string   `json:"name"`
 			DisplayName         string   `json:"display_name"`
 			ContextLength       int      `json:"context_length"`
@@ -295,6 +296,9 @@ func parseDiscoveredModels(m ProviderManifest, raw []byte, verifiedAt string) []
 		if id == "" || seen[id] {
 			continue
 		}
+		if m.DiscoveryModelType != "" && item.Type != m.DiscoveryModelType {
+			continue
+		}
 		seen[id] = true
 
 		meta := ModelMetadata{
@@ -308,7 +312,7 @@ func parseDiscoveredModels(m ProviderManifest, raw []byte, verifiedAt string) []
 			VerifiedAt:         verifiedAt,
 			Source:             "live_discovery",
 		}
-		if m.ID == "openrouter" && strings.Contains(id, "/") {
+		if (m.ID == "openrouter" || m.ID == "aimlapi") && strings.Contains(id, "/") {
 			meta.UnderlyingProvider = strings.SplitN(id, "/", 2)[0]
 		}
 		if base, ok := curatedByID[id]; ok {

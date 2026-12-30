@@ -194,7 +194,7 @@ export default function ConnectionsGuide() {
 
       <section aria-labelledby="byok" className="space-y-4 scroll-mt-24">
         <div className="border-b border-mathua-border pb-2">
-          <p className="font-mono text-[10px] uppercase tracking-wide text-mathua-blue">Encrypted vault · 30 AI providers, aggregators and local runtimes</p>
+          <p className="font-mono text-[10px] uppercase tracking-wide text-mathua-blue">Encrypted vault · 31 AI providers, aggregators and local runtimes</p>
           <h2 id="byok" className="mt-1 text-xl font-normal text-mathua-primary">
             Bring your own AI key
           </h2>

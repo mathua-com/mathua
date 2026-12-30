@@ -12,12 +12,12 @@ import (
 
 func TestRegistryCoversAllThreePriorities(t *testing.T) {
 	all := AllManifests()
-	if len(all) < 30 {
-		t.Fatalf("expected at least 30 registered providers, got %d", len(all))
+	if len(all) < 31 {
+		t.Fatalf("expected at least 31 registered providers, got %d", len(all))
 	}
 	required := []string{
 		"openrouter", "deepseek", "gemini", "openai", "anthropic",
-		"mistral", "groq", "together", "fireworks", "xai",
+		"mistral", "groq", "together", "fireworks", "xai", "aimlapi",
 		"qwen", "zai", "minimax", "moonshot", "qianfan", "tencent",
 		"cohere", "nvidia_nim", "cerebras", "deepinfra", "novita",
 		"siliconflow", "huggingface", "replicate",

@@ -888,7 +888,7 @@ func (s *Server) routeAIForStudent(ctx context.Context, studentID, taskKey strin
 			modelUsed = cand.model
 		}
 		underlying := resp.UnderlyingProvider
-		if underlying == "" && manifest.ID == "openrouter" && strings.Contains(modelUsed, "/") {
+		if underlying == "" && (manifest.ID == "openrouter" || manifest.ID == "aimlapi") && strings.Contains(modelUsed, "/") {
 			underlying = strings.SplitN(modelUsed, "/", 2)[0]
 		}
 		estCost := estimateModelCostUSD(manifest, modelUsed, resp.PromptTokens, resp.OutputTokens)

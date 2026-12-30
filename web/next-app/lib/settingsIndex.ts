@@ -224,6 +224,8 @@ export const SETTINGS_ITEMS: SettingsSearchItem[] = [
       'openai',
       'anthropic',
       'openrouter',
+      'aimlapi',
+      'ai/ml api',
       'deepseek',
       'groq',
       'mistral',

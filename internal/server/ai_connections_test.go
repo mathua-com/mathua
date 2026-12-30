@@ -88,7 +88,7 @@ func TestAIConnectionsMultiAccountNoSilentFallbackAndAttribution(t *testing.T) {
 		return rr
 	}
 
-	// 1. Public providers registry returns all 30 providers.
+	// 1. Public providers registry returns all 31 providers.
 	rr := doReq(http.MethodGet, "/api/ai/providers", "", "")
 	if rr.Code != http.StatusOK {
 		t.Fatalf("GET /api/ai/providers status=%d", rr.Code)
