@@ -29,7 +29,7 @@ const AI_ECOSYSTEM_GROUPS = [
   },
   {
     name: 'Aggregators and inference platforms',
-    detail: 'OpenRouter (first-class discovery and provider attribution), LiteLLM gateways, Groq, Together AI, Fireworks AI, Cerebras, DeepInfra, Novita AI, SiliconFlow, Replicate and Hugging Face.',
+    detail: 'OpenRouter and AI/ML API (first-class discovery and provider attribution), LiteLLM gateways, Groq, Together AI, Fireworks AI, Cerebras, DeepInfra, Novita AI, SiliconFlow, Replicate and Hugging Face.',
   },
   {
     name: 'Self-hosted and local runtimes',
@@ -200,7 +200,7 @@ export default function ConnectionsGuide() {
           </h2>
         </div>
         <p className="text-sm text-mathua-secondary leading-relaxed">
-          Connect your own API keys, OpenRouter or LiteLLM gateways or self-hosted endpoints to power the Socratic Tutor, optional Course Mapper AI matching suggestions and the Document Assistant. You can manage providers in Settings or switch models directly from the inline AI model button inside Socratic Tutor and Course Mapper.
+          Connect your own API keys, OpenRouter, AI/ML API or LiteLLM gateways or self-hosted endpoints to power the Socratic Tutor, optional Course Mapper AI matching suggestions and the Document Assistant. You can manage providers in Settings or switch models directly from the inline AI model button inside Socratic Tutor and Course Mapper.
         </p>
         <div className="grid gap-2.5 sm:grid-cols-2">
           {AI_ECOSYSTEM_GROUPS.map((g) => (
