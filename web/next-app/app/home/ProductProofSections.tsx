@@ -188,6 +188,7 @@ function KatexFormula({
         throwOnError: true,
         output: 'html',
         strict: false,
+        trust: false,
       })
     } catch {
       return null
@@ -197,7 +198,13 @@ function KatexFormula({
   if (!html) {
     return <span className={`font-mono ${className}`}>{latex}</span>
   }
-  return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />
+  return (
+    <span
+      className={className}
+      // aislop-ignore-line security/dangerously-set-innerhtml -- KaTeX output tree built from TeX with trust:false, never raw HTML
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  )
 }
 
 function formatProbeNumber(n: number): string {
