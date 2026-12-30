@@ -49,8 +49,9 @@ export function ConceptGraphSection() {
         B is ever shown to the student.
       </p>
       <p style={bodyStyle}>
-        The graph currently contains {CONCEPT_COUNT} concepts spanning {DOMAIN_COUNT} domains:
-        from early Counting through Calculus, Linear Algebra and Topology.
+        The graph currently contains {CONCEPT_COUNT} concepts spanning {DOMAIN_COUNT} domains across
+        mathematics, physics, computer science and applied STEM: from early counting through
+        calculus, linear algebra, topology, quantum mechanics and machine learning.
       </p>
       <pre style={codeBlockStyle}>
 {`{
@@ -63,9 +64,9 @@ export function ConceptGraphSection() {
 }`}
       </pre>
       <p style={bodyStyle}>
-        The graph is stored as a flat JSON file:{' '}
-        <code style={inlineCodeStyle}>data/concepts.json</code>, and{' '}
-        is community-editable. A graph validator runs on every pull request and rejects the
+        The graph is stored as per-domain JSON files under{' '}
+        <code style={inlineCodeStyle}>data/concepts/</code> and is
+        community-editable. A graph validator runs on every pull request and rejects the
         change if it introduces a cycle.
       </p>
       <div className="flex items-center gap-2 flex-wrap my-6">
@@ -93,7 +94,10 @@ export function StudentModelSection() {
     <section id="student-model" className="mt-12 pt-6 scroll-mt-28">
       <h2 style={h2Style}>The Student Model</h2>
       <p style={bodyStyle}>
-        Every concept in the graph has a state for each student:
+        Every concept in the graph moves through five states for each student. Mastery advances on
+        evidence across the last six attempts (accuracy, difficulty, variety and speed; threshold
+        0.6) so a single miss does not wipe out prior progress, while each concept also defines a
+        target fluency pace:
       </p>
 
       <StudentModelFlow />
@@ -148,20 +152,25 @@ export function SpacedRepetitionSection() {
     <section id="spaced-repetition" className="mt-12 pt-6 scroll-mt-28">
       <h2 style={h2Style}>Spaced Repetition</h2>
       <p style={bodyStyle}>
-        When a concept reaches MASTERED, Mathua immediately schedules its next review using a
-        simplified FSRS-6 scheduler.
+        When a concept reaches MASTERED, Mathua schedules its next review using{' '}
+        <strong>FSRS-6</strong> (the 21-parameter <code style={inlineCodeStyle}>fsrs==6.3.2</code>{' '}
+        model at a 0.90 target retention), paired with <strong>FIRe</strong> (Fractional Implicit
+        Repetition) so solving downstream concepts banks fractional review credit backward to
+        mastered prerequisites.
       </p>
       <pre style={codeBlockStyle}>
 {`first review: due when recall falls below 0.90
 stability: days until recall falls to 0.90
 after a successful recall: stability grows, difficulty eases
 after a lapse: stability drops, difficulty rises
+FIRe implicit credit: downstream solves extend mastered prerequisite due dates
 next due: computed from stability and the 0.90 target retention`}
       </pre>
       <p style={bodyStyle}>
-        Reviews are never presented as a separate &quot;review mode.&quot; They are woven into every
-        session by the scheduler, which manages the 70/30 balance between new material and
-        review automatically.
+        Reviews are woven automatically into every <code style={inlineCodeStyle}>/learn</code>{' '}
+        session at a 70/30 new-to-review balance, and a dedicated{' '}
+        <code style={inlineCodeStyle}>/review</code> queue is also available whenever you want to
+        work through due reviews directly.
       </p>
     </section>
   )
@@ -179,9 +188,10 @@ export function DiagnosticSection() {
     <section id="diagnostic" className="mt-12 pt-6 scroll-mt-28">
       <h2 style={h2Style}>The Diagnostic Algorithm</h2>
       <p style={bodyStyle}>
-        When a student first opens Mathua, they enter a Computerised Adaptive Testing (CAT)
-        session. The goal is to find the student&apos;s starting point using as few questions
-        as possible.
+        New learners can jump straight into <code style={inlineCodeStyle}>/learn</code> or start an
+        optional Computerised Adaptive Testing (CAT) session on{' '}
+        <code style={inlineCodeStyle}>/diagnose</code> to locate their frontier using as few
+        questions as possible.
       </p>
       <ol className="list-none my-4">
         {steps.map((step, i) => (
@@ -206,7 +216,7 @@ export function DiagnosticSection() {
         The diagnostic test asks as few questions as possible. Without this algorithm, a
         naive assessment of {CONCEPT_COUNT} concepts would require up to {CONCEPT_COUNT} questions.
         The CAT approach,
-        picking each question by information gain over a covering set, reduces this by roughly 94%.
+        picking each question by information gain over a covering set, reduces this by roughly 99%.
       </p>
       <p style={bodyStyle}>
         The diagnostic test can be retaken at any time from your profile. Retaking does not
@@ -233,10 +243,13 @@ export function SchedulerSection() {
         computing a priority score for every eligible concept.
       </p>
       <pre style={codeBlockStyle}>
-{`priority = (0.7 × days_since_last_seen)
-+ (0.3 × (1.0 − mastery_score))
+{`priority = (0.5 × days_since_last_seen)
++ (0.2 × (1.0 − mastery_score))
++ (0.3 × weakness)
 + 5.0   if status == DECAYING
-+ 2.0   if newly unlocked this session`}
++ (1.0 − R) × 5.0   for due FSRS-6 reviews
++ 2.0   if encompassing a weak prerequisite (layering)
+− 3.0   if sharing an interference group with recent practice`}
       </pre>
       <p style={bodyStyle}>
         Three hard rules the scheduler enforces regardless of priority scores:
@@ -289,8 +302,8 @@ export function GeneratorsSection() {
     <section id="generators" className="mt-12 pt-6 scroll-mt-28">
       <h2 style={h2Style}>Generator-Based Problems</h2>
       <p style={bodyStyle}>
-        Every problem in Mathua is generated on demand by a parameterised Go function: a
-        generator. There is no static question bank.
+        Problems in Mathua are generated on demand by parameterised Go functions, backed by a
+        curated fallback and replay layer so a session never stalls.
       </p>
       <pre style={{ ...codeBlockStyle, whiteSpace: 'pre', overflowX: 'auto' }}>
 {`// internal/generator/arithmetic/add.go
@@ -326,9 +339,9 @@ export function SymbolicGradingSection() {
         <code style={mutedCodeStyle}>(x+2)(x+3)</code>,{' '}
         <code style={mutedCodeStyle}>2x&#178; + 3x - 5</code>{' '}
         where numeric comparison is no longer sufficient. Mathua uses a mixed Go/Python
-        grading system: the router dispatches eleven grading types, eight pure-Go graders and
+        grading system: the router dispatches twelve grading types, combining pure-Go graders with
         mathematical equivalence for algebra, calculus, differential equations and
-        trigonometry is handled by a Python subprocess running{' '}
+        trigonometry handled by a Python subprocess running{' '}
         <code style={inlineCodeStyle}>sympy</code>, bundled into the production image.
       </p>
       <p style={bodyStyle}>

@@ -16,20 +16,20 @@ export default function TermsPage() {
     <>
       <Header />
       <main className="mx-auto w-full max-w-2xl px-4 pb-24 pt-24 sm:px-6">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mathua-muted">Owner-approved policy, published 20 December 2026</p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mathua-muted">Effective 20 December 2026</p>
         <h1 className="mt-2 font-sans text-3xl text-mathua-primary">Terms of service</h1>
         <p className={p}>
-          These terms govern use of Mathua and Mathua Plus. The Mathua owner approved them for the
-          live service on 20 December 2026. Formal legal review remains pending, and these terms
-          do not claim compliance with any regulation. Mathua Plus checkout is live and paid
-          subscriptions are available through Paddle.
+          These terms govern use of Mathua and Mathua Plus. Mathua Plus checkout is live and paid
+          subscriptions are handled through Paddle.
         </p>
 
         <h2 className={h2}>The service</h2>
         <p className={p}>
-          Mathua provides an adaptive mathematics learning service. The free learning loop includes
-          curriculum access, lessons, practice, mastery, review, XP and history. Mathua Plus adds
-          Reasoning Lab, Readiness and Retention and Course Mapper.
+          Mathua provides an adaptive, mastery-gated learning platform across math and the
+          sciences. The free learning loop includes curriculum access, lessons, practice, mastery,
+          review, XP and history. Mathua Plus adds Course Mapper, Reasoning Lab (including formal
+          Lean 4 proof verification), Readiness and Retention, Cited Document Q&amp;A and Bring
+          Your Own AI / MCP integrations.
         </p>
 
         <h2 className={h2}>Accounts</h2>

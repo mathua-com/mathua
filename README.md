@@ -4,10 +4,10 @@
 
 **Math Understanding Agent**
 
-*An open-source adaptive math learning engine*
+*An open-source adaptive, mastery-gated learning engine across math and the sciences*
 
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?style=flat-square&logo=go&logoColor=white)](https://golang.org)
-[![React](https://img.shields.io/badge/React-18+-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
+[![React](https://img.shields.io/badge/React-19+-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
 [![License](https://img.shields.io/badge/license-MIT-c8a96e?style=flat-square)](LICENSE)
 [![Support the project on Selar](https://img.shields.io/badge/support-the%20project%20on%20Selar-c8a96e?style=flat-square)](https://selar.com/showlove/wisddom)
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub-a8a0f0?style=flat-square)](https://github.com/sponsors/chuma-beep)
@@ -22,7 +22,7 @@
 
 ---
 
-Mathua is a local-first adaptive math learning engine inspired by the mastery-gating philosophy of Math Academy. It guides a learner from arithmetic through university math through a checked prerequisite DAG of 4035 atomic concepts and 50 courses, never advancing until the evidence says the prerequisite is mastered. Knowledge is scaffolded into 12105 worked examples (4035 KP shard files × 3 subgoals each) with subgoal labels and 183 dual-coded diagrams. It runs as a Go backend serving a React + Next.js frontend, covering leagues, parent/teacher share links and graph visualisation. Transcripts export as CSV via the API.
+Mathua is a local-first adaptive, mastery-gated learning engine inspired by the mastery-gating philosophy of Math Academy. It guides learners across 4035 atomic concepts and 50 courses spanning mathematics, physics, computer science and applied STEM through a checked prerequisite DAG, never advancing until the evidence says the prerequisite is mastered. Knowledge is scaffolded into 12105 worked examples (4035 KP shard files × 3 subgoals each) with subgoal labels and 183 dual-coded diagrams. It runs as a Go backend serving a React + Next.js frontend, covering FSRS-6 + FIRe retention, leagues, parent/teacher share links, graph visualisation and Mathua Plus (Course Mapper with automatic 24-page OCR, 466 Reasoning Lab and Lean 4 proof exercises, cited Document Q&A and BYOK/MCP integrations). Transcripts export as CSV via the API.
 
 ---
 

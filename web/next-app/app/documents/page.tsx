@@ -411,7 +411,7 @@ export default function DocumentsPage() {
                 })()}
 
                 <p className="text-mathua-muted text-[11px] mt-3">
-                  Every read is stored as its own version, and each page keeps the digest of the text it was read from. A scanned file needs OCR before it has any text.
+                  Every read is stored as its own version, and each page keeps the digest of the text it was read from. Scanned PDFs run through OCR automatically on the first 24 pages.
                 </p>
               </div>
             ) : null}

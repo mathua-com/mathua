@@ -385,13 +385,13 @@ export function PlusAndFaqBand() {
             </h3>
             <ul className="mt-4 space-y-3 font-mono text-xs leading-relaxed text-mathua-secondary">
               <li>
-                <span className="font-medium text-mathua-primary">Course Mapper</span> — drop in any syllabus, PDF, DOCX, Markdown or URL (up to 64 MB) and map your exact course straight onto verified concept nodes.
+                <span className="font-medium text-mathua-primary">Course Mapper</span> — drop in any syllabus, PDF, DOCX, Markdown or URL (up to 64 MB, with automatic 24-page OCR for scanned PDFs) and map your exact course onto verified concept nodes.
               </li>
               <li>
-                <span className="font-medium text-mathua-primary">Reasoning Lab &amp; Socratic Coaching</span> — {REASONING_DRILL_COUNT} proof and multi-step reasoning drills across all {domainCount} domains with step-by-step coaching that never leaks the answer (3 free previews).
+                <span className="font-medium text-mathua-primary">Reasoning Lab &amp; Socratic Coaching</span> — {REASONING_DRILL_COUNT} proof, assumption, counterexample and formal Lean 4 drills across all {domainCount} domains with step-by-step coaching that never leaks the answer (4 free samplers).
               </li>
               <li>
-                <span className="font-medium text-mathua-primary">Ask Docs, BYOK &amp; MCP</span> — page-cited answers over your uploaded textbooks, 30+ AI providers or local Ollama and live read-only MCP for Claude, ChatGPT, Cursor and VS Code.
+                <span className="font-medium text-mathua-primary">Ask Docs, BYOK &amp; MCP</span> — page-cited answers over your uploaded textbooks, 30 supported AI providers (including Ollama and custom endpoints) and live read-only MCP for Claude, ChatGPT, Cursor and VS Code.
               </li>
             </ul>
             <div className="mt-6 flex flex-wrap items-center gap-4 font-mono text-xs">
@@ -402,7 +402,7 @@ export function PlusAndFaqBand() {
                 Unlock Mathua Plus →
               </Link>
               <Link href="/reasoning" className="text-mathua-secondary transition-colors hover:text-mathua-primary hover:underline">
-                Try 3 free reasoning drills ↗
+                Try 4 free reasoning drills ↗
               </Link>
             </div>
           </div>

@@ -16,12 +16,10 @@ export default function RefundPolicyPage() {
     <>
       <Header />
       <main className="mx-auto w-full max-w-2xl px-4 pb-24 pt-24 sm:px-6">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mathua-muted">Owner-approved policy, published 20 December 2026</p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-mathua-muted">Effective 20 December 2026</p>
         <h1 className="mt-2 font-sans text-3xl text-mathua-primary">Refund and cancellation</h1>
         <p className={p}>
-          This policy applies to Mathua Plus subscriptions bought through Paddle. The Mathua owner
-          approved it for the live service on 20 December 2026; formal legal review remains
-          pending.
+          This policy applies to Mathua Plus subscriptions bought through Paddle.
         </p>
 
         <h2 className={h2}>Cancellation</h2>

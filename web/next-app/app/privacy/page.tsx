@@ -132,15 +132,14 @@ export default function PrivacyPage() {
 
         <h2 style={h2Style}>Course Mapper documents</h2>
         <p style={textStyle}>
-          Course Mapper stores the PDF or DOCX you upload, the extracted text and
-          structure, the topic map, your corrections, any diagnostic result and
-          the generated plan. The document is private to your account. It is not
-          published, not given a public URL, not added to the shared curriculum
-          and not used as a training corpus. Every query is scoped to the
-          authenticated learner. You can delete the document at any time and
-          the map, topics, plans, revisions and diagnostic references go with
-          it. There is no automatic expiry; retention is manual
-          deletion or account deletion.
+          Course Mapper accepts PDF, DOCX, Markdown, plain text, pasted outlines, public links and
+          cloud-imported files up to 64 MB for extraction (storing raw original file bytes up to
+          10 MB), along with the extracted text and structure, the topic map, your corrections, any
+          diagnostic result and the generated plan. The document is private to your account. It is
+          not published, not given a public URL, not added to the shared curriculum and not used as
+          a training corpus. Every query is scoped to the authenticated learner. You can delete the
+          document at any time and the map, topics, plans, revisions and diagnostic references go
+          with it. There is no automatic expiry; retention is manual deletion or account deletion.
         </p>
 
         <h2 style={h2Style}>Billing and contributor recognition</h2>
