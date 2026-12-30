@@ -888,6 +888,16 @@ func (s *Server) lockDiagnosticSession(ctx context.Context, id string) (func(), 
 	return locker.LockDiagnosticSession(ctx, id)
 }
 
+func writeDiagnosticLockError(w http.ResponseWriter, err error) {
+	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) ||
+		strings.Contains(strings.ToLower(err.Error()), "lock timeout") ||
+		strings.Contains(err.Error(), "55P03") {
+		writeError(w, "diagnostic session is busy, retry in a moment", http.StatusServiceUnavailable)
+		return
+	}
+	writeError(w, "failed to lock diagnostic session", http.StatusInternalServerError)
+}
+
 // loadDiagnosticSession always reads the durable row. The old process-local
 // map made a replica answer with an older run after another replica had
 // advanced it, producing "concept_id does not match the current question" and
@@ -1964,7 +1974,7 @@ func (s *Server) handleGoalDiagnosticAnswer(w http.ResponseWriter, r *http.Reque
 	}
 	unlock, err := s.lockDiagnosticSession(r.Context(), req.SessionID)
 	if err != nil {
-		writeError(w, "failed to lock diagnostic session", 500)
+		writeDiagnosticLockError(w, err)
 		return
 	}
 	defer unlock()
@@ -2211,7 +2221,7 @@ func (s *Server) handleGoalDiagnosticSkip(w http.ResponseWriter, r *http.Request
 	}
 	unlock, err := s.lockDiagnosticSession(r.Context(), req.SessionID)
 	if err != nil {
-		writeError(w, "failed to lock diagnostic session", 500)
+		writeDiagnosticLockError(w, err)
 		return
 	}
 	defer unlock()
@@ -2329,7 +2339,7 @@ func (s *Server) handleGoalDiagnosticRetry(w http.ResponseWriter, r *http.Reques
 	}
 	unlock, err := s.lockDiagnosticSession(r.Context(), req.SessionID)
 	if err != nil {
-		writeError(w, "failed to lock diagnostic session", 500)
+		writeDiagnosticLockError(w, err)
 		return
 	}
 	defer unlock()
@@ -2389,7 +2399,7 @@ func (s *Server) handleGoalDiagnosticResume(w http.ResponseWriter, r *http.Reque
 	}
 	unlock, err := s.lockDiagnosticSession(r.Context(), sid)
 	if err != nil {
-		writeError(w, "failed to lock diagnostic session", 500)
+		writeDiagnosticLockError(w, err)
 		return
 	}
 	defer unlock()
@@ -2487,7 +2497,7 @@ func (s *Server) handleGoalPlan(w http.ResponseWriter, r *http.Request) {
 	}
 	unlock, err := s.lockDiagnosticSession(r.Context(), req.SessionID)
 	if err != nil {
-		writeError(w, "failed to lock diagnostic session", 500)
+		writeDiagnosticLockError(w, err)
 		return
 	}
 	defer unlock()

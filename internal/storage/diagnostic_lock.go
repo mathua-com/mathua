@@ -5,7 +5,6 @@ import (
 	"errors"
 	"hash/fnv"
 	"sync"
-	"time"
 )
 
 // DiagnosticSessionLocker serializes mutations for one durable diagnostic run
@@ -67,29 +66,33 @@ func diagnosticLockKey(id string) int64 {
 	return int64(h.Sum64())
 }
 
-// Postgres holds a session-scoped advisory lock on a dedicated connection for
-// the duration of one diagnostic request. Other replicas block at the same
-// lock before loading the row, so they cannot overwrite a newer run state.
+// Postgres holds a transaction-scoped advisory lock for the duration of one
+// diagnostic request. Opening a transaction pins one PgBouncer backend on
+// Neon's transaction-pooling endpoint so rollback always releases the lock on
+// the same backend, and a lost connection, timeout or crash releases it
+// automatically. Session-scoped pg_advisory_lock leaks across pooled backends
+// whenever pg_advisory_unlock lands on a different backend.
 func (s *PostgresStore) LockDiagnosticSession(ctx context.Context, id string) (func(), error) {
 	if id == "" {
 		return nil, errors.New("diagnostic lock: empty session id")
 	}
-	conn, err := s.db.Conn(ctx)
+	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return nil, err
 	}
+	if _, err := tx.ExecContext(ctx, `SET LOCAL lock_timeout = '15s'`); err != nil {
+		_ = tx.Rollback()
+		return nil, err
+	}
 	key := diagnosticLockKey(id)
-	if _, err := conn.ExecContext(ctx, `SELECT pg_advisory_lock($1)`, key); err != nil {
-		_ = conn.Close()
+	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock($1)`, key); err != nil {
+		_ = tx.Rollback()
 		return nil, err
 	}
 	var once sync.Once
 	return func() {
 		once.Do(func() {
-			unlockCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancel()
-			_, _ = conn.ExecContext(unlockCtx, `SELECT pg_advisory_unlock($1)`, key)
-			_ = conn.Close()
+			_ = tx.Rollback()
 		})
 	}, nil
 }
