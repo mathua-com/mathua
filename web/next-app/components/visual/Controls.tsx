@@ -194,7 +194,7 @@ export function Slider({ label, value, min, max, step = 0.1, onChange, suffix }:
             max={max}
             step={step}
             value={value}
-            onChange={(e) => commit(Number(e.target.value))}
+            onChange={(e) => onChange(Number(e.target.value))}
             className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-mathua-blue"
           />
         </div>

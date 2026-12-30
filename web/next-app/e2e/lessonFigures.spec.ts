@@ -153,21 +153,50 @@ async function openReference(page: import('@playwright/test').Page, concept: str
   await summary.click()
 }
 
-/** Scroll a figure into view and wait for it to decode, then report its drawn size. */
+/** Scroll a figure into view and wait for it to decode or inline, then report its drawn size. */
 async function measuredSize(locator: import('@playwright/test').Locator) {
   await locator.scrollIntoViewIfNeeded()
-  await locator.evaluate(
-    (e: HTMLImageElement) =>
-      new Promise<void>((done) => {
-        if (e.complete) return done()
-        e.addEventListener('load', () => done(), { once: true })
-        e.addEventListener('error', () => done(), { once: true })
+  return locator.evaluate(
+    (el: HTMLElement) =>
+      new Promise<{ w: number; h: number }>((done) => {
+        let finished = false
+        const finish = (size: { w: number; h: number }) => {
+          if (finished) return
+          finished = true
+          observer.disconnect()
+          done(size)
+        }
+        const check = () => {
+          const svg = el.querySelector('svg')
+          if (svg) {
+            const r = svg.getBoundingClientRect()
+            if (r.width > 0 && r.height > 0) {
+              finish({ w: Math.round(r.width), h: Math.round(r.height) })
+              return true
+            }
+          }
+          const img = el.tagName === 'IMG' ? (el as HTMLImageElement) : el.querySelector('img')
+          if (img && img.complete) {
+            finish({ w: img.naturalWidth, h: img.naturalHeight })
+            return true
+          }
+          return false
+        }
+        const observer = new MutationObserver(() => {
+          check()
+        })
+        observer.observe(el, { childList: true, subtree: true })
+        if (check()) return
+        const img = el.tagName === 'IMG' ? (el as HTMLImageElement) : el.querySelector('img')
+        if (img) {
+          img.addEventListener('load', () => check(), { once: true })
+          img.addEventListener('error', () => check(), { once: true })
+        }
       }),
   )
-  return locator.evaluate((e: HTMLImageElement) => ({ w: e.naturalWidth, h: e.naturalHeight }))
 }
 
-const FIGURE = 'img[src*="/diagrams/"]'
+const FIGURE = '.lesson-diagram[data-diagram-src*="/diagrams/"]'
 
 test.describe('lesson figures render', () => {
   test('every referenced figure draws at non-zero size', async ({ page }) => {
@@ -190,7 +219,7 @@ test.describe('lesson figures render', () => {
 
       for (let i = 0; i < (await imgs.count()); i++) {
         const el = imgs.nth(i)
-        const src = await el.getAttribute('src')
+        const src = (await el.getAttribute('data-diagram-src')) ?? (await el.getAttribute('src'))
         const size = await measuredSize(el)
         if (size.w === 0 || size.h === 0) problems.push(`${c.file}: ${src} drew at ${size.w}x${size.h}`)
       }

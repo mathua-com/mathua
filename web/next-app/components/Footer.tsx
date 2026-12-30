@@ -809,203 +809,466 @@ export default function Footer({ className = '', compactTop = false }: FooterPro
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    const gl = canvas.getContext('webgl2', {
-      alpha: false,
-      antialias: false,
-      depth: false,
-      stencil: false,
-      premultipliedAlpha: false,
-    })
-    if (!gl) return
+    let disposed = false
+    let pauseUntil = 0
+    let deferredBootTimer: number | null = null
+    let glCleanup: (() => void) | null = null
+    let startLoop: (() => void) | null = null
+    let stopLoop: (() => void) | null = null
 
-    const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC)
-    const fsCrysBg = compileShader(gl, gl.FRAGMENT_SHADER, CRYSTAL_BG_FRAG)
-    const fsCrysWord = compileShader(gl, gl.FRAGMENT_SHADER, CUT_CRYSTAL_WORD_FRAG)
-    const fsCapPaper = compileShader(gl, gl.FRAGMENT_SHADER, CAPILLARY_PAPER_FRAG)
-    const fsLamLens = compileShader(gl, gl.FRAGMENT_SHADER, LAMBDA_CLARITY_LENS_FRAG)
-    if (!vs || !fsCrysBg || !fsCrysWord || !fsCapPaper || !fsLamLens) return
-
-    const progCrysBg = linkProgram(gl, vs, fsCrysBg)
-    const progCrysWord = linkProgram(gl, vs, fsCrysWord)
-    const progCapPaper = linkProgram(gl, vs, fsCapPaper)
-    const progLamLens = linkProgram(gl, vs, fsLamLens)
-    if (!progCrysBg || !progCrysWord || !progCapPaper || !progLamLens) return
-
-    const quadBuf = gl.createBuffer()
-    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf)
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW)
-
-    const createTex = () => {
-      const t = gl.createTexture()
-      gl.bindTexture(gl.TEXTURE_2D, t)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-      return t
+    const isEditableTarget = (el: Element | null): boolean => {
+      if (!el) return false
+      const tag = el.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'MATH-FIELD') return true
+      return (el as HTMLElement).isContentEditable === true
     }
 
-    const glyphTex = createTex()
-    const awayTex = createTex()
-    const innerTex = createTex()
-    const pass1Tex = createTex()
-    const fbo = gl.createFramebuffer()
+    const isInputBusy = (now: number): boolean => {
+      if (now < pauseUntil) return true
+      if (isEditableTarget(document.activeElement)) return true
+      const win: Window & { mathVirtualKeyboard?: { visible?: boolean } } = window
+      return Boolean(win.mathVirtualKeyboard?.visible)
+    }
 
-    let curW = 1
-    let curH = 1
-    let curDpr = 1
-    let initialized = false
-
-    const setupWordTextures = () => {
-      const rect = stage.getBoundingClientRect()
-      if (rect.width < 10 || rect.height < 10) return
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const w = Math.max(2, Math.round(rect.width * dpr))
-      const h = Math.max(2, Math.round(rect.height * dpr))
-      curW = w
-      curH = h
-      curDpr = dpr
-
-      canvas.width = w
-      canvas.height = h
-
-      const isStacked = rect.width <= 640
-      const prevW = stateRef.current.stageW
-      const prevH = stateRef.current.stageH
-      const modeFlipped = initialized && stateRef.current.stacked !== isStacked
-      stateRef.current.stageW = rect.width
-      stateRef.current.stageH = rect.height
-      stateRef.current.stacked = isStacked
-
-      const style = window.getComputedStyle(word)
-      // Scale from container width rather than viewport width so sidebar layouts never clip edges
-      const cssFontSize = isStacked
-        ? rect.width * 0.555
-        : Math.min(370, Math.max(76, rect.width * 0.245))
-      const fontSize = cssFontSize * dpr
-      const fontWeight = style.fontWeight || '700'
-      const fontFamily = style.fontFamily || 'sans-serif'
-
-      const off = document.createElement('canvas')
-      off.width = w
-      off.height = h
-      const ctx = off.getContext('2d')
-      if (!ctx) return
-
-      ctx.clearRect(0, 0, w, h)
-      ctx.fillStyle = '#ffffff'
-      ctx.textAlign = 'left'
-      ctx.textBaseline = 'alphabetic'
-      ctx.font = `${fontWeight} ${fontSize}px ${fontFamily}`
-
-      const drawTrackedLine = (line: string, baselineY: number, trackingRatio: number) => {
-        const tracking = -fontSize * trackingRatio
-        const widths: number[] = []
-        let totalW = 0
-        for (const ch of line) {
-          const wCh = ctx.measureText(ch).width
-          widths.push(wCh)
-          totalW += wCh
-        }
-        totalW += tracking * (line.length - 1)
-        let cx = (w - totalW) * 0.5
-        for (let i = 0; i < line.length; i++) {
-          ctx.fillText(line[i], cx, baselineY)
-          cx += widths[i] + tracking
+    const onFocusChange = (e: FocusEvent) => {
+      if (isEditableTarget(e.target as Element | null)) {
+        pauseUntil = performance.now() + 700
+        if (e.type === 'focusout' && stateRef.current.visible && !glCleanup) {
+          if (deferredBootTimer !== null) window.clearTimeout(deferredBootTimer)
+          deferredBootTimer = window.setTimeout(() => {
+            deferredBootTimer = null
+            if (!disposed && stateRef.current.visible && !isInputBusy(performance.now())) {
+              bootWebGL()
+              startLoop?.()
+            }
+          }, 750)
         }
       }
-
-      const metrics = ctx.measureText('M')
-      const ascent = metrics.actualBoundingBoxAscent || fontSize * 0.72
-      const descent = metrics.actualBoundingBoxDescent || fontSize * 0.16
-
-      let opticalCenterY: number
-      if (isStacked) {
-        const lineStep = fontSize * 0.79
-        const totalBlock = ascent + lineStep
-        const topPad = Math.max(h * 0.04, (h - totalBlock) * 0.46)
-        const base1 = topPad + ascent
-        const base2 = base1 + lineStep
-        drawTrackedLine('Mat', base1, 0.05)
-        drawTrackedLine('hua', base2, 0.05)
-        opticalCenterY = rect.height * 0.55
-      } else {
-        const baselineY = h * 0.52 + (ascent - descent) * 0.5
-        drawTrackedLine('Mathua', baselineY, 0.048)
-        opticalCenterY = baselineY / dpr - (ascent / dpr) * 0.45
-      }
-
-      gl.bindTexture(gl.TEXTURE_2D, glyphTex)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, off)
-
-      const ew = Math.max(2, Math.round(w * 0.5))
-      const eh = Math.max(2, Math.round(h * 0.5))
-      const edtCanvas = document.createElement('canvas')
-      edtCanvas.width = ew
-      edtCanvas.height = eh
-      const edtCtx = edtCanvas.getContext('2d')
-      if (!edtCtx) return
-      edtCtx.drawImage(off, 0, 0, ew, eh)
-      const imgData = edtCtx.getImageData(0, 0, ew, eh)
-      const { outerPacked, innerPacked } = computeDistanceFields(imgData.data, ew, eh)
-
-      gl.bindTexture(gl.TEXTURE_2D, awayTex)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ew, eh, 0, gl.RGBA, gl.UNSIGNED_BYTE, outerPacked)
-
-      gl.bindTexture(gl.TEXTURE_2D, innerTex)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ew, eh, 0, gl.RGBA, gl.UNSIGNED_BYTE, innerPacked)
-
-      gl.bindTexture(gl.TEXTURE_2D, pass1Tex)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pass1Tex, 0)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-
-      const capHeightCss = ascent / dpr
-      const unit = isStacked
-        ? Math.max(6.8, (capHeightCss * 1.44) / 28.0)
-        : Math.max(4.8, (capHeightCss * 1.36) / 28.0)
-      const st = stateRef.current
-      st.unit = unit
-
-      const restX = rect.width * (isStacked ? 0.62 : 0.52)
-      if (!initialized || modeFlipped) {
-        st.x = restX
-        st.y = opticalCenterY
-        st.tx = restX
-        st.ty = opticalCenterY
-        initialized = true
-      } else if (prevW > 10 && prevH > 10) {
-        const sx = rect.width / prevW
-        const sy = rect.height / prevH
-        st.x *= sx
-        st.y *= sy
-        st.tx *= sx
-        st.ty *= sy
-      }
-      setGpuReady(true)
     }
 
-    let texturesBuilt = false
-    const ensureTextures = () => {
-      if (!stateRef.current.visible) return
-      texturesBuilt = true
-      setupWordTextures()
-    }
+    document.addEventListener('focusin', onFocusChange, true)
+    document.addEventListener('focusout', onFocusChange, true)
 
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        if (texturesBuilt) setupWordTextures()
+    const bootWebGL = () => {
+      if (disposed || glCleanup) return
+
+      const gl = canvas.getContext('webgl2', {
+        alpha: false,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        premultipliedAlpha: false,
       })
-    }
+      if (!gl) return
 
-    const ro =
-      typeof ResizeObserver !== 'undefined'
-        ? new ResizeObserver(() => {
-            if (texturesBuilt) setupWordTextures()
-          })
-        : null
-    ro?.observe(stage)
+      const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC)
+      const fsCrysBg = compileShader(gl, gl.FRAGMENT_SHADER, CRYSTAL_BG_FRAG)
+      const fsCrysWord = compileShader(gl, gl.FRAGMENT_SHADER, CUT_CRYSTAL_WORD_FRAG)
+      const fsCapPaper = compileShader(gl, gl.FRAGMENT_SHADER, CAPILLARY_PAPER_FRAG)
+      const fsLamLens = compileShader(gl, gl.FRAGMENT_SHADER, LAMBDA_CLARITY_LENS_FRAG)
+      if (!vs || !fsCrysBg || !fsCrysWord || !fsCapPaper || !fsLamLens) return
+
+      const progCrysBg = linkProgram(gl, vs, fsCrysBg)
+      const progCrysWord = linkProgram(gl, vs, fsCrysWord)
+      const progCapPaper = linkProgram(gl, vs, fsCapPaper)
+      const progLamLens = linkProgram(gl, vs, fsLamLens)
+      if (!progCrysBg || !progCrysWord || !progCapPaper || !progLamLens) return
+
+      const quadBuf = gl.createBuffer()
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf)
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW)
+
+      const createTex = () => {
+        const t = gl.createTexture()
+        gl.bindTexture(gl.TEXTURE_2D, t)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+        return t
+      }
+
+      const glyphTex = createTex()
+      const awayTex = createTex()
+      const innerTex = createTex()
+      const pass1Tex = createTex()
+      const fbo = gl.createFramebuffer()
+
+      let curW = 1
+      let curH = 1
+      let curDpr = 1
+      let initialized = false
+
+      const setupWordTextures = () => {
+        if (disposed) return
+        const rect = stage.getBoundingClientRect()
+        if (rect.width < 10 || rect.height < 10) return
+        const isStacked = rect.width <= 640
+        const dpr = Math.min(window.devicePixelRatio || 1, isStacked ? 1.5 : 2)
+        const w = Math.max(2, Math.round(rect.width * dpr))
+        const h = Math.max(2, Math.round(rect.height * dpr))
+        curW = w
+        curH = h
+        curDpr = dpr
+
+        canvas.width = w
+        canvas.height = h
+
+        const prevW = stateRef.current.stageW
+        const prevH = stateRef.current.stageH
+        const modeFlipped = initialized && stateRef.current.stacked !== isStacked
+        stateRef.current.stageW = rect.width
+        stateRef.current.stageH = rect.height
+        stateRef.current.stacked = isStacked
+
+        const style = window.getComputedStyle(word)
+        // Scale from container width rather than viewport width so sidebar layouts never clip edges
+        const cssFontSize = isStacked
+          ? rect.width * 0.555
+          : Math.min(370, Math.max(76, rect.width * 0.245))
+        const fontSize = cssFontSize * dpr
+        const fontWeight = style.fontWeight || '700'
+        const fontFamily = style.fontFamily || 'sans-serif'
+
+        const off = document.createElement('canvas')
+        off.width = w
+        off.height = h
+        const ctx = off.getContext('2d')
+        if (!ctx) return
+
+        ctx.clearRect(0, 0, w, h)
+        ctx.fillStyle = '#ffffff'
+        ctx.textAlign = 'left'
+        ctx.textBaseline = 'alphabetic'
+        ctx.font = `${fontWeight} ${fontSize}px ${fontFamily}`
+
+        const drawTrackedLine = (line: string, baselineY: number, trackingRatio: number) => {
+          const tracking = -fontSize * trackingRatio
+          const widths: number[] = []
+          let totalW = 0
+          for (const ch of line) {
+            const wCh = ctx.measureText(ch).width
+            widths.push(wCh)
+            totalW += wCh
+          }
+          totalW += tracking * (line.length - 1)
+          let cx = (w - totalW) * 0.5
+          for (let i = 0; i < line.length; i++) {
+            ctx.fillText(line[i], cx, baselineY)
+            cx += widths[i] + tracking
+          }
+        }
+
+        const metrics = ctx.measureText('M')
+        const ascent = metrics.actualBoundingBoxAscent || fontSize * 0.72
+        const descent = metrics.actualBoundingBoxDescent || fontSize * 0.16
+
+        let opticalCenterY: number
+        if (isStacked) {
+          const lineStep = fontSize * 0.79
+          const totalBlock = ascent + lineStep
+          const topPad = Math.max(h * 0.04, (h - totalBlock) * 0.46)
+          const base1 = topPad + ascent
+          const base2 = base1 + lineStep
+          drawTrackedLine('Mat', base1, 0.05)
+          drawTrackedLine('hua', base2, 0.05)
+          opticalCenterY = rect.height * 0.55
+        } else {
+          const baselineY = h * 0.52 + (ascent - descent) * 0.5
+          drawTrackedLine('Mathua', baselineY, 0.048)
+          opticalCenterY = baselineY / dpr - (ascent / dpr) * 0.45
+        }
+
+        gl.bindTexture(gl.TEXTURE_2D, glyphTex)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, off)
+
+        const ew = Math.max(2, Math.round(w * 0.5))
+        const eh = Math.max(2, Math.round(h * 0.5))
+        const edtCanvas = document.createElement('canvas')
+        edtCanvas.width = ew
+        edtCanvas.height = eh
+        const edtCtx = edtCanvas.getContext('2d')
+        if (!edtCtx) return
+        edtCtx.drawImage(off, 0, 0, ew, eh)
+        const imgData = edtCtx.getImageData(0, 0, ew, eh)
+        const { outerPacked, innerPacked } = computeDistanceFields(imgData.data, ew, eh)
+
+        gl.bindTexture(gl.TEXTURE_2D, awayTex)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ew, eh, 0, gl.RGBA, gl.UNSIGNED_BYTE, outerPacked)
+
+        gl.bindTexture(gl.TEXTURE_2D, innerTex)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ew, eh, 0, gl.RGBA, gl.UNSIGNED_BYTE, innerPacked)
+
+        gl.bindTexture(gl.TEXTURE_2D, pass1Tex)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pass1Tex, 0)
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+
+        const capHeightCss = ascent / dpr
+        const unit = isStacked
+          ? Math.max(6.8, (capHeightCss * 1.44) / 28.0)
+          : Math.max(4.8, (capHeightCss * 1.36) / 28.0)
+        const st = stateRef.current
+        st.unit = unit
+
+        const restX = rect.width * (isStacked ? 0.62 : 0.52)
+        if (!initialized || modeFlipped) {
+          st.x = restX
+          st.y = opticalCenterY
+          st.tx = restX
+          st.ty = opticalCenterY
+          initialized = true
+        } else if (prevW > 10 && prevH > 10) {
+          const sx = rect.width / prevW
+          const sy = rect.height / prevH
+          st.x *= sx
+          st.y *= sy
+          st.tx *= sx
+          st.ty *= sy
+        }
+        setGpuReady(true)
+      }
+
+      setupWordTextures()
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (!disposed) setupWordTextures()
+        })
+      }
+
+      const ro =
+        typeof ResizeObserver !== 'undefined'
+          ? new ResizeObserver(() => {
+              if (!disposed && stateRef.current.visible) setupWordTextures()
+            })
+          : null
+      ro?.observe(stage)
+
+      const onStagePointerMove = (e: PointerEvent) => {
+        const rect = stage.getBoundingClientRect()
+        const px = e.clientX - rect.left
+        const py = e.clientY - rect.top
+        const st = stateRef.current
+        st.tLeanX = Math.max(-1, Math.min(1, (px / Math.max(1, rect.width) - 0.5) * 2))
+        st.tLeanY = Math.max(-1, Math.min(1, (py / Math.max(1, rect.height) - 0.5) * 2))
+      }
+
+      const onStagePointerLeave = () => {
+        const st = stateRef.current
+        st.tLeanX = 0
+        st.tLeanY = 0
+      }
+
+      stage.addEventListener('pointermove', onStagePointerMove, { passive: true })
+      stage.addEventListener('pointerleave', onStagePointerLeave)
+
+      const stampArray = new Float32Array(16 * 4)
+      const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt)
+      let rafId = 0
+      const startTime = performance.now()
+      let lastTime = startTime
+
+      const drawQuad = (prog: WebGLProgram) => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf)
+        const loc = gl.getAttribLocation(prog, 'a_pos')
+        gl.enableVertexAttribArray(loc)
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+        gl.drawArrays(gl.TRIANGLES, 0, 6)
+      }
+
+      const render = (now: number) => {
+        rafId = 0
+        const st = stateRef.current
+        if (disposed || !st.visible) return
+        rafId = requestAnimationFrame(render)
+
+        const dt = Math.min(0.04, Math.max(0.004, (now - lastTime) / 1000))
+        lastTime = now
+
+        if (curW < 2 || curH < 2 || isInputBusy(now)) return
+
+        const t = (now - startTime) / 1000
+
+        let gx = st.tx
+        let gy = st.ty
+        if (!reducedMotion && !st.held) {
+          st.rest += dt
+          if (st.rest > 0.8) {
+            const phase = st.rest - 0.8
+            const stroll = Math.min(1, phase / 1.2)
+            gx = st.tx + Math.sin(phase * 0.48) * st.stageW * 0.15 * stroll
+            gy = st.ty + Math.sin(phase * 0.92) * st.unit * 0.65 * stroll
+          }
+        }
+
+        if (reducedMotion) {
+          st.x = st.tx
+          st.y = st.ty
+          st.vx = 0
+          st.vy = 0
+          st.turn = 0
+        } else {
+          st.vx += ((gx - st.x) * 90 - st.vx * 15) * dt
+          st.vy += ((gy - st.y) * 90 - st.vy * 15) * dt
+          st.x += st.vx * dt
+          st.y += st.vy * dt
+
+          const targetTurn =
+            Math.max(-0.3, Math.min(0.3, st.vx / (st.unit * 220))) + Math.sin(t * 0.37) * 0.018
+          st.turn += (targetTurn - st.turn) * ease(9, dt)
+          st.leanX += (st.tLeanX - st.leanX) * ease(4, dt)
+          st.leanY += (st.tLeanY - st.leanY) * ease(4, dt)
+        }
+
+        const mode = variantRef.current
+        if (!reducedMotion && Math.hypot(st.x - st.lastStampX, st.y - st.lastStampY) > st.unit * 3.4) {
+          st.stamps[st.stampCursor] = {
+            x: st.x,
+            y: st.y + st.unit * 1.1,
+            r: st.unit * (mode === 'capillary' ? 14.5 : 12.0),
+            age: 0,
+            w: 0.25,
+          }
+          st.stampCursor = (st.stampCursor + 1) % 16
+          st.lastStampX = st.x
+          st.lastStampY = st.y
+        }
+
+        const holdTime = mode === 'capillary' ? 2.6 : 1.8
+        for (let i = 0; i < 16; i++) {
+          const s = st.stamps[i]
+          s.age += dt
+          const goal = s.age < holdTime ? 1 : 0
+          s.w += (goal - s.w) * ease(goal ? 2.2 : 0.6, dt)
+          stampArray[i * 4] = s.x
+          stampArray[i * 4 + 1] = s.y
+          stampArray[i * 4 + 2] = s.r
+          stampArray[i * 4 + 3] = s.w
+        }
+
+        if (gripRef.current) {
+          const gw = st.unit * 20
+          const gh = st.unit * 28.5
+          gripRef.current.style.width = `${gw}px`
+          gripRef.current.style.height = `${gh}px`
+          gripRef.current.style.transform = `translate3d(${st.x - gw / 2}px, ${st.y - gh / 2}px, 0) rotate(${st.turn}rad)`
+        }
+
+        const isDark = darkRef.current
+
+        if (mode === 'crystal' || mode === 'triple') {
+          const plateDark = mode === 'triple' ? (isDark ? 0.0 : 1.0) : (isDark ? 1.0 : 0.0)
+
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+          gl.viewport(0, 0, curW, curH)
+          gl.useProgram(progCrysBg)
+          gl.uniform2f(gl.getUniformLocation(progCrysBg, 'u_res'), curW, curH)
+          gl.uniform1f(gl.getUniformLocation(progCrysBg, 'u_dpr'), curDpr)
+          gl.uniform2f(gl.getUniformLocation(progCrysBg, 'u_pos'), st.x, st.y)
+          gl.uniform1f(gl.getUniformLocation(progCrysBg, 'u_unit'), st.unit)
+          gl.uniform1f(gl.getUniformLocation(progCrysBg, 'u_turn'), st.turn)
+          gl.uniform1f(gl.getUniformLocation(progCrysBg, 'u_plateDark'), plateDark)
+          gl.uniform4fv(gl.getUniformLocation(progCrysBg, 'u_wet'), stampArray)
+          drawQuad(progCrysBg)
+
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+          gl.viewport(0, 0, curW, curH)
+          gl.useProgram(progCrysWord)
+          gl.activeTexture(gl.TEXTURE0)
+          gl.bindTexture(gl.TEXTURE_2D, pass1Tex)
+          gl.uniform1i(gl.getUniformLocation(progCrysWord, 'u_bg'), 0)
+          gl.activeTexture(gl.TEXTURE1)
+          gl.bindTexture(gl.TEXTURE_2D, glyphTex)
+          gl.uniform1i(gl.getUniformLocation(progCrysWord, 'u_glyph'), 1)
+          gl.activeTexture(gl.TEXTURE2)
+          gl.bindTexture(gl.TEXTURE_2D, innerTex)
+          gl.uniform1i(gl.getUniformLocation(progCrysWord, 'u_inner'), 2)
+          gl.uniform2f(gl.getUniformLocation(progCrysWord, 'u_res'), curW, curH)
+          gl.uniform1f(gl.getUniformLocation(progCrysWord, 'u_dpr'), curDpr)
+          gl.uniform2f(gl.getUniformLocation(progCrysWord, 'u_lean'), st.leanX, st.leanY)
+          gl.uniform1f(gl.getUniformLocation(progCrysWord, 'u_plateDark'), plateDark)
+          drawQuad(progCrysWord)
+        } else {
+          const plateDark = isDark ? 0.0 : 1.0
+
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+          gl.viewport(0, 0, curW, curH)
+          gl.useProgram(progCapPaper)
+          gl.activeTexture(gl.TEXTURE0)
+          gl.bindTexture(gl.TEXTURE_2D, glyphTex)
+          gl.uniform1i(gl.getUniformLocation(progCapPaper, 'u_glyph'), 0)
+          gl.activeTexture(gl.TEXTURE1)
+          gl.bindTexture(gl.TEXTURE_2D, awayTex)
+          gl.uniform1i(gl.getUniformLocation(progCapPaper, 'u_away'), 1)
+          gl.uniform2f(gl.getUniformLocation(progCapPaper, 'u_res'), curW, curH)
+          gl.uniform1f(gl.getUniformLocation(progCapPaper, 'u_dpr'), curDpr)
+          gl.uniform2f(gl.getUniformLocation(progCapPaper, 'u_pos'), st.x, st.y)
+          gl.uniform1f(gl.getUniformLocation(progCapPaper, 'u_unit'), st.unit)
+          gl.uniform1f(gl.getUniformLocation(progCapPaper, 'u_turn'), st.turn)
+          gl.uniform1f(gl.getUniformLocation(progCapPaper, 'u_plateDark'), plateDark)
+          gl.uniform1f(gl.getUniformLocation(progCapPaper, 'u_time'), t)
+          gl.uniform4fv(gl.getUniformLocation(progCapPaper, 'u_clear'), stampArray)
+          drawQuad(progCapPaper)
+
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+          gl.viewport(0, 0, curW, curH)
+          gl.useProgram(progLamLens)
+          gl.activeTexture(gl.TEXTURE0)
+          gl.bindTexture(gl.TEXTURE_2D, pass1Tex)
+          gl.uniform1i(gl.getUniformLocation(progLamLens, 'u_art'), 0)
+          gl.activeTexture(gl.TEXTURE1)
+          gl.bindTexture(gl.TEXTURE_2D, glyphTex)
+          gl.uniform1i(gl.getUniformLocation(progLamLens, 'u_glyph'), 1)
+          gl.uniform2f(gl.getUniformLocation(progLamLens, 'u_res'), curW, curH)
+          gl.uniform1f(gl.getUniformLocation(progLamLens, 'u_dpr'), curDpr)
+          gl.uniform2f(gl.getUniformLocation(progLamLens, 'u_pos'), st.x, st.y)
+          gl.uniform1f(gl.getUniformLocation(progLamLens, 'u_unit'), st.unit)
+          gl.uniform1f(gl.getUniformLocation(progLamLens, 'u_turn'), st.turn)
+          gl.uniform2f(gl.getUniformLocation(progLamLens, 'u_lean'), st.leanX, st.leanY)
+          gl.uniform1f(gl.getUniformLocation(progLamLens, 'u_plateDark'), plateDark)
+          drawQuad(progLamLens)
+        }
+      }
+
+      startLoop = () => {
+        if (!rafId && !disposed && stateRef.current.visible) {
+          lastTime = performance.now()
+          rafId = requestAnimationFrame(render)
+        }
+      }
+      stopLoop = () => {
+        if (rafId) {
+          cancelAnimationFrame(rafId)
+          rafId = 0
+        }
+      }
+
+      glCleanup = () => {
+        stopLoop?.()
+        ro?.disconnect()
+        stage.removeEventListener('pointermove', onStagePointerMove)
+        stage.removeEventListener('pointerleave', onStagePointerLeave)
+        gl.deleteFramebuffer(fbo)
+        gl.deleteTexture(glyphTex)
+        gl.deleteTexture(awayTex)
+        gl.deleteTexture(innerTex)
+        gl.deleteTexture(pass1Tex)
+        gl.deleteBuffer(quadBuf)
+        gl.deleteProgram(progCrysBg)
+        gl.deleteProgram(progCrysWord)
+        gl.deleteProgram(progCapPaper)
+        gl.deleteProgram(progLamLens)
+        gl.deleteShader(vs)
+        gl.deleteShader(fsCrysBg)
+        gl.deleteShader(fsCrysWord)
+        gl.deleteShader(fsCapPaper)
+        gl.deleteShader(fsLamLens)
+      }
+
+      if (stateRef.current.visible) startLoop()
+    }
 
     const io =
       typeof IntersectionObserver !== 'undefined'
@@ -1013,226 +1276,32 @@ export default function Footer({ className = '', compactTop = false }: FooterPro
             (entries) => {
               const nowVisible = entries.some((e) => e.isIntersecting)
               stateRef.current.visible = nowVisible
-              if (nowVisible && !texturesBuilt) {
-                ensureTextures()
+              if (nowVisible) {
+                if (!isInputBusy(performance.now())) {
+                  bootWebGL()
+                  startLoop?.()
+                }
+              } else {
+                stopLoop?.()
               }
             },
-            { rootMargin: '250px 0px' },
+            { threshold: 0.01 },
           )
         : null
     if (io) {
-      io.observe(footer)
+      io.observe(stage)
     } else {
       stateRef.current.visible = true
-      ensureTextures()
+      bootWebGL()
     }
-
-    const onStagePointerMove = (e: PointerEvent) => {
-      const rect = stage.getBoundingClientRect()
-      const px = e.clientX - rect.left
-      const py = e.clientY - rect.top
-      const st = stateRef.current
-      st.tLeanX = Math.max(-1, Math.min(1, (px / Math.max(1, rect.width) - 0.5) * 2))
-      st.tLeanY = Math.max(-1, Math.min(1, (py / Math.max(1, rect.height) - 0.5) * 2))
-    }
-
-    const onStagePointerLeave = () => {
-      const st = stateRef.current
-      st.tLeanX = 0
-      st.tLeanY = 0
-    }
-
-    stage.addEventListener('pointermove', onStagePointerMove, { passive: true })
-    stage.addEventListener('pointerleave', onStagePointerLeave)
-
-    const stampArray = new Float32Array(16 * 4)
-    const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt)
-    let rafId = 0
-    const startTime = performance.now()
-    let lastTime = startTime
-
-    const drawQuad = (prog: WebGLProgram) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf)
-      const loc = gl.getAttribLocation(prog, 'a_pos')
-      gl.enableVertexAttribArray(loc)
-      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-      gl.drawArrays(gl.TRIANGLES, 0, 6)
-    }
-
-    const render = (now: number) => {
-      rafId = requestAnimationFrame(render)
-      const dt = Math.min(0.04, Math.max(0.004, (now - lastTime) / 1000))
-      lastTime = now
-
-      const st = stateRef.current
-      if (!st.visible || curW < 2 || curH < 2) return
-
-      const t = (now - startTime) / 1000
-
-      let gx = st.tx
-      let gy = st.ty
-      if (!reducedMotion && !st.held) {
-        st.rest += dt
-        if (st.rest > 0.8) {
-          const phase = st.rest - 0.8
-          const stroll = Math.min(1, phase / 1.2)
-          gx = st.tx + Math.sin(phase * 0.48) * st.stageW * 0.15 * stroll
-          gy = st.ty + Math.sin(phase * 0.92) * st.unit * 0.65 * stroll
-        }
-      }
-
-      if (reducedMotion) {
-        st.x = st.tx
-        st.y = st.ty
-        st.vx = 0
-        st.vy = 0
-        st.turn = 0
-      } else {
-        st.vx += ((gx - st.x) * 90 - st.vx * 15) * dt
-        st.vy += ((gy - st.y) * 90 - st.vy * 15) * dt
-        st.x += st.vx * dt
-        st.y += st.vy * dt
-
-        const targetTurn =
-          Math.max(-0.3, Math.min(0.3, st.vx / (st.unit * 220))) + Math.sin(t * 0.37) * 0.018
-        st.turn += (targetTurn - st.turn) * ease(9, dt)
-        st.leanX += (st.tLeanX - st.leanX) * ease(4, dt)
-        st.leanY += (st.tLeanY - st.leanY) * ease(4, dt)
-      }
-
-      const mode = variantRef.current
-      if (!reducedMotion && Math.hypot(st.x - st.lastStampX, st.y - st.lastStampY) > st.unit * 3.4) {
-        st.stamps[st.stampCursor] = {
-          x: st.x,
-          y: st.y + st.unit * 1.1,
-          r: st.unit * (mode === 'capillary' ? 14.5 : 12.0),
-          age: 0,
-          w: 0.25,
-        }
-        st.stampCursor = (st.stampCursor + 1) % 16
-        st.lastStampX = st.x
-        st.lastStampY = st.y
-      }
-
-      const holdTime = mode === 'capillary' ? 2.6 : 1.8
-      for (let i = 0; i < 16; i++) {
-        const s = st.stamps[i]
-        s.age += dt
-        const goal = s.age < holdTime ? 1 : 0
-        s.w += (goal - s.w) * ease(goal ? 2.2 : 0.6, dt)
-        stampArray[i * 4] = s.x
-        stampArray[i * 4 + 1] = s.y
-        stampArray[i * 4 + 2] = s.r
-        stampArray[i * 4 + 3] = s.w
-      }
-
-      if (gripRef.current) {
-        const gw = st.unit * 20
-        const gh = st.unit * 28.5
-        gripRef.current.style.width = `${gw}px`
-        gripRef.current.style.height = `${gh}px`
-        gripRef.current.style.transform = `translate3d(${st.x - gw / 2}px, ${st.y - gh / 2}px, 0) rotate(${st.turn}rad)`
-      }
-
-      const isDark = darkRef.current
-
-      if (mode === 'crystal' || mode === 'triple') {
-        const plateDark = mode === 'triple' ? (isDark ? 0.0 : 1.0) : (isDark ? 1.0 : 0.0)
-
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
-        gl.viewport(0, 0, curW, curH)
-        gl.useProgram(progCrysBg)
-        gl.uniform2f(gl.getUniformLocation(progCrysBg, 'u_res'), curW, curH)
-        gl.uniform1f(gl.getUniformLocation(progCrysBg, 'u_dpr'), curDpr)
-        gl.uniform2f(gl.getUniformLocation(progCrysBg, 'u_pos'), st.x, st.y)
-        gl.uniform1f(gl.getUniformLocation(progCrysBg, 'u_unit'), st.unit)
-        gl.uniform1f(gl.getUniformLocation(progCrysBg, 'u_turn'), st.turn)
-        gl.uniform1f(gl.getUniformLocation(progCrysBg, 'u_plateDark'), plateDark)
-        gl.uniform4fv(gl.getUniformLocation(progCrysBg, 'u_wet'), stampArray)
-        drawQuad(progCrysBg)
-
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-        gl.viewport(0, 0, curW, curH)
-        gl.useProgram(progCrysWord)
-        gl.activeTexture(gl.TEXTURE0)
-        gl.bindTexture(gl.TEXTURE_2D, pass1Tex)
-        gl.uniform1i(gl.getUniformLocation(progCrysWord, 'u_bg'), 0)
-        gl.activeTexture(gl.TEXTURE1)
-        gl.bindTexture(gl.TEXTURE_2D, glyphTex)
-        gl.uniform1i(gl.getUniformLocation(progCrysWord, 'u_glyph'), 1)
-        gl.activeTexture(gl.TEXTURE2)
-        gl.bindTexture(gl.TEXTURE_2D, innerTex)
-        gl.uniform1i(gl.getUniformLocation(progCrysWord, 'u_inner'), 2)
-        gl.uniform2f(gl.getUniformLocation(progCrysWord, 'u_res'), curW, curH)
-        gl.uniform1f(gl.getUniformLocation(progCrysWord, 'u_dpr'), curDpr)
-        gl.uniform2f(gl.getUniformLocation(progCrysWord, 'u_lean'), st.leanX, st.leanY)
-        gl.uniform1f(gl.getUniformLocation(progCrysWord, 'u_plateDark'), plateDark)
-        drawQuad(progCrysWord)
-      } else {
-        const plateDark = isDark ? 0.0 : 1.0
-
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
-        gl.viewport(0, 0, curW, curH)
-        gl.useProgram(progCapPaper)
-        gl.activeTexture(gl.TEXTURE0)
-        gl.bindTexture(gl.TEXTURE_2D, glyphTex)
-        gl.uniform1i(gl.getUniformLocation(progCapPaper, 'u_glyph'), 0)
-        gl.activeTexture(gl.TEXTURE1)
-        gl.bindTexture(gl.TEXTURE_2D, awayTex)
-        gl.uniform1i(gl.getUniformLocation(progCapPaper, 'u_away'), 1)
-        gl.uniform2f(gl.getUniformLocation(progCapPaper, 'u_res'), curW, curH)
-        gl.uniform1f(gl.getUniformLocation(progCapPaper, 'u_dpr'), curDpr)
-        gl.uniform2f(gl.getUniformLocation(progCapPaper, 'u_pos'), st.x, st.y)
-        gl.uniform1f(gl.getUniformLocation(progCapPaper, 'u_unit'), st.unit)
-        gl.uniform1f(gl.getUniformLocation(progCapPaper, 'u_turn'), st.turn)
-        gl.uniform1f(gl.getUniformLocation(progCapPaper, 'u_plateDark'), plateDark)
-        gl.uniform1f(gl.getUniformLocation(progCapPaper, 'u_time'), t)
-        gl.uniform4fv(gl.getUniformLocation(progCapPaper, 'u_clear'), stampArray)
-        drawQuad(progCapPaper)
-
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-        gl.viewport(0, 0, curW, curH)
-        gl.useProgram(progLamLens)
-        gl.activeTexture(gl.TEXTURE0)
-        gl.bindTexture(gl.TEXTURE_2D, pass1Tex)
-        gl.uniform1i(gl.getUniformLocation(progLamLens, 'u_art'), 0)
-        gl.activeTexture(gl.TEXTURE1)
-        gl.bindTexture(gl.TEXTURE_2D, glyphTex)
-        gl.uniform1i(gl.getUniformLocation(progLamLens, 'u_glyph'), 1)
-        gl.uniform2f(gl.getUniformLocation(progLamLens, 'u_res'), curW, curH)
-        gl.uniform1f(gl.getUniformLocation(progLamLens, 'u_dpr'), curDpr)
-        gl.uniform2f(gl.getUniformLocation(progLamLens, 'u_pos'), st.x, st.y)
-        gl.uniform1f(gl.getUniformLocation(progLamLens, 'u_unit'), st.unit)
-        gl.uniform1f(gl.getUniformLocation(progLamLens, 'u_turn'), st.turn)
-        gl.uniform2f(gl.getUniformLocation(progLamLens, 'u_lean'), st.leanX, st.leanY)
-        gl.uniform1f(gl.getUniformLocation(progLamLens, 'u_plateDark'), plateDark)
-        drawQuad(progLamLens)
-      }
-    }
-
-    rafId = requestAnimationFrame(render)
 
     return () => {
-      cancelAnimationFrame(rafId)
-      ro?.disconnect()
+      disposed = true
+      if (deferredBootTimer !== null) window.clearTimeout(deferredBootTimer)
       io?.disconnect()
-      stage.removeEventListener('pointermove', onStagePointerMove)
-      stage.removeEventListener('pointerleave', onStagePointerLeave)
-      gl.deleteFramebuffer(fbo)
-      gl.deleteTexture(glyphTex)
-      gl.deleteTexture(awayTex)
-      gl.deleteTexture(innerTex)
-      gl.deleteTexture(pass1Tex)
-      gl.deleteBuffer(quadBuf)
-      gl.deleteProgram(progCrysBg)
-      gl.deleteProgram(progCrysWord)
-      gl.deleteProgram(progCapPaper)
-      gl.deleteProgram(progLamLens)
-      gl.deleteShader(vs)
-      gl.deleteShader(fsCrysBg)
-      gl.deleteShader(fsCrysWord)
-      gl.deleteShader(fsCapPaper)
-      gl.deleteShader(fsLamLens)
+      document.removeEventListener('focusin', onFocusChange, true)
+      document.removeEventListener('focusout', onFocusChange, true)
+      glCleanup?.()
     }
   }, [])
 

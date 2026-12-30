@@ -1,12 +1,15 @@
 'use client'
 
 import React from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useTheme } from '../hooks/useTheme'
 import { DIAGRAMS } from '../lib/docsDiagrams'
 import { slugify } from '../lib/docsToc'
+
+const EfficacyOverviewChart = dynamic(() => import('../app/how-it-works/EfficacyOverviewChart'), { ssr: false })
 
 // Render a repository markdown document as a web page.
 //
@@ -91,6 +94,13 @@ export default function DocsMarkdown({ body, className = '' }: { body: string; c
             // The efficacy doc points at the repository render path; the site publishes the
             // same file under /figures. Normalise before the diagram lookup.
             const url = raw.replace(/^(?:\.\.\/)+figures\/output\//, '/figures/')
+            if (url === '/figures/efficacy-overview.svg') {
+              return (
+                <div className="my-6">
+                  <EfficacyOverviewChart />
+                </div>
+              )
+            }
             const name = diagramName(url)
             const Diagram = name ? DIAGRAMS[name] : undefined
             if (Diagram) return <Diagram />

@@ -152,6 +152,7 @@ export default function LessonDiagram({ src, alt, maxHeight = 180 }: LessonDiagr
     return (
       <span
         className={`lesson-diagram block ${modeClass}`}
+        data-diagram-src={src}
         style={{ '--lesson-diagram-max-height': `${maxHeight}px` } as React.CSSProperties}
       >
         <Image
@@ -171,6 +172,7 @@ export default function LessonDiagram({ src, alt, maxHeight = 180 }: LessonDiagr
   return (
     <span
       className={`lesson-diagram block ${modeClass}`}
+      data-diagram-src={src}
       role="img"
       aria-label={label}
       style={{ '--lesson-diagram-max-height': `${maxHeight}px` } as React.CSSProperties}
