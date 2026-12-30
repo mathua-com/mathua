@@ -1,28 +1,27 @@
 <svg width="250px" height="140px" viewBox="0 0 250 140" xmlns="http://www.w3.org/2000/svg">
-<rect width="250" height="140" fill="white"/>
-<rect x="10" y="10" width="230" height="130" fill="white" stroke="#333333" stroke-width="1"/>
-<rect x="10" y="10" width="230" height="26" fill="#E6E6E6" stroke="#333333" stroke-width="1"/>
-<line x1="125.0" y1="10" x2="125.0" y2="140" stroke="#BABABA" stroke-width="1"/>
-<line x1="10" y1="36" x2="240" y2="36" stroke="#BABABA" stroke-width="1"/>
-<line x1="10" y1="62" x2="240" y2="62" stroke="#BABABA" stroke-width="1"/>
-<line x1="10" y1="88" x2="240" y2="88" stroke="#BABABA" stroke-width="1"/>
-<line x1="10" y1="114" x2="240" y2="114" stroke="#BABABA" stroke-width="1"/>
-<text x="67.5" y="27" font-size="13" fill="#333333" text-anchor="middle">Percent</text>
-<text x="182.5" y="27" font-size="13" fill="#333333" text-anchor="middle">Decimal</text>
-<text x="67.5" y="53" font-size="13" fill="#333333" text-anchor="middle">006.%</text>
-<text x="182.5" y="53" font-size="13" fill="#333333" text-anchor="middle">0.06</text>
-<path d="M 59.0,57 q 6.0,5 12,0" fill="none" stroke="#636363" stroke-width="1"/>
-<path d="M 73.0,57 q 6.0,5 12,0" fill="none" stroke="#636363" stroke-width="1"/>
-<text x="67.5" y="79" font-size="13" fill="#333333" text-anchor="middle">078.%</text>
-<text x="182.5" y="79" font-size="13" fill="#333333" text-anchor="middle">0.78</text>
-<path d="M 59.0,83 q 6.0,5 12,0" fill="none" stroke="#636363" stroke-width="1"/>
-<path d="M 73.0,83 q 6.0,5 12,0" fill="none" stroke="#636363" stroke-width="1"/>
-<text x="67.5" y="105" font-size="13" fill="#333333" text-anchor="middle">135.%</text>
-<text x="182.5" y="105" font-size="13" fill="#333333" text-anchor="middle">1.35</text>
-<path d="M 59.0,109 q 6.0,5 12,0" fill="none" stroke="#636363" stroke-width="1"/>
-<path d="M 73.0,109 q 6.0,5 12,0" fill="none" stroke="#636363" stroke-width="1"/>
-<text x="67.5" y="131" font-size="13" fill="#333333" text-anchor="middle">012.5%</text>
-<text x="182.5" y="131" font-size="13" fill="#333333" text-anchor="middle">0.125</text>
-<path d="M 62.9,135 q 6.0,5 12,0" fill="none" stroke="#636363" stroke-width="1"/>
-<path d="M 76.9,135 q 6.0,5 12,0" fill="none" stroke="#636363" stroke-width="1"/>
+<rect x="10" y="10" width="230" height="130" fill="var(--bg)" stroke="var(--text-primary)" stroke-width="1"/>
+<rect x="10" y="10" width="230" height="26" fill="var(--surface-elevated)" stroke="var(--text-primary)" stroke-width="1"/>
+<line x1="125.0" y1="10" x2="125.0" y2="140" stroke="var(--border-strong)" stroke-width="1"/>
+<line x1="10" y1="36" x2="240" y2="36" stroke="var(--border-strong)" stroke-width="1"/>
+<line x1="10" y1="62" x2="240" y2="62" stroke="var(--border-strong)" stroke-width="1"/>
+<line x1="10" y1="88" x2="240" y2="88" stroke="var(--border-strong)" stroke-width="1"/>
+<line x1="10" y1="114" x2="240" y2="114" stroke="var(--border-strong)" stroke-width="1"/>
+<text x="67.5" y="27" font-size="13" fill="var(--text-primary)" text-anchor="middle">Percent</text>
+<text x="182.5" y="27" font-size="13" fill="var(--text-primary)" text-anchor="middle">Decimal</text>
+<text x="67.5" y="53" font-size="13" fill="var(--text-primary)" text-anchor="middle">006.%</text>
+<text x="182.5" y="53" font-size="13" fill="var(--text-primary)" text-anchor="middle">0.06</text>
+<path d="M 59.0,57 q 6.0,5 12,0" fill="none" stroke="var(--text-secondary)" stroke-width="1"/>
+<path d="M 73.0,57 q 6.0,5 12,0" fill="none" stroke="var(--text-secondary)" stroke-width="1"/>
+<text x="67.5" y="79" font-size="13" fill="var(--text-primary)" text-anchor="middle">078.%</text>
+<text x="182.5" y="79" font-size="13" fill="var(--text-primary)" text-anchor="middle">0.78</text>
+<path d="M 59.0,83 q 6.0,5 12,0" fill="none" stroke="var(--text-secondary)" stroke-width="1"/>
+<path d="M 73.0,83 q 6.0,5 12,0" fill="none" stroke="var(--text-secondary)" stroke-width="1"/>
+<text x="67.5" y="105" font-size="13" fill="var(--text-primary)" text-anchor="middle">135.%</text>
+<text x="182.5" y="105" font-size="13" fill="var(--text-primary)" text-anchor="middle">1.35</text>
+<path d="M 59.0,109 q 6.0,5 12,0" fill="none" stroke="var(--text-secondary)" stroke-width="1"/>
+<path d="M 73.0,109 q 6.0,5 12,0" fill="none" stroke="var(--text-secondary)" stroke-width="1"/>
+<text x="67.5" y="131" font-size="13" fill="var(--text-primary)" text-anchor="middle">012.5%</text>
+<text x="182.5" y="131" font-size="13" fill="var(--text-primary)" text-anchor="middle">0.125</text>
+<path d="M 62.9,135 q 6.0,5 12,0" fill="none" stroke="var(--text-secondary)" stroke-width="1"/>
+<path d="M 76.9,135 q 6.0,5 12,0" fill="none" stroke="var(--text-secondary)" stroke-width="1"/>
 </svg>

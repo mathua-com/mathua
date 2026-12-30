@@ -1,6 +1,6 @@
 'use client'
 
-import { useId } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { Select as UiSelect, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -117,30 +117,87 @@ interface SliderProps {
  */
 export function Slider({ label, value, min, max, step = 0.1, onChange, suffix }: SliderProps) {
   const id = useId()
+  const [scrubbing, setScrubbing] = useState(false)
+  const scrubRef = useRef<{ pointerId: number; startX: number; startVal: number } | null>(null)
+  const span = Math.max(1e-6, max - min)
+  const pct = Math.max(0, Math.min(100, ((value - min) / span) * 100))
+
   const commit = (next: number) => {
     if (!Number.isFinite(next)) return
-    onChange(Math.min(max, Math.max(min, next)))
+    const clamped = Math.min(max, Math.max(min, next))
+    const snapped = Number((Math.round((clamped - min) / step) * step + min).toFixed(6))
+    onChange(Math.min(max, Math.max(min, snapped)))
   }
+
   return (
-    // The label always owns its line, and the range wraps beside the stepper.
-    // A narrow figure-controls strip cannot hold all three on one row; doing so
-    // pushed the stepper's + button past the card edge.
-    <div className="min-w-0 space-y-1">
-      <label htmlFor={id} className="block font-mono text-[10px] text-mathua-muted">
+    // The label always owns its line, and the dial track wraps beside the stepper.
+    // Dragging horizontally on the label also scrubs the value like a studio dial.
+    <div className="min-w-0 space-y-1.5">
+      <label
+        htmlFor={id}
+        title="Drag horizontally to scrub"
+        onPointerDown={(e) => {
+          if (e.button !== 0) return
+          e.currentTarget.setPointerCapture(e.pointerId)
+          scrubRef.current = { pointerId: e.pointerId, startX: e.clientX, startVal: value }
+          setScrubbing(true)
+        }}
+        onPointerMove={(e) => {
+          const s = scrubRef.current
+          if (!s || s.pointerId !== e.pointerId) return
+          const dx = e.clientX - s.startX
+          const sensitivity = e.shiftKey ? 360 : 120
+          commit(s.startVal + (dx / sensitivity) * span)
+        }}
+        onPointerUp={(e) => {
+          if (scrubRef.current?.pointerId === e.pointerId) {
+            scrubRef.current = null
+            setScrubbing(false)
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId)
+            }
+          }
+        }}
+        onPointerCancel={() => {
+          scrubRef.current = null
+          setScrubbing(false)
+        }}
+        className={`inline-block cursor-ew-resize select-none font-mono text-[10px] transition-colors ${
+          scrubbing ? 'text-mathua-blue' : 'text-mathua-muted hover:text-mathua-primary'
+        }`}
+      >
         {label}
       </label>
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <input
-          id={id}
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          onChange={(e) => commit(Number(e.target.value))}
-          className="min-w-[5.5rem] flex-1"
-          style={{ accentColor: 'var(--accent-blue)' }}
-        />
+      <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+        <div className="relative flex h-6 min-w-[5.5rem] flex-1 items-center">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-between px-[3px]"
+          >
+            {[0, 1, 2, 3, 4].map((tick) => (
+              <span key={tick} className="h-2 w-px bg-mathua-border-strong opacity-55" />
+            ))}
+          </div>
+          <div aria-hidden="true" className="pointer-events-none relative h-[2px] w-full bg-mathua-border">
+            <div className="h-full bg-mathua-blue" style={{ width: `${pct}%` }} />
+            <span
+              className={`absolute top-1/2 h-3.5 w-2.5 -translate-x-1/2 -translate-y-1/2 border border-mathua-blue transition-colors ${
+                scrubbing ? 'bg-mathua-blue' : 'bg-mathua-bg'
+              }`}
+              style={{ left: `${pct}%` }}
+            />
+          </div>
+          <input
+            id={id}
+            type="range"
+            min={min}
+            max={max}
+            step={step}
+            value={value}
+            onChange={(e) => commit(Number(e.target.value))}
+            className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-mathua-blue"
+          />
+        </div>
         <span className="flex shrink-0 items-center gap-1.5">
           <Stepper label={label} value={value} min={min} max={max} step={step} onChange={onChange} />
           {suffix && <span className="font-mono text-[10px] text-mathua-muted">{suffix}</span>}

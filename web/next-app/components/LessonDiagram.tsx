@@ -10,8 +10,11 @@ interface LessonDiagramProps {
   maxHeight?: number
 }
 
+// Photographic raster assets that should never receive line-art dark inversion.
+const PHOTO_DIAGRAM_PATTERN = /\/(?:fig-1-rainbow|fig-24-water-wheel)\.png$/i
+
 // SVG allowlist: shapes, text and containers only. Scripts, event-handler
-// attributes, foreignObject and external references never survive, 
+// attributes, foreignObject and external references never survive,
 // vendored third-party SVGs go through this before touching the DOM.
 const SVG_PROFILE: Parameters<typeof DOMPurify.sanitize>[1] = {
   USE_PROFILES: { svg: true },
@@ -19,13 +22,64 @@ const SVG_PROFILE: Parameters<typeof DOMPurify.sanitize>[1] = {
   FORBID_ATTR: ['on*'],
 }
 
-function sanitizeSvg(raw: string, alt: string): string {
-  const clean = DOMPurify.sanitize(raw, SVG_PROFILE)
+// Inline strictly local `#id` <use> references (e.g. TeX/dvisvgm font glyph paths
+// stored in <defs>) before DOMPurify strips <use>. External URLs are never resolved,
+// so XSS / SSRF surface stays zero while vertex labels and arrows survive intact.
+export function inlineLocalSvgUses(raw: string): string {
+  if (!/<use\b/i.test(raw)) return raw
+  const defs = new Map<string, string>()
+
+  // Collect self-closing geometric primitives with an id (e.g. <path id="font_1_1" d="..."/>)
+  const selfClosingRe = /<(path|circle|rect|ellipse|line|polygon|polyline)\b([^>]*?)\/>/gi
+  let m: RegExpExecArray | null
+  while ((m = selfClosingRe.exec(raw)) !== null) {
+    const idMatch = m[2].match(/\bid=["']([^"']+)["']/i)
+    if (idMatch) {
+      const attrsWithoutId = m[2].replace(/\s*\bid=["'][^"']*["']/gi, '')
+      defs.set(idMatch[1], `<${m[1]}${attrsWithoutId}/>`)
+    }
+  }
+
+  if (defs.size === 0) return raw
+
+  return raw.replace(/<use\b([^>]*?)\/?>(?:\s*<\/use>)?/gi, (full, attrs: string) => {
+    const hrefMatch = attrs.match(/(?:xlink:)?href=["']#([^"']+)["']/i)
+    if (!hrefMatch) return full
+    const target = defs.get(hrefMatch[1])
+    if (!target) return full
+
+    const xMatch = attrs.match(/\bx=["']([^"']+)["']/i)
+    const yMatch = attrs.match(/\by=["']([^"']+)["']/i)
+    const transformMatch = attrs.match(/\btransform=["']([^"']+)["']/i)
+
+    let cleanedAttrs = attrs
+      .replace(/\s*(?:xlink:)?href=["'][^"']*["']/gi, '')
+      .replace(/\s*\bx=["'][^"']*["']/gi, '')
+      .replace(/\s*\by=["'][^"']*["']/gi, '')
+      .replace(/\s*\btransform=["'][^"']*["']/gi, '')
+
+    const translate = xMatch || yMatch ? `translate(${xMatch?.[1] ?? '0'}, ${yMatch?.[1] ?? '0'})` : ''
+    const mergedTransform = [translate, transformMatch?.[1] ?? ''].filter(Boolean).join(' ')
+    if (mergedTransform) {
+      cleanedAttrs += ` transform="${mergedTransform}"`
+    }
+
+    return `<g${cleanedAttrs}>${target}</g>`
+  })
+}
+
+export function sanitizeSvg(raw: string, alt: string): string {
+  const expanded = inlineLocalSvgUses(raw)
+  const clean = DOMPurify.sanitize(expanded, SVG_PROFILE)
   // Ensure a screen-reader name: keep an existing <title>, otherwise
   // inject one from the alt text so the inline graphic is never anonymous.
   if (/<title[\s>]/i.test(clean)) return clean
   const escaped = alt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   return clean.replace(/<svg([^>]*)>/i, `<svg$1 role="img"><title>${escaped}</title>`)
+}
+
+function isThemeAwareSvg(svg: string): boolean {
+  return svg.includes('var(--') || svg.includes('currentColor')
 }
 
 interface DiagramMeta {
@@ -48,20 +102,24 @@ function loadMeta(): Promise<Record<string, DiagramMeta>> {
   return metaCache
 }
 
-// Lesson diagram with the recolor policy applied: SVGs inline sanitized
-// (themeable, crisp, accessible); PNGs keep the next/image path. A fetch
-// failure falls back to the plain image so a missing asset never blanks.
+// Lesson diagram with adaptive light/dark rendering:
+// - Theme-aware SVGs (using CSS tokens / currentColor) paint natively on var(--surface).
+// - Legacy light-paper SVGs and line-art PNGs use adaptive ink inversion in Dark Mode so
+//   black curves and labels never vanish into dark surfaces and white boxes never glare.
+// - Full-color photographs keep natural tones without inversion.
 export default function LessonDiagram({ src, alt, maxHeight = 180 }: LessonDiagramProps) {
-  const isSvg = src.toLowerCase().split('?')[0].endsWith('.svg')
+  const cleanPath = src.toLowerCase().split('?')[0]
+  const isSvg = cleanPath.endsWith('.svg')
+  const isPhoto = PHOTO_DIAGRAM_PATTERN.test(cleanPath)
   const [label, setLabel] = useState(alt)
   const [inline, setInline] = useState<string | null>(null)
+  const [themed, setThemed] = useState(false)
 
   useEffect(() => {
     setLabel(alt)
     setInline(null)
+    setThemed(false)
     let cancelled = false
-    // Metadata first so the sanitized <title> and labels use the real
-    // title when the asset has one; falls back to the alt prop silently.
     loadMeta()
       .catch(() => ({} as Record<string, DiagramMeta>))
       .then((meta) => {
@@ -76,7 +134,11 @@ export default function LessonDiagram({ src, alt, maxHeight = 180 }: LessonDiagr
             return res.text()
           })
           .then((raw) => {
-            if (!cancelled) setInline(sanitizeSvg(raw, name))
+            if (!cancelled) {
+              const sanitized = sanitizeSvg(raw, name)
+              setThemed(isThemeAwareSvg(sanitized))
+              setInline(sanitized)
+            }
           })
       })
       .catch(() => {})
@@ -86,29 +148,31 @@ export default function LessonDiagram({ src, alt, maxHeight = 180 }: LessonDiagr
   }, [src, isSvg, alt])
 
   if (inline === null) {
-    // PNG path, or SVG still loading / failed to fetch: plain image so a
-    // missing or unloadable asset never blanks the diagram slot.
+    const modeClass = isPhoto ? 'lesson-diagram--photo' : 'lesson-diagram--adaptive'
     return (
-      <Image
-        src={src}
-        alt={label}
-        width={220}
-        height={180}
-        className="max-w-full h-auto"
-        style={{ maxHeight: `${maxHeight}px` }}
-        unoptimized
-      />
+      <span
+        className={`lesson-diagram block ${modeClass}`}
+        style={{ '--lesson-diagram-max-height': `${maxHeight}px` } as React.CSSProperties}
+      >
+        <Image
+          src={src}
+          alt={label}
+          width={220}
+          height={180}
+          className="lesson-diagram-img max-w-full h-auto"
+          style={{ maxHeight: `${maxHeight}px` }}
+          unoptimized
+        />
+      </span>
     )
   }
+
+  const modeClass = themed ? 'lesson-diagram--themed' : 'lesson-diagram--adaptive'
   return (
-    <div
-      className="lesson-diagram"
+    <span
+      className={`lesson-diagram block ${modeClass}`}
       role="img"
       aria-label={label}
-      // The height bound goes to the SVG, not to this box. Bounding the box and hiding the
-      // overflow clipped the figure instead of scaling it: the arithmetic diagrams are
-      // 360x200 and 123 of the 127 mapped SVGs are taller than the 180px default, so the
-      // bottom of nearly every diagram was cut off at any width that did not force a scale.
       style={{ '--lesson-diagram-max-height': `${maxHeight}px` } as React.CSSProperties}
       dangerouslySetInnerHTML={{ __html: inline }} // aislop-ignore-line security/dangerously-set-innerhtml -- inline is DOMPurify-sanitized upstream SVG set via sanitizeSvg(); raw fetch output never reaches the DOM
     />

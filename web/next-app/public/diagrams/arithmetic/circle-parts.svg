@@ -1,21 +1,20 @@
 <svg width="220px" height="180px" viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
-<rect width="220" height="180" fill="white"/>
-<circle cx="110" cy="90" r="84" fill="#E6E6E6" stroke="#333333" stroke-width="1.5"/>
-<line x1="26" y1="90" x2="194" y2="90" stroke="#333333" stroke-width="1" stroke-dasharray="4"/>
-<text x="110" y="111" font-size="13" fill="#333333" text-anchor="middle">Diameter</text>
-<line x1="110" y1="90" x2="50.6" y2="30.6" stroke="#333333" stroke-width="1" stroke-dasharray="4"/>
-<text x="87.4" y="53.2" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(45 87.4 53.2)">Radius</text>
-<text x="63.0" y="149.7" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(38.2 63.0 149.7)">C</text>
-<text x="69.9" y="154.6" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(31.9 69.9 154.6)">i</text>
-<text x="77.3" y="158.6" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(25.5 77.3 158.6)">r</text>
-<text x="85.1" y="161.8" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(19.1 85.1 161.8)">c</text>
-<text x="93.2" y="164.1" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(12.7 93.2 164.1)">u</text>
-<text x="101.6" y="165.5" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(6.4 101.6 165.5)">m</text>
-<text x="110.0" y="166.0" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(0.0 110.0 166.0)">f</text>
-<text x="118.4" y="165.5" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(-6.4 118.4 165.5)">e</text>
-<text x="126.8" y="164.1" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(-12.7 126.8 164.1)">r</text>
-<text x="134.9" y="161.8" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(-19.1 134.9 161.8)">e</text>
-<text x="142.7" y="158.6" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(-25.5 142.7 158.6)">n</text>
-<text x="150.1" y="154.6" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(-31.9 150.1 154.6)">c</text>
-<text x="157.0" y="149.7" font-size="13" fill="#333333" text-anchor="middle" transform="rotate(-38.2 157.0 149.7)">e</text>
+<circle cx="110" cy="90" r="84" fill="var(--surface-elevated)" stroke="var(--text-primary)" stroke-width="1.5"/>
+<line x1="26" y1="90" x2="194" y2="90" stroke="var(--text-primary)" stroke-width="1" stroke-dasharray="4"/>
+<text x="110" y="111" font-size="13" fill="var(--text-primary)" text-anchor="middle">Diameter</text>
+<line x1="110" y1="90" x2="50.6" y2="30.6" stroke="var(--text-primary)" stroke-width="1" stroke-dasharray="4"/>
+<text x="87.4" y="53.2" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(45 87.4 53.2)">Radius</text>
+<text x="63.0" y="149.7" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(38.2 63.0 149.7)">C</text>
+<text x="69.9" y="154.6" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(31.9 69.9 154.6)">i</text>
+<text x="77.3" y="158.6" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(25.5 77.3 158.6)">r</text>
+<text x="85.1" y="161.8" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(19.1 85.1 161.8)">c</text>
+<text x="93.2" y="164.1" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(12.7 93.2 164.1)">u</text>
+<text x="101.6" y="165.5" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(6.4 101.6 165.5)">m</text>
+<text x="110.0" y="166.0" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(0.0 110.0 166.0)">f</text>
+<text x="118.4" y="165.5" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(-6.4 118.4 165.5)">e</text>
+<text x="126.8" y="164.1" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(-12.7 126.8 164.1)">r</text>
+<text x="134.9" y="161.8" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(-19.1 134.9 161.8)">e</text>
+<text x="142.7" y="158.6" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(-25.5 142.7 158.6)">n</text>
+<text x="150.1" y="154.6" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(-31.9 150.1 154.6)">c</text>
+<text x="157.0" y="149.7" font-size="13" fill="var(--text-primary)" text-anchor="middle" transform="rotate(-38.2 157.0 149.7)">e</text>
 </svg>

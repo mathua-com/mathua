@@ -986,24 +986,46 @@ export default function Footer({ className = '', compactTop = false }: FooterPro
       setGpuReady(true)
     }
 
-    setupWordTextures()
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => setupWordTextures())
+    let texturesBuilt = false
+    const ensureTextures = () => {
+      if (!stateRef.current.visible) return
+      texturesBuilt = true
+      setupWordTextures()
     }
 
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => setupWordTextures()) : null
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (texturesBuilt) setupWordTextures()
+      })
+    }
+
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            if (texturesBuilt) setupWordTextures()
+          })
+        : null
     ro?.observe(stage)
 
     const io =
       typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(
             (entries) => {
-              stateRef.current.visible = entries.some((e) => e.isIntersecting)
+              const nowVisible = entries.some((e) => e.isIntersecting)
+              stateRef.current.visible = nowVisible
+              if (nowVisible && !texturesBuilt) {
+                ensureTextures()
+              }
             },
-            { rootMargin: '140px 0px' },
+            { rootMargin: '250px 0px' },
           )
         : null
-    io?.observe(footer)
+    if (io) {
+      io.observe(footer)
+    } else {
+      stateRef.current.visible = true
+      ensureTextures()
+    }
 
     const onStagePointerMove = (e: PointerEvent) => {
       const rect = stage.getBoundingClientRect()

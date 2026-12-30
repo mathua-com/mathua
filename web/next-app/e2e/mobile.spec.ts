@@ -50,7 +50,7 @@ test('landing FAQ stays inside the viewport', async ({ page }) => {
   await section.scrollIntoViewIfNeeded()
   const vw = page.viewportSize()!.width
 
-  await expect(section.locator('details')).toHaveCount(4)
+  await expect(section.locator('details')).toHaveCount(5)
 
   // The extension column and its JSON pre left the landing page with the
   // redesign. The regression they guarded, a min-content track widening the

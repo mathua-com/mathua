@@ -702,7 +702,6 @@ const FAQS = [
 
 export function PlusAndFaqBand() {
   const [filmOpen, setFilmOpen] = useState(false)
-  const [openFaq, setOpenFaq] = useState<number>(0)
   const filmTriggerRef = useRef<HTMLButtonElement | null>(null)
 
   return (
@@ -835,43 +834,29 @@ export function PlusAndFaqBand() {
         </div>
 
         <div className="divide-y divide-mathua-division border-y border-mathua-division">
-          {FAQS.map((item, idx) => {
-            const isOpen = openFaq === idx
-            const panelId = `landing-faq-panel-${idx}`
-            return (
-              <div key={item.q}>
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-colors hover:text-mathua-blue"
-                >
-                  <span className="flex items-baseline gap-4">
-                    <span className="font-mono text-[11px] tabular-nums text-mathua-muted">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span className="font-serif text-base text-mathua-primary sm:text-lg">
-                      {item.q}
-                    </span>
+          {FAQS.map((item, idx) => (
+            <details key={item.q} open={idx === 0} className="group">
+              <summary className="flex w-full cursor-pointer list-none items-center justify-between gap-4 py-4 text-left transition-colors hover:text-mathua-blue [&::-webkit-details-marker]:hidden">
+                <span className="flex items-baseline gap-4">
+                  <span className="font-mono text-[11px] tabular-nums text-mathua-muted">
+                    {String(idx + 1).padStart(2, '0')}
                   </span>
-                  <ChevronDown
-                    size={16}
-                    className={`shrink-0 text-mathua-muted transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-mathua-blue' : ''
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <div id={panelId} className="pb-5 pl-9 pr-6">
-                    <p className="max-w-[62ch] font-mono text-xs leading-relaxed text-mathua-secondary">
-                      {item.a}
-                    </p>
-                  </div>
-                )}
+                  <span className="font-serif text-base text-mathua-primary sm:text-lg">
+                    {item.q}
+                  </span>
+                </span>
+                <ChevronDown
+                  size={16}
+                  className="shrink-0 text-mathua-muted transition-transform duration-200 group-open:rotate-180 group-open:text-mathua-blue"
+                />
+              </summary>
+              <div className="pb-5 pl-9 pr-6">
+                <p className="max-w-[62ch] font-mono text-xs leading-relaxed text-mathua-secondary">
+                  {item.a}
+                </p>
               </div>
-            )
-          })}
+            </details>
+          ))}
         </div>
       </div>
 

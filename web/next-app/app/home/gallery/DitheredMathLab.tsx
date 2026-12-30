@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '../../../hooks/useTheme'
 import { CropFrame } from './CropFrame'
+import { ParameterDial } from '../../../components/ui/ParameterDial'
 
 type LabMode = 'particles' | 'dither'
 type FieldPreset = 'vortex' | 'saddle' | 'dipole' | 'sink'
@@ -453,18 +454,16 @@ export default function DitheredMathLab() {
                 </button>
               ))}
             </div>
-            <label className="flex items-center gap-3 text-mathua-muted">
-              <span className="tabular-nums">Flow {swirl.toFixed(1)}</span>
-              <input
-                type="range"
-                min={0.4}
-                max={2.4}
-                step={0.1}
-                value={swirl}
-                onChange={(e) => setSwirl(Number(e.target.value))}
-                className="mathua-range w-28"
-              />
-            </label>
+            <ParameterDial
+              label="--set flow"
+              value={swirl}
+              min={0.4}
+              max={2.4}
+              step={0.1}
+              defaultValue={1.1}
+              decimals={1}
+              onChange={setSwirl}
+            />
           </>
         ) : (
           <>
@@ -497,18 +496,17 @@ export default function DitheredMathLab() {
                 Triad (3)
               </button>
             </div>
-            <label className="flex items-center gap-3 text-mathua-muted">
-              <span className="tabular-nums">Wavelength {wavelength}px</span>
-              <input
-                type="range"
-                min={14}
-                max={48}
-                step={2}
-                value={wavelength}
-                onChange={(e) => setWavelength(Number(e.target.value))}
-                className="mathua-range w-28"
-              />
-            </label>
+            <ParameterDial
+              label="--set wavelength"
+              value={wavelength}
+              min={14}
+              max={48}
+              step={2}
+              defaultValue={26}
+              decimals={0}
+              suffix="px"
+              onChange={setWavelength}
+            />
           </>
         )}
       </div>

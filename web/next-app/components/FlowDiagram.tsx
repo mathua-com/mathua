@@ -73,8 +73,14 @@ interface FlowDiagramProps {
   nodeSep?: number
 }
 
-const NODE_WIDTH = 150
-const NODE_HEIGHT = 44
+function estimateNodeSize(label: string, variant?: string) {
+  if (variant === 'start') return { width: 28, height: 28 }
+  const lines = label.split('\n')
+  const longest = lines.reduce((acc, line) => Math.max(acc, line.length), 0)
+  const width = Math.min(220, Math.max(148, Math.round(longest * 7.6 + 36)))
+  const height = Math.max(46, lines.length * 18 + 24)
+  return { width, height }
+}
 
 function buildVariantStyles(c: typeof themeColors.light): Record<NodeVariant, React.CSSProperties> {
   return {
@@ -174,8 +180,8 @@ function FlowNode({ data }: { data: { label: string; variant?: string; dir?: str
         textAlign: 'center',
         lineHeight: 1.4,
         borderRadius: 0,
-        minWidth: 120,
-        maxWidth: 180,
+        minWidth: 132,
+        maxWidth: 220,
       }}
     >
       <Handle type="target" position={targetPos} style={{ opacity: 0, pointerEvents: 'none' }} />
@@ -203,18 +209,22 @@ export default function FlowDiagram({ nodes: nodeDefs, edges: edgeDefs, directio
     g.setGraph({ rankdir: direction, nodesep: nodeSep, ranksep: rankSep, marginx: 20, marginy: 20 })
     g.setDefaultEdgeLabel(() => ({}))
     initialNodes.forEach(node => {
-      const w = node.data.variant === 'start' ? 28 : NODE_WIDTH
-      const h = node.data.variant === 'start' ? 28 : NODE_HEIGHT
-      g.setNode(node.id, { width: w, height: h })
+      const { width, height } = estimateNodeSize(
+        String(node.data.label ?? ''),
+        typeof node.data.variant === 'string' ? node.data.variant : undefined,
+      )
+      g.setNode(node.id, { width, height })
     })
     edgeDefs.forEach(edge => g.setEdge(edge.source, edge.target))
     dagre.layout(g)
 
     return initialNodes.map(node => {
       const pos = g.node(node.id)
-      const w = node.data.variant === 'start' ? 28 : NODE_WIDTH
-      const h = node.data.variant === 'start' ? 28 : NODE_HEIGHT
-      return { ...node, position: { x: pos.x - w / 2, y: pos.y - h / 2 } }
+      const { width, height } = estimateNodeSize(
+        String(node.data.label ?? ''),
+        typeof node.data.variant === 'string' ? node.data.variant : undefined,
+      )
+      return { ...node, position: { x: pos.x - width / 2, y: pos.y - height / 2 } }
     })
   }, [nodeDefs, edgeDefs, direction, nodeSep, rankSep])
 

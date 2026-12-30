@@ -9,6 +9,7 @@ import rehypeSanitize, { defaultSchema } from 'rehype-sanitize'
 import rehypeCollapseEmptyColumns from '../lib/rehypeCollapseEmptyColumns'
 import 'katex/dist/katex.min.css'
 import { lessonMacros, prepareLessonMath } from '../lib/lessonMath'
+import LessonDiagram from './LessonDiagram'
 
 // Resolve a lesson-image reference to a served URL.
 //
@@ -217,11 +218,14 @@ export default function KatexContent({
           ),
           img: ({ src, alt }) => {
             const url = typeof src === 'string' ? resolveLessonImageUrl(src) : undefined
-            // Lesson-sourced images come from arbitrary remote/relative URLs without
-            // intrinsic dimensions, so next/image optimization does not apply here.
-            // A missing alt falls back to the file name (never empty on content
-            // images); loading is lazy to avoid layout/first-paint cost.
             const file = (url || '').split('/').pop()?.split('?')[0] || 'diagram'
+            if (url && url.startsWith('/diagrams/')) {
+              return (
+                <span className="my-5 block">
+                  <LessonDiagram src={url} alt={alt || file} maxHeight={360} />
+                </span>
+              )
+            }
             // eslint-disable-next-line @next/next/no-img-element
             return <img src={url} alt={alt || file} loading="lazy" className="max-w-full h-auto my-4 mx-auto" />
           },

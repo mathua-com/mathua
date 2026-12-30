@@ -7,6 +7,7 @@ import { useTheme } from '../../../hooks/useTheme'
 import { domainColor } from '../../../lib/graphDomains'
 import { conceptCount, connectionCount, domainCount } from '../data'
 import { CropFrame } from './CropFrame'
+import { ParameterDial } from '../../../components/ui/ParameterDial'
 
 type StudioChapter = 'manifold' | 'graph3d' | 'surface' | 'fsrs'
 
@@ -585,37 +586,29 @@ export default function Studio3DCinema({ compactTop = false }: { compactTop?: bo
         </div>
       </CropFrame>
 
-      {/* Chapter-aware live --set parameter bar */}
+      {/* Chapter-aware live --set scrubbable parameter dials */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-mathua-muted">
-        <div className="flex flex-wrap items-center gap-6">
-          <label className="flex items-center gap-3">
-            <span className="tabular-nums">
-              --set {active.paramA.flag}={paramA.toFixed(2)}
-            </span>
-            <input
-              type="range"
-              min={active.paramA.min}
-              max={active.paramA.max}
-              step={active.paramA.step}
-              value={paramA}
-              onChange={(e) => setParamA(Number(e.target.value))}
-              className="mathua-range w-28"
-            />
-          </label>
-          <label className="flex items-center gap-3">
-            <span className="tabular-nums">
-              --set {active.paramB.flag}={paramB.toFixed(2)}
-            </span>
-            <input
-              type="range"
-              min={active.paramB.min}
-              max={active.paramB.max}
-              step={active.paramB.step}
-              value={paramB}
-              onChange={(e) => setParamB(Number(e.target.value))}
-              className="mathua-range w-28"
-            />
-          </label>
+        <div className="flex flex-wrap items-center gap-4">
+          <ParameterDial
+            label={`--set ${active.paramA.flag}`}
+            value={paramA}
+            min={active.paramA.min}
+            max={active.paramA.max}
+            step={active.paramA.step}
+            defaultValue={active.paramA.defaultValue}
+            decimals={2}
+            onChange={setParamA}
+          />
+          <ParameterDial
+            label={`--set ${active.paramB.flag}`}
+            value={paramB}
+            min={active.paramB.min}
+            max={active.paramB.max}
+            step={active.paramB.step}
+            defaultValue={active.paramB.defaultValue}
+            decimals={2}
+            onChange={setParamB}
+          />
         </div>
 
         <Link href="/learn" className="text-mathua-blue hover:underline">

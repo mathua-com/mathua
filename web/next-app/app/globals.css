@@ -945,28 +945,44 @@ footer .link-underline:hover {
   line-height: 1.4;
 }
 
-/* Lesson diagrams (recolor policy: works in light AND dark mode).
-   Vendored/legacy assets are never retouched: the surface card supplies a
-   controlled backdrop so transparent-background strokes and light PNG boxes
-   read correctly in both themes. New local SVGs should paint with
-   currentColor where possible so they adapt automatically. */
+/* Lesson diagrams (adaptive light AND dark rendering).
+   - .lesson-diagram--themed: native Mathua SVGs using CSS tokens / currentColor.
+   - .lesson-diagram--adaptive: legacy light-paper SVGs and monochrome/line-art PNGs
+     (Algebrica, OpenStax, PreTeXt) that carry pure black ink on white or transparent
+     grounds; dark mode applies a calibrated invert + hue-rotate(180deg) on a matched
+     #141518 surface so curves turn crisp bone-white while blue/red/green accents keep
+     their hue and white boxes vanish seamlessly into dark surfaces.
+   - .lesson-diagram--photo: full-color photographs kept un-inverted. */
 .lesson-diagram {
   background: var(--surface);
   border: 0.5px solid var(--border);
-  padding: 12px;
+  padding: 14px;
   max-width: 100%;
 }
-/* The height bound lives on the SVG, so a tall figure scales down to fit. Putting it on the
-   box above and hiding the overflow clipped the figure instead: the arithmetic diagrams are
-   360x200 and most mapped SVGs are taller than the 180px default, so the bottom of nearly
-   every diagram was cut off at any width that did not force a scale. */
-.lesson-diagram svg {
+.lesson-diagram--adaptive {
+  background: #ffffff;
+}
+.dark .lesson-diagram--adaptive {
+  background: #141518;
+}
+.lesson-diagram--photo {
+  background: #ffffff;
+}
+.dark .lesson-diagram--photo {
+  background: #141518;
+}
+.lesson-diagram svg,
+.lesson-diagram .lesson-diagram-img {
   display: block;
   max-width: 100%;
   max-height: var(--lesson-diagram-max-height, 180px);
   width: auto;
   height: auto;
   margin: 0 auto;
+}
+.dark .lesson-diagram--adaptive svg,
+.dark .lesson-diagram--adaptive .lesson-diagram-img {
+  filter: invert(0.915) hue-rotate(180deg);
 }
 .lesson-diagram text {
   font-family: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;

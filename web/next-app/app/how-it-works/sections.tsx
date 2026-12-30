@@ -1,7 +1,6 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import Image from 'next/image'
 import {
   bodyStyle,
   codeBlockStyle,
@@ -20,6 +19,11 @@ import { CONCEPT_COUNT, DOMAIN_COUNT } from '../../lib/curriculumFacts'
 const StudentModelFlow = dynamic(() => import('../../components/StudentModelFlow'), {
   ssr: false,
   loading: () => <div style={{ height: 320, border: '0.5px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontFamily: monoFont, fontSize: '13px' }}>Loading&hellip;</div>,
+})
+
+const EfficacyOverviewChart = dynamic(() => import('./EfficacyOverviewChart'), {
+  ssr: false,
+  loading: () => <div className="h-[300px] w-full border border-mathua-border bg-mathua-surface" aria-hidden="true" />,
 })
 
 const DiagnosticFlow = dynamic(() => import('../../components/DiagnosticFlow'), {
@@ -472,19 +476,7 @@ export function MeasuringLearningSection() {
         </table>
       </div>
 
-      <div style={{
-        border: '0.5px solid var(--border)',
-        padding: '1rem',
-        background: 'var(--surface)',
-      }}>
-        <Image
-          src="/figures/efficacy-overview.svg"
-          alt="First-pass and second-pass rates across all learners, with Math Academy parity markers"
-          width={1198}
-          height={778}
-          style={{ maxWidth: '100%', height: 'auto', display: 'block' }}
-        />
-      </div>
+      <EfficacyOverviewChart />
       <p style={bodyStyle}>
         These are usage metrics, not an efficacy claim: no control group, no
         randomisation. Compare within a student over weeks, not across learners

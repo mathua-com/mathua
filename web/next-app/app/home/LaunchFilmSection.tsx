@@ -6,6 +6,7 @@ import { Close } from '../../components/icons'
 import { conceptCount, domainCount } from './data'
 
 const FILM_SRC = '/films/mathua-launch-film.mp4'
+const FILM_POSTER = '/films/mathua-launch-film-poster.jpg'
 
 const FOCUS_ON_DARK =
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
@@ -73,6 +74,7 @@ export function LaunchFilmModal({ open, onClose, returnFocusTo }: LaunchFilmModa
         <video
           ref={videoRef}
           src={FILM_SRC}
+          poster={FILM_POSTER}
           controls
           autoPlay
           playsInline
