@@ -336,7 +336,9 @@ func recomputeIndependent(t *testing.T, facts map[string]string) string {
 		return intAnswer(gi("n") * gi("n"))
 	case "cstar_poly_sup_norm":
 		a, b := gi("a"), gi("b")
-		return refRound2String(float64(a*a) / float64(4*b))
+		vertex := float64(a*a) / float64(4*b)
+		endpoint := math.Abs(float64(a - b))
+		return refRound2String(math.Max(vertex, endpoint))
 	case "gn_norm_max_values":
 		return intAnswer(refMaxAbs(gi("a"), gi("b"), gi("c")))
 	case "gn_maximal_ideal_codim":

@@ -276,11 +276,17 @@ func genCStarAlgebra(kp int) generator.Problem {
 		if a >= 2*b {
 			a = 2*b - 1
 		}
-		ans := fmt2(float64(a*a) / float64(4*b))
-		q := fmt.Sprintf("In the C-star algebra $C([0,1])$ consider $f(t)=a t-b t^2$ with $a=%d$ and $b=%d$, where $0<a<2b$. Compute the supremum norm of $f$ rounded to two decimal places.", a, b)
-		ex := fmt.Sprintf("The maximum of $a t-b t^2$ occurs at $t=a/(2b)=%d/%d$ and has value $a^2/(4b)=%d/%d$, which rounds to %s.", a, 2*b, a*a, 4*b, ans)
-		return mkProblem("cstar_poly_sup_norm", kp, q, ans, ex, map[string]int{"a": a, "b": b})
+		return genCStarPolySupNorm(kp, a, b)
 	}
+}
+
+func genCStarPolySupNorm(kp, a, b int) generator.Problem {
+	vertex := float64(a*a) / float64(4*b)
+	endpoint := math.Abs(float64(a - b))
+	ans := fmt2(math.Max(vertex, endpoint))
+	q := fmt.Sprintf("In the C-star algebra $C([0,1])$ consider $f(t)=a t-b t^2$ with $a=%d$ and $b=%d$, where $0<a<2b$. Compute the supremum norm of $f$ rounded to two decimal places.", a, b)
+	ex := fmt.Sprintf("On $[0,1]$ the candidates for the supremum norm are $|f(0)|=0$, $|f(1)|=|%d-%d|=%d$ and the interior critical value $a^2/(4b)=%d/%d\\approx %s$ at $t=a/(2b)=%d/%d$. Comparing the absolute values gives %s.", a, b, absInt(a-b), a*a, 4*b, fmt2(vertex), a, 2*b, ans)
+	return mkProblem("cstar_poly_sup_norm", kp, q, ans, ex, map[string]int{"a": a, "b": b})
 }
 
 // ---- fa.banach_algebras.gelfand_naimark ----
