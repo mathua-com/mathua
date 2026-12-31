@@ -2,14 +2,14 @@
 
 **Schwarz lemma:** If $f$ is analytic on the unit disk $\mathbb D$ with $f(0)=0$ and $|f(z)| \le 1$, then $|f(z)| \le |z|$ and $|f'(0)| \le 1$. Equality at any nonzero point forces the rotation $f(z)=e^{i\theta}z$.
 
-## Worked: z squared obeys the bound strictly
+## Worked: strict inequality for z squared away from zero
 
 Test $f(z)=z^2$ on $\mathbb D$:
-1. Check hypotheses: $f$ is analytic, $f(0)=0$, and $|z^2| < 1$ on the disk.
-2. Compare: $|f(z)|=|z|^2 \le |z|$ since $|z| < 1$.
-3. Check the derivative: $f'(0)=0 \le 1$, strict on both counts.
+1. Check hypotheses: $f$ is analytic, $f(0)=0$ and $|z^2| < 1$ on the disk.
+2. Compare: $|f(z)|=|z|^2 < |z|$ for $0<|z|<1$. At zero both sides vanish.
+3. Check the derivative: $|f'(0)|=0 < 1$.
 
-So typical maps sit strictly inside the bound; the lemma caps how fast a normalized bounded map can grow.
+Equality at zero is automatic because $f(0)=0$. Even $f(z)=z/2$ gives equality there without being a rotation.
 
 ## Worked: rotations attain the bound
 
@@ -31,7 +31,7 @@ So the invariant form $|f(z_1)-f(z_2)|/|1-\overline{f(z_2)}f(z_1)| \le |z_1-z_2|
 
 ## Theorem (Schwarz lemma)
 
-Let $f : \mathbb{D} \to \mathbb{D}$ be analytic with $f(0) = 0$. Then $|f(z)| \le |z|$ for all $z \in \mathbb{D}$, and $|f'(0)| \le 1$. If equality holds at one point, or if $|f'(0)| = 1$, then $f(z) = cz$ with $|c| = 1$.
+Let $f : \mathbb{D} \to \mathbb{D}$ be analytic with $f(0) = 0$. Then $|f(z)| \le |z|$ for all $z \in \mathbb{D}$ and $|f'(0)| \le 1$. If $|f(z_0)|=|z_0|$ at a nonzero point $z_0\in\mathbb D$ or if $|f'(0)| = 1$, then $f(z) = cz$ with $|c| = 1$.
 
 ## Proof
 
@@ -39,7 +39,7 @@ Since $f(0)=0$, the function $g(z) = f(z)/z$ extends analytically to $\mathbb{D}
 $$|g(z)| \le \frac{1}{r} \quad \text{for } |z| \le r .$$
 Letting $r \to 1$ gives $|g(z)| \le 1$ on $\mathbb{D}$, that is $|f(z)| \le |z|$, and at $z=0$ this reads $|f'(0)| \le 1$.
 
-For the equality case, if $|g(z_0)| = 1$ at some interior point then $|g|$ attains an interior maximum, so $g$ is constant of modulus 1, and $f(z) = cz$.
+For $z_0\ne 0$, the equality $|f(z_0)|=|z_0|$ gives $|g(z_0)|=1$. The condition $|f'(0)|=1$ gives $|g(0)|=1$. In either case $|g|$ attains its maximum inside the disc, so $g$ is constant of modulus 1 and $f(z)=cz$.
 
 ## Worked example
 
@@ -50,16 +50,16 @@ Then $f(0) = 0$ and the second factor is a Blaschke factor, of modulus 1 on $|z|
 **Step 2.** Compute the derivative at the origin. Writing $f = z B(z)$ with $B(0) = 1/2$,
 $$f'(0) = B(0) + 0\cdot B'(0) = \frac12 .$$
 
-**Step 3.** Test the conclusion at $z = i$, where $|z| = 1$:
+**Step 3.** Evaluate the extension to the boundary at $z=i$:
 $$|f(i)| = \left|i\cdot\frac{i + 0.5}{1 + 0.5i}\right| = \frac{|{-1} + 0.5i|}{|1+0.5i|} = \frac{\sqrt{1.25}}{\sqrt{1.25}} = 1 .$$
-So $|f(i)| = |i|$: the lemma's bound is attained on the boundary, which is allowed.
+Here $|f(i)| = |i|$, but $i$ is not in the open disc. This equality does not force a rotation.
 
 **Step 4.** Check an interior point, $z = 1/2$:
-$$f\left(\tfrac12\right) = \tfrac12\cdot\frac{1}{1.25} = \frac{2}{5},\qquad \left|\frac25\right| \le \left|\frac12\right| .$$
+$$f\left(\tfrac12\right) = \tfrac12\cdot\frac{1}{1.25} = \frac{2}{5},\qquad \left|\frac25\right| < \left|\frac12\right| .$$
 
-**Answer.** $|f'(0)| = 1/2 \le 1$, and $|f(z)| \le |z|$ throughout the disc with equality exactly on the boundary.
+**Answer.** $|f'(0)| = 1/2 < 1$. In the open disc, $|f(z)| \le |z|$ with equality only at $z=0$. The extension also gives equality on the unit circle.
 
-**Check.** If $f$ had $|f'(0)| = 1$ the proof would force $f(z) = cz$; this $f$ has $|f'(0)| = 1/2$, so it is not a rotation, consistent with the boundary equality being attained by a non-linear map.
+**Check.** Equality at a nonzero interior point would force a rotation. Every rotation has $|f'(0)|=1$, contrary to Step 2.
 
 ### Common mistake
 

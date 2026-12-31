@@ -237,24 +237,28 @@ func windingProblem(o int) generator.Problem {
 	switch o {
 	case 1:
 		n := 1 + rand.Intn(9)
-		return complexBridgeProblem(o, fmt.Sprintf("What is the winding number of $z^%d$ around 0 on the unit circle? (enter a number)", n), strconv.Itoa(n), fmt.Sprintf("The image winds %d times around the origin.", n))
+		return complexBridgeProblem(o, fmt.Sprintf("As $z$ traverses the unit circle once counterclockwise, what is the winding number of $z^%d$ around 0? (enter a number)", n), strconv.Itoa(n), fmt.Sprintf("The image winds %d times around the origin.", n))
 	case 2:
-		a := rand.Intn(9) - 4
+		points := [...]int{-5, -4, -3, -1, 0, 1, 3, 4, 5}
+		a := points[rand.Intn(len(points))]
 		v := 0
 		if a > -2 && a < 2 {
 			v = 1
 		}
-		return complexBridgeProblem(o, fmt.Sprintf("What is the winding number of the circle $|z| = 2$ around the point %d? (enter a number)", a), strconv.Itoa(v), "The point lies inside the circle exactly when its distance from 0 is less than 2.")
+		return complexBridgeProblem(o, fmt.Sprintf("The circle $|z| = 2$ is traversed once counterclockwise. What is its winding number around the point %d? (enter a number)", a), strconv.Itoa(v), fmt.Sprintf("The winding number is 1 inside the circle and 0 outside. Comparing $|%d|$ with 2 gives %d.", a, v))
 	default:
 		n := 1 + rand.Intn(3)
 		r := 2 + rand.Intn(2)
 		lim := complexBridgePow(r, n)
 		a := 1 + rand.Intn(lim+2)
+		if a >= lim {
+			a++ // Skip the point on the image circle, where the index is undefined.
+		}
 		v := 0
 		if a < lim {
 			v = n
 		}
-		return complexBridgeProblem(o, fmt.Sprintf("What is the winding number of $z^%d$ on $|z| = %d$ around the point %d? (enter a number)", n, r, a), strconv.Itoa(v), fmt.Sprintf("The image circle has radius $%d^%d = %d$; the winding is %d when the point lies inside it.", r, n, lim, n))
+		return complexBridgeProblem(o, fmt.Sprintf("Let $w = z^%d$ as $z$ traverses $|z| = %d$ once counterclockwise. What is the winding number of $w$ around the point %d? (enter a number)", n, r, a), strconv.Itoa(v), fmt.Sprintf("The image circle has radius $%d^%d = %d$. Its winding number is %d inside and 0 outside, so at %d it is %d.", r, n, lim, n, a, v))
 	}
 }
 

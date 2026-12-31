@@ -18,12 +18,12 @@
     ]
   },
   {
-    "label": "Worked: modulus squared is analytic only at zero",
-    "section": "Worked: modulus squared is analytic only at zero",
+    "label": "Worked: modulus squared is nowhere analytic",
+    "section": "Worked: modulus squared is nowhere analytic",
     "subgoals": [
-      "Compute the partials of x^2+y^2",
-      "Force CR to hold only at the origin",
-      "Note the equations hold at no neighborhood"
+      "Solve the Cauchy-Riemann equations for x and y",
+      "Use the difference quotient to find f'(0) = 0",
+      "Distinguish a derivative at one point from analyticity"
     ]
   }
 ]

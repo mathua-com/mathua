@@ -1,10 +1,10 @@
 [
   {
-    "label": "Worked: z squared obeys the bound strictly",
-    "section": "Worked: z squared obeys the bound strictly",
+    "label": "Worked: strict inequality for z squared away from zero",
+    "section": "Worked: strict inequality for z squared away from zero",
     "subgoals": [
       "Check the hypotheses on the unit disk",
-      "Compare |z|^2 against |z|",
+      "Compare |z|^2 with |z| at zero and away from zero",
       "Check the derivative bound at 0"
     ]
   },

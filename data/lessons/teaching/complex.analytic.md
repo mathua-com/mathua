@@ -20,14 +20,14 @@ Check $f(z)=\bar{z}$ with $u=x$ and $v=-y$:
 
 So continuity is far weaker than analyticity: $\bar{z}$ is smooth as a real map but holomorphic nowhere.
 
-## Worked: modulus squared is analytic only at zero
+## Worked: modulus squared is nowhere analytic
 
 Check $f(z)=|z|^2$ with $u=x^2+y^2$ and $v=0$:
 1. Compute the partials: $u_x=2x$, $v_y=0$, $u_y=2y$, $v_x=0$.
 2. Impose CR: $2x=0$ and $2y=0$, forcing $x=y=0$.
-3. Note the equations hold only at the origin, never on a neighborhood.
+3. At the origin, compute $f'(0)=\lim_{h\to0}|h|^2/h=\lim_{h\to0}\bar h=0$.
 
-So CR at an isolated point does not make $f$ analytic there: analyticity needs differentiability on a whole neighborhood, and indeed a function analytic at every point is infinitely differentiable.
+So $f$ is complex-differentiable only at zero. It is nowhere analytic because every neighbourhood of zero contains points where the derivative does not exist.
 
 ## Theorem (differentiability in a neighbourhood)
 
@@ -61,7 +61,7 @@ Take $f(z)=z^2$, so $u=x^2-y^2$ and $v=2xy$.
 
 ### Common mistake
 
-Analytic means differentiable on an open neighbourhood, not merely at a point, and satisfying Cauchy-Riemann at one point is not enough. The function $f(z)=|z|^2=x^2+y^2$ has $u_x=2x$, $v_y=0$, so Cauchy-Riemann forces $x=0$; it is differentiable only at the origin and is nowhere analytic, even though its partials are perfectly smooth.
+Analytic means complex-differentiable on an open neighbourhood, not merely at a point. For $f(z)=|z|^2=x^2+y^2$ the Cauchy-Riemann equations require both $2x=0$ and $2y=0$. The derivative exists only at the origin even though the partials are smooth everywhere.
 
 ## Related concepts
 
