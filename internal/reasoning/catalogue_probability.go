@@ -519,7 +519,7 @@ var probabilityCatalogue = []Exercise{
 			{ID: "s2", Text: "Near zero, the characteristic function of each scaled variable is 1 minus t squared over 2 plus a smaller term."},
 			{ID: "s3", Text: "The characteristic function of the normalized sum is that function at t over the square root of n, raised to the power n."},
 			{ID: "s4", Text: "Taking logarithms gives n times the logarithm of 1 minus t squared over 2n plus a smaller term."},
-			{ID: "s5", Text: "The limit is minus t squared over 2, the characteristic function of the standard normal, so the distributions converge."},
+			{ID: "s5", Text: "The logarithm tends to -t^2/2, so exponentiating gives exp(-t^2/2), the characteristic function of the standard normal. The Levy continuity theorem then gives convergence in distribution."},
 		},
 		Dependencies: []Dependency{
 			{From: "s1", To: "s2"},
@@ -527,6 +527,6 @@ var probabilityCatalogue = []Exercise{
 			{From: "s3", To: "s4"},
 			{From: "s4", To: "s5"},
 		},
-		Explanation: "The expansion of the characteristic function near zero captures the mean and variance. Raising it to the power n and taking the limit produces the normal exponent.",
+		Explanation: "The expansion of the characteristic function near zero captures the mean and variance. Raising it to the power n, taking logarithms and exponentiating the limit gives the standard normal characteristic function exp(-t^2/2).",
 	},
 }

@@ -899,6 +899,30 @@ func TestUnionFindRankStepIsCorrect(t *testing.T) {
 	t.Fatal("missing s4")
 }
 
+func TestCLTCharacteristicFunctionStepIsCorrect(t *testing.T) {
+	e, ok := Lookup("reason.proof.clt_characteristic")
+	if !ok {
+		t.Fatal("missing reason.proof.clt_characteristic")
+	}
+	for _, s := range e.Steps {
+		if s.ID != "s5" {
+			continue
+		}
+		if strings.Contains(s.Text, "minus t squared over 2, the characteristic function") ||
+			strings.Contains(s.Text, "-t^2/2, the characteristic function") {
+			t.Fatalf("clt s5 still calls the log limit a characteristic function: %q", s.Text)
+		}
+		if !strings.Contains(s.Text, "exp(-t^2/2)") {
+			t.Fatalf("clt s5 does not give exp(-t^2/2): %q", s.Text)
+		}
+		if !strings.Contains(s.Text, "Levy continuity") {
+			t.Fatalf("clt s5 does not invoke the Levy continuity theorem: %q", s.Text)
+		}
+		return
+	}
+	t.Fatal("missing s5")
+}
+
 func TestInductionProofsStateABaseCase(t *testing.T) {
 	for _, id := range []string{"reason.proof.merge_sort", "reason.proof.quick_sort"} {
 		e, ok := Lookup(id)
