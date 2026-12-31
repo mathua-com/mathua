@@ -278,7 +278,10 @@ func independentRecompute(t *testing.T, facts map[string]string) string {
 	case "newt_drag_quad_vt":
 		return refRound2(math.Sqrt(f("m") * f("g") / f("c")))
 	case "newt_drag_inst_a":
-		return refRound2(f("g") - (f("c")/f("m"))*f("v")*f("v"))
+		// Compute net force in hundredths before dividing by mass.
+		m, v := i("m"), i("v")
+		force := 100*i("g")*m - int(math.Round(100*f("c")))*v*v
+		return fmt.Sprintf("%.2f", math.Round(float64(force)/float64(m))/100)
 
 	// 17. mech.newt.constrained_pulleys
 	case "newt_atwood_tension":
@@ -379,9 +382,12 @@ func independentRecompute(t *testing.T, facts map[string]string) string {
 
 	// 28. mech.cons.inelastic_collisions
 	case "cons_inelast_loss":
-		mu := f("m1") * f("m2") / (f("m1") + f("m2"))
-		dv := f("v1i") - f("v2i")
-		return refRound2(0.5 * mu * dv * dv)
+		// Subtract the final kinetic energy p²/(2M) from the initial energy.
+		m1, m2, u, v := i("m1"), i("m2"), i("v1i"), i("v2i")
+		mass, momentum := m1+m2, m1*u+m2*v
+		num := (m1*u*u+m2*v*v)*mass - momentum*momentum
+		hundredths := (100*num + mass) / (2 * mass)
+		return fmt.Sprintf("%d.%02d", hundredths/100, hundredths%100)
 	case "cons_inelast_rest_v2f":
 		m1, m2, v1i, v2i, e := f("m1"), f("m2"), f("v1i"), f("v2i"), f("e")
 		return refRound2((m1*(1.0+e)*v1i + (m2-e*m1)*v2i) / (m1 + m2))
@@ -605,6 +611,32 @@ var metaKeys = map[string]bool{
 	"coordinates":     true,
 	"model_validity":  true,
 	"limiting_case":   true,
+}
+
+func TestDragAccelerationRounding(t *testing.T) {
+	for rep := 0; rep < 100; rep++ {
+		for _, tc := range []struct {
+			m, ci, v int
+			want     string
+		}{{4, 18, 17, "-3.01"}, {4, 2, 3, "9.96"}, {20, 1, 3, "10.00"}} {
+			p := dragAccelerationProblem("mech.newt.fluid_drag", 3, tc.m, tc.ci, tc.v)
+			gotRef := independentRecompute(t, p.Facts)
+			if p.Answer != tc.want || gotRef != tc.want {
+				t.Fatalf("rep %d: answer %s, reference %s, want %s", rep, p.Answer, gotRef, tc.want)
+			}
+		}
+	}
+}
+
+func TestStickingLossRoundsHalfCentUp(t *testing.T) {
+	// 51 * 23² / 40 = 674.475 J exactly.
+	for rep := 0; rep < 100; rep++ {
+		p := stickingLossProblem("mech.cons.inelastic_collisions", 1, 17, 3, 17, -6)
+		gotRef := independentRecompute(t, p.Facts)
+		if p.Answer != "674.48" || gotRef != "674.48" || !strings.Contains(p.Explanation, "674.48") {
+			t.Fatalf("rep %d: expected 674.48 J, got answer %s, reference %s and explanation %s", rep, p.Answer, gotRef, p.Explanation)
+		}
+	}
 }
 
 func TestWaveAnswersRecomputeFromFacts(t *testing.T) {

@@ -3,6 +3,7 @@ package classicalmechanics
 import (
 	"fmt"
 	"math"
+	"math/big"
 	"strconv"
 
 	"github.com/chuma-beep/mathua/internal/generator"
@@ -448,9 +449,14 @@ func consInelastStickLoss(cid string, kp int) generator.Problem {
 	m2 := rInt(2, 24)
 	v1i := rInt(4, 30)
 	v2i := rInt(-20, v1i-3)
+	return stickingLossProblem(cid, kp, m1, m2, v1i, v2i)
+}
+
+func stickingLossProblem(cid string, kp, m1, m2, v1i, v2i int) generator.Problem {
 	mu := float64(m1*m2) / float64(m1+m2)
-	dK := 0.5 * mu * float64((v1i-v2i)*(v1i-v2i))
-	ansStr := fmtRound2(dK)
+	// Keep half-cent ties exact until rounding the final energy.
+	dv := v1i - v2i
+	ansStr := big.NewRat(int64(m1*m2*dv*dv), int64(2*(m1+m2))).FloatString(2)
 	q := fmt.Sprintf("Two freight cars of masses $m_1 = %d\\text{ kg}$ and $m_2 = %d\\text{ kg}$ move along a straight rail at $v_{1i} = %d\\text{ m/s}$ and $v_{2i} = %d\\text{ m/s}$, then couple together in a perfectly inelastic collision. Find the kinetic energy dissipated $\\Delta K_{\\text{loss}}$ in joules. Round to 2 decimal places.", m1, m2, v1i, v2i)
 	ex := fmt.Sprintf("Reduced mass is $\\mu = m_1 m_2/(m_1 + m_2) = %.4f\\text{ kg}$. Perfectly inelastic loss is $\\Delta K_{\\text{loss}} = \\frac{1}{2}\\mu(v_{1i} - v_{2i})^2 = \\frac{1}{2}(%.4f)(%d - (%d))^2 = %s\\text{ J}$.", mu, mu, v1i, v2i, ansStr)
 	return mkProblem(cid, kp, "cons_inelast_loss", q, ansStr, ex,

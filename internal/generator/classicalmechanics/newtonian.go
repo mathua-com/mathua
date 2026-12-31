@@ -3,6 +3,7 @@ package classicalmechanics
 import (
 	"fmt"
 	"math"
+	"math/big"
 	"strconv"
 
 	"github.com/chuma-beep/mathua/internal/generator"
@@ -372,11 +373,13 @@ func newtDragInstantAcc(cid string, kp int) generator.Problem {
 	// Instantaneous downward acceleration under quadratic drag: a = g - (c/m)*v^2
 	m := rInt(4, 35)
 	ci := rInt(1, 20)
+	return dragAccelerationProblem(cid, kp, m, ci, rInt(3, 25))
+}
+
+func dragAccelerationProblem(cid string, kp, m, ci, v int) generator.Problem {
 	cVal := float64(ci) / 100.0
-	v := rInt(3, 25)
-	g := 10.0
-	a := g - (cVal/float64(m))*float64(v*v)
-	ansStr := fmtRound2(a)
+	// ci is the printed drag coefficient in hundredths. Round only the net acceleration.
+	ansStr := big.NewRat(int64(1000*m-ci*v*v), int64(100*m)).FloatString(2)
 	q := fmt.Sprintf("A falling payload of mass $m = %d\\text{ kg}$ experiences quadratic air drag $F_d = c v^2$ with $c = %.2f\\text{ kg/m}$ ($g = 10\\text{ m/s}^2$). At the instant its downward speed is $v = %d\\text{ m/s}$, find its downward acceleration $a_y$ in $\\text{m/s}^2$. Round to 2 decimal places.", m, cVal, v)
 	ex := fmt.Sprintf("By Newton's second law, $a_y = g - (c/m)v^2 = 10 - (%.2f/%d)(%d)^2 = %s\\text{ m/s}^2$.", cVal, m, v, ansStr)
 	return mkProblem(cid, kp, "newt_drag_inst_a", q, ansStr, ex,
