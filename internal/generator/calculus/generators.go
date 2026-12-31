@@ -3502,6 +3502,32 @@ func (g *integralNetChangeGen) Generate(ctx generator.GeneratorContext) generato
 
 type integralVariableLimitsGen struct{}
 
+func integralVariableLimitsProblem(p, q, a int, flipped bool) generator.Problem {
+	exp := q*p + q - 1
+	body := coefStr(q) + varPow("x", exp)
+	upper := fmt.Sprintf("x^{%d}", q)
+	lower := fmt.Sprintf("%d", a)
+	if flipped {
+		upper, lower = lower, upper
+		body = "-" + body
+	}
+	var explanation string
+	if flipped {
+		explanation = fmt.Sprintf("Flipping the limits introduces a minus sign. FTC part 1 with the chain rule gives minus the integrand evaluated at the moving lower limit \\(x^{%d}\\) times the derivative of that limit: "+
+			"\\(-(x^{%d})^{%d} \\cdot %dx^{%d} = -x^{%d} \\cdot %dx^{%d} = %s\\).",
+			q, q, p, q, q-1, q*p, q, q-1, body)
+	} else {
+		explanation = fmt.Sprintf("FTC part 1 with the chain rule: evaluate the integrand at the moving upper limit \\(x^{%d}\\), which gives \\((x^{%d})^{%d} = x^{%d}\\), then multiply by the derivative of the upper limit \\(%dx^{%d}\\): "+
+			"\\(x^{%d} \\cdot %dx^{%d} = %s\\).",
+			q, q, p, q*p, q, q-1, q*p, q, q-1, body)
+	}
+	return generator.Problem{
+		Question:    fmt.Sprintf("Find \\(\\frac{d}{dx}\\int_{%s}^{%s} t^{%d}\\,dt\\).", lower, upper, p),
+		Answer:      body,
+		Explanation: explanation,
+	}
+}
+
 func (g *integralVariableLimitsGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	scale := int(1 + ctx.Difficulty*5)
 	p := randRange(ctx.Difficulty, 1, 2+scale)
@@ -3510,25 +3536,8 @@ func (g *integralVariableLimitsGen) Generate(ctx generator.GeneratorContext) gen
 	k := randRange(ctx.Difficulty, 1, 3)
 	q := k * (p + 1)
 	a := randRange(ctx.Difficulty, 0, 3)
-	exp := q*p + q - 1
-	body := coefStr(k) + varPow("x", exp)
-	upper := fmt.Sprintf("x^{%d}", q)
-	lower := fmt.Sprintf("%d", a)
 	flipped := rand.Intn(3) == 0
-	if flipped {
-		upper, lower = lower, upper
-		body = "-" + body
-	}
-	dir := ""
-	if flipped {
-		dir = "Flipping the limits introduces a minus sign. "
-	}
-	return generator.Problem{
-		Question: fmt.Sprintf("Find \\(\\frac{d}{dx}\\int_{%s}^{%s} t^{%d}\\,dt\\).", lower, upper, p),
-		Answer:   body,
-		Explanation: fmt.Sprintf("%sFTC part 1 with the chain rule: the integrand at the upper limit times the derivative of the upper limit, "+
-			"\\(%s \\cdot %dx^{%d} = %s\\).", dir, upper, q, q-1, body),
-	}
+	return integralVariableLimitsProblem(p, q, a, flipped)
 }
 
 type integralMVTGen struct{}

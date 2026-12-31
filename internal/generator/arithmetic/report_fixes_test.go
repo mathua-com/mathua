@@ -452,3 +452,23 @@ func TestFactorAndPrimeFactAnswerFormatsAndGrader(t *testing.T) {
 		t.Fatalf("Grade(2,2,3, 2.0,6.0) = %+v, want rejected for composite factor", res)
 	}
 }
+
+// Report 1581: the least common multiple divided by the first common divisor
+// rather than the greatest common divisor.
+func TestFactorMultipleUsesGreatestCommonDivisor(t *testing.T) {
+	g := &arithBridgeGen{kind: "factor_multiple"}
+	re := regexp.MustCompile(`least common multiple of (\d+) and (\d+)`)
+	for i := 0; i < 400; i++ {
+		p := g.Generate(generator.GeneratorContext{KPOrdinal: 3})
+		m := re.FindStringSubmatch(p.Question)
+		if m == nil {
+			t.Fatalf("unexpected question: %q", p.Question)
+		}
+		a, _ := strconv.Atoi(m[1])
+		b, _ := strconv.Atoi(m[2])
+		want := a / mathutil.GCD(a, b) * b
+		if p.Answer != strconv.Itoa(want) {
+			t.Fatalf("%q answered %q, want %d", p.Question, p.Answer, want)
+		}
+	}
+}

@@ -1,6 +1,7 @@
 package prealgebra
 
 import (
+	"fmt"
 	"math/rand"
 	"strconv"
 	"strings"
@@ -84,6 +85,39 @@ func TestNoSolutionPromptDefinesEveryCode(t *testing.T) {
 			case "0", "1", "2":
 			default:
 				t.Fatalf("kp%d answered %q, which is not one of the codes", kp, p.Answer)
+			}
+		}
+	}
+}
+
+// Report 1581: the part was truncated when computing p percent of total, so
+// the printed question could contradict the stored percent.
+func TestPctFindRateKeepsPartAndPercentExact(t *testing.T) {
+	g := &pctFindRateGen{}
+	for _, difficulty := range []float64{0, 0.25, 0.5, 0.75, 1} {
+		for i := 0; i < 100; i++ {
+			p := g.Generate(generator.GeneratorContext{Difficulty: difficulty})
+			part, err := strconv.Atoi(p.Facts["part"])
+			if err != nil {
+				t.Fatalf("bad part fact: %v", err)
+			}
+			total, err := strconv.Atoi(p.Facts["total"])
+			if err != nil {
+				t.Fatalf("bad total fact: %v", err)
+			}
+			rate, err := strconv.Atoi(p.Facts["p"])
+			if err != nil {
+				t.Fatalf("bad p fact: %v", err)
+			}
+			if part*100 != rate*total {
+				t.Fatalf("%d is not exactly %d%% of %d: %q", part, rate, total, p.Question)
+			}
+			if p.Answer != strconv.Itoa(rate) {
+				t.Fatalf("answer %q, want %d", p.Answer, rate)
+			}
+			wantQuestion := fmt.Sprintf("%d is what percent of %d?", part, total)
+			if p.Question != wantQuestion {
+				t.Fatalf("question = %q, want %q", p.Question, wantQuestion)
 			}
 		}
 	}

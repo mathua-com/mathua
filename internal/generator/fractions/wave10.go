@@ -213,6 +213,35 @@ func w10R(min, max int) int {
 	return min + rand.Intn(max-min+1)
 }
 
+// w10NearestBenchmark returns the code of the nearest of 0, 1/2 and 1, or
+// reports a tie when two benchmarks are equidistant. It compares distances
+// with the common denominator 2*den: to 0 is 2*num, to 1/2 is |2*num-den| and
+// to 1 is 2*|num-den|.
+func w10NearestBenchmark(num, den int) (int, bool) {
+	d0 := 2 * num
+	d1 := 2*num - den
+	if d1 < 0 {
+		d1 = -d1
+	}
+	d2 := 2 * (num - den)
+	if d2 < 0 {
+		d2 = -d2
+	}
+	best := d0
+	code := 0
+	tied := false
+	for i, dist := range []int{d1, d2} {
+		if dist < best {
+			best = dist
+			code = i + 1
+			tied = false
+		} else if dist == best {
+			tied = true
+		}
+	}
+	return code, tied
+}
+
 // w10Ints builds the answer and fact map from named operands.
 func w10Problem(kp int, question string, answer int, explanation string, pairs ...interface{}) generator.Problem {
 	facts := map[string]string{}

@@ -127,19 +127,20 @@ func w10Recompute(kind string, kp int, f map[string]string) int {
 			return 0
 		}
 		if kp == 2 {
-			d0 := n
+			d0 := 2 * n
 			d1 := 2*n - den
 			if d1 < 0 {
 				d1 = -d1
 			}
-			d2 := den - n
-			if d1 <= d0 && d1 <= d2 {
-				return 1
+			d2 := 2 * (den - n)
+			code, best := 0, d0
+			if d1 < best {
+				code, best = 1, d1
 			}
-			if d2 < d0 && d2 < d1 {
-				return 2
+			if d2 < best {
+				code = 2
 			}
-			return 0
+			return code
 		}
 		gap := n - 4
 		if gap < 0 {
@@ -280,13 +281,23 @@ func w10Recompute(kind string, kp int, f map[string]string) int {
 		}
 		den := b * get("d")
 		if kp == 1 {
-			if num*2 > den {
-				return 2
+			d0 := 2 * num
+			d1 := 2*num - den
+			if d1 < 0 {
+				d1 = -d1
 			}
-			if num*2 == den {
-				return 1
+			d2 := 2 * (num - den)
+			if d2 < 0 {
+				d2 = -d2
 			}
-			return 0
+			code, best := 0, d0
+			if d1 < best {
+				code, best = 1, d1
+			}
+			if d2 < best {
+				code = 2
+			}
+			return code
 		}
 		if kp == 2 {
 			return w10RoundDiv(num, den)
@@ -473,13 +484,23 @@ func w10Recompute(kind string, kp int, f map[string]string) int {
 			}
 			return 0
 		}
-		if num*2 > den {
-			return 2
+		d0 := 2 * num
+		d1 := 2*num - den
+		if d1 < 0 {
+			d1 = -d1
 		}
-		if num*2 == den {
-			return 1
+		d2 := 2 * (num - den)
+		if d2 < 0 {
+			d2 = -d2
 		}
-		return 0
+		code, best := 0, d0
+		if d1 < best {
+			code, best = 1, d1
+		}
+		if d2 < best {
+			code = 2
+		}
+		return code
 	case "complex_simplify":
 		num, den := a*get("d"), b*get("c")
 		g := mathutil.GCD(num, den)
@@ -552,11 +573,13 @@ func w10Recompute(kind string, kp int, f map[string]string) int {
 			}
 			return 1
 		}
-		diff := get("w1") - get("w2")
+		left := (get("w1")*b + a) * get("d")
+		right := (get("w2")*get("d") + get("c")) * b
+		diff := left - right
 		if diff < 0 {
 			diff = -diff
 		}
-		return diff
+		return diff / (b * get("d"))
 	case "mixed_negative":
 		imp := get("w")*b + a
 		if kp == 1 {
@@ -614,11 +637,13 @@ func w10Recompute(kind string, kp int, f map[string]string) int {
 		return (get("w")*b + a) * 100 / b
 	case "mixed_word_compare":
 		if kp == 3 {
-			diff := get("w1") - get("w2")
+			left := (get("w1")*b + a) * get("d")
+			right := (get("w2")*get("d") + get("c")) * b
+			diff := left - right
 			if diff < 0 {
 				diff = -diff
 			}
-			return diff
+			return diff / (b * get("d"))
 		}
 		left := float64(get("w1")) + float64(a)/float64(b)
 		right := float64(get("w2")) + float64(get("c"))/float64(get("d"))

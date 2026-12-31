@@ -177,3 +177,140 @@ func TestEqualPartsSolutionSchemaRendersAllThreeKPShapes(t *testing.T) {
 		}
 	}
 }
+
+// Report 1581: rounding a quotient or difference to the nearest benchmark used
+// only a comparison with one half.
+func TestEstimateBenchmarksUseActualDistances(t *testing.T) {
+	nearest := func(num, den int) (int, bool) {
+		d0 := 2 * num
+		d1 := 2*num - den
+		if d1 < 0 {
+			d1 = -d1
+		}
+		d2 := 2 * (num - den)
+		if d2 < 0 {
+			d2 = -d2
+		}
+		best := d0
+		code := 0
+		tied := false
+		for i, d := range []int{d1, d2} {
+			if d < best {
+				best = d
+				code = i + 1
+				tied = false
+			} else if d == best {
+				tied = true
+			}
+		}
+		return code, tied
+	}
+	for i := 0; i < 400; i++ {
+		q := w10EstimateQuotient(3)
+		a := w10FactInt(t, q.Facts, "a")
+		b := w10FactInt(t, q.Facts, "b")
+		c := w10FactInt(t, q.Facts, "c")
+		d := w10FactInt(t, q.Facts, "d")
+		want, tied := nearest(a*d, b*c)
+		if tied {
+			t.Fatalf("quotient %d/%d lands on a tie: %q", a*d, b*c, q.Question)
+		}
+		if q.Answer != strconv.Itoa(want) {
+			t.Fatalf("%q answered %s, want %d", q.Question, q.Answer, want)
+		}
+
+		diff := w10EstimateDiff(1)
+		a = w10FactInt(t, diff.Facts, "a")
+		b = w10FactInt(t, diff.Facts, "b")
+		c = w10FactInt(t, diff.Facts, "c")
+		d = w10FactInt(t, diff.Facts, "d")
+		num := a*d - c*b
+		if num < 0 {
+			num = -num
+		}
+		want, tied = nearest(num, b*d)
+		if tied {
+			t.Fatalf("difference %d/%d lands on a tie: %q", num, b*d, diff.Question)
+		}
+		if diff.Answer != strconv.Itoa(want) {
+			t.Fatalf("%q answered %s, want %d", diff.Question, diff.Answer, want)
+		}
+	}
+
+	for _, tc := range []struct {
+		num, den int
+		want     int
+		tied     bool
+	}{
+		{7, 12, 1, false},
+		{1, 3, 1, false},
+		{1, 4, 0, true},
+		{3, 4, 1, true},
+		{2, 7, 1, false},
+	} {
+		got, tied := w10NearestBenchmark(tc.num, tc.den)
+		if got != tc.want || tied != tc.tied {
+			t.Fatalf("w10NearestBenchmark(%d,%d) = (%d,%t), want (%d,%t)", tc.num, tc.den, got, tied, tc.want, tc.tied)
+		}
+	}
+}
+
+// Report 1581: the distance to 1/2 was computed as |2n-d| without dividing by
+// 2, so 2/7 was judged closer to 0 than to 1/2.
+func TestBenchmarkChoiceUsesHalfScaledDistance(t *testing.T) {
+	for i := 0; i < 400; i++ {
+		p := w10BenchmarkChoice(2)
+		n := w10FactInt(t, p.Facts, "n")
+		d := w10FactInt(t, p.Facts, "d")
+		if 4*n == d || 4*n == 3*d {
+			t.Fatalf("%d/%d lands on a tie between benchmarks: %q", n, d, p.Question)
+		}
+		d0 := 2 * n
+		d1 := 2*n - d
+		if d1 < 0 {
+			d1 = -d1
+		}
+		d2 := 2 * (d - n)
+		best := d0
+		want := 0
+		if d1 < best {
+			best = d1
+			want = 1
+		}
+		if d2 < best {
+			want = 2
+		}
+		if p.Answer != strconv.Itoa(want) {
+			t.Fatalf("%q answered %s, want %d", p.Question, p.Answer, want)
+		}
+	}
+}
+
+// Report 1581: subtracting whole parts ignored the fractional parts, so
+// 6 4/5 and 7 1/2 were called 1 whole unit apart instead of 0.
+func TestMixedCompareWholeUnitsUseExactDifference(t *testing.T) {
+	whole, num, den := w10MixedWholeUnits(6, 4, 5, 7, 1, 2)
+	if whole != 0 || num != 7 || den != 10 {
+		t.Fatalf("w10MixedWholeUnits(6 4/5, 7 1/2) = (%d, %d/%d), want (0, 7/10)", whole, num, den)
+	}
+	for i := 0; i < 300; i++ {
+		for _, p := range []generator.Problem{w10MixedCompare(3), w10MixedWordCompare(3)} {
+			w1 := w10FactInt(t, p.Facts, "w1")
+			a := w10FactInt(t, p.Facts, "a")
+			b := w10FactInt(t, p.Facts, "b")
+			w2 := w10FactInt(t, p.Facts, "w2")
+			c := w10FactInt(t, p.Facts, "c")
+			d := w10FactInt(t, p.Facts, "d")
+			left := (w1*b + a) * d
+			right := (w2*d + c) * b
+			diff := left - right
+			if diff < 0 {
+				diff = -diff
+			}
+			want := diff / (b * d)
+			if p.Answer != strconv.Itoa(want) {
+				t.Fatalf("%q answered %s, want %d", p.Question, p.Answer, want)
+			}
+		}
+	}
+}

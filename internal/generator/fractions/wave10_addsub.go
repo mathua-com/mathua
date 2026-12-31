@@ -266,14 +266,23 @@ func w10EstimateDiff(kp int) generator.Problem {
 	den := b * d
 	switch kp {
 	case 1:
-		code := 0
-		if num*2 > den {
-			code = 2
-		} else if num*2 == den {
-			code = 1
+		for {
+			code, tied := w10NearestBenchmark(num, den)
+			if !tied {
+				label := []string{"0", "1/2", "1"}[code]
+				return w10Problem(kp, fmt.Sprintf("Is the difference %d/%d - %d/%d closest to 0, 1/2 or 1? Enter 0, 1 or 2.", a, b, c, d), code,
+					fmt.Sprintf("The absolute difference is %d/%d, which is closest to %s.", num, den, label), "a", a, "b", b, "c", c, "d", d)
+			}
+			b = []int{2, 3, 4, 6}[w10R(0, 3)]
+			d = []int{2, 3, 4, 6}[w10R(0, 3)]
+			a = w10R(1, b-1)
+			c = w10R(1, d-1)
+			num = a*d - c*b
+			if num < 0 {
+				num = -num
+			}
+			den = b * d
 		}
-		return w10Problem(kp, fmt.Sprintf("Is the difference %d/%d - %d/%d closest to 0, 1/2 or 1? Enter 0, 1 or 2.", a, b, c, d), code,
-			fmt.Sprintf("The absolute difference is %d/%d, which is closest to the benchmark at code %d.", num, den, code), "a", a, "b", b, "c", c, "d", d)
 	case 2:
 		q := (num + den/2) / den
 		return w10Problem(kp, fmt.Sprintf("Estimate the difference %d/%d - %d/%d as a whole number.", a, b, c, d), q,

@@ -451,7 +451,11 @@ type pctFindRateGen struct{}
 func (g *pctFindRateGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	scale := int(1 + ctx.Difficulty*5)
 	p := rand.Intn(max(1, scale*8)) + 20
-	total := (rand.Intn(max(1, scale*8)) + 10) * 10
+	// Choose total so that p percent of it is an integer, keeping part and
+	// percent exactly consistent instead of truncating the multiplication.
+	step := 100 / mathutil.GCD(p, 100)
+	lo := (rand.Intn(max(1, scale*8)) + 10) * 10
+	total := ((lo + step - 1) / step) * step
 	part := p * total / 100
 	return generator.Problem{
 		Question:    fmt.Sprintf("%d is what percent of %d?", part, total),

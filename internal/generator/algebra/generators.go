@@ -508,11 +508,15 @@ func (g *compoundIneqGen) Generate(ctx generator.GeneratorContext) generator.Pro
 	// So: a = b(x-1) + c + 1, d = bx + c + 1
 	a := b*(x-1) + c + 1
 	d := b*x + c + 1
+	lo := fmt.Sprintf("%d/%d", a-c, b)
+	hi := fmt.Sprintf("%d/%d", d-c, b)
 	return generator.Problem{
-		Question:    fmt.Sprintf("Solve: \\(%d < %dx + %d < %d\\)", a, b, c, d),
-		Answer:      fmt.Sprintf("%d", x),
-		Explanation: fmt.Sprintf("\\(%d < %dx + %d < %d\\) → \\(%.1f < x < %.1f\\) → \\(x = %d\\)", a, b, c, d, float64(a-c)/float64(b), float64(d-c)/float64(b), x),
-		Facts:       map[string]string{"a": strconv.Itoa(a), "b": strconv.Itoa(b), "c": strconv.Itoa(c), "d": strconv.Itoa(d), "lo": fmt.Sprintf("%.1f", float64(a-c)/float64(b)), "hi": fmt.Sprintf("%.1f", float64(d-c)/float64(b)), "x": strconv.Itoa(x)},
+		Question: fmt.Sprintf("Find the integer value of x that satisfies \\(%d < %dx + %d < %d\\).", a, b, c, d),
+		Answer:   fmt.Sprintf("%d", x),
+		Explanation: fmt.Sprintf("\\(%d < %dx + %d < %d\\) → subtract %d: \\(%d < %dx < %d\\) → divide by %d: \\(\\frac{%d}{%d} < x < \\frac{%d}{%d}\\). "+
+			"The left bound lies between %d and %d. The right bound lies between %d and %d, so the only integer solution is \\(x = %d\\).",
+			a, b, c, d, c, a-c, b, d-c, b, a-c, b, d-c, b, x-1, x, x, x+1, x),
+		Facts: map[string]string{"a": strconv.Itoa(a), "b": strconv.Itoa(b), "c": strconv.Itoa(c), "d": strconv.Itoa(d), "lo": lo, "hi": hi, "x": strconv.Itoa(x)},
 	}
 }
 
@@ -1445,17 +1449,22 @@ func (g *eqBinomialGen) Generate(ctx generator.GeneratorContext) generator.Probl
 
 type eqExpGen struct{}
 
+func eqExpProblem(b, e, p int) generator.Problem {
+	rhs := mathutil.IntPow(b, e+p)
+	x := e + 2*p
+	return generator.Problem{
+		Question:    fmt.Sprintf("Solve: \\(%d^{x-%d} = %d\\)", b, p, rhs),
+		Answer:      fmt.Sprintf("%d", x),
+		Explanation: fmt.Sprintf("\\(%d^{x-%d} = %d^{%d}\\) → \\(x-%d = %d\\) → \\(x = %d\\)", b, p, b, e+p, p, e+p, x),
+		Facts:       map[string]string{"base": strconv.Itoa(b), "p": strconv.Itoa(p), "rhs": strconv.Itoa(rhs), "e": strconv.Itoa(e), "x": strconv.Itoa(x)},
+	}
+}
+
 func (g *eqExpGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	b := rand.Intn(4) + 2
 	e := rand.Intn(4) + 1
 	p := rand.Intn(3) + 1
-	rhs := mathutil.IntPow(b, e+p)
-	return generator.Problem{
-		Question:    fmt.Sprintf("Solve: \\(%d^{x-%d} = %d\\)", b, p, rhs),
-		Answer:      fmt.Sprintf("%d", e+p),
-		Explanation: fmt.Sprintf("\\(%d^{x-%d} = %d^{%d}\\) → \\(x-%d = %d\\) → \\(x = %d\\)", b, p, b, e+p, p, e, e+p),
-		Facts:       map[string]string{"base": strconv.Itoa(b), "p": strconv.Itoa(p), "rhs": strconv.Itoa(rhs), "e": strconv.Itoa(e), "x": strconv.Itoa(e + p)},
-	}
+	return eqExpProblem(b, e, p)
 }
 
 type extraneousRootsGen struct{}

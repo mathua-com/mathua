@@ -261,14 +261,19 @@ func w10EstimateQuotient(kp int) generator.Problem {
 		return w10Problem(kp, fmt.Sprintf("Is %d/%d divided by %d/%d greater than 1? Enter 1 for yes and 0 for no.", a, b, c, d), code,
 			fmt.Sprintf("The quotient is %d/%d, which is %s 1.", num, den, map[bool]string{true: "greater than", false: "not greater than"}[num > den]), "a", a, "b", b, "c", c, "d", d)
 	default:
-		code := 0
-		if num*2 > den {
-			code = 2
-		} else if num*2 == den {
-			code = 1
+		for {
+			code, tied := w10NearestBenchmark(num, den)
+			if !tied {
+				label := []string{"0", "1/2", "1"}[code]
+				return w10Problem(kp, fmt.Sprintf("Is the quotient %d/%d divided by %d/%d closest to 0, 1/2 or 1? Enter 0, 1 or 2.", a, b, c, d), code,
+					fmt.Sprintf("The quotient %d/%d is closest to %s.", num, den, label), "a", a, "b", b, "c", c, "d", d)
+			}
+			a = w10R(1, 9)
+			b = w10R(2, 9)
+			c = w10R(1, 9)
+			d = w10R(2, 9)
+			num, den = a*d, b*c
 		}
-		return w10Problem(kp, fmt.Sprintf("Is the quotient %d/%d divided by %d/%d closest to 0, 1/2 or 1? Enter 0, 1 or 2.", a, b, c, d), code,
-			fmt.Sprintf("The quotient %d/%d is closest to benchmark code %d.", num, den, code), "a", a, "b", b, "c", c, "d", d)
 	}
 }
 
@@ -403,6 +408,20 @@ func w10DivZero(kp int) generator.Problem {
 	}
 }
 
+// w10MixedWholeUnits returns the number of whole units in the distance
+// between two mixed numbers, together with the exact difference num/den.
+func w10MixedWholeUnits(w1, a, b, w2, c, d int) (whole, num, den int) {
+	left := (w1*b + a) * d
+	right := (w2*d + c) * b
+	num = left - right
+	if num < 0 {
+		num = -num
+	}
+	den = b * d
+	whole = num / den
+	return whole, num, den
+}
+
 func w10MixedCompare(kp int) generator.Problem {
 	w1 := w10R(1, 8)
 	w2 := w10R(1, 8)
@@ -431,12 +450,11 @@ func w10MixedCompare(kp int) generator.Problem {
 		return w10Problem(kp, fmt.Sprintf("Which is larger, %d %d/%d or %d %d/%d? Enter 1 or 2.", w1, a, b, w2, c, d), code,
 			fmt.Sprintf("Cross multiplying gives %d against %d, so position %d is larger.", left, right, code), "w1", w1, "a", a, "b", b, "w2", w2, "c", c, "d", d)
 	default:
-		diff := w1 - w2
-		if diff < 0 {
-			diff = -diff
-		}
-		return w10Problem(kp, fmt.Sprintf("How many whole units separate %d %d/%d and %d %d/%d?", w1, a, b, w2, c, d), diff,
-			fmt.Sprintf("Subtract the whole parts: the distance is %d whole units.", diff), "w1", w1, "a", a, "b", b, "w2", w2, "c", c, "d", d)
+		whole, num, den := w10MixedWholeUnits(w1, a, b, w2, c, d)
+		left := (w1*b + a) * d
+		right := (w2*d + c) * b
+		return w10Problem(kp, fmt.Sprintf("How many whole units separate %d %d/%d and %d %d/%d?", w1, a, b, w2, c, d), whole,
+			fmt.Sprintf("Write both mixed numbers over the common denominator %d: %d/%d and %d/%d. Their difference is %d/%d, which contains %d whole units.", den, left, den, right, den, num, den, whole), "w1", w1, "a", a, "b", b, "w2", w2, "c", c, "d", d)
 	}
 }
 
@@ -592,11 +610,10 @@ func w10MixedWordCompare(kp int) generator.Problem {
 		return w10Problem(kp, fmt.Sprintf("Two jars hold %d %d/%d litres and %d %d/%d litres. Which jar holds more? Enter 1 or 2.", w1, a, b, w2, c, d), code,
 			fmt.Sprintf("Cross multiplying the fractional forms shows that position %d is larger.", code), "w1", w1, "a", a, "b", b, "w2", w2, "c", c, "d", d)
 	default:
-		diff := w1 - w2
-		if diff < 0 {
-			diff = -diff
-		}
-		return w10Problem(kp, fmt.Sprintf("Two hikers walk %d %d/%d km and %d %d/%d km. How many whole kilometres separate them?", w1, a, b, w2, c, d), diff,
-			fmt.Sprintf("The whole parts differ by %d, so the distances are %d whole kilometres apart.", diff, diff), "w1", w1, "a", a, "b", b, "w2", w2, "c", c, "d", d)
+		whole, num, den := w10MixedWholeUnits(w1, a, b, w2, c, d)
+		left := (w1*b + a) * d
+		right := (w2*d + c) * b
+		return w10Problem(kp, fmt.Sprintf("Two hikers walk %d %d/%d km and %d %d/%d km. How many whole kilometres separate them?", w1, a, b, w2, c, d), whole,
+			fmt.Sprintf("Write both distances over the common denominator %d: %d/%d and %d/%d. Their difference is %d/%d, which contains %d whole kilometres.", den, left, den, right, den, num, den, whole), "w1", w1, "a", a, "b", b, "w2", w2, "c", c, "d", d)
 	}
 }

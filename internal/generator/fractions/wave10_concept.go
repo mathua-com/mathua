@@ -281,20 +281,21 @@ func w10BenchmarkChoice(kp int) generator.Problem {
 	case 2:
 		d := w10R(4, 12)
 		n := w10R(1, d-1)
-		d0 := n
+		code, tied := w10NearestBenchmark(n, d)
+		for tied {
+			d = w10R(4, 12)
+			n = w10R(1, d-1)
+			code, tied = w10NearestBenchmark(n, d)
+		}
+		d0 := 2 * n
 		d1 := 2*n - d
 		if d1 < 0 {
 			d1 = -d1
 		}
-		d2 := d - n
-		code := 0
-		if d1 <= d0 && d1 <= d2 {
-			code = 1
-		} else if d2 < d0 && d2 < d1 {
-			code = 2
-		}
+		d2 := 2 * (d - n)
+		label := []string{"0", "1/2", "1"}[code]
 		return w10Problem(kp, fmt.Sprintf("Which benchmark is %d/%d closest to? Enter 0 for 0, 1 for 1/2 and 2 for 1.", n, d), code,
-			fmt.Sprintf("Compare the distances: to 0 is %d/%d, to 1/2 is %d/%d, and to 1 is %d/%d. The smallest is the answer.", d0, d, d1, d, d2, d), "n", n, "d", d)
+			fmt.Sprintf("Compare the distances with common denominator %d: to 0 is %d/%d, to 1/2 is %d/%d and to 1 is %d/%d. The closest benchmark is %s.", 2*d, d0, 2*d, d1, 2*d, d2, 2*d, label), "n", n, "d", d)
 	default:
 		n := w10R(1, 7)
 		gap := n - 4
