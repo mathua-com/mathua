@@ -16,7 +16,7 @@ With exact history and a smooth solution, the error in one AB2 step is $O(h^3)$.
 
 Set the right-hand side to zero and check **all** roots of the first characteristic polynomial. Each must have modulus at most one. Each root on the unit circle must be simple.
 
-For example, $\xi(\xi-1)$ passes: its roots are $0$ and $1$. But $(\xi-1)^2$ fails: the double root at $1$ allows a solution that grows like $n$. Knowing that $1$ is a root does not settle the question.
+For example, $\xi(\xi-1)$ passes: its roots are 0 and 1. But $(\xi-1)^2$ fails: the double root at 1 allows a solution that grows like $n$. Knowing that 1 is a root does not settle the question.
 
 ## Theorem (Adams-Bashforth two-step and zero-stability)
 
@@ -46,7 +46,7 @@ Take one AB2 step for $y'=-2y$ with $y_0=1$, $h=0.1$ and the exact starting valu
 
 **Step 2.** $y_2=e^{-0.2}+0.05(-6e^{-0.2}+2)=0.7e^{-0.2}+0.1$.
 
-**Step 3.** The exact value is $e^{-0.4}\approx0.67032$, so the absolute error is about $0.00279$.
+**Step 3.** The exact value is $e^{-0.4}\approx0.67032$, so the absolute error is about 0.00279.
 
 **Answer.** $y_2\approx0.67311$.
 
