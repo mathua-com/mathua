@@ -50,11 +50,29 @@ func (g *trigBridgeGen) Generate(ctx generator.GeneratorContext) generator.Probl
 		case 2:
 			b := 2 + rand.Intn(5)
 			fn := []string{"sin", "cos"}[rand.Intn(2)]
-			return trigProb(o, fmt.Sprintf("How many solutions does %s(%dx) = 0 have in the interval [0, 360) degrees? (enter a number)", fn, b), strconv.Itoa(b), fmt.Sprintf("One full turn contains %d periods of %s(%dx), and each period contributes one zero in the half-open interval, so there are %d solutions.", b, fn, b, b))
+			ans := 2 * b
+			return trigProb(o, fmt.Sprintf("How many solutions does %s(%dx) = 0 have in the interval [0, 360) degrees? (enter a number)", fn, b), strconv.Itoa(ans), fmt.Sprintf("One full turn contains %d periods of %s(%dx), and each period contributes two zeros in the half-open interval, so there are %d solutions.", b, fn, b, ans))
 		default:
 			b := 2 + rand.Intn(5)
-			c := 1 + rand.Intn(4)
-			return trigProb(o, fmt.Sprintf("How many solutions does sin(%dx) = %d have in the interval [0, 360) degrees? (enter a number)", b, c), strconv.Itoa(b), fmt.Sprintf("The equation sin(u) = %d has two solutions in each full period when |%d| < 1, and there are %d periods in [0, 360), so there are %d solutions.", c, c, b, 2*b))
+			c := []int{-1, 0, 1, 2, 3, 4}[rand.Intn(6)]
+			absC := c
+			if absC < 0 {
+				absC = -absC
+			}
+			var ans int
+			var reason string
+			switch {
+			case absC > 1:
+				ans = 0
+				reason = fmt.Sprintf("The sine function stays in [-1, 1], so sin(%dx) = %d has no solutions.", b, c)
+			case absC == 1:
+				ans = b
+				reason = fmt.Sprintf("sin(u) = %d reaches its extreme value once in each 360-degree period of u, and %dx sweeps %d full periods in [0, 360), so there are %d solutions.", c, b, b, ans)
+			default:
+				ans = 2 * b
+				reason = fmt.Sprintf("sin(u) = %d has two solutions in each 360-degree period of u, and %dx sweeps %d full periods in [0, 360), so there are %d solutions.", c, b, b, ans)
+			}
+			return trigProb(o, fmt.Sprintf("How many solutions does sin(%dx) = %d have in the interval [0, 360) degrees? (enter a number)", b, c), strconv.Itoa(ans), reason)
 		}
 	case "elevation":
 		switch o {

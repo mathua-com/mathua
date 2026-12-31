@@ -605,28 +605,29 @@ func (g *rightTriangleGen) Generate(ctx generator.GeneratorContext) generator.Pr
 		{9, 12, 15}, {12, 9, 15},
 	}
 	t := triples[rand.Intn(len(triples))]
-	angle := rand.Intn(2) // 0 = angle opposite side opp, 1 = angle adjacent to side opp
-	opp := t.opp
-	adj := t.adj
-	if angle == 0 {
-		opp = t.adj
+	opp, adj := t.opp, t.adj
+	if rand.Intn(2) == 1 {
+		opp, adj = t.adj, t.opp
 	}
 	funcs := []string{"sin", "cos", "tan"}
 	f := funcs[rand.Intn(len(funcs))]
-	var ans string
+	var ans, ratio string
 	switch f {
 	case "sin":
 		ans = fmt.Sprintf("%d/%d", opp, t.hyp)
+		ratio = fmt.Sprintf("opposite/hypotenuse = %d/%d", opp, t.hyp)
 	case "cos":
 		ans = fmt.Sprintf("%d/%d", adj, t.hyp)
+		ratio = fmt.Sprintf("adjacent/hypotenuse = %d/%d", adj, t.hyp)
 	case "tan":
 		ans = fmt.Sprintf("%d/%d", opp, adj)
+		ratio = fmt.Sprintf("opposite/adjacent = %d/%d", opp, adj)
 	}
 	return generator.Problem{
-		Question:    fmt.Sprintf("In a right triangle with sides %d, %d, %d, what is \\(\\%s\\) of the angle opposite the side of length %d? (as a fraction)", t.opp, t.adj, t.hyp, f, t.opp),
+		Question:    fmt.Sprintf("In a right triangle with sides %d, %d, %d, what is \\(\\%s\\) of the angle opposite the side of length %d? (as a fraction)", t.opp, t.adj, t.hyp, f, opp),
 		Answer:      ans,
-		Explanation: fmt.Sprintf("SOH CAH TOA: %s(θ) = %s", f, ans),
-		Facts:       map[string]string{"fn": f, "opp": strconv.Itoa(t.opp), "adj": strconv.Itoa(adj), "hyp": strconv.Itoa(t.hyp), "val": ans},
+		Explanation: fmt.Sprintf("SOH CAH TOA: for the angle opposite the side of length %d, %s(θ) is %s = %s.", opp, f, ratio, ans),
+		Facts:       map[string]string{"fn": f, "opp": strconv.Itoa(opp), "adj": strconv.Itoa(adj), "hyp": strconv.Itoa(t.hyp), "val": ans},
 	}
 }
 

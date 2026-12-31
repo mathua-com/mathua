@@ -10,6 +10,7 @@ import (
 	"strconv"
 
 	"github.com/chuma-beep/mathua/internal/generator"
+	"github.com/chuma-beep/mathua/internal/mathutil"
 )
 
 func registerWave25(reg *generator.Registry) {
@@ -318,14 +319,17 @@ func w25HalfLife(o int) generator.Problem {
 }
 
 func w25Fitting(o int) generator.Problem {
-	b := w25N(2, 12)
+	b := 2
+	if o == 2 {
+		b = w25N(2, 12)
+	}
 	k := w25N(1, 12)
 	f := map[string]string{}
 	w25I(f, "b", b)
 	w25I(f, "k", k)
 	switch o {
 	case 1:
-		return w25P(o, fmt.Sprintf("An exponential model multiplies by a constant each step. After %d steps the value has multiplied by 2 to the what power?", k), strconv.Itoa(k), "Each step adds one to the exponent.", f)
+		return w25P(o, fmt.Sprintf("An exponential model multiplies by %d each step. After %d steps the multiplier is %d to what power?", b, k, b), strconv.Itoa(k), "Each factor of the step multiplier adds one to the exponent.", f)
 	case 2:
 		return w25P(o, fmt.Sprintf("A model multiplies by %d each step. After %d steps the multiplier is %d to what power?", b, k, b), strconv.Itoa(k), "The exponent counts steps.", f)
 	default:
@@ -436,7 +440,10 @@ func w25ExpIneq(o int) generator.Problem {
 	case 2:
 		return w25P(o, fmt.Sprintf("An inequality has base one half and exponent %d. Enter 1 when the direction flips because the base is below one.", n), "1", "A base below one reverses the inequality.", f)
 	default:
-		return w25P(o, fmt.Sprintf("A base-%d exponential is increasing. How many times does its graph cross a horizontal line?", n), "1", "An increasing exponential crosses once.", f)
+		height := w25N(2, 60)
+		w25I(f, "height", height)
+		return w25P(o, fmt.Sprintf(`How many times does the graph of $y=%d^x$ cross the horizontal line $y=%d$?`, n, height), "1",
+			"The base is greater than one, so the exponential is strictly increasing and takes every positive value exactly once.", f)
 	}
 }
 
@@ -474,17 +481,15 @@ func w25Slope(o int) generator.Problem {
 
 func w25Parallel(o int) generator.Problem {
 	m := w25N(2, 60)
-	b := w25N(1, 60)
 	f := map[string]string{}
 	w25I(f, "m", m)
-	w25I(f, "b", b)
 	switch o {
 	case 1:
 		return w25P(o, fmt.Sprintf("A line has slope %d. What is the product of its slope and the slope of a perpendicular line?", m), "-1", "Perpendicular slopes multiply to minus one.", f)
 	case 2:
 		return w25P(o, fmt.Sprintf("A line has slope %d. A perpendicular line has slope negative one over %d. What is the numerator of that slope?", m, m), "-1", "The negative reciprocal has numerator minus one.", f)
 	default:
-		return w25P(o, fmt.Sprintf("Two parallel lines have slopes %d and %d. What is their slope difference?", m, b), "0", "Parallel lines have equal slopes.", f)
+		return w25P(o, fmt.Sprintf("Two parallel lines have slopes %d and %d. What is their slope difference?", m, m), "0", "Parallel lines have equal slopes.", f)
 	}
 }
 
@@ -574,15 +579,17 @@ func w25UnitCircle(o int) generator.Problem {
 
 func w25Sines(o int) generator.Problem {
 	r := w25N(1, 60)
-	a := w25N(2, 60)
 	f := map[string]string{}
 	w25I(f, "r", r)
-	w25I(f, "a", a)
 	switch o {
 	case 1:
 		return w25P(o, fmt.Sprintf("The extended law of sines writes a over sin A as two times the circumradius. For circumradius %d, what is that ratio?", r), strconv.Itoa(2*r), "The ratio equals 2R.", f)
 	case 2:
-		return w25P(o, fmt.Sprintf("A side of length %d is opposite angle A in a triangle with circumradius %d. What is the coefficient of 2 in the ratio?", a, r), "1", "The ratio is 2R, so the coefficient is one.", f)
+		a := w25N(1, 2*r) // A side of a triangle inscribed in the circumcircle is a chord.
+		w25I(f, "a", a)
+		sine := mathutil.NewFraction(a, 2*r)
+		return w25P(o, fmt.Sprintf(`A side of length %d is opposite angle A in a triangle with circumradius %d. Write $\sin A = p/q$ in lowest terms with $q>0$. What is $q$?`, a, r), strconv.Itoa(sine.Den),
+			fmt.Sprintf(`The extended law of sines gives $\sin A = a/(2R)$. The diameter is %d, so in lowest terms $\sin A = %s$ and $q=%d$.`, 2*r, sine.LaTeX(), sine.Den), f)
 	default:
 		return w25P(o, fmt.Sprintf("In a triangle with circumradius %d, the ratio a over sin A equals what integer?", r), strconv.Itoa(2*r), "The ratio is the diameter.", f)
 	}
@@ -619,16 +626,23 @@ func w25Identity(o int) generator.Problem {
 }
 
 func w25InverseTrig(o int) generator.Problem {
-	n := w25N(1, 60)
 	f := map[string]string{}
-	w25I(f, "n", n)
 	switch o {
 	case 1:
-		return w25P(o, fmt.Sprintf("Evaluated at %d input angles, the principal value of arcsin(1) is pi over what number?", n), "2", "Sine reaches one at pi over two.", f)
+		angle := 90 + 3*w25N(0, 60)
+		w25I(f, "n", angle)
+		return w25P(o, fmt.Sprintf(`What is the principal value of $\arcsin(\sin(%d^\circ))$ in degrees?`, angle), strconv.Itoa(180-angle),
+			fmt.Sprintf(`Use $\sin(180^\circ-x)=\sin x$. The angle $180^\circ-%d^\circ=%d^\circ$ is in the principal range $[-90^\circ,90^\circ]$.`, angle, 180-angle), f)
 	case 2:
-		return w25P(o, fmt.Sprintf("Evaluated at %d input angles, the principal value of arccos(1) is pi over what number?", n), "1", "Cosine reaches one at zero.", f)
+		angle := 180 + 3*w25N(0, 60)
+		w25I(f, "n", angle)
+		return w25P(o, fmt.Sprintf(`What is the principal value of $\arccos(\cos(%d^\circ))$ in degrees?`, angle), strconv.Itoa(360-angle),
+			fmt.Sprintf(`Use $\cos(360^\circ-x)=\cos x$. The angle $360^\circ-%d^\circ=%d^\circ$ is in the principal range $[0^\circ,180^\circ]$.`, angle, 360-angle), f)
 	default:
-		return w25P(o, fmt.Sprintf("The range of arctan has %d horizontal asymptotes. How many?", n), "2", "The range is bounded by two limits.", f)
+		shift := w25N(1, 60)
+		w25I(f, "n", shift)
+		return w25P(o, fmt.Sprintf(`How many horizontal asymptotes does the graph of $y=\arctan(x-%d)$ have?`, shift), "2",
+			`A horizontal shift does not change the limits at infinity. The two horizontal asymptotes are $y=-\pi/2$ and $y=\pi/2$.`, f)
 	}
 }
 

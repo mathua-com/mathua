@@ -7,9 +7,10 @@ package precalculus
 // rational function's asymptotes, and no exponential or logarithmic concept at all -- which is the
 // bridge into calculus that the domain is named for. These are those three blocks.
 //
-// Every answer is an integer by construction: the polynomial evaluations are integers, the count of
-// rational-root candidates is a product of divisor counts, the exponential and logarithmic equations
-// use exact powers, and the circle's radius comes from a Pythagorean triple.
+// Answers are integers by construction: polynomial evaluations use integer inputs,
+// rational-root candidates are counted after reducing and including both signs, the
+// exponential and logarithmic equations use exact powers, and the circle's radius
+// comes from a Pythagorean triple.
 import (
 	"fmt"
 	"math/rand"
@@ -46,23 +47,6 @@ func chooseSmall(n, r int) int {
 		c = c * (n - i) / (i + 1)
 	}
 	return c
-}
-
-// divisors counts the positive divisors of n, which is what the rational-root theorem multiplies.
-func divisors(n int) int {
-	if n < 0 {
-		n = -n
-	}
-	if n == 0 {
-		return 0
-	}
-	count := 0
-	for i := 1; i <= n; i++ {
-		if n%i == 0 {
-			count++
-		}
-	}
-	return count
 }
 
 func smallInt(lo, hi int) int {
@@ -123,41 +107,60 @@ func (g *remainderTheoremGen) Generate(ctx generator.GeneratorContext) generator
 	}
 }
 
-// rationalRootsGen asks how many candidates the rational-root theorem produces, which is a product
-// of two divisor counts rather than a list.
+// positiveRationalCandidates lists each positive candidate p/q in lowest terms once.
+// Reducing any divisor pair leaves another divisor pair, so only coprime pairs count.
+func positiveRationalCandidates(lead, constant int) []string {
+	var candidates []string
+	for q := 1; q <= lead; q++ {
+		if lead%q != 0 {
+			continue
+		}
+		for p := 1; p <= constant; p++ {
+			if constant%p != 0 || mathutil.GCD(p, q) != 1 {
+				continue
+			}
+			candidates = append(candidates, mathutil.NewFraction(p, q).LaTeX())
+		}
+	}
+	return candidates
+}
+
+// signedRationalRootCandidateCount counts the distinct reduced candidates from the
+// rational-root theorem, including both signs.
+func signedRationalRootCandidateCount(lead, constant int) int {
+	return 2 * len(positiveRationalCandidates(lead, constant))
+}
+
+// rationalRootsGen asks how many distinct signed reduced candidates the rational-root
+// theorem gives.
 type rationalRootsGen struct{}
 
 func (g *rationalRootsGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	tier := mathutil.DifficultyTier(ctx.Difficulty)
 	leadMax := mathutil.ScaleInt(ctx.Difficulty, 3, 4+tier*4)
 	constMax := mathutil.ScaleInt(ctx.Difficulty, 6, 8+tier*12)
-	var lead, constant, n, divC, divL int
-	var q, ex string
 	for {
-		lead = smallInt(2, leadMax)
-		constant = smallInt(3, constMax)
-		divC = divisors(constant)
-		divL = divisors(lead)
-		n = divC * divL
-		ansStr := strconv.Itoa(n)
-		q = fmt.Sprintf("A polynomial has leading coefficient %d and constant term %d, both non-zero. How many possible rational roots does the rational-root theorem give, before any are discarded?", lead, constant)
-		if n == lead || n == constant || containsWord(q, ansStr) {
+		lead := smallInt(2, leadMax)
+		constant := smallInt(3, constMax)
+		positive := positiveRationalCandidates(lead, constant)
+		n := 2 * len(positive)
+		q := fmt.Sprintf("A polynomial with integer coefficients has leading coefficient %d and constant term %d. How many distinct rational-root candidates does the rational root theorem give, counting both signs?", lead, constant)
+		if n == lead || n == constant || containsWord(q, strconv.Itoa(n)) {
 			continue
 		}
-		ex = fmt.Sprintf("By the Rational Root Theorem, any candidate rational root in lowest terms \\(p/q\\) requires that \\(p\\) divides the constant term and \\(q\\) divides the leading coefficient. Find positive divisor counts for constant term %d (which has %d divisors) and leading coefficient %d (which has %d divisors). Multiply divisor counts to determine total possible magnitude pairings: \\(%d \\times %d = %d\\).",
-			constant, divC, lead, divL, divC, divL, n)
-		break
-	}
-	return generator.Problem{
-		Question:    q,
-		Answer:      strconv.Itoa(n),
-		Explanation: ex,
-		Facts: map[string]string{
-			"lead":       strconv.Itoa(lead),
-			"constant":   strconv.Itoa(constant),
-			"candidates": strconv.Itoa(n),
-			"answer":     strconv.Itoa(n),
-		},
+		ex := fmt.Sprintf(`For a positive candidate \(p/q\) in lowest terms, \(p\) must divide %d and \(q\) must divide %d. The distinct positive candidates are \(%s\). Each also has a negative counterpart, giving \(2 \cdot %d = %d\) candidates.`,
+			constant, lead, strings.Join(positive, ", "), len(positive), n)
+		return generator.Problem{
+			Question:    q,
+			Answer:      strconv.Itoa(n),
+			Explanation: ex,
+			Facts: map[string]string{
+				"lead":       strconv.Itoa(lead),
+				"constant":   strconv.Itoa(constant),
+				"candidates": strconv.Itoa(n),
+				"answer":     strconv.Itoa(n),
+			},
+		}
 	}
 }
 
@@ -166,15 +169,21 @@ type rationalAsymptoteGen struct{}
 
 func (g *rationalAsymptoteGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	a := 1 + rand.Intn(3+int(ctx.Difficulty*3))
-	b := smallInt(-4, 4+int(ctx.Difficulty*4))
+	limit := 4 + int(ctx.Difficulty*4)
+	b := smallInt(-limit, limit)
 	d := 1 + rand.Intn(2)
-	e := d * smallInt(1, 4+int(ctx.Difficulty*4))
+	x := smallInt(1, limit)
+	for a*x+b == 0 {
+		// A common zero gives a removable hole instead of a vertical asymptote.
+		b = smallInt(-limit, limit)
+	}
+	e := d * x
 	return generator.Problem{
-		Question: fmt.Sprintf("Where is the vertical asymptote of \\(f(x) = \\frac{%dx + %d}{%dx - %d}\\)?", a, b, d, e),
-		Answer:   fmt.Sprintf("%d", e/d),
-		Explanation: fmt.Sprintf("The vertical asymptote is where the denominator vanishes and the numerator does not: %dx - %d = 0 gives x = %d.",
-			d, e, e/d),
-		Facts: map[string]string{"x": fmt.Sprintf("%d", e/d)},
+		Question: fmt.Sprintf(`Where is the vertical asymptote of \(f(x) = \frac{%dx%+d}{%dx - %d}\)?`, a, b, d, e),
+		Answer:   strconv.Itoa(x),
+		Explanation: fmt.Sprintf(`Solving \(%dx - %d = 0\) gives \(x = %d\). The numerator there is \(%d \ne 0\), so this is a vertical asymptote.`,
+			d, e, x, a*x+b),
+		Facts: map[string]string{"x": strconv.Itoa(x)},
 	}
 }
 

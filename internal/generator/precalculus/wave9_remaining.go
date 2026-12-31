@@ -198,13 +198,16 @@ func w9rPiecewiseOperations(kp int) generator.Problem {
 	if x >= 1 {
 		gv = g*x + h
 	}
+	definitions := fmt.Sprintf(`For the piecewise functions \(f\) and \(g\) defined by `+
+		`\(f(x)=%dx%+d\) for \(x<0\), \(f(x)=%dx%+d\) for \(x\ge0\), `+
+		`\(g(x)=%dx%+d\) for \(x<1\) and \(g(x)=%dx%+d\) for \(x\ge1\), `, a, b, c, d, e, f2, g, h)
 	switch kp {
 	case 1:
-		return w9rP(kp, fmt.Sprintf("For the piecewise functions \\(f\\) and \\(g\\) defined by \\(f(x)=%dx+%d\\) for \\(x<0\\), \\(f(x)=%dx+%d\\) for \\(x\\ge0\\), \\(g(x)=%dx+%d\\) for \\(x<1\\) and \\(g(x)=%dx+%d\\) for \\(x\\ge1\\), what is \\(f(%d)+g(%d)\\)? (enter a number)", a, b, c, d, e, f2, g, h, x, x), strconv.Itoa(fv+gv),
-			fmt.Sprintf("At \\(x=%d\\), \\(f(x)=%d\\) and \\(g(x)=%d\\). Their sum is %d.", x, fv, gv, fv+gv), f)
+		return w9rP(kp, definitions+fmt.Sprintf(`what is \(f(%d)+g(%d)\)? (enter a number)`, x, x), strconv.Itoa(fv+gv),
+			fmt.Sprintf(`At \(x=%d\), \(f(x)=%d\) and \(g(x)=%d\). Their sum is %d.`, x, fv, gv, fv+gv), f)
 	case 2:
-		return w9rP(kp, fmt.Sprintf("For the same piecewise functions, what is \\(f(%d)g(%d)\\)? (enter a number)", x, x), strconv.Itoa(fv*gv),
-			fmt.Sprintf("At \\(x=%d\\), \\(f(x)=%d\\) and \\(g(x)=%d\\). Their product is %d.", x, fv, gv, fv*gv), f)
+		return w9rP(kp, definitions+fmt.Sprintf(`what is \(f(%d)g(%d)\)? (enter a number)`, x, x), strconv.Itoa(fv*gv),
+			fmt.Sprintf(`At \(x=%d\), \(f(x)=%d\) and \(g(x)=%d\). Their product is %d.`, x, fv, gv, fv*gv), f)
 	default:
 		code := 3
 		if x < 0 {
@@ -212,8 +215,8 @@ func w9rPiecewiseOperations(kp int) generator.Problem {
 		} else if x < 1 {
 			code = 2
 		}
-		return w9rP(kp, fmt.Sprintf("For the same piecewise functions, which branch pair applies at \\(x=%d\\)? Enter 1 for \\(x<0\\), 2 for \\(0\\le x<1\\) and 3 for \\(x\\ge1\\).", x), strconv.Itoa(code),
-			fmt.Sprintf("The value \\(x=%d\\) lies in branch %d.", x, code), f)
+		return w9rP(kp, definitions+fmt.Sprintf(`which branch pair applies at \(x=%d\)? Enter 1 for \(x<0\), 2 for \(0\le x<1\) and 3 for \(x\ge1\).`, x), strconv.Itoa(code),
+			fmt.Sprintf(`The value \(x=%d\) lies in branch %d.`, x, code), f)
 	}
 }
 

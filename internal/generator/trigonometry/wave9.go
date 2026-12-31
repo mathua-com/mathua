@@ -1,10 +1,10 @@
 package trigonometry
 
 // Wave 9 trigonometry: the twenty-two concepts that take the domain to one
-// hundred and twenty. Every answer is an integer, every operand is published
-// in Facts so wave9_test.go can recompute the answer independently, and every
-// ordinal draws wide enough ranges to keep five distinct questions in twelve
-// draws.
+// hundred and twenty. Every answer is an integer or an exact reduced fraction,
+// every operand is published in Facts so wave9_test.go can recompute the
+// answer independently, and every ordinal draws wide enough ranges to keep
+// five distinct questions in twelve draws.
 
 import (
 	"fmt"
@@ -148,8 +148,8 @@ func w9Factoring(kp int) generator.Problem {
 		w9I(f, "N", n)
 		return w9P(kp,
 			fmt.Sprintf("The equation (sin x - 1)(cos x - 1) = 0 is solved on [0, %d degrees). How many solutions are there? (enter a number)", 360*n),
-			strconv.Itoa(n),
-			fmt.Sprintf("sin x = 1 and cos x = 1 coincide at the start of each turn, so the %d turns give %d solutions.", n, n), f)
+			strconv.Itoa(2*n),
+			fmt.Sprintf("sin x = 1 gives one solution at 90 degrees in each turn, and cos x = 1 gives one at 0 degrees, so the %d turns give %d solutions in total.", n, 2*n), f)
 	}
 }
 
@@ -401,11 +401,11 @@ func w9Damping(kp int) generator.Problem {
 		t := w9R(2, 9)
 		w9I(f, "k", k)
 		w9I(f, "t", t)
-		ans := k * t
+		ans := -k * t
 		return w9P(kp,
 			fmt.Sprintf("A damped envelope is $e^{-kt}$. Give the exponent at $t = %d$ when $k = %d$. (enter a number)", t, k),
 			strconv.Itoa(ans),
-			fmt.Sprintf("$kt = %d \\times %d = %d$.", k, t, ans), f)
+			fmt.Sprintf("For $e^{-kt}$ the exponent is $-kt = -%d \\times %d = %d$.", k, t, ans), f)
 	}
 }
 
@@ -535,37 +535,52 @@ func w9Gudermannian(kp int) generator.Problem {
 }
 
 func w9HyperbolicAddition(kp int) generator.Problem {
-	triples := [][2]int{{3, 5}, {5, 13}, {8, 17}, {7, 25}, {9, 41}, {20, 29}}
+	// Each rational pair has sinh = s/d and cosh = c/d with c^2 = s^2 + d^2,
+	// so cosh^2 - sinh^2 = 1 exactly. The denominator d is the fourth part of
+	// the s-d-c Pythagorean triple rather than the cosine numerator.
+	type pair struct{ s, d, c int }
+	pairs := []pair{
+		{3, 4, 5}, {4, 3, 5},
+		{5, 12, 13}, {12, 5, 13},
+		{8, 15, 17}, {15, 8, 17},
+		{7, 24, 25}, {24, 7, 25},
+	}
+	setPair := func(f map[string]string, prefix string, p pair) {
+		f[prefix+"sinh_num"] = strconv.Itoa(p.s)
+		f[prefix+"sinh_den"] = strconv.Itoa(p.d)
+		f[prefix+"cosh_num"] = strconv.Itoa(p.c)
+		f[prefix+"cosh_den"] = strconv.Itoa(p.d)
+	}
 	if kp == 3 {
-		one := triples[rand.Intn(len(triples))]
-		two := triples[rand.Intn(len(triples))]
+		one := pairs[rand.Intn(len(pairs))]
+		two := pairs[rand.Intn(len(pairs))]
 		f := map[string]string{}
-		w9I(f, "s1", one[0])
-		w9I(f, "c1", one[1])
-		w9I(f, "s2", two[0])
-		w9I(f, "c2", two[1])
-		ans := one[0]*two[1] + one[1]*two[0]
+		setPair(f, "1_", one)
+		setPair(f, "2_", two)
+		s1, c1 := trigFrac(one.s, one.d), trigFrac(one.c, one.d)
+		s2, c2 := trigFrac(two.s, two.d), trigFrac(two.c, two.d)
+		ans := trigFrac(one.s*two.c+one.c*two.s, one.d*two.d)
 		return w9P(kp,
-			fmt.Sprintf("If sinh x = %d, cosh x = %d, sinh y = %d and cosh y = %d, give sinh(x+y). (enter a number)", one[0], one[1], two[0], two[1]),
-			strconv.Itoa(ans),
-			fmt.Sprintf("sinh(x+y) = sinh x cosh y + cosh x sinh y = %d.", ans), f)
+			fmt.Sprintf("If sinh x = %s, cosh x = %s, sinh y = %s and cosh y = %s, give sinh(x+y). (enter an exact fraction)", s1, c1, s2, c2),
+			ans,
+			fmt.Sprintf("sinh(x+y) = sinh x cosh y + cosh x sinh y = (%s)(%s) + (%s)(%s) = %s.", s1, c2, c1, s2, ans), f)
 	}
-	t := triples[rand.Intn(len(triples))]
+	p := pairs[rand.Intn(len(pairs))]
 	f := map[string]string{}
-	w9I(f, "s", t[0])
-	w9I(f, "c", t[1])
+	setPair(f, "", p)
+	s, c := trigFrac(p.s, p.d), trigFrac(p.c, p.d)
 	if kp == 1 {
-		ans := 2 * t[0] * t[1]
+		ans := trigFrac(2*p.s*p.c, p.d*p.d)
 		return w9P(kp,
-			fmt.Sprintf("If sinh x = %d and cosh x = %d, give sinh(2x). (enter a number)", t[0], t[1]),
-			strconv.Itoa(ans),
-			fmt.Sprintf("sinh(2x) = 2 sinh x cosh x = %d.", ans), f)
+			fmt.Sprintf("If sinh x = %s and cosh x = %s, give sinh(2x). (enter an exact fraction)", s, c),
+			ans,
+			fmt.Sprintf("sinh(2x) = 2 sinh x cosh x = 2(%s)(%s) = %s.", s, c, ans), f)
 	}
-	ans := t[0]*t[0] + t[1]*t[1]
+	ans := trigFrac(p.c*p.c+p.s*p.s, p.d*p.d)
 	return w9P(kp,
-		fmt.Sprintf("If sinh x = %d and cosh x = %d, give cosh(2x). (enter a number)", t[0], t[1]),
-		strconv.Itoa(ans),
-		fmt.Sprintf("cosh(2x) = cosh^2 x + sinh^2 x = %d.", ans), f)
+		fmt.Sprintf("If sinh x = %s and cosh x = %s, give cosh(2x). (enter an exact fraction)", s, c),
+		ans,
+		fmt.Sprintf("cosh(2x) = cosh^2 x + sinh^2 x = (%s)^2 + (%s)^2 = %s.", c, s, ans), f)
 }
 
 func w9HyperbolicIntegral(kp int) generator.Problem {
@@ -601,6 +616,10 @@ func w9SphericalRight(kp int) generator.Problem {
 	case 1:
 		a := w9R(40, 80)
 		b := w9R(40, 80)
+		for a+b <= 90 {
+			a = w9R(40, 80)
+			b = w9R(40, 80)
+		}
 		w9I(f, "A", a)
 		w9I(f, "B", b)
 		ans := a + b
@@ -656,6 +675,11 @@ func w9SphericalPolar(kp int) generator.Problem {
 		a := w9R(40, 80)
 		b := w9R(40, 80)
 		c := w9R(40, 80)
+		for a+b+c <= 180 {
+			a = w9R(40, 80)
+			b = w9R(40, 80)
+			c = w9R(40, 80)
+		}
 		w9I(f, "A", a)
 		w9I(f, "B", b)
 		w9I(f, "C", c)

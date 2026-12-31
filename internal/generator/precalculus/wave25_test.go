@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/chuma-beep/mathua/internal/generator"
+	"github.com/chuma-beep/mathua/internal/mathutil"
 )
 
 func wave25IDs() []string {
@@ -302,7 +303,9 @@ func TestWave25AnswersRecompute(t *testing.T) {
 		{"precalc.trig.law_sines", func(t *testing.T, p generator.Problem, kp int) int {
 			r := wave25Fact(t, p, "r")
 			if kp == 2 {
-				return 1
+				a := wave25Fact(t, p, "a")
+				diameter := 2 * r
+				return diameter / mathutil.GCD(a, diameter)
 			}
 			return 2 * r
 		}},
@@ -326,11 +329,12 @@ func TestWave25AnswersRecompute(t *testing.T) {
 			return 0
 		}},
 		{"precalc.trig.inverse", func(t *testing.T, p generator.Problem, kp int) int {
+			angle := wave25Fact(t, p, "n")
 			if kp == 1 {
-				return 2
+				return 180 - angle
 			}
 			if kp == 2 {
-				return 1
+				return 360 - angle
 			}
 			return 2
 		}},

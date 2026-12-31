@@ -2,6 +2,7 @@ package trigonometry
 
 import (
 	"math"
+	"math/big"
 	"strconv"
 	"testing"
 
@@ -15,6 +16,13 @@ func TestWave9TrigAnswers(t *testing.T) {
 				p := (&w9TrigGen{kind: kind}).Generate(generator.GeneratorContext{Difficulty: 0.5, KPOrdinal: kp})
 				if p.KPOrdinal != kp {
 					t.Fatalf("%s kp%d: ordinal %d", kind, kp, p.KPOrdinal)
+				}
+				if kind == "hyperbolic_addition" {
+					want := w9TestHyperbolicAnswer(t, kp, p)
+					if p.Answer != want {
+						t.Fatalf("%s kp%d: answer %s, want %s\nquestion: %s\nfacts: %v", kind, kp, p.Answer, want, p.Question, p.Facts)
+					}
+					continue
 				}
 				want := w9TestAnswer(t, kind, kp, p)
 				if p.Answer != strconv.Itoa(want) {
@@ -59,19 +67,37 @@ func w9TestInt(t *testing.T, p generator.Problem, key string) int {
 
 func w9TestDegrees(rad float64) int { return int(math.Round(rad * 180 / math.Pi)) }
 
+func w9TestHyperbolicRat(t *testing.T, p generator.Problem, prefix string) (sinh, cosh *big.Rat) {
+	t.Helper()
+	sinh = big.NewRat(int64(w9TestInt(t, p, prefix+"sinh_num")), int64(w9TestInt(t, p, prefix+"sinh_den")))
+	cosh = big.NewRat(int64(w9TestInt(t, p, prefix+"cosh_num")), int64(w9TestInt(t, p, prefix+"cosh_den")))
+	return sinh, cosh
+}
+
+func w9TestHyperbolicAnswer(t *testing.T, kp int, p generator.Problem) string {
+	t.Helper()
+	if kp == 3 {
+		s1, c1 := w9TestHyperbolicRat(t, p, "1_")
+		s2, c2 := w9TestHyperbolicRat(t, p, "2_")
+		sum := new(big.Rat).Add(new(big.Rat).Mul(s1, c2), new(big.Rat).Mul(c1, s2))
+		return sum.RatString()
+	}
+	s, c := w9TestHyperbolicRat(t, p, "")
+	if kp == 1 {
+		return new(big.Rat).Mul(big.NewRat(2, 1), new(big.Rat).Mul(s, c)).RatString()
+	}
+	return new(big.Rat).Add(new(big.Rat).Mul(c, c), new(big.Rat).Mul(s, s)).RatString()
+}
+
 func w9TestAnswer(t *testing.T, kind string, kp int, p generator.Problem) int {
 	t.Helper()
 	switch kind {
 	case "factoring":
 		n := w9TestInt(t, p, "N")
-		switch kp {
-		case 1:
+		if kp == 1 {
 			return 4 * n
-		case 2:
-			return 2 * n
-		default:
-			return n
 		}
+		return 2 * n
 	case "reciprocal":
 		if kp == 1 {
 			return w9TestInt(t, p, "a")
@@ -137,7 +163,7 @@ func w9TestAnswer(t *testing.T, kind string, kp int, p generator.Problem) int {
 		case 2:
 			return 1 << w9TestInt(t, p, "m")
 		default:
-			return w9TestInt(t, p, "k") * w9TestInt(t, p, "t")
+			return -w9TestInt(t, p, "k") * w9TestInt(t, p, "t")
 		}
 	case "envelope":
 		a, b := w9TestInt(t, p, "a"), w9TestInt(t, p, "b")
@@ -178,17 +204,6 @@ func w9TestAnswer(t *testing.T, kind string, kp int, p generator.Problem) int {
 		default:
 			return w9TestInt(t, p, "x")
 		}
-	case "hyperbolic_addition":
-		if kp == 3 {
-			s1, c1 := float64(w9TestInt(t, p, "s1")), float64(w9TestInt(t, p, "c1"))
-			s2, c2 := float64(w9TestInt(t, p, "s2")), float64(w9TestInt(t, p, "c2"))
-			return int(s1*c2 + c1*s2)
-		}
-		s, c := float64(w9TestInt(t, p, "s")), float64(w9TestInt(t, p, "c"))
-		if kp == 1 {
-			return int(2 * s * c)
-		}
-		return int(c*c + s*s)
 	case "hyperbolic_integral":
 		a := float64(w9TestInt(t, p, "a"))
 		switch kp {

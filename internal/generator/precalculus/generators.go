@@ -710,14 +710,11 @@ func (g *conicEllipseGen) Grade(expected, userAnswer string) grader.Result {
 
 func (g *conicEllipseGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	t := conicPairs[rand.Intn(len(conicPairs))]
-	a := t[0]
-	b := t[1]
-	c := t[2]
-	// The report text promises a is the semi-major axis. Swapping the pair
-	// produced questions such as a=6, b=8 with the words "with a>b", which
-	// report 262 quoted back verbatim. Keep the invariant the text states.
-	if a < b {
-		a, b = b, a
+	// For an ellipse a^2 = b^2 + c^2, so the Pythagorean hypotenuse is the
+	// major semiaxis and the two legs are the minor semiaxis and focal distance.
+	a, b, c := t[2], t[1], t[0]
+	if rand.Intn(2) == 0 {
+		b, c = c, b
 	}
 	if ctx.Difficulty > 0.5 && rand.Intn(2) == 0 {
 		xDen, yDen := a*a, b*b
