@@ -165,16 +165,53 @@ func w4TestStatisticsAnswer(t *testing.T, kind string, kp int, p generator.Probl
 		return u2
 	case "kaplan_meier":
 		times := w4TestInts(t, p, "times")
+		censor := w4TestInt(t, p, "censored")
+		events := map[int]int{}
+		allTimes := map[int]bool{censor: true}
+		for _, tm := range times {
+			events[tm]++
+			allTimes[tm] = true
+		}
+		sorted := make([]int, 0, len(allTimes))
+		for tm := range allTimes {
+			sorted = append(sorted, tm)
+		}
+		sort.Ints(sorted)
+		risk := len(times) + 1
+		atRisk := map[int]int{}
+		survival := map[int]float64{}
+		cur := 1.0
+		for _, tm := range sorted {
+			if d := events[tm]; d > 0 {
+				atRisk[tm] = risk
+				cur *= float64(risk-d) / float64(risk)
+				survival[tm] = cur
+				risk -= d
+			}
+			if tm == censor {
+				risk--
+			}
+		}
 		if kp == 1 {
-			// At the first event time, four subjects are at risk and one event occurs.
-			_ = times
-			return 3
+			tm := times[0]
+			num := atRisk[tm] - events[tm]
+			den := atRisk[tm]
+			a, b := num, den
+			for b != 0 {
+				a, b = b, a%b
+			}
+			return num / a
 		}
 		if kp == 2 {
-			return 3
+			return atRisk[times[1]]
 		}
-		// The survival curve reaches 1/2 at the second event time.
-		return times[1]
+		for _, tm := range times {
+			if survival[tm] <= 0.5 {
+				return tm
+			}
+		}
+		t.Fatalf("survival never reached 0.5 for times %v and censoring %d", times, censor)
+		return 0
 	case "credible_interval":
 		a0, b0 := w4TestInt(t, p, "prior_alpha"), w4TestInt(t, p, "prior_beta")
 		s, f := w4TestInt(t, p, "successes"), w4TestInt(t, p, "failures")

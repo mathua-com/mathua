@@ -1,8 +1,8 @@
 package statistics
 
 // Wave 7 statistics: data summaries, counting rules, further distributions,
-// exact tests and regression diagnostics. Every answer is an integer and every
-// operand is published in Facts so wave7_test.go can recompute it.
+// exact tests and regression diagnostics. Answers are exact numbers and every
+// operand is published in Facts so wave7_test.go can recompute them.
 
 import (
 	"fmt"
@@ -163,8 +163,18 @@ func w7StemLeaf(kp int) generator.Problem {
 	w7I(f, "n", n)
 	w7I(f, "min", vals[0])
 	w7I(f, "max", vals[n-1])
-	median := vals[n/2]
-	w7I(f, "median", median)
+	median := ""
+	if n%2 == 1 {
+		median = strconv.Itoa(vals[n/2])
+	} else {
+		sum := vals[n/2-1] + vals[n/2]
+		if sum%2 == 0 {
+			median = strconv.Itoa(sum / 2)
+		} else {
+			median = fmt.Sprintf("%.1f", float64(sum)/2)
+		}
+	}
+	f["median"] = median
 	switch kp {
 	case 1:
 		return w7S(kp, fmt.Sprintf("A stem-and-leaf plot holds the values %s. How many values are there? (enter a number)", w7Join(vals)), strconv.Itoa(n),
@@ -173,8 +183,12 @@ func w7StemLeaf(kp int) generator.Problem {
 		return w7S(kp, fmt.Sprintf("A stem-and-leaf plot holds the values %s. What is the range? (enter a number)", w7Join(vals)), strconv.Itoa(vals[n-1]-vals[0]),
 			fmt.Sprintf("The range is the maximum minus the minimum: %d-%d = %d.", vals[n-1], vals[0], vals[n-1]-vals[0]), f)
 	default:
-		return w7S(kp, fmt.Sprintf("A stem-and-leaf plot holds the values %s. What is the median? (enter a number)", w7Join(vals)), strconv.Itoa(median),
-			fmt.Sprintf("With %d ordered values the median is the value in position %d, which is %d.", n, n/2+1, median), f)
+		if n%2 == 1 {
+			return w7S(kp, fmt.Sprintf("A stem-and-leaf plot holds the values %s. What is the median? (enter a number)", w7Join(vals)), median,
+				fmt.Sprintf("With %d ordered values the median is the value in position %d, which is %s.", n, n/2+1, median), f)
+		}
+		return w7S(kp, fmt.Sprintf("A stem-and-leaf plot holds the values %s. What is the median? (enter a number)", w7Join(vals)), median,
+			fmt.Sprintf("With %d ordered values the median is the average of the two middle values in positions %d and %d: (%d+%d)/2 = %s.", n, n/2, n/2+1, vals[n/2-1], vals[n/2], median), f)
 	}
 }
 
@@ -234,11 +248,18 @@ func w7Percentile(kp int) generator.Problem {
 		idx = n
 	}
 	value := vals[idx-1]
+	below := 0
+	for _, v := range vals {
+		if v < value {
+			below++
+		}
+	}
 	f := map[string]string{"values": w7Join(vals)}
 	w7I(f, "n", n)
 	w7I(f, "p", p)
 	w7I(f, "rank", idx)
 	w7I(f, "value", value)
+	w7I(f, "below", below)
 	switch kp {
 	case 1:
 		return w7S(kp, fmt.Sprintf("A sorted data set has %d values. Using the nearest-rank method, what is the position of the %dth percentile? (enter a number)", n, p), strconv.Itoa(idx),
@@ -247,8 +268,8 @@ func w7Percentile(kp int) generator.Problem {
 		return w7S(kp, fmt.Sprintf("A sorted data set has %d values: %s. Using the nearest-rank method, what is the %dth percentile? (enter a number)", n, w7Join(vals), p), strconv.Itoa(value),
 			fmt.Sprintf("The position is %d, so the %dth percentile is %d.", idx, p, value), f)
 	default:
-		return w7S(kp, fmt.Sprintf("A sorted data set has %d values: %s. Using the nearest-rank method, how many values lie below the %dth percentile? (enter a number)", n, w7Join(vals), p), strconv.Itoa(idx-1),
-			fmt.Sprintf("The percentile sits at position %d, so %d values lie below it.", idx, idx-1), f)
+		return w7S(kp, fmt.Sprintf("A sorted data set has %d values: %s. Using the nearest-rank method, how many values lie strictly below the %dth percentile? (enter a number)", n, w7Join(vals), p), strconv.Itoa(below),
+			fmt.Sprintf("The percentile sits at position %d with value %d. Counting the entries strictly less than %d gives %d; tied values equal to the percentile are not below it.", idx, value, value, below), f)
 	}
 }
 
@@ -302,7 +323,9 @@ func w7Midrange(kp int) generator.Problem {
 func w7Union(kp int) generator.Problem {
 	pa := w7R(20, 60)
 	pb := w7R(20, 60)
-	inter := w7R(5, minInt(pa, pb)-5)
+	low := maxInt(5, pa+pb-100)
+	high := minInt(pa, pb) - 5
+	inter := w7R(low, high)
 	union := pa + pb - inter
 	f := map[string]string{}
 	for k, v := range map[string]int{"pa": pa, "pb": pb, "intersection": inter, "union": union} {
@@ -322,13 +345,24 @@ func w7Union(kp int) generator.Problem {
 }
 
 func w7Tree(kp int) generator.Problem {
-	p := w7R(2, 9) * 10
-	q := w7R(2, 9) * 10
-	r := w7R(2, 9) * 10
-	s := w7R(2, 9) * 10
-	path1 := p * q / 100
-	path2 := r * s / 100
-	total := path1 + path2
+	p, q, r, s := 0, 0, 0, 0
+	path1, path2, total := 0, 0, 0
+	for attempt := 0; attempt < 100; attempt++ {
+		p = w7R(2, 9) * 10
+		q = w7R(2, 9) * 10
+		r = w7R(2, 9) * 10
+		s = w7R(2, 9) * 10
+		path1 = p * q / 100
+		path2 = r * s / 100
+		total = path1 + path2
+		if total <= 100 {
+			break
+		}
+	}
+	if total > 100 {
+		p, q, r, s = 50, 50, 50, 50
+		path1, path2, total = 25, 25, 50
+	}
 	complement := 100 - path1
 	f := map[string]string{}
 	for k, v := range map[string]int{"p": p, "q": q, "r": r, "s": s, "path1": path1, "path2": path2, "total": total, "complement": complement} {

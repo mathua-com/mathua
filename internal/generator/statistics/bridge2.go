@@ -300,11 +300,11 @@ type outlierGen struct{}
 
 func (g *outlierGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	o := bridgeOrdinal(ctx)
-	q1 := 5 + rand.Intn(16)
-	iqr := 2 * (2 + rand.Intn(7))
-	q3 := q1 + iqr
 	switch o {
 	case 1:
+		q1 := 5 + rand.Intn(16)
+		iqr := 2 * (2 + rand.Intn(7))
+		q3 := q1 + iqr
 		return generator.Problem{
 			Question:    fmt.Sprintf("A data set has first quartile %d and third quartile %d. What is the interquartile range? (enter a number)", q1, q3),
 			Answer:      strconv.Itoa(iqr),
@@ -312,6 +312,9 @@ func (g *outlierGen) Generate(ctx generator.GeneratorContext) generator.Problem 
 			Facts:       map[string]string{"kind": "iqr", "answer": strconv.Itoa(iqr)},
 		}
 	case 2:
+		q1 := 5 + rand.Intn(16)
+		iqr := 2 * (2 + rand.Intn(7))
+		q3 := q1 + iqr
 		upper := q3 + 3*iqr/2
 		return generator.Problem{
 			Question:    fmt.Sprintf("A data set has first quartile %d and third quartile %d. What is the upper 1.5 IQR fence? (enter a number)", q1, q3),
@@ -320,11 +323,25 @@ func (g *outlierGen) Generate(ctx generator.GeneratorContext) generator.Problem 
 			Facts:       map[string]string{"kind": "upper_fence", "answer": strconv.Itoa(upper)},
 		}
 	default:
-		base := q1 + iqr/2
-		vals := []int{q1 - iqr, q1, base, q3, q3 + iqr, q3 + 2*iqr, q3 + 3*iqr}
-		rand.Shuffle(len(vals), func(i, j int) { vals[i], vals[j] = vals[j], vals[i] })
+		// Build eight ordered values whose lower and upper halves have medians
+		// q1 and q3. The displayed quartiles then match the data.
+		q1 := 30 + rand.Intn(21)
+		iqr := 2 * (3 + rand.Intn(6))
+		q3 := q1 + iqr
 		low := q1 - 3*iqr/2
 		high := q3 + 3*iqr/2
+		v1, v2 := q1-1, q1+1
+		v5, v6 := q3-1, q3+1
+		v0 := v1 - 1 - rand.Intn(3)
+		if rand.Intn(2) == 0 {
+			v0 = low - 1 - rand.Intn(5)
+		}
+		v7 := v6 + 1 + rand.Intn(3)
+		if rand.Intn(2) == 0 {
+			v7 = high + 1 + rand.Intn(5)
+		}
+		vals := []int{v0, v1, v2, q1 + 2, q3 - 2, v5, v6, v7}
+		rand.Shuffle(len(vals), func(i, j int) { vals[i], vals[j] = vals[j], vals[i] })
 		count := 0
 		for _, v := range vals {
 			if v < low || v > high {
@@ -334,7 +351,7 @@ func (g *outlierGen) Generate(ctx generator.GeneratorContext) generator.Problem 
 		return generator.Problem{
 			Question:    fmt.Sprintf("A data set has first quartile %d, third quartile %d and values %v. Using the 1.5 IQR rule, how many values are outside the fences? (enter a number)", q1, q3, vals),
 			Answer:      strconv.Itoa(count),
-			Explanation: fmt.Sprintf("The fences are %d and %d, and %d values lie outside them.", low, high, count),
+			Explanation: fmt.Sprintf("Ordering the eight values gives lower half median Q1 = %d and upper half median Q3 = %d, so IQR = %d - %d = %d. The fences are %d and %d, and %d values lie outside them.", q1, q3, q3, q1, iqr, low, high, count),
 			Facts:       map[string]string{"kind": "outliers", "answer": strconv.Itoa(count)},
 		}
 	}

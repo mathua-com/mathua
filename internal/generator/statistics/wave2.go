@@ -429,10 +429,13 @@ func (g *w2IndependenceGen) Generate(ctx generator.GeneratorContext) generator.P
 		pabNum := a * b
 		correct := w2Independent
 		if rand.Intn(2) == 0 {
-			maxNum := minInt(a, b) * 10
-			pabNum = 1 + rand.Intn(maxNum)
-			for pabNum == a*b {
-				pabNum = 1 + rand.Intn(maxNum)
+			low := maxInt(1, 10*(a+b-10))
+			high := minInt(10*a, 10*b)
+			for {
+				pabNum = low + rand.Intn(high-low+1)
+				if pabNum != a*b {
+					break
+				}
 			}
 			correct = w2NotIndependent
 		}
@@ -559,8 +562,15 @@ func (g *w2MutuallyExclusiveGen) Generate(ctx generator.GeneratorContext) genera
 		pab := 0
 		correct := w2MutuallyExclusive
 		if rand.Intn(2) == 0 {
-			pab = 1 + rand.Intn(minInt(a, b))
+			low := maxInt(1, a+b-10)
+			high := minInt(a, b)
+			pab = low + rand.Intn(high-low+1)
 			correct = w2NotMutuallyExclusive
+		} else {
+			for a+b > 10 {
+				a = 1 + rand.Intn(9)
+				b = 1 + rand.Intn(9)
+			}
 		}
 		explanation := fmt.Sprintf("Events are mutually exclusive exactly when \\(P(A \\text{ and } B) = 0\\). Here that probability is \\(%s\\), so the events are %s.",
 			w2LatexFrac(pab, 10), strings.ToLower(correct))
@@ -949,7 +959,14 @@ func (g *w2CIProportionGen) Generate(ctx generator.GeneratorContext) generator.P
 	phatDen := 10
 	phat := float64(phatNum) / float64(phatDen)
 	sizes := []int{50, 64, 96, 100, 150, 200, 300, 400, 500}
-	n := sizes[rand.Intn(len(sizes))]
+	compatible := make([]int, 0, len(sizes))
+	for _, size := range sizes {
+		if phatNum*size%phatDen == 0 {
+			compatible = append(compatible, size)
+		}
+	}
+	n := compatible[rand.Intn(len(compatible))]
+	successes := phatNum * n / phatDen
 	type zChoice struct {
 		z    float64
 		text string
@@ -968,10 +985,11 @@ func (g *w2CIProportionGen) Generate(ctx generator.GeneratorContext) generator.P
 				w2LatexFrac(phatNum, phatDen), w2LatexFrac(phatDen-phatNum, phatDen), n,
 				w2Decimal(se, 4)),
 			Facts: map[string]string{
-				"phat_num": strconv.Itoa(phatNum),
-				"phat_den": strconv.Itoa(phatDen),
-				"n":        strconv.Itoa(n),
-				"z_crit":   zc.text,
+				"phat_num":  strconv.Itoa(phatNum),
+				"phat_den":  strconv.Itoa(phatDen),
+				"n":         strconv.Itoa(n),
+				"successes": strconv.Itoa(successes),
+				"z_crit":    zc.text,
 			},
 		}, ctx)
 
@@ -984,10 +1002,11 @@ func (g *w2CIProportionGen) Generate(ctx generator.GeneratorContext) generator.P
 				zc.text, w2LatexFrac(phatNum*(phatDen-phatNum), phatDen*phatDen), n,
 				zc.text, w2Decimal(se, 4), w2Decimal(margin, 4)),
 			Facts: map[string]string{
-				"phat_num": strconv.Itoa(phatNum),
-				"phat_den": strconv.Itoa(phatDen),
-				"n":        strconv.Itoa(n),
-				"z_crit":   zc.text,
+				"phat_num":  strconv.Itoa(phatNum),
+				"phat_den":  strconv.Itoa(phatDen),
+				"n":         strconv.Itoa(n),
+				"successes": strconv.Itoa(successes),
+				"z_crit":    zc.text,
 			},
 		}, ctx)
 
@@ -1001,10 +1020,11 @@ func (g *w2CIProportionGen) Generate(ctx generator.GeneratorContext) generator.P
 				zc.text, w2LatexFrac(phatNum*(phatDen-phatNum), phatDen*phatDen), n,
 				w2Decimal(margin, 4), w2Decimal(phat, 4), w2Decimal(margin, 4), w2Decimal(lower, 4)),
 			Facts: map[string]string{
-				"phat_num": strconv.Itoa(phatNum),
-				"phat_den": strconv.Itoa(phatDen),
-				"n":        strconv.Itoa(n),
-				"z_crit":   zc.text,
+				"phat_num":  strconv.Itoa(phatNum),
+				"phat_den":  strconv.Itoa(phatDen),
+				"n":         strconv.Itoa(n),
+				"successes": strconv.Itoa(successes),
+				"z_crit":    zc.text,
 			},
 		}, ctx)
 	}

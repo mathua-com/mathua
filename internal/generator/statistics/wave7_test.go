@@ -2,6 +2,7 @@ package statistics
 
 import (
 	"fmt"
+	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -121,7 +122,14 @@ func w7Recompute(t *testing.T, p generator.Problem, kind string, kp int) int {
 		case 2:
 			return vals[idx-1]
 		default:
-			return idx - 1
+			value := vals[idx-1]
+			below := 0
+			for _, v := range vals {
+				if v < value {
+					below++
+				}
+			}
+			return below
 		}
 	case "trimmed_mean":
 		vals := w7List(t, p, "values")
@@ -359,9 +367,24 @@ func TestWave7StatisticsAnswers(t *testing.T) {
 				if p.KPOrdinal != kp {
 					t.Fatalf("%s kp%d: KPOrdinal = %d", kind, kp, p.KPOrdinal)
 				}
-				want := w7Recompute(t, p, kind, kp)
-				if p.Answer != strconv.Itoa(want) {
-					t.Fatalf("%s kp%d: answer = %s, want %d\nquestion: %s\nfacts: %v", kind, kp, p.Answer, want, p.Question, p.Facts)
+				if kind == "stem_leaf" && kp == 3 {
+					vals := w7List(t, p, "values")
+					sort.Ints(vals)
+					var want float64
+					if len(vals)%2 == 1 {
+						want = float64(vals[len(vals)/2])
+					} else {
+						want = float64(vals[len(vals)/2-1]+vals[len(vals)/2]) / 2
+					}
+					got, err := strconv.ParseFloat(p.Answer, 64)
+					if err != nil || math.Abs(got-want) > 1e-9 {
+						t.Fatalf("%s kp%d: answer = %s, want %v\nquestion: %s\nfacts: %v", kind, kp, p.Answer, want, p.Question, p.Facts)
+					}
+				} else {
+					want := w7Recompute(t, p, kind, kp)
+					if p.Answer != strconv.Itoa(want) {
+						t.Fatalf("%s kp%d: answer = %s, want %d\nquestion: %s\nfacts: %v", kind, kp, p.Answer, want, p.Question, p.Facts)
+					}
 				}
 				if !strings.Contains(p.Question, "(enter a number)") {
 					t.Fatalf("%s kp%d: question lacks the numeric prompt: %s", kind, kp, p.Question)

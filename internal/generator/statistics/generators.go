@@ -741,24 +741,55 @@ func (g *harmonicMeanGen) Generate(ctx generator.GeneratorContext) generator.Pro
 
 type rmsGen struct{}
 
+// rmsExact returns the exact root mean square of a and b in plain and TeX
+// forms. RMS = sqrt((a^2+b^2)/2) = sqrt(2(a^2+b^2))/2, and the square factor of
+// the radicand is pulled out so the answer is simplified without truncation.
+func rmsExact(a, b int) (string, string) {
+	num := 2 * (a*a + b*b)
+	root := int(math.Sqrt(float64(num)))
+	for root*root > num {
+		root--
+	}
+	for (root+1)*(root+1) <= num {
+		root++
+	}
+	k := 1
+	for d := root; d >= 1; d-- {
+		if num%(d*d) == 0 {
+			k = d
+			break
+		}
+	}
+	s := num / (k * k)
+	switch {
+	case s == 1 && k%2 == 0:
+		v := strconv.Itoa(k / 2)
+		return v, v
+	case s == 1:
+		return fmt.Sprintf("%d/2", k), fmt.Sprintf("\\frac{%d}{2}", k)
+	case k%2 == 0:
+		c := k / 2
+		if c == 1 {
+			return fmt.Sprintf("sqrt(%d)", s), fmt.Sprintf("\\sqrt{%d}", s)
+		}
+		return fmt.Sprintf("%d*sqrt(%d)", c, s), fmt.Sprintf("%d\\sqrt{%d}", c, s)
+	default:
+		if k == 1 {
+			return fmt.Sprintf("sqrt(%d)/2", s), fmt.Sprintf("\\frac{\\sqrt{%d}}{2}", s)
+		}
+		return fmt.Sprintf("%d*sqrt(%d)/2", k, s), fmt.Sprintf("\\frac{%d\\sqrt{%d}}{2}", k, s)
+	}
+}
+
 func (g *rmsGen) Generate(ctx generator.GeneratorContext) generator.Problem {
 	scale := int(1 + ctx.Difficulty*5)
 	a := rand.Intn(max(1, scale*2)) + 1
 	b := rand.Intn(max(1, scale*2)) + 1
-	sq := float64(a*a + b*b)
-	p := int(sq / 2)
-	rms := int(math.Sqrt(float64(p)))
-	for rms*rms != p {
-		a = rand.Intn(8) + 1
-		b = a
-		sq = float64(a*a + b*b)
-		p = int(sq / 2)
-		rms = int(math.Sqrt(float64(p)))
-	}
+	answer, tex := rmsExact(a, b)
 	return generator.Problem{
-		Question:    fmt.Sprintf("Find the root mean square (RMS) of %d and %d.", a, b),
-		Answer:      fmt.Sprintf("%d", rms),
-		Explanation: fmt.Sprintf("\\(\\text{RMS} = \\sqrt{\\frac{%d^{2}+%d^{2}}{2}} = \\sqrt{\\frac{%d+%d}{2}} = \\sqrt{%d} = %d\\)", a, b, a*a, b*b, p, rms),
+		Question:    fmt.Sprintf("Find the root mean square (RMS) of %d and %d. (enter an exact value)", a, b),
+		Answer:      answer,
+		Explanation: fmt.Sprintf("\\(\\text{RMS} = \\sqrt{\\frac{%d^{2}+%d^{2}}{2}} = \\sqrt{\\frac{%d+%d}{2}} = %s\\)", a, b, a*a, b*b, tex),
 	}
 }
 
