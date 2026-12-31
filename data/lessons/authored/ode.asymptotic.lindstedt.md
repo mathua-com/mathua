@@ -8,7 +8,7 @@ Time is rescaled by a frequency that is itself expanded in the parameter. The un
 
 ## Choosing the frequency correction
 
-The first correction removes the resonant cosine from the first-order equation. With that choice the correction is periodic, and the frequency shift is proportional to the square of the amplitude for a symmetric nonlinearity.
+The first correction removes the resonant cosine from the first-order equation. With that choice the correction is periodic. For a cubic restoring term the frequency shift is proportional to the square of the amplitude.
 
 ## The result
 
@@ -20,7 +20,7 @@ Straining the time replaces the growing secular term with a physically meaningfu
 
 ## Theorem (Lindstedt–Poincaré removes frequency drift)
 
-For $\ddot x+x+\varepsilon x^3=0$ with $x(0)=a$, $\dot x(0)=0$, set $\tau=\omega t$ with $\omega=1+\varepsilon\omega_1+\cdots$. Then periodicity forces $\omega_1=\tfrac38a^2$, so the motion is periodic with frequency $1+\tfrac38\varepsilon a^2+O(\varepsilon^2)$, and no secular term appears.
+For $\ddot x+x+\varepsilon x^3=0$ with $x(0)=a>0$, $\dot x(0)=0$ and $|\varepsilon|a^2$ small, set $\tau=\omega t$ with $\omega=1+\varepsilon\omega_1+\cdots$. Then periodicity forces $\omega_1=\tfrac38a^2$, so the motion is periodic with frequency $1+\tfrac38\varepsilon a^2+O(\varepsilon^2)$, and no secular term appears.
 
 ## Proof
 
@@ -30,15 +30,16 @@ Substituting $x=x_0+\varepsilon x_1$ and $\tau=\omega t$ gives $x_0''+x_0=0$ and
 
 Take $a=1$, $\varepsilon=0.1$.
 
-**Step 1.** $\omega_1=3/8=0.375$, so $\omega=1+0.0375=1.0375$.
+**Step 1.** $\omega_1=3/8=0.375$, so the first-order estimate is $\omega\approx1+0.0375=1.0375$.
 
-**Step 2.** Period $2\pi/\omega=6.0561$ against the linear 6.2832.
+**Step 2.** The estimated period is $2\pi/1.0375\approx6.0561$ against the linear period $2\pi\approx6.2832$.
 
-**Step 3.** The $O(\varepsilon)$ correction to the orbit is $x_1=-\tfrac{a^3}{32}(\cos3\tau-\cos\tau)$.
+**Step 3.** We need $x_1''+x_1=-\tfrac{a^3}{4}\cos3\tau$ with $x_1(0)=x_1'(0)=0$. The operator sends $\cos3\tau$ to $-8\cos3\tau$. Adding a homogeneous term to match the initial data gives $x_1=\tfrac{a^3}{32}(\cos3\tau-\cos\tau)$.
 
-**Answer.** Period 6.0561, about $3.6\%$ shorter than linear.
+**Answer.** The estimated period is 6.0561, about $3.6\%$ shorter than the linear period.
 
-**Check.** Direct numerical integration of the conservative oscillator with these data gives 6.05, and energy $\tfrac12\dot x^2+\tfrac12x^2+\tfrac{\varepsilon}{4}x^4$ is conserved throughout.
+**Check.** Conservation of $\tfrac12\dot x^2+\tfrac12x^2+\tfrac{\varepsilon}{4}x^4$ gives $\dot x^2=(1-x^2)[1+0.05(1+x^2)]$ for these data. With $x=\sin\theta$ in the quarter-period integral, numerical quadrature gives
+$$T=4\int_0^{\pi/2}\frac{d\theta}{\sqrt{1+0.05(1+\sin^2\theta)}}\approx6.0607.$$
 
 ### Common mistake
 

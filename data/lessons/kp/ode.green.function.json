@@ -4,7 +4,7 @@
     "section": "Worked: the jump across the spike",
     "subgoals": [
       "Hold G continuous across xi",
-      "Measure the unit slope kink",
+      "Find the signed slope jump for G'' = delta",
       "Join two straight segments at the kink"
     ]
   },
@@ -13,7 +13,7 @@
     "section": "Worked: piecewise G on the unit interval",
     "subgoals": [
       "Write the x(1-xi) / xi(1-x) branches",
-      "Check the kink magnitude",
+      "Check the signed slope jump for -G'' = delta",
       "Integrate against f = -1 to get x(x-1)/2"
     ]
   },

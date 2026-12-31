@@ -1,7 +1,10 @@
 package odes
 
 import (
+	"fmt"
+	"regexp"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/chuma-beep/mathua/internal/generator"
@@ -105,17 +108,7 @@ func w4TestODEAnswer(t *testing.T, kind string, kp int, p generator.Problem) int
 		}
 		return high * duty
 	case "initial_final":
-		a, b, k := w4TestInt(t, p, "a"), w4TestInt(t, p, "b"), w4TestInt(t, p, "k")
-		if kp == 1 {
-			return a
-		}
-		if kp == 2 {
-			return a * k / b
-		}
-		if b > 0 {
-			return 1
-		}
-		return 0
+		return printedLaplaceValue(t, kp, p.Question)
 	case "frobenius":
 		p0, q0 := w4TestInt(t, p, "p0"), w4TestInt(t, p, "q0")
 		if kp == 1 {
@@ -157,8 +150,9 @@ func w4TestODEAnswer(t *testing.T, kind string, kp int, p generator.Problem) int
 		if kp == 2 {
 			return 2
 		}
+		// The other root is 1, so r = 1 would repeat a unit root.
 		r := w4TestInt(t, p, "root")
-		if r >= -1 && r <= 1 {
+		if r >= -1 && r < 1 {
 			return 1
 		}
 		return 0
@@ -262,5 +256,49 @@ func TestWave4ODEQuestionDiversity(t *testing.T) {
 				t.Fatalf("%s kp%d: only %d distinct questions in 60 draws", kind, kp, len(seen))
 			}
 		}
+	}
+}
+
+// printedLaplaceValue reads the rational function as printed. A missing factor s
+// changes both limits even if the hidden parameters and the answer are unchanged.
+func printedLaplaceValue(t *testing.T, kp int, question string) int {
+	t.Helper()
+	_, y, ok := strings.Cut(question, "Y(s)=")
+	if !ok {
+		t.Fatal(question)
+	}
+	switch kp {
+	case 1:
+		var a, b, c int
+		if _, err := fmt.Sscanf(y, "(%d s+%d)/(s(s+%d))", &a, &b, &c); err != nil {
+			t.Fatalf("expected a strictly proper initial-value transform: %s", question)
+		}
+		if b != c || a <= 0 || b <= 0 {
+			t.Fatalf("inconsistent initial-value transform: %s", question)
+		}
+		return a // leading coefficient ratio of sY at infinity
+	case 2:
+		var n, b int
+		if _, err := fmt.Sscanf(y, "%d/(s(s+%d))", &n, &b); err != nil {
+			t.Fatalf("expected a final-value transform with a simple pole at zero: %s", question)
+		}
+		if b <= 0 || n%b != 0 {
+			t.Fatalf("sY needs stable poles and an integer limit: %s", question)
+		}
+		return n / b
+	default:
+		m := regexp.MustCompile(`Y\(s\)=1/\(s([+-])(\d+)\)`).FindStringSubmatch(question)
+		if m == nil {
+			t.Fatalf("expected a pole-location question: %s", question)
+		}
+		mag, _ := strconv.Atoi(m[2])
+		pole := mag
+		if m[1] == "+" {
+			pole = -mag
+		}
+		if pole < 0 {
+			return 1
+		}
+		return 0
 	}
 }

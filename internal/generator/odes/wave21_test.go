@@ -1,7 +1,9 @@
 package odes
 
 import (
+	"fmt"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/chuma-beep/mathua/internal/generator"
@@ -51,7 +53,11 @@ func TestWave21AnswersRecompute(t *testing.T) {
 						n := wave21Fact(t, p, "n")
 						want = n * n
 					case 3:
-						want = 2 * wave21Fact(t, p, "k")
+						var k int
+						if _, err := fmt.Sscanf(p.Question, "Two unit masses are joined by a single spring of stiffness %d.", &k); err != nil || !strings.Contains(p.Question, "squared angular frequency") {
+							t.Fatalf("relative frequency needs the mass: %s", p.Question)
+						}
+						want = 2 * k
 					}
 				case "ode.boundary.eigenfunction":
 					switch kp {

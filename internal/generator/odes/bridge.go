@@ -18,10 +18,10 @@ func odeBridgeOrdinal(ctx generator.GeneratorContext) int {
 	return 1 + rand.Intn(3)
 }
 
-// odeDecimal keeps computed answers readable: two decimal places at most, and
-// no trailing zeros or trailing decimal point.
+// Four decimal places suffice for every logistic rate in the bank, including
+// r = 0.25 and K = 25, whose peak rate is 1.5625.
 func odeDecimal(v float64) string {
-	s := strconv.FormatFloat(v, 'f', 2, 64)
+	s := strconv.FormatFloat(v, 'f', 4, 64)
 	s = strings.TrimRight(s, "0")
 	return strings.TrimRight(s, ".")
 }
@@ -125,10 +125,11 @@ func (g *logisticGen) Generate(ctx generator.GeneratorContext) generator.Problem
 	default:
 		switch rand.Intn(3) {
 		case 0:
+			population := odeDecimal(float64(k) / 2)
 			return odeBridgeProblem(o,
 				fmt.Sprintf("For dP/dt = %.2f P (1 - P/%d), at what population is the growth rate largest? (enter a number)", r, k),
-				strconv.Itoa(k/2),
-				fmt.Sprintf("The growth rate is a downward parabola in P with maximum at P = K/2 = %d.", k/2),
+				population,
+				fmt.Sprintf("The growth rate is a downward parabola in P with maximum at P = K/2 = %s.", population),
 				map[string]string{"kind": "max_growth_population", "K": strconv.Itoa(k)})
 		case 1:
 			rate := r * float64(k) / 4

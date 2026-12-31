@@ -67,9 +67,9 @@ func w21Coupled(kp int) generator.Problem {
 		k := w21N(1, 30)
 		w21I(f, "k", k)
 		return w21P(kp,
-			fmt.Sprintf("Two equal masses are joined by a spring of stiffness %d. What is the squared frequency of the relative mode? (enter a number)", k),
+			fmt.Sprintf("Two unit masses are joined by a single spring of stiffness %d. With no other forces, what is the squared angular frequency of the relative mode? (enter a number)", k),
 			strconv.Itoa(2*k),
-			fmt.Sprintf("The relative mode has squared frequency 2k, which is %d.", 2*k), f)
+			fmt.Sprintf(`For unit masses the displacements satisfy \(x_1''=-k(x_1-x_2)\) and \(x_2''=k(x_1-x_2)\). Their difference \(u=x_1-x_2\) satisfies \(u''=-2ku\), so \(\omega^2=2k=%d\).`, 2*k), f)
 	}
 }
 

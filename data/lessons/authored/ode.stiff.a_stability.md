@@ -4,11 +4,11 @@ A-stability asks that a method's stability region contain the whole left half-pl
 
 ## The test equation
 
-The scalar equation with a complex rate is the model for every decaying mode. The step size and the rate combine into one complex number, and the method acts on it through a stability function.
+The scalar equation $y'=\lambda y$ models a decaying mode when $\operatorname{Re}\lambda<0$. Combine the step size $h$ and the rate into the test parameter $z=h\lambda$.
 
 ## Stability function
 
-The numerical solution after one step is the stability function evaluated at that complex number times the previous value. The method is stable on the mode when the modulus of the function is at most one.
+For a one-step method, $y_{n+1}=R(z)y_n$. The numerical solution stays bounded when $|R(z)|\le1$. A multistep method uses more than one past value. Check all roots of its test equation recurrence: each must have modulus at most one and any root on the unit circle must be simple.
 
 ## Stability on the half-plane
 
@@ -20,23 +20,23 @@ A-stability is the dividing line between methods that can take long steps throug
 
 ## Theorem (A-stability and the Dahlquist barrier)
 
-A one-step method is A-stable if its stability region $\{z:|R(z)|\le1\}$ contains the whole left half-plane. Implicit Euler and the trapezoidal rule are A-stable; no A-stable linear multistep method has order above 2, and among order-2 methods the trapezoidal rule has the smallest error constant.
+A one-step method is A-stable if its stability region $\{z:|R(z)|\le1\}$ contains the whole left half-plane. Implicit Euler and the trapezoidal rule are A-stable. Dahlquist's second barrier states that no A-stable linear multistep method has order above two.
 
 ## Proof
 
-For a one-step method applied to $y'=\lambda y$ the recursion is $y_{n+1}=R(h\lambda)y_n$ with $R$ rational, so boundedness for all $\operatorname{Re}z<0$ is precisely the stated inclusion. Dahlquist's second barrier is proved by analysing the modulus of the stability polynomial on the imaginary axis: an order-$p$ multistep method with $p\ge3$ must leave the left half-plane somewhere, so A-stability fails; the trapezoidal rule attains $R(z)=(1+z/2)/(1-z/2)$, whose modulus is at most 1 exactly when $\operatorname{Re}z\le0$.
+For $\operatorname{Re}z<0$, implicit Euler has $R(z)=1/(1-z)$ with $|1-z|>1$. The trapezoidal rule has $R(z)=(1+z/2)/(1-z/2)$ with $|1-z/2|^2-|1+z/2|^2=-2\operatorname{Re}z>0$. Thus both methods have $|R(z)|<1$ throughout the open left half-plane. The order barrier is a separate result, not a guarantee that every method of order two is A-stable.
 
 ## Worked example
 
 Compare on $y'=-100y$, $h=0.1$ ($z=-10$).
 
-**Step 1.** Implicit Euler: $R=1/(1+10)=0.0909$, decaying.
+**Step 1.** Implicit Euler: $R=1/(1+10)=1/11$, decaying.
 
-**Step 2.** Trapezoidal: $R=(1-5)/(1+5)=-0.6667$, also bounded but alternating in sign.
+**Step 2.** Trapezoidal: $R=(1-5)/(1+5)=-2/3$, also bounded but alternating in sign.
 
-**Step 3.** Adams-Bashforth 2: $R=1+1.5z-0.5z^2=1-15-50=-64$, growing without bound.
+**Step 3.** Two-step Adams-Bashforth gives $y_{n+1}=y_n+(z/2)(3y_n-y_{n-1})=-14y_n+5y_{n-1}$. The characteristic equation is $\xi^2+14\xi-5=0$. The roots are $-7\pm3\sqrt{6}$, so one mode grows in magnitude.
 
-**Answer.** Both A-stable methods remain bounded; the explicit multistep method fails, consistent with the barrier.
+**Answer.** Both one-step methods remain bounded. The growing mode at $z=-10$ rules out A-stability for two-step Adams-Bashforth.
 
 **Check.** The trapezoidal value has modulus below 1, so stability holds even though the sign alternates.
 

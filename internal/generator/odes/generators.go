@@ -238,7 +238,7 @@ func (g *linearFirstGen) Generate(ctx generator.GeneratorContext) generator.Prob
 				val *= x0
 			}
 			ansStr := fmt.Sprintf("%d", val)
-			q := fmt.Sprintf("For the first-order linear differential equation \\(y' + \\frac{%d}{x}y = x^2\\) (with \\(x > 0\\)), what is the value of the integrating factor \\(I(x) = \\exp\\left(\\int P(x)dx\\right)\\) evaluated at \\(x = %d\\)?", a, x0)
+			q := fmt.Sprintf(`For the first-order linear differential equation \(y' + \frac{%d}{x}y = x^2\) with \(x > 0\), choose the integrating factor \(I\) with \(I(1) = 1\). What is its value at \(x = %d\)?`, a, x0)
 			if strings.Contains(q, ansStr) {
 				continue
 			}
@@ -246,7 +246,7 @@ func (g *linearFirstGen) Generate(ctx generator.GeneratorContext) generator.Prob
 				Question: q,
 				Answer:   ansStr,
 				Explanation: fmt.Sprintf(
-					"The coefficient is \\(P(x) = \\frac{%d}{x}\\). The integrating factor is \\(I(x) = \\exp\\left(\\int \\frac{%d}{x} dx\\right) = \\exp(%d \\ln x) = x^{%d}\\). Evaluating at \\(x = %d\\) gives %d.",
+					`The coefficient is \(P(x) = \frac{%d}{x}\). With \(I(1) = 1\), the integrating factor is \(I(x) = \exp\left(\int_1^x \frac{%d}{t} dt\right) = \exp(%d \ln x) = x^{%d}\). Evaluating at \(x = %d\) gives %d.`,
 					a, a, a, a, x0, val,
 				),
 			}
@@ -838,14 +838,14 @@ func (g *systemsGen) Generate(ctx generator.GeneratorContext) generator.Problem 
 			Question: fmt.Sprintf("The system \\(x' = %d x + %d y\\) and \\(y' = %d y\\) has the repeated eigenvalue %d. How many linearly independent eigenvectors does the coefficient matrix have? Enter a number.", l, b, l, l),
 			Answer:   "1",
 			Explanation: fmt.Sprintf(
-				"Subtracting %d from the diagonal leaves \\(\\begin{pmatrix}0 & 1 \\\\ 0 & 0\\end{pmatrix}\\), whose null space is spanned by \\((1,0)\\) alone. One eigenvector for a double eigenvalue is why the second solution is \\(e^{%d t}(t v + w)\\): solve \\((A - %d I)w = v\\) for the partner vector \\(w\\).",
-				l, l, l,
+				"Subtracting %d from the diagonal leaves \\(\\begin{pmatrix}0 & %d \\\\ 0 & 0\\end{pmatrix}\\), whose null space is spanned by \\((1,0)\\) alone. One eigenvector for a double eigenvalue is why the second solution is \\(e^{%d t}(t v + w)\\): solve \\((A - %d I)w = v\\) for the partner vector \\(w\\).",
+				l, b, l, l,
 			),
 		}
 
 	default:
 		// A scalar forced equation: the equilibrium is the constant that removes
-		// the forcing, and the solution is that constant plus a decaying defect.
+		// the forcing, and the positive displacement from equilibrium grows.
 		a := smallInt(2, 5)
 		q := smallInt(1, 6)
 		x0 := q + smallInt(1, 4)
@@ -853,7 +853,7 @@ func (g *systemsGen) Generate(ctx generator.GeneratorContext) generator.Problem 
 			Question: fmt.Sprintf("The forced equation \\(x' = %d x - %d\\) has the solution \\(x(t) = q + (x(0) - q)e^{%d t}\\), where \\(q\\) is the equilibrium, and \\(x(0) = %d\\). Enter \\(q\\).", a, a*q, a, x0),
 			Answer:   fmt.Sprintf("%d", q),
 			Explanation: fmt.Sprintf(
-				"At an equilibrium the derivative is zero, so \\(%d q - %d = 0\\) and \\(q = %d\\). Substituting the initial condition gives \\(x(t) = %d + (%d - %d)e^{%d t}\\), which satisfies \\(x(0) = %d\\) and approaches the equilibrium as \\(t\\) grows.",
+				"At an equilibrium the derivative is zero, so \\(%d q - %d = 0\\) and \\(q = %d\\). Substituting the initial condition gives \\(x(t) = %d + (%d - %d)e^{%d t}\\), which satisfies \\(x(0) = %d\\). The initial displacement and the exponent coefficient are both positive, so the solution moves away from the equilibrium as \\(t\\) grows.",
 				a, a*q, q, q, x0, q, a, x0,
 			),
 		}
@@ -914,11 +914,11 @@ func (g *variationParamsGen) Generate(ctx generator.GeneratorContext) generator.
 		omegaSq := omega * omega
 		kVal := m * omegaSq
 		return generator.Problem{
-			Question: fmt.Sprintf("For the differential equation \\(y'' + %d y = %d\\), variation of parameters gives a particular solution \\(y_p(x)\\). What is the value of \\(y_p(0)\\)?", omegaSq, kVal),
+			Question: fmt.Sprintf(`For the differential equation \(y'' + %d y = %d\), choose the constant particular solution \(y_p(x)\). What is the value of \(y_p(0)\)?`, omegaSq, kVal),
 			Answer:   fmt.Sprintf("%d", m),
 			Explanation: fmt.Sprintf(
-				"The homogeneous solutions are \\(y_1 = \\cos(%d x)\\) and \\(y_2 = \\sin(%d x)\\) with Wronskian \\(W = %d\\). The particular solution is \\(y_p = \\frac{%d}{%d} = %d\\), so \\(y_p(0) = %d\\).",
-				omega, omega, omega, kVal, omegaSq, m, m,
+				`A constant solution has \(y_p''=0\), so \(%d y_p = %d\) and \(y_p(0) = %d\). Adding a nonzero homogeneous solution would no longer give a constant.`,
+				omegaSq, kVal, m,
 			),
 		}
 

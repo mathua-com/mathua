@@ -25,16 +25,16 @@ func (g *separableGen) ScaffoldSteps(ctx generator.GeneratorContext) []generator
 		},
 		{
 			Ordinal:       2,
-			Prompt:        "Given initial condition \\(y(0) = 4\\), evaluate the initial integration constant \\([y(0)]^2\\).",
+			Prompt:        "Given initial condition \\(y(0) = 4\\), evaluate the initial square \\([y(0)]^2\\).",
 			Answer:        "16",
 			Explanation:   "Squaring the initial value gives 4^2 = 16.",
 			PrereqConcept: "ode.basics.concept",
 		},
 		{
 			Ordinal:       3,
-			Prompt:        "Combine to find \\([y(3)]^2 = 9 + 16\\).",
-			Answer:        "25",
-			Explanation:   "Adding the separated integral to the constant yields 9 + 16 = 25.",
+			Prompt:        `Use \(\int_{y(0)}^{y(3)} y\,dy = 9\) and \([y(0)]^2 = 16\) to find \([y(3)]^2\).`,
+			Answer:        "34",
+			Explanation:   `The integral is \(\frac{[y(3)]^2 - 16}{2} = 9\), so \([y(3)]^2 = 16 + 2 \cdot 9 = 34\).`,
 			PrereqConcept: "calc.integral.substitution",
 		},
 	}

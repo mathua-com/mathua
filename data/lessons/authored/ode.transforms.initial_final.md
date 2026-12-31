@@ -6,27 +6,29 @@ This lesson develops Initial and final value theorems in differential equations.
 
 ## Read the initial value
 
-The initial value is the limit of s times the transform as s tends to infinity. The limit must exist for the theorem to apply. A transform with a polynomial numerator of lower degree gives zero.
+For a strictly proper rational transform $F(s)$, the initial value is $f(0^+)=\lim_{s\to\infty}sF(s)$. When the denominator has degree one higher than the numerator, the limit is the ratio of leading coefficients. A gap of two or more gives zero.
 
 ## Read the final value
 
-The final value is the limit of s times the transform as s tends to zero. All poles of the transform must lie in the open left half-plane. A pole on the imaginary axis or in the right half-plane makes the final value theorem invalid.
+First cancel common factors in $sF(s)$. If all its poles lie in the open left half-plane, then $f(\infty)=\lim_{s\to0^+}sF(s)$. A simple pole of $F$ at zero is allowed because the factor $s$ cancels it.
 
 ## Check the limit conditions
 
-Verify that the time function has a limit and that the poles satisfy the stability condition. The theorems give a quick check but not a substitute for the inverse transform. A failed hypothesis is the usual reason for a wrong answer.
+Do not confuse the final value with $F(0)$. For $F(s)=2/(s+2)$ the only pole of $sF(s)$ is $-2$. The inverse is $2e^{-2t}$, which tends to zero even though $F(0)=1$.
 
 A complete answer states the governing relation, substitutes the given values and reads the result in the language of the problem. Where a second method is available, compare the two results before moving to the next question. The three sections are one chain, and the practice sequence asks one family from each section so the learner keeps the definition, the computation and the interpretation connected.
 
 ## Theorem (initial and final value theorems)
 
-If $f$ and $f'$ have transforms and the limits exist, then
-$$f(0^+)=\lim_{s\to\infty}sF(s),\qquad f(\infty)=\lim_{s\to0}sF(s),$$
-the second provided every pole of $F$ lies in $\Re s<0$ (or at $s=0$ simply).
+Suppose $f$ is continuous on $[0,\infty)$ and has a strictly proper rational Laplace transform $F$. Then
+$$f(0^+)=\lim_{s\to\infty}sF(s).$$
+If every pole of $sF(s)$ has $\Re s<0$, then $f(\infty)=\lim_{s\to0^+}sF(s)$.
 
 ## Proof
 
-From $\mathcal L\{f'\}=sF-f(0^+)$ let $s\to\infty$: the left side tends to 0 because the integrand $e^{-st}f'$ is dominated by $|f'|e^{-\sigma t}$ and the tail estimate gives $|sF-f(0^+)|\le C/\sigma$, hence the first identity. Letting $s\to0$ instead gives $\int_0^\infty f'=f(\infty)-f(0^+)$, and $sF\to f(0^+)$ at $s=0$, so the two agree; the pole condition ensures $f(t)$ has a limit as $t\to\infty$ rather than oscillating.
+Each partial fraction $c/(s-p)^j$ contributes $ct^{j-1}e^{pt}/(j-1)!$ to $f(t)$. At $t=0^+$ only the terms with $j=1$ contribute, each giving $c$. Multiplying the transform by $s$ and letting $s\to\infty$ gives the same sum.
+
+Under the final-value hypothesis all terms with $p\ne0$ decay because $\Re p<0$. The only other possible term in $F$ is $c/s$, whose inverse is the constant $c$. This is exactly what remains in $sF(s)$ at $s=0$. If there is no such term the limit is zero.
 
 ## Worked example
 
@@ -34,7 +36,7 @@ For $F(s)=\frac{1}{s(s+2)}$ find $f(0^+)$ and $f(\infty)$.
 
 **Step 1.** $\lim_{s\to\infty}\frac{s}{s(s+2)}=0=f(0^+)$.
 
-**Step 2.** $\lim_{s\to0}\frac{s}{s(s+2)}=\frac12$; the only poles are 0 and $-2$, so the final value applies.
+**Step 2.** After cancellation $sF(s)=1/(s+2)$ has only the pole $-2$, so the final value is $\lim_{s\to0^+}1/(s+2)=\frac12$.
 
 **Step 3.** Indeed $\mathcal L^{-1}\{F\}=\frac12(1-e^{-2t})$, whose limit is $\frac12$.
 
@@ -44,7 +46,7 @@ For $F(s)=\frac{1}{s(s+2)}$ find $f(0^+)$ and $f(\infty)$.
 
 ### Common mistake
 
-Applying the final value theorem when a pole lies on the imaginary axis. For $F=\frac{s}{s^2+1}$ the formula would give 0, but $f=\cos t$ has no limit.
+Applying the final value theorem when $sF(s)$ still has a pole on the imaginary axis. For $F=\frac{s}{s^2+1}$ the formula would give 0, but $f=\cos t$ has no limit.
 
 ## Definition
 

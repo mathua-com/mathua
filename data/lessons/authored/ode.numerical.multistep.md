@@ -6,45 +6,55 @@ This lesson develops Multistep methods in differential equations. It brings toge
 
 ## Apply the multistep formula
 
-The two-step Adams-Bashforth update is y next equals y plus h times three halves f sub n minus one half f sub n minus 1. The previous slope is stored from the last step. The formula is a weighted average of recent slopes.
+Write $f_j=f(t_j,y_j)$. The two-step Adams-Bashforth method (AB2) uses the current slope $f_n$ and the stored slope $f_{n-1}$. Subtract the stored slope from three times the current slope. Multiply the result by $h/2$ and add it to $y_n$.
 
 ## Determine the order
 
-The order is the power of h in the leading local error term. Adams-Bashforth with k steps has order k. A higher order needs more history but gives a smaller error.
+With exact history and a smooth solution, the error in one AB2 step is $O(h^3)$. Over a fixed time interval the global error is $O(h^2)$ with sufficiently accurate starting values. The method has order two.
 
 ## Check zero stability
 
-The roots of the first characteristic polynomial must lie inside or on the unit circle. A root outside the circle makes the method unstable. A double root on the circle also fails the strict stability test.
+Set the right-hand side to zero and check **all** roots of the first characteristic polynomial. Each must have modulus at most one. Each root on the unit circle must be simple.
 
-A complete answer states the governing relation, substitutes the given values and reads the result in the language of the problem. Where a second method is available, compare the two results before moving to the next question. The three sections are one chain, and the practice sequence asks one family from each section so the learner keeps the definition, the computation and the interpretation connected.
+For example, $\xi(\xi-1)$ passes: its roots are $0$ and $1$. But $(\xi-1)^2$ fails: the double root at $1$ allows a solution that grows like $n$. Knowing that $1$ is a root does not settle the question.
 
 ## Theorem (Adams-Bashforth two-step and zero-stability)
 
 The two-step Adams-Bashforth formula
 $$y_{n+1}=y_n+\frac h2\bigl(3f_n-f_{n-1}\bigr)$$
-has order 2 and its stability region is the lens-shaped set where $|\,1+\tfrac32 z-\tfrac12 z^2\,|\le1$ on the test equation; a linear multistep method converges iff it is consistent and zero-stable, that is, all roots of its first characteristic polynomial lie on or inside the unit circle and roots on the circle are simple.
+has order two and is zero-stable. **Absolute stability** asks a different question: at a fixed $z=h\lambda$ on $y'=\lambda y$, do all numerical solutions stay bounded? For AB2 both roots of
+$$\xi^2-(1+3z/2)\xi+z/2=0$$
+must have modulus at most one and any root of modulus one must be simple. Decay to zero for every starting pair requires both moduli to be strictly less than one.
 
 ## Proof
 
-Integrating the interpolating polynomial through $(t_{n-1},f_{n-1})$ and $(t_n,f_n)$ over $[t_n,t_{n+1}]$ gives the weights $\tfrac32,-\tfrac12$ and a remainder of order $h^3\ddot f$, hence order 2. The convergence statement is the Dahlquist equivalence theorem: consistency gives the local error, zero-stability prevents error amplification, and their combination yields convergence; for this method the characteristic polynomial is $\rho(\zeta)=\zeta^2-\zeta$, with roots 0 and 1, the latter simple, so it is zero-stable.
+On a uniform grid, extrapolate the slope to $t_n+s$ by $f_n+(s/h)(f_n-f_{n-1})$. Integrating from $s=0$ to $s=h$ gives the AB2 formula. The slope error is $O(h^2)$ for smooth exact data, so the local error is $O(h^3)$.
+
+Setting $f=0$ gives $y_{n+1}=y_n$, so the first characteristic polynomial is $\rho(\xi)=\xi(\xi-1)$. It passes the root condition. The Dahlquist equivalence theorem links these checks: for a linear multistep method with convergent starting values, consistency and zero-stability together are necessary and sufficient for convergence under the usual smoothness and Lipschitz assumptions.
+
+For the test equation, substitute $f_j=\lambda y_j$ to get
+$$y_{n+1}=(1+3z/2)y_n-(z/2)y_{n-1}.$$
+Trying $y_j=\xi^j$ gives the quadratic above. Each root contributes a mode; a double nonzero root also gives $n\xi^n$. This explains why both roots and their multiplicities matter.
+
+At $z=-1$ the roots are $-1$ and $1/2$: solutions stay bounded but can alternate without decaying. At $z=7/2$ the product of the roots is $z/2=7/4$, so at least one has modulus greater than one. This step is unstable.
 
 ## Worked example
 
-$y'=-2y$, $h=0.1$, exact start $y_1=0.81873$, one further step.
+Take one AB2 step for $y'=-2y$ with $y_0=1$, $h=0.1$ and the exact starting value $y_1=e^{-0.2}$.
 
-**Step 1.** $f_1=-1.63746$, $f_0=-2$.
+**Step 1.** $f_1=-2e^{-0.2}$ and $f_0=-2$.
 
-**Step 2.** $y_2=0.81873+0.05(3(-1.63746)-(-2))=0.81873+0.05(-2.91238)=0.67311$.
+**Step 2.** $y_2=e^{-0.2}+0.05(-6e^{-0.2}+2)=0.7e^{-0.2}+0.1$.
 
-**Step 3.** The exact $e^{-0.4}=0.67032$, so the error is 0.0028, comparable to Heun's.
+**Step 3.** The exact value is $e^{-0.4}\approx0.67032$, so the absolute error is about $0.00279$.
 
-**Answer.** $y_2=0.67311$.
+**Answer.** $y_2\approx0.67311$.
 
-**Check.** The one-step method needs a starting value; here it came from the exact solution, which is the standard device in error analysis.
+**Check.** AB2 needs two starting values. Here the exact solution supplies the second one, so the error comes from a single AB2 step.
 
 ### Common mistake
 
-Using a multistep method without a proper startup scheme. The first values must come from a one-step method of at least the same order, otherwise the global order collapses to that of the starter.
+Using inaccurate starting values. For AB2 the starting error must be $O(h^2)$ or smaller to retain second-order accuracy. Even one Euler step from exact data achieves this for a smooth solution.
 
 ## Definition
 

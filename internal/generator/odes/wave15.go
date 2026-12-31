@@ -571,8 +571,9 @@ var wave15FamiliesB = map[string][3]func() w15Trio{
 		func() w15Trio {
 			shift := w15Limit(1, 5)
 			inverse := w15Limit(2, 4)
-			return w15Mk(fmt.Sprintf("The frequency correction is epsilon times %d. At epsilon equal to 1 over %d, enter the frequency increase as an integer.", shift, inverse), shift,
-				fmt.Sprintf("%d divided by %d is %d.", shift, inverse, shift))
+			coefficient := shift * inverse
+			return w15Mk(fmt.Sprintf("The frequency correction is epsilon times %d. At epsilon equal to 1 over %d, enter the frequency increase as an integer.", coefficient, inverse), shift,
+				fmt.Sprintf("%d divided by %d is %d.", coefficient, inverse, shift))
 		},
 		func() w15Trio {
 			quotient := w15Limit(1, 5)

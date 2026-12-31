@@ -115,8 +115,8 @@ func w4Homogeneous(kp int) generator.Problem {
 	w4OI(f, "y1", k)
 	switch kp {
 	case 1:
-		return w4O(kp, fmt.Sprintf("For \\(y'=(%d x + %d y)/x\\), after writing \\(v=y/x\\), what is the coefficient of \\(v\\) in the numerator?", a, b), strconv.Itoa(b),
-			fmt.Sprintf("Substitute \\(y=vx\\): the numerator is \\(%dx+%d(vx)=x(%d+%dv)\\), so the coefficient is %d.", a, b, a, b, b), f)
+		return w4O(kp, fmt.Sprintf(`For \(y'=(%d x + %d y)/x\), substitute \(y=xv\) and cancel \(x\) to write \(y'=F(v)\). What is the coefficient of \(v\) in \(F(v)\)?`, a, b), strconv.Itoa(b),
+			fmt.Sprintf(`Dividing \(%dx+%dxv\) by \(x\) gives \(F(v)=%d+%dv\). The coefficient of \(v\) is %d before subtracting \(v\) to solve for \(xv'\).`, a, b, a, b, b), f)
 	case 2:
 		return w4O(kp, fmt.Sprintf("For \\(y'=(%d x + %d y)/x\\), after \\(v=y/x\\), what is the constant term in \\(x v'=(a+(b-1)v)\\)?", a, b), strconv.Itoa(a),
 			fmt.Sprintf("The equation reduces to \\(x v'=%d+(%d-1)v\\), whose constant term is %d.", a, b, a), f)
@@ -253,27 +253,44 @@ func w4Periodic(kp int) generator.Problem {
 }
 
 func w4InitialFinal(kp int) generator.Problem {
-	b := w4OR(1, 7)
-	a := b * w4OR(1, 3)
-	k := w4OR(1, 4)
 	f := map[string]string{}
-	w4OI(f, "a", a)
-	w4OI(f, "b", b)
-	w4OI(f, "k", k)
 	switch kp {
 	case 1:
-		return w4O(kp, fmt.Sprintf("For \\(Y(s)=(%d s+%d)/(s+%d)\\), what is the initial value \\(y(0)\\)?", a, b, b), strconv.Itoa(a),
-			fmt.Sprintf("The initial value theorem gives \\(\\lim_{s\\to\\infty}sY(s)=%d\\).", a), f)
+		b := w4OR(1, 7)
+		a := b * w4OR(1, 3)
+		w4OI(f, "a", a)
+		w4OI(f, "b", b)
+		return w4O(kp, fmt.Sprintf(`For \(Y(s)=(%d s+%d)/(s(s+%d))\), what is the initial value \(y(0^+)\)?`, a, b, b), strconv.Itoa(a),
+			fmt.Sprintf(`Cancel the factor \(s\): \(sY(s)=(%d s+%d)/(s+%d)\). As \(s\to\infty\), the ratio of leading coefficients gives \(y(0^+)=%d\).`, a, b, b, a), f)
 	case 2:
-		return w4O(kp, fmt.Sprintf("For \\(Y(s)=%d/(s+%d)\\), what is the final value \\(y(\\infty)\\)?", a*k, b), strconv.Itoa(a*k/b),
-			fmt.Sprintf("The final value is \\(\\lim_{s\\to0}sY(s)=%d/%d=%d\\).", a*k, b, a*k/b), f)
+		b := w4OR(1, 7)
+		a := b * w4OR(1, 3)
+		k := w4OR(1, 4)
+		w4OI(f, "a", a)
+		w4OI(f, "b", b)
+		w4OI(f, "k", k)
+		return w4O(kp, fmt.Sprintf(`For \(Y(s)=%d/(s(s+%d))\), what is the final value \(y(\infty)\)?`, a*k, b), strconv.Itoa(a*k/b),
+			fmt.Sprintf(`The only pole of \(sY(s)=%d/(s+%d)\) is \(s=-%d\). The final value is \(\lim_{s\to0^+}sY(s)=%d/%d=%d\).`, a*k, b, b, a*k, b, a*k/b), f)
 	default:
-		stable := 1
-		if b < 0 {
-			stable = 0
+		pole := w4OR(1, 3)
+		if rand.Intn(2) == 0 {
+			pole = -pole
 		}
-		return w4O(kp, fmt.Sprintf("Does the final value theorem apply to \\(Y(s)=1/(s+%d)\\)? Enter 1 for yes and 0 for no.", b), strconv.Itoa(stable),
-			fmt.Sprintf("The pole is at \\(s=-%d\\), which lies in the left half-plane, so the final value theorem applies. The answer is %d.", b, stable), f)
+		w4OI(f, "pole", pole)
+		stable := 0
+		if pole < 0 {
+			stable = 1
+		}
+		den := fmt.Sprintf("s+%d", -pole)
+		if pole > 0 {
+			den = fmt.Sprintf("s-%d", pole)
+		}
+		if stable == 1 {
+			return w4O(kp, fmt.Sprintf("Does the final value theorem apply to \\(Y(s)=1/(%s)\\)? Enter 1 for yes and 0 for no.", den), strconv.Itoa(stable),
+				fmt.Sprintf("The pole is at \\(s=%d\\), which lies in the open left half-plane, so the final value theorem applies. The answer is %d.", pole, stable), f)
+		}
+		return w4O(kp, fmt.Sprintf("Does the final value theorem apply to \\(Y(s)=1/(%s)\\)? Enter 1 for yes and 0 for no.", den), strconv.Itoa(stable),
+			fmt.Sprintf("The pole is at \\(s=%d\\), which lies in the open right half-plane, so the final value theorem does not apply. The answer is %d.", pole, stable), f)
 	}
 }
 
@@ -370,12 +387,15 @@ func w4Multistep(kp int) generator.Problem {
 	default:
 		r := w4OR(-3, 3)
 		w4OI(f, "root", r)
-		stable := 0
-		if r >= -1 && r <= 1 {
-			stable = 1
+		q := fmt.Sprintf(`A two-step method's first characteristic polynomial has roots \(1\) and \(%d\), counted with multiplicity. Does the method satisfy the zero-stability root condition? Enter 1 for yes and 0 for no.`, r)
+		switch {
+		case r == 1:
+			return w4O(kp, q, "0", `The root \(1\) is double. Every root on the unit circle must be simple, so the method fails the root condition.`, f)
+		case r < -1 || r > 1:
+			return w4O(kp, q, "0", fmt.Sprintf(`The root \(%d\) lies outside the unit circle, so the method fails the root condition.`, r), f)
+		default:
+			return w4O(kp, q, "1", fmt.Sprintf(`The roots \(1\) and \(%d\) are distinct and both have modulus at most one. Each root on the unit circle is simple.`, r), f)
 		}
-		return w4O(kp, fmt.Sprintf("A multistep method has a characteristic root \\(r=%d\\). Does it satisfy the zero-stability root condition? Enter 1 for yes and 0 for no.", r), strconv.Itoa(stable),
-			fmt.Sprintf("Zero stability requires every root to satisfy \\(|r|\\le1\\), with roots on the unit circle simple. For \\(r=%d\\) the answer is %d.", r, stable), f)
 	}
 }
 

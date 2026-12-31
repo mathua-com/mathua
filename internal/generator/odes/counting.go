@@ -105,7 +105,7 @@ func reductionProblem() generator.Problem {
 		{"Reduction of order applies to linear homogeneous second-order equations.", true, "That is the setting in which the $y_1v$ substitution works."},
 		{"Reduction of order needs two known solutions.", false, "One known solution is enough."},
 		{"Reduction of order sets $y = y_1 + v$.", false, "The unknown function multiplies $y_1$."},
-		{"Reduction of order leaves a second-order equation in $v$.", false, "The equation drops to first order in $v'$."},
+		{"The reduced equation for $w=v'$ contains $w''$.", false, "The substitution leaves a second-order equation in $v$, but $v''=w'$ is only a first derivative of $w$."},
 		{"Reduction of order applies directly to nonlinear equations.", false, "It relies on linearity and superposition."},
 		{"Reduction of order finds the characteristic roots.", false, "That is the constant-coefficient method."},
 		{"The second solution can always be taken equal to $y_1$.", false, "The two solutions must be independent."},

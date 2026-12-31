@@ -1,8 +1,10 @@
 package odes
 
 import (
+	"fmt"
 	"regexp"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/chuma-beep/mathua/internal/generator"
@@ -41,6 +43,10 @@ func TestSystemsGenFollowsTheKPs(t *testing.T) {
 		if p.Answer != "1" {
 			t.Fatalf("a repeated eigenvalue with one eigenvector should answer 1, got %s in %q", p.Answer, p.Question)
 		}
+		m := rowOne.FindStringSubmatch(p.Question)
+		if m == nil || !strings.Contains(p.Explanation, fmt.Sprintf(`0 & %s \\ 0 & 0`, m[2])) {
+			t.Fatalf("subtracting the eigenvalue changed the off-diagonal entry: %s; %s", p.Question, p.Explanation)
+		}
 		if !partner.MatchString(p.Explanation) {
 			t.Fatalf("the repeated-eigenvalue explanation must give e^{lambda t}(t v + w), got %q", p.Explanation)
 		}
@@ -62,8 +68,8 @@ func TestSystemsGenFollowsTheKPs(t *testing.T) {
 		if a*want != c {
 			t.Fatalf("answer %d is not an equilibrium of x' = %d x - %d", want, a, c)
 		}
-		if x0 == want {
-			t.Fatalf("initial condition equals the equilibrium, so the defect term vanishes")
+		if a*x0 <= c || !strings.Contains(p.Explanation, "moves away from the equilibrium") {
+			t.Fatalf("a positive initial displacement grows for a positive exponent: %s; %s", p.Question, p.Explanation)
 		}
 	}
 }

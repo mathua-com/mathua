@@ -24,20 +24,20 @@ func (g *forcedOscillationGen) Generate(ctx generator.GeneratorContext) generato
 			Facts:       map[string]string{"answer": strconv.Itoa(s)},
 		}
 	case 2:
-		ans := 2 / float64(s)
+		ans := fmt.Sprintf("%.2f", 2/float64(s))
 		return generator.Problem{
-			Question:    fmt.Sprintf("An oscillator has natural frequency %d. What is the coefficient of pi in its natural period? (enter a decimal)", s),
-			Answer:      odeDecimal(ans),
-			Explanation: fmt.Sprintf("The period is 2pi divided by %d, so the coefficient of pi is %s.", s, odeDecimal(ans)),
+			Question:    fmt.Sprintf("An oscillator has natural angular frequency %d. What is the coefficient of pi in its natural period? Round to two decimal places.", s),
+			Answer:      ans,
+			Explanation: fmt.Sprintf(`Since \(T = 2\pi/%d\), the coefficient of \(\pi\) is \(2/%d\), or %s to two decimal places.`, s, s, ans),
 			KPOrdinal:   o,
-			Facts:       map[string]string{"answer": odeDecimal(ans)},
+			Facts:       map[string]string{"answer": ans},
 		}
 	default:
 		ans := 2 * s
 		return generator.Problem{
-			Question:    fmt.Sprintf("At resonance with natural frequency %d, the particular solution contains t sin(%d t) divided by a constant. What is that constant? (enter a number)", s, s),
+			Question:    fmt.Sprintf(`For \(y'' + %d y = \cos(%d t)\), a particular solution is \(y_p = t\sin(%d t)/D\). What is \(D\)?`, s*s, s, s),
 			Answer:      strconv.Itoa(ans),
-			Explanation: fmt.Sprintf("The resonant particular solution carries the factor 1/(2 omega), so the denominator is 2 times %d equals %d.", s, ans),
+			Explanation: fmt.Sprintf(`Substitution gives \(y_p'' + %d y_p = (%d/D)\cos(%d t)\). Matching the unit forcing amplitude gives \(D = %d\).`, s*s, ans, s, ans),
 			KPOrdinal:   o,
 			Facts:       map[string]string{"answer": strconv.Itoa(ans)},
 		}

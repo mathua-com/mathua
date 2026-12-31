@@ -8,11 +8,11 @@ Each oscillator contributes a position and a velocity, so \(n\) masses give a fi
 
 ## The stiffness matrix
 
-The restoring forces form a symmetric stiffness matrix with \(n^{2}\) entries. Its eigenvectors are the mode shapes and its eigenvalues give the squared frequencies.
+The restoring forces form a symmetric stiffness matrix \(K\) with \(n^{2}\) entries. For unit masses its eigenvectors give the mode shapes and its eigenvalues give the squared angular frequencies. With mass matrix \(M\), the modes instead satisfy \(K v=\omega^2 M v\).
 
 ## Two equal masses
 
-Two equal masses joined by a spring of stiffness \(k\) have squared normal frequencies 0 and \(2k\). The zero mode is the common translation and the other mode is the relative motion.
+Suppose two equal masses \(m\) are joined by a single spring of stiffness \(k\) with no wall springs. The common translation has frequency zero. The relative displacement \(u=x_1-x_2\) satisfies \(m u''=-2ku\), so its squared angular frequency is \(2k/m\). For unit masses this is \(2k\).
 
 To check your understanding, count position and velocity, count the entries and find the zero mode.
 
