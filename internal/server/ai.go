@@ -50,14 +50,14 @@ type aiAssistantRequest struct {
 	Stream  bool         `json:"stream,omitempty"`
 }
 
-// aiAssistantFeedbackRequest is the assistant feedback endpoint's body. A
-// rating, a client-chosen turn id and optional provider and model labels cross
-// this boundary; message text is never accepted or stored.
+// aiAssistantFeedbackRequest is the assistant feedback endpoint's body. Only a
+// rating and a client-chosen turn id cross this boundary; message text is never
+// accepted or stored.
 type aiAssistantFeedbackRequest struct {
-	TurnID   string `json:"turnId"`
-	Rating   string `json:"rating"`
-	Provider string `json:"provider,omitempty"`
-	Model    string `json:"model,omitempty"`
+	TurnID     string `json:"turn_id"`
+	Rating     int    `json:"rating"`
+	ProviderID string `json:"provider_id,omitempty"`
+	ModelID    string `json:"model_id,omitempty"`
 }
 
 // aiChatTurn is one replayed turn as the client sends it.
@@ -429,9 +429,9 @@ func (s *Server) handleAIAssistantStream(w http.ResponseWriter, r *http.Request,
 	_ = writeSSE("done", assistantResponseFromResult(res, actx.Destinations, isBYOK))
 }
 
-// POST /api/ai/assistant/feedback records or clears one learner's rating for
-// an assistant turn. Anonymous callers and repositories without feedback
-// storage still get ok:true; no message or reply text is accepted or stored.
+// POST /api/ai/assistant/feedback records a thumbs up or down for one assistant
+// turn. Anonymous callers and deployments without analytics storage still get
+// ok:true; only the rating and an opaque turn id are stored.
 func (s *Server) handleAIAssistantFeedback(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeError(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -443,62 +443,29 @@ func (s *Server) handleAIAssistantFeedback(w http.ResponseWriter, r *http.Reques
 	}
 	turnID := strings.TrimSpace(req.TurnID)
 	if !validAssistantTurnID(turnID) {
-		writeError(w, "turnId must be 1 to 128 printable characters", http.StatusBadRequest)
+		writeError(w, "turn_id must be 1 to 128 printable characters", http.StatusBadRequest)
 		return
 	}
-	rating := strings.TrimSpace(req.Rating)
-	if rating != "up" && rating != "down" && rating != "clear" {
-		writeError(w, "rating must be up, down or clear", http.StatusBadRequest)
-		return
-	}
-	provider := strings.TrimSpace(req.Provider)
-	model := strings.TrimSpace(req.Model)
-	if !validAssistantFeedbackLabel(provider) {
-		writeError(w, "provider must be 64 printable characters or fewer", http.StatusBadRequest)
-		return
-	}
-	if !validAssistantFeedbackLabel(model) {
-		writeError(w, "model must be 64 printable characters or fewer", http.StatusBadRequest)
+	if req.Rating != 1 && req.Rating != -1 {
+		writeError(w, "rating must be 1 or -1", http.StatusBadRequest)
 		return
 	}
 	if studentID, _ := r.Context().Value(authStudentKey{}).(string); studentID != "" {
-		if store, ok := s.assistantFeedbackStore(); ok {
-			var err error
-			if rating == "clear" {
-				err = store.ClearAssistantFeedback(studentID, turnID)
-			} else {
-				err = store.UpsertAssistantFeedback(storage.AssistantFeedback{
-					StudentID: studentID,
-					TurnID:    turnID,
-					Rating:    rating,
-					Provider:  provider,
-					Model:     model,
-					UpdatedAt: time.Now().UTC(),
-				})
+		if store, ok := s.productEventStore(); ok {
+			event := storage.ProductEvent{
+				StudentID:  studentID,
+				Name:       productEventAssistantFeedback,
+				DedupKey:   "assistant-feedback:" + studentID + ":" + turnID,
+				OccurredAt: time.Now().UTC(),
+				Source:     "assistant",
+				Value:      int64(req.Rating),
 			}
-			if err != nil {
-				log.Printf("warning: assistant feedback for %s: %v", studentID, err)
+			if _, err := store.RecordProductEvent(event); err != nil {
+				log.Printf("warning: record product event %s for %s: %v", event.Name, studentID, err)
 			}
 		}
 	}
 	writeJSON(w, map[string]bool{"ok": true})
-}
-
-func validAssistantFeedbackLabel(s string) bool {
-	if len(s) > 64 {
-		return false
-	}
-	for _, r := range s {
-		if r < 0x20 || r > 0x7e {
-			return false
-		}
-	}
-	return true
-}
-
-func (s *Server) assistantFeedbackStore() (storage.AssistantFeedbackStore, bool) {
-	store, ok := s.repo.(storage.AssistantFeedbackStore)
-	return store, ok
 }
 
 func validAssistantTurnID(s string) bool {

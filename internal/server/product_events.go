@@ -29,6 +29,8 @@ const (
 	productEventChargebackOpened       = "chargeback_opened"
 	productEventPlusCapabilityDenied   = "plus_capability_denied"
 	productEventPlusCapabilityAccessed = "plus_capability_accessed"
+
+	productEventAssistantFeedback = "assistant_feedback"
 )
 
 // productEventStore returns the analytics surface when the repository offers

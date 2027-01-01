@@ -5394,10 +5394,10 @@ export async function askAssistantStream(
 }
 
 export async function rateAssistant(body: {
-	turnId: string
-	rating: 'up' | 'down' | 'clear'
-	provider?: string
-	model?: string
+	turn_id: string
+	rating: 1 | -1
+	provider_id?: string
+	model_id?: string
 }): Promise<void> {
 	const headers = { 'Content-Type': 'application/json', ...getAuthHeaders() } satisfies Record<string, string>
 	const res = await authedFetch(`${API_BASE}/api/ai/assistant/feedback`, {
