@@ -835,7 +835,7 @@ CREATE TABLE IF NOT EXISTS assistant_feedback (
     rating     TEXT NOT NULL,
     provider   TEXT NOT NULL DEFAULT '',
     model      TEXT NOT NULL DEFAULT '',
-    updated_at INTEGER NOT NULL,
+    updated_at BIGINT NOT NULL,
     PRIMARY KEY (student_id, turn_id),
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 );
