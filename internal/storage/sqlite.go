@@ -300,16 +300,6 @@ func authMigrate(db *sql.DB) error {
 		)`,
 		"CREATE INDEX IF NOT EXISTS idx_ai_usage_events_student_time ON ai_usage_events(student_id, created_at DESC)",
 		"CREATE INDEX IF NOT EXISTS idx_ai_usage_events_conn_time ON ai_usage_events(student_id, connection_id, created_at DESC)",
-		`CREATE TABLE IF NOT EXISTS assistant_feedback (
-			student_id TEXT NOT NULL,
-			turn_id TEXT NOT NULL,
-			rating TEXT NOT NULL,
-			provider TEXT NOT NULL DEFAULT '',
-			model TEXT NOT NULL DEFAULT '',
-			updated_at INTEGER NOT NULL,
-			PRIMARY KEY (student_id, turn_id),
-			FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
-		)`,
 		"ALTER TABLE contributors ADD COLUMN email TEXT NOT NULL DEFAULT ''",
 		"CREATE UNIQUE INDEX IF NOT EXISTS idx_contributors_github_id_unique ON contributors(github_id) WHERE github_id != ''",
 		"CREATE UNIQUE INDEX IF NOT EXISTS idx_contributors_email_unique ON contributors(email) WHERE email != ''",
@@ -666,19 +656,6 @@ func authMigrate(db *sql.DB) error {
 			)`,
 			`CREATE INDEX IF NOT EXISTS idx_wrapped_public_videos_year_status ON wrapped_public_videos(year, status)`,
 			`CREATE INDEX IF NOT EXISTS idx_wrapped_public_videos_student ON wrapped_public_videos(student_id)`,
-		},
-		// v18 Mutable assistant feedback rows for existing databases.
-		18: {
-			`CREATE TABLE IF NOT EXISTS assistant_feedback (
-				student_id TEXT NOT NULL,
-				turn_id TEXT NOT NULL,
-				rating TEXT NOT NULL,
-				provider TEXT NOT NULL DEFAULT '',
-				model TEXT NOT NULL DEFAULT '',
-				updated_at INTEGER NOT NULL,
-				PRIMARY KEY (student_id, turn_id),
-				FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
-			)`,
 		},
 	}
 	for v := 1; v <= len(dataMigrations); v++ {
@@ -2097,7 +2074,6 @@ func (s *SQLiteStore) DeleteAccount(studentID string) error {
 		{"DELETE FROM notification_scan_state WHERE student_id = ?", []interface{}{studentID}},
 		{"DELETE FROM notification_preferences WHERE student_id = ?", []interface{}{studentID}},
 		{"DELETE FROM ai_usage WHERE usage_key = ? OR usage_key = ?", []interface{}{"u:" + studentID, studentID}},
-		{"DELETE FROM assistant_feedback WHERE student_id = ?", []interface{}{studentID}},
 		{"DELETE FROM friendships WHERE student_a = ? OR student_b = ?", []interface{}{studentID, studentID}},
 		{"DELETE FROM friend_blocks WHERE blocker_id = ? OR blocked_id = ?", []interface{}{studentID, studentID}},
 		{"DELETE FROM product_events WHERE student_id = ?", []interface{}{studentID}},

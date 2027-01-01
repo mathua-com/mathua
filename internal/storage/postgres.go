@@ -827,19 +827,6 @@ CREATE INDEX IF NOT EXISTS idx_ai_usage_events_student_time
 CREATE INDEX IF NOT EXISTS idx_ai_usage_events_conn_time
     ON ai_usage_events(student_id, connection_id, created_at DESC);
 
--- Mutable assistant feedback: one row per learner and turn. Rating changes
--- overwrite the row and clearing removes it; no message text is stored.
-CREATE TABLE IF NOT EXISTS assistant_feedback (
-    student_id TEXT NOT NULL,
-    turn_id    TEXT NOT NULL,
-    rating     TEXT NOT NULL,
-    provider   TEXT NOT NULL DEFAULT '',
-    model      TEXT NOT NULL DEFAULT '',
-    updated_at BIGINT NOT NULL,
-    PRIMARY KEY (student_id, turn_id),
-    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
-);
-
 -- Course Mapper. See the SQLite schema for the privacy and ownership rules.
 CREATE TABLE IF NOT EXISTS course_documents (
     id             TEXT PRIMARY KEY,
@@ -1952,7 +1939,7 @@ func (s *PostgresStore) ReadDBStats() (sql.DBStats, bool) {
 const (
 	pgSchemaBaselineVersion = 0
 	pgMigrationLockKey      = "mathua:postgres:migrations"
-	pgDataMigrationCount    = 24
+	pgDataMigrationCount    = 23
 )
 
 func (s *PostgresStore) Migrate() error {
@@ -2246,16 +2233,6 @@ func pgAuthMigrateSchema(db *sql.DB) error {
 		)`,
 		"CREATE INDEX IF NOT EXISTS idx_ai_usage_events_student_time ON ai_usage_events(student_id, created_at DESC)",
 		"CREATE INDEX IF NOT EXISTS idx_ai_usage_events_conn_time ON ai_usage_events(student_id, connection_id, created_at DESC)",
-		`CREATE TABLE IF NOT EXISTS assistant_feedback (
-			student_id TEXT NOT NULL,
-			turn_id TEXT NOT NULL,
-			rating TEXT NOT NULL,
-			provider TEXT NOT NULL DEFAULT '',
-			model TEXT NOT NULL DEFAULT '',
-			updated_at BIGINT NOT NULL,
-			PRIMARY KEY (student_id, turn_id),
-			FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
-		)`,
 		`CREATE TABLE IF NOT EXISTS avatar_images (
 			student_id TEXT PRIMARY KEY REFERENCES students(id) ON DELETE CASCADE,
 			content_type TEXT NOT NULL,
@@ -2887,18 +2864,6 @@ func pgAuthMigrateData(db *sql.DB) error {
 			`DROP INDEX IF EXISTS idx_learner_memories_key`,
 			`CREATE UNIQUE INDEX IF NOT EXISTS idx_learner_memories_key
     ON learner_memories(student_id, kind, key) WHERE key <> '' AND forgotten = 0`,
-		},
-		24: {
-			`CREATE TABLE IF NOT EXISTS assistant_feedback (
-				student_id TEXT NOT NULL,
-				turn_id TEXT NOT NULL,
-				rating TEXT NOT NULL,
-				provider TEXT NOT NULL DEFAULT '',
-				model TEXT NOT NULL DEFAULT '',
-				updated_at BIGINT NOT NULL,
-				PRIMARY KEY (student_id, turn_id),
-				FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
-			)`,
 		},
 	}
 	if len(dataMigrations) != pgDataMigrationCount {
@@ -4296,7 +4261,6 @@ func (s *PostgresStore) DeleteAccount(studentID string) error {
 		{"DELETE FROM notification_scan_state WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM notification_preferences WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM ai_usage WHERE usage_key = $1 OR usage_key = $2", []interface{}{"u:" + studentID, studentID}},
-		{"DELETE FROM assistant_feedback WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM friendships WHERE student_a = $1 OR student_b = $1", []interface{}{studentID}},
 		{"DELETE FROM friend_blocks WHERE blocker_id = $1 OR blocked_id = $1", []interface{}{studentID}},
 		{"DELETE FROM product_events WHERE student_id = $1", []interface{}{studentID}},
