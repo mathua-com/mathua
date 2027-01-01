@@ -218,6 +218,23 @@ type aiCompleter interface {
 	Complete(context.Context, ai.DataClass, ai.Request) (ai.Result, error)
 }
 
+type aiStreamCompleter interface {
+	CompleteStream(context.Context, ai.DataClass, ai.Request, func(string)) (ai.Result, error)
+}
+
+// chainStreamCompleter adapts ai.Chain.Stream to aiStreamCompleter so shared
+// fallback chains share the metering and routing path of routedStudentCompleter.
+type chainStreamCompleter struct {
+	chain *ai.Chain
+}
+
+func (c chainStreamCompleter) CompleteStream(ctx context.Context, class ai.DataClass, req ai.Request, onDelta func(string)) (ai.Result, error) {
+	if c.chain == nil {
+		return ai.Result{}, ai.ErrNoProvider
+	}
+	return c.chain.Stream(ctx, class, req, onDelta)
+}
+
 // estimateAITokenBudget bounds one provider call before it happens. Prompt
 // tokens are not known until the provider responds, so the estimate uses a
 // conservative character-to-token ratio plus the requested output budget.
@@ -232,6 +249,36 @@ func estimateAITokenBudget(req ai.Request) int64 {
 		budget = 400
 	}
 	return budget
+}
+
+// completionTokenCounts returns provider-reported usage, substituting a
+// conservative estimate for any zero count. Some streaming providers omit
+// usage, and metering must not be bypassed by a successful call reporting 0.
+func completionTokenCounts(req ai.Request, resp ai.Response) (int, int) {
+	prompt, output := resp.PromptTokens, resp.OutputTokens
+	if prompt == 0 {
+		chars := 0
+		for _, m := range req.Messages {
+			chars += len([]rune(m.Content))
+		}
+		if chars > 0 {
+			prompt = chars / 4
+			if prompt == 0 {
+				prompt = 1
+			}
+		}
+	}
+	if output == 0 {
+		chars := len([]rune(resp.Text))
+		if chars > 0 {
+			output = chars / 4
+			if output == 0 {
+				output = 1
+			}
+		}
+		output += resp.ReasoningTokens
+	}
+	return prompt, output
 }
 
 func (s *Server) reconcileAITokensForSubject(ctx context.Context, subject metering.Subject, delta int64) {
@@ -318,6 +365,31 @@ func (s *Server) callSharedAIForStudent(ctx context.Context, studentID string, c
 	return s.callSharedAI(ctx, subject, ent, completer, req)
 }
 
+func (s *Server) callSharedAIStream(ctx context.Context, subject metering.Subject, ent entitlements.Entitlement, completer aiStreamCompleter, req ai.Request, onDelta func(string)) (ai.Result, error) {
+	reserved, err := s.reserveAITokenEstimate(ctx, subject, ent, req)
+	if err != nil {
+		return ai.Result{}, err
+	}
+	res, err := completer.CompleteStream(ctx, ai.DataPseudonymous, req, onDelta)
+	prompt, output := completionTokenCounts(req, res.Response)
+	if reserved > 0 {
+		actual := int64(0)
+		if err == nil {
+			actual = int64(prompt + output)
+		}
+		s.reconcileAITokensForSubject(ctx, subject, actual-reserved)
+	}
+	if err == nil {
+		s.recordAIUsageForSubject(subject, prompt, output, res.Response.ReasoningTokens)
+	}
+	return res, err
+}
+
+func (s *Server) callSharedAIForStudentStream(ctx context.Context, studentID string, completer aiStreamCompleter, req ai.Request, onDelta func(string)) (ai.Result, error) {
+	subject, ent := s.meteringSubjectForStudent(studentID)
+	return s.callSharedAIStream(ctx, subject, ent, completer, req, onDelta)
+}
+
 func (s *Server) reserveQuotaForStudent(ctx context.Context, studentID, metric string) (bool, error) {
 	if s.quota == nil {
 		return true, nil
@@ -362,6 +434,23 @@ func (c *sharedAIQuotaCompleter) Complete(ctx context.Context, class ai.DataClas
 // actual provider-reported tokens afterwards. A failed provider call releases
 // the reservation. BYOK calls bypass the shared cap and still record tokens.
 // The bool return reports whether the wrapper already wrote a quota error.
+func (s *Server) writeAIQuotaError(w http.ResponseWriter, subject metering.Subject, err error) bool {
+	if errors.Is(err, errAITokenQuotaExceeded) {
+		if s.meter != nil {
+			s.meter.Record(subject, metering.MetricQuotaDenials, 1)
+		}
+		w.Header().Set("Retry-After", "60")
+		writeError(w, "usage limit reached for this plan; try again later", http.StatusTooManyRequests)
+		return true
+	}
+	if errors.Is(err, errAITokenQuotaUnavailable) {
+		log.Printf("usage quota: ai tokens: %v", err)
+		writeError(w, "usage quota unavailable", http.StatusServiceUnavailable)
+		return true
+	}
+	return false
+}
+
 func (s *Server) completeAI(w http.ResponseWriter, r *http.Request, completer aiCompleter, isBYOK bool, req ai.Request) (ai.Result, error, bool) {
 	if isBYOK {
 		res, err := completer.Complete(r.Context(), ai.DataPseudonymous, req)
@@ -372,18 +461,69 @@ func (s *Server) completeAI(w http.ResponseWriter, r *http.Request, completer ai
 	}
 	subject, ent := s.meteringIdentity(r)
 	res, err := s.callSharedAI(r.Context(), subject, ent, completer, req)
-	if errors.Is(err, errAITokenQuotaExceeded) {
-		if s.meter != nil {
-			s.meter.Record(subject, metering.MetricQuotaDenials, 1)
-		}
-		w.Header().Set("Retry-After", "60")
-		writeError(w, "usage limit reached for this plan; try again later", http.StatusTooManyRequests)
-		return ai.Result{}, nil, true
-	}
-	if errors.Is(err, errAITokenQuotaUnavailable) {
-		log.Printf("usage quota: ai tokens: %v", err)
-		writeError(w, "usage quota unavailable", http.StatusServiceUnavailable)
+	if s.writeAIQuotaError(w, subject, err) {
 		return ai.Result{}, nil, true
 	}
 	return res, err, false
+}
+
+// aiStreamBudget carries the result of the pre-stream quota checks so they can
+// complete before any SSE headers are written.
+type aiStreamBudget struct {
+	subject  metering.Subject
+	reserved int64
+	isBYOK   bool
+	req      ai.Request
+}
+
+// beginAIStream enforces request and token quotas before a streaming response
+// starts. It writes the same JSON error responses as the non-streaming path and
+// returns false when the request must stop. On success it returns the budget
+// to settle with completeAIStream after the provider finishes.
+func (s *Server) beginAIStream(w http.ResponseWriter, r *http.Request, isBYOK bool, req ai.Request) (aiStreamBudget, bool) {
+	budget := aiStreamBudget{isBYOK: isBYOK, req: req}
+	if isBYOK {
+		return budget, true
+	}
+	if !s.reserveAIUsage(w, r) {
+		return aiStreamBudget{}, false
+	}
+	subject, ent := s.meteringIdentity(r)
+	reserved, err := s.reserveAITokenEstimate(r.Context(), subject, ent, req)
+	if err != nil {
+		if s.writeAIQuotaError(w, subject, err) {
+			return aiStreamBudget{}, false
+		}
+		log.Printf("usage quota: ai tokens: %v", err)
+		writeError(w, "usage quota unavailable", http.StatusServiceUnavailable)
+		return aiStreamBudget{}, false
+	}
+	budget.subject = subject
+	budget.reserved = reserved
+	return budget, true
+}
+
+// completeAIStream runs a provider stream and settles the budget reserved by
+// beginAIStream. Shared calls reconcile the provider-reported (or estimated)
+// tokens against the reservation and record usage; BYOK calls bypass the shared
+// cap and still record tokens.
+func (s *Server) completeAIStream(r *http.Request, budget aiStreamBudget, completer aiStreamCompleter, onDelta func(string)) (ai.Result, error) {
+	res, err := completer.CompleteStream(r.Context(), ai.DataPseudonymous, budget.req, onDelta)
+	if budget.isBYOK {
+		if err == nil {
+			prompt, output := completionTokenCounts(budget.req, res.Response)
+			s.recordAIUsage(r, prompt, output, res.Response.ReasoningTokens)
+		}
+		return res, err
+	}
+	actual := int64(0)
+	if err == nil {
+		prompt, output := completionTokenCounts(budget.req, res.Response)
+		actual = int64(prompt + output)
+		s.recordAIUsageForSubject(budget.subject, prompt, output, res.Response.ReasoningTokens)
+	}
+	if budget.reserved > 0 {
+		s.reconcileAITokensForSubject(r.Context(), budget.subject, actual-budget.reserved)
+	}
+	return res, err
 }

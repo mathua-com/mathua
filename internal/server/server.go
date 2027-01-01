@@ -1362,6 +1362,7 @@ func (s *Server) Register(mux *http.ServeMux) {
 	// disabled or failed call leaves grading, scheduling and onboarding exactly
 	// as they are.
 	mux.HandleFunc("/api/ai/assistant", s.logRequest(cors(s.optionalAuthMiddleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handleAIAssistant))))))
+	mux.HandleFunc("/api/ai/assistant/feedback", s.logRequest(cors(s.optionalAuthMiddleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handleAIAssistantFeedback))))))
 	mux.HandleFunc("/api/ai/goal-scope", s.logRequest(cors(s.optionalAuthMiddleware(s.writeLimiter.writeMiddleware(s.handleAIGoalScope)))))
 }
 
@@ -6267,6 +6268,14 @@ func (w *statusWriter) Write(b []byte) (int, error) {
 	w.bytes += int64(n)
 	return n, err
 }
+
+func (w *statusWriter) Flush() {
+	if f, ok := w.ResponseWriter.(http.Flusher); ok {
+		f.Flush()
+	}
+}
+
+func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
 
 func (s *Server) logRequest(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

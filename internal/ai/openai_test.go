@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -67,6 +68,9 @@ func TestOpenAIChatJSONMode(t *testing.T) {
 	rf, ok := body["response_format"].(map[string]any)
 	if !ok || rf["type"] != "json_object" {
 		t.Errorf("response_format = %v", body["response_format"])
+	}
+	if _, present := body["stream"]; present {
+		t.Errorf("non-streaming request must omit stream: %v", body)
 	}
 }
 
@@ -290,6 +294,117 @@ func TestOpenAIProviderBoundErrorSummary(t *testing.T) {
 	if len(got) > maxErrorSummaryRunes+3 {
 		t.Errorf("summary length = %d, want <= %d", len(got), maxErrorSummaryRunes+3)
 	}
+}
+
+func TestOpenAIChatStreamParsesSSE(t *testing.T) {
+	var gotPath, gotAuth string
+	var body map[string]any
+	p, _ := newTestProvider(t, func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		gotAuth = r.Header.Get("Authorization")
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		w.Header().Set("Content-Type", "text/event-stream")
+		flusher, _ := w.(http.Flusher)
+		_, _ = fmt.Fprint(w, "data: {\"model\":\"m-stream\",\"provider\":\"ProviderCo\",\"choices\":[{\"delta\":{\"content\":\"Hel\"}}]}\n\n")
+		if flusher != nil {
+			flusher.Flush()
+		}
+		_, _ = fmt.Fprint(w, ": keepalive\n\n")
+		_, _ = fmt.Fprint(w, "data: {\"model\":\"m-stream\",\"choices\":[{\"delta\":{\"content\":\"lo\"},\"finish_reason\":null}]}\n\n")
+		_, _ = fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":7,\"completion_tokens\":4,\"completion_tokens_details\":{\"reasoning_tokens\":2}}}\n\n")
+		_, _ = fmt.Fprint(w, "data: [DONE]\n\n")
+	})
+
+	var deltas []string
+	resp, err := p.ChatStream(context.Background(), Request{
+		Model:    "m-requested",
+		Messages: []Message{{Role: RoleUser, Content: "hi"}},
+	}, func(delta string) { deltas = append(deltas, delta) })
+	if err != nil {
+		t.Fatalf("ChatStream: %v", err)
+	}
+	if strings.Join(deltas, "") != "Hello" || len(deltas) != 2 {
+		t.Errorf("deltas = %q, want [Hel lo]", deltas)
+	}
+	if resp.Text != "Hello" || resp.Model != "m-stream" || resp.UnderlyingProvider != "ProviderCo" ||
+		resp.PromptTokens != 7 || resp.OutputTokens != 4 || resp.ReasoningTokens != 2 || resp.FinishReason != "stop" {
+		t.Errorf("unexpected response: %+v", resp)
+	}
+	if gotPath != "/chat/completions" || gotAuth != "Bearer secret" {
+		t.Errorf("path=%q auth=%q", gotPath, gotAuth)
+	}
+	if body["stream"] != true {
+		t.Errorf("stream field = %v, want true (body %v)", body["stream"], body)
+	}
+	if model, _ := body["model"].(string); model != "m-requested" {
+		t.Errorf("model = %q, want m-requested", model)
+	}
+}
+
+func TestOpenAIChatStreamErrors(t *testing.T) {
+	t.Run("http 429 transient", func(t *testing.T) {
+		p, _ := newTestProvider(t, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Retry-After", "2")
+			w.WriteHeader(http.StatusTooManyRequests)
+			_, _ = w.Write([]byte(`{"error":{"message":"slow down"}}`))
+		})
+		_, err := p.ChatStream(context.Background(), Request{Messages: []Message{{Role: RoleUser, Content: "x"}}}, nil)
+		if err == nil || !IsTransient(err) {
+			t.Fatalf("429 stream error = %v, want transient", err)
+		}
+		var e *Error
+		if !errors.As(err, &e) || e.RetryAfter != 2*time.Second {
+			t.Errorf("RetryAfter not parsed: %v", err)
+		}
+	})
+
+	t.Run("http 400 permanent", func(t *testing.T) {
+		p, _ := newTestProvider(t, func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(`{"error":{"message":"bad request"}}`))
+		})
+		_, err := p.ChatStream(context.Background(), Request{Messages: []Message{{Role: RoleUser, Content: "x"}}}, nil)
+		if err == nil || IsTransient(err) {
+			t.Fatalf("400 stream error = %v, want permanent", err)
+		}
+	})
+
+	t.Run("truncated stream", func(t *testing.T) {
+		p, _ := newTestProvider(t, func(w http.ResponseWriter, r *http.Request) {
+			_, _ = fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"partial\"},\"finish_reason\":\"length\"}]}\n\n")
+			_, _ = fmt.Fprint(w, "data: [DONE]\n\n")
+		})
+		var deltas []string
+		_, err := p.ChatStream(context.Background(), Request{
+			Messages: []Message{{Role: RoleUser, Content: "x"}}, MaxTokens: 16,
+		}, func(d string) { deltas = append(deltas, d) })
+		if !errors.Is(err, ErrTruncated) || !IsTransient(err) {
+			t.Fatalf("truncated stream error = %v, want transient ErrTruncated", err)
+		}
+		if strings.Join(deltas, "") != "partial" {
+			t.Errorf("deltas = %q, want partial", deltas)
+		}
+	})
+
+	t.Run("empty stream", func(t *testing.T) {
+		p, _ := newTestProvider(t, func(w http.ResponseWriter, r *http.Request) {
+			_, _ = fmt.Fprint(w, "data: [DONE]\n\n")
+		})
+		_, err := p.ChatStream(context.Background(), Request{Messages: []Message{{Role: RoleUser, Content: "x"}}}, nil)
+		if !errors.Is(err, ErrEmptyCompletion) || !IsTransient(err) {
+			t.Fatalf("empty stream error = %v, want transient ErrEmptyCompletion", err)
+		}
+	})
+
+	t.Run("invalid chunk", func(t *testing.T) {
+		p, _ := newTestProvider(t, func(w http.ResponseWriter, r *http.Request) {
+			_, _ = fmt.Fprint(w, "data: not-json\n\n")
+		})
+		_, err := p.ChatStream(context.Background(), Request{Messages: []Message{{Role: RoleUser, Content: "x"}}}, nil)
+		if err == nil || !IsTransient(err) {
+			t.Fatalf("invalid chunk error = %v, want transient", err)
+		}
+	})
 }
 
 func TestOpenAIChatSendsReasoningEffort(t *testing.T) {

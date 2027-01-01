@@ -27,6 +27,7 @@ import {
   BookOpenIcon,
   ChartNoAxesColumnIcon,
   CheckIcon,
+  CircleStopIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronsLeftIcon,
@@ -46,6 +47,7 @@ import {
   HouseIcon,
   LayersIcon,
   LightbulbIcon,
+  LoaderCircleIcon,
   LogOutIcon,
   MailIcon,
   NetworkIcon,
@@ -54,11 +56,15 @@ import {
   PlayIcon,
   PlusIcon,
   RotateCcwIcon,
+  ScanIcon,
   SearchIcon,
   SettingsIcon,
   ShieldIcon,
   ShrinkIcon,
+  SparklesIcon,
   SunMoonIcon,
+  ThumbsDownIcon,
+  ThumbsUpIcon,
   TrophyIcon,
   UserIcon,
   UsersIcon,
@@ -234,9 +240,15 @@ export const ArrowUp = wrap(ArrowUpIcon as never)
 export const ArrowDown = wrap(ArrowDownIcon as never)
 export const Expand = wrap(ExpandIcon as never)
 export const Shrink = wrap(ShrinkIcon as never)
+export const Scan = wrap(ScanIcon as never)
 export const Copy = wrap(CopyIcon as never)
 export const CopyCheck = wrap(CopyCheckIcon as never)
 export const RotateCcw = wrap(RotateCcwIcon as never)
+export const Sparkles = wrap(SparklesIcon as never)
+export const LoaderCircle = wrap(LoaderCircleIcon as never)
+export const CircleStop = wrap(CircleStopIcon as never)
+export const ThumbsUp = wrap(ThumbsUpIcon as never)
+export const ThumbsDown = wrap(ThumbsDownIcon as never)
 
 // Settings' avatar randomiser. The app used lucide's `Dices` (two dice) and there is no animated
 // `Dices` in the set, `Dice5` is a single die. This is the one icon whose shape changes, and it
@@ -291,4 +303,16 @@ export const ICON_NAMES = [
   'Discord',
   'Facebook',
   'LayoutGrid',
+  'Bell',
+  'Copy',
+  'CopyCheck',
+  'Expand',
+  'Shrink',
+  'RotateCcw',
+  'Scan',
+  'Sparkles',
+  'LoaderCircle',
+  'CircleStop',
+  'ThumbsUp',
+  'ThumbsDown',
 ] as const

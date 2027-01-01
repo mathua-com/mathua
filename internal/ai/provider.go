@@ -90,6 +90,14 @@ type Provider interface {
 	Chat(ctx context.Context, req Request) (Response, error)
 }
 
+// Streamer is implemented by providers that can deliver a completion as
+// incremental text deltas. It is optional: callers fall back to Chat once when
+// a provider does not implement it. Like Chat, ChatStream must honour ctx and
+// must not retry.
+type Streamer interface {
+	ChatStream(ctx context.Context, req Request, onDelta func(string)) (Response, error)
+}
+
 // ErrorKind classifies a failure so the failover layer can decide whether
 // another provider is worth trying.
 type ErrorKind int

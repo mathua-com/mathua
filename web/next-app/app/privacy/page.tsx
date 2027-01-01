@@ -74,24 +74,30 @@ export default function PrivacyPage() {
           Your message is sent with up to eight earlier turns of the same conversation, so that
           a follow-up question can be answered. Nothing else is sent: not your name, not your
           email address, not your student id, not your answers, not your progress and not the
-          expected answer to an exercise.
+          expected answer to an exercise. If you connect your own AI provider, the request goes
+          to that provider instead of Mathua&rsquo;s shared providers.
         </p>
 
         <h2 style={h2Style}>Who receives it</h2>
         <p style={textStyle}>
-          Two providers answer, in this order: Groq and Cloudflare Workers AI if Groq cannot
-          answer. Both are configured for zero retention, which means they process the request
-          and do not store it.
+          For the shared assistant, two providers answer, in this order: Groq and Cloudflare
+          Workers AI if Groq cannot answer. Both are configured for zero retention, which means
+          they process the request and do not store it. When you connect your own AI provider,
+          the provider you chose receives the message under its own terms.
         </p>
 
         <h2 style={h2Style}>What Mathua keeps</h2>
         <p style={textStyle}>
-          The assistant&rsquo;s messages are not written to Mathua&rsquo;s database. The server
-          keeps a daily count of requests &mdash; tied to your account when you are signed in,
-          and to your IP address when you are not &mdash; so that the daily limit can be
-          enforced. That counter holds a number and a date, not your text. If a request fails,
-          the server logs the failure so it can be fixed; the log records the error, not your
-          message.
+          The assistant&rsquo;s message text is not written to Mathua&rsquo;s database. After
+          you accept the notice, this browser keeps a local copy of the conversation so you can
+          return to it; choose New conversation to clear it, and clearing site data removes it.
+          The server keeps a daily count of requests &mdash; tied to your account when you are
+          signed in, and to your IP address when you are not &mdash; so that the daily limit
+          can be enforced. That counter holds a number and a date, not your text. If you mark a
+          reply helpful or not helpful, Mathua stores the rating, provider and model
+          identifiers, a turn identifier and the time with your account; it does not store the
+          message or reply text. If a request fails, the server logs the failure so it can be
+          fixed; the log records the error, not your message.
         </p>
 
         <h2 style={h2Style}>Accounts</h2>
