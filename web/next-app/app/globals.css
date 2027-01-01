@@ -1557,3 +1557,129 @@ select:focus {
   outline: 1px solid var(--accent-blue);
   outline-offset: 2px;
 }
+
+/* Assistant streaming choreography. Token mapping: --accent-blue is ink blue,
+   --border is the resting hairline and --surface is the panel surface. */
+.mathua-trace-slot {
+  overflow: hidden;
+  max-height: 32px;
+  opacity: 1;
+  transition: max-height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.mathua-trace-slot[data-collapsed='true'] {
+  width: 0;
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mathua-active-rail {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background-color: var(--border);
+  overflow: hidden;
+  transition: background-color 260ms ease;
+}
+
+.mathua-active-rail[data-active='true'] {
+  background-color: color-mix(in srgb, var(--accent-blue) 28%, var(--border));
+}
+
+.mathua-active-rail[data-active='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 34%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--accent-blue) 50%,
+    transparent 100%
+  );
+  animation: mathua-rail-sweep 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes mathua-rail-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}
+
+.mathua-stream-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.14em;
+  background-color: var(--accent-blue);
+  animation: mathua-caret-pulse 1.05s ease-in-out infinite;
+}
+
+@keyframes mathua-caret-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.22;
+  }
+}
+
+.mathua-prose-stream > :where(p, ul, ol, pre, blockquote, .katex-display, table) {
+  animation: mathua-block-settle 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mathua-block-settle {
+  from {
+    opacity: 0.25;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mathua-math-pending-inline {
+  display: inline-block;
+  padding: 0 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85em;
+  color: var(--accent-blue);
+  opacity: 0.7;
+}
+
+.mathua-math-pending-block {
+  margin: 0.75rem 0;
+  padding: 0.625rem 0.75rem;
+  border-left: 2px solid var(--accent-blue);
+  background: color-mix(in srgb, var(--accent-blue) 6%, transparent);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--accent-blue) 80%, currentColor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mathua-trace-slot {
+    transition: none;
+  }
+  .mathua-active-rail[data-active='true']::after {
+    animation: none;
+    width: 100%;
+    background: var(--accent-blue);
+    opacity: 0.65;
+  }
+  .mathua-stream-caret {
+    animation: none;
+    opacity: 1;
+  }
+  .mathua-prose-stream > :where(p, ul, ol, pre, blockquote, .katex-display, table) {
+    animation: none;
+  }
+}

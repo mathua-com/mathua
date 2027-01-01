@@ -376,3 +376,94 @@ func productEventColumns(t *testing.T, repo Repository) []string {
 	sort.Strings(out)
 	return out
 }
+
+func assistantFeedbackStore(t *testing.T, repo Repository) AssistantFeedbackStore {
+	t.Helper()
+	store, ok := repo.(AssistantFeedbackStore)
+	if !ok {
+		t.Fatalf("%T does not implement AssistantFeedbackStore", repo)
+	}
+	return store
+}
+
+func TestAssistantFeedbackUpsertClearAndIsolation(t *testing.T) {
+	repo := newTestStore(t)
+	store := assistantFeedbackStore(t, repo)
+	ada, err := repo.CreateStudent("Feedback Ada")
+	if err != nil {
+		t.Fatalf("create ada: %v", err)
+	}
+	bob, err := repo.CreateStudent("Feedback Bob")
+	if err != nil {
+		t.Fatalf("create bob: %v", err)
+	}
+
+	firstAt := time.Now().UTC().Truncate(time.Second)
+	if err := store.UpsertAssistantFeedback(AssistantFeedback{
+		StudentID: ada.ID, TurnID: "turn-1", Rating: "up",
+		Provider: "deepseek", Model: "deepseek-chat", UpdatedAt: firstAt,
+	}); err != nil {
+		t.Fatalf("upsert up: %v", err)
+	}
+	got, err := store.GetAssistantFeedback(ada.ID, "turn-1")
+	if err != nil {
+		t.Fatalf("get up: %v", err)
+	}
+	if got == nil || got.Rating != "up" || got.Provider != "deepseek" ||
+		got.Model != "deepseek-chat" || !got.UpdatedAt.Equal(firstAt) {
+		t.Fatalf("stored feedback = %+v, want up with metadata", got)
+	}
+
+	secondAt := firstAt.Add(time.Minute)
+	if err := store.UpsertAssistantFeedback(AssistantFeedback{
+		StudentID: ada.ID, TurnID: "turn-1", Rating: "down",
+		Provider: "groq", Model: "llama-3", UpdatedAt: secondAt,
+	}); err != nil {
+		t.Fatalf("overwrite down: %v", err)
+	}
+	got, err = store.GetAssistantFeedback(ada.ID, "turn-1")
+	if err != nil {
+		t.Fatalf("get down: %v", err)
+	}
+	if got == nil || got.Rating != "down" || got.Provider != "groq" ||
+		got.Model != "llama-3" || !got.UpdatedAt.Equal(secondAt) {
+		t.Fatalf("overwritten feedback = %+v, want down with new metadata", got)
+	}
+	if n := seedInt(t, repo, "SELECT COUNT(*) FROM assistant_feedback WHERE student_id = ?", ada.ID); n != 1 {
+		t.Fatalf("feedback rows = %d, want 1 after overwrite", n)
+	}
+
+	if err := store.UpsertAssistantFeedback(AssistantFeedback{
+		StudentID: bob.ID, TurnID: "turn-1", Rating: "up", UpdatedAt: secondAt,
+	}); err != nil {
+		t.Fatalf("upsert bob: %v", err)
+	}
+	if err := store.ClearAssistantFeedback(ada.ID, "turn-1"); err != nil {
+		t.Fatalf("clear ada: %v", err)
+	}
+	if got, err := store.GetAssistantFeedback(ada.ID, "turn-1"); err != nil || got != nil {
+		t.Fatalf("cleared ada feedback = %+v, err = %v, want nil", got, err)
+	}
+	if err := store.ClearAssistantFeedback(ada.ID, "turn-1"); err != nil {
+		t.Fatalf("repeat clear should be a no-op: %v", err)
+	}
+	if got, err := store.GetAssistantFeedback(bob.ID, "turn-1"); err != nil || got == nil || got.Rating != "up" {
+		t.Fatalf("bob feedback changed after ada cleared: %+v, err = %v", got, err)
+	}
+
+	invalid := []AssistantFeedback{
+		{StudentID: "", TurnID: "turn-1", Rating: "up"},
+		{StudentID: ada.ID, TurnID: "bad id", Rating: "up"},
+		{StudentID: ada.ID, TurnID: "turn-1", Rating: "clear"},
+		{StudentID: ada.ID, TurnID: "turn-1", Rating: "up", Provider: strings.Repeat("p", 65)},
+		{StudentID: ada.ID, TurnID: "turn-1", Rating: "up", Model: "bad\nmodel"},
+	}
+	for i, feedback := range invalid {
+		if err := store.UpsertAssistantFeedback(feedback); err == nil {
+			t.Errorf("invalid feedback case %d was accepted: %+v", i, feedback)
+		}
+	}
+	if got, err := store.GetAssistantFeedback(ada.ID, "missing"); err != nil || got != nil {
+		t.Fatalf("missing feedback = %+v, err = %v, want nil", got, err)
+	}
+}

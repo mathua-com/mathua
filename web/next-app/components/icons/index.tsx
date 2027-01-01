@@ -47,7 +47,6 @@ import {
   HouseIcon,
   LayersIcon,
   LightbulbIcon,
-  LoaderCircleIcon,
   LogOutIcon,
   MailIcon,
   NetworkIcon,
@@ -245,7 +244,6 @@ export const Copy = wrap(CopyIcon as never)
 export const CopyCheck = wrap(CopyCheckIcon as never)
 export const RotateCcw = wrap(RotateCcwIcon as never)
 export const Sparkles = wrap(SparklesIcon as never)
-export const LoaderCircle = wrap(LoaderCircleIcon as never)
 export const CircleStop = wrap(CircleStopIcon as never)
 export const ThumbsUp = wrap(ThumbsUpIcon as never)
 export const ThumbsDown = wrap(ThumbsDownIcon as never)
@@ -311,7 +309,6 @@ export const ICON_NAMES = [
   'RotateCcw',
   'Scan',
   'Sparkles',
-  'LoaderCircle',
   'CircleStop',
   'ThumbsUp',
   'ThumbsDown',

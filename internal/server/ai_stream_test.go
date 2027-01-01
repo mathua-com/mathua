@@ -376,6 +376,10 @@ func TestAIAssistantStreamBYOK(t *testing.T) {
 
 func TestAIAssistantFeedbackValidationAndStorage(t *testing.T) {
 	s, mux, repo, token, ada := courseMapperServer(t)
+	store, ok := repo.(storage.AssistantFeedbackStore)
+	if !ok {
+		t.Fatalf("%T does not implement storage.AssistantFeedbackStore", repo)
+	}
 
 	postFeedback := func(auth, body string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(body))
@@ -387,9 +391,16 @@ func TestAIAssistantFeedbackValidationAndStorage(t *testing.T) {
 		mux.ServeHTTP(rec, req)
 		return rec
 	}
+	getFeedback := func(studentID, turnID string) *storage.AssistantFeedback {
+		t.Helper()
+		got, err := store.GetAssistantFeedback(studentID, turnID)
+		if err != nil {
+			t.Fatalf("get feedback %s/%s: %v", studentID, turnID, err)
+		}
+		return got
+	}
 
-	validBody := `{"turn_id":"turn-1","rating":1,"provider_id":"deepseek","model_id":"deepseek-chat"}`
-	rec := postFeedback(token, validBody)
+	rec := postFeedback(token, `{"turnId":"turn-1","rating":"up","provider":"deepseek","model":"deepseek-chat"}`)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("feedback status = %d: %s", rec.Code, rec.Body.String())
 	}
@@ -397,57 +408,70 @@ func TestAIAssistantFeedbackValidationAndStorage(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &okResp); err != nil || !okResp["ok"] {
 		t.Fatalf("feedback response = %s", rec.Body.String())
 	}
-	adaEvents := listProductEvents(t, repo, ada)
-	if len(adaEvents) != 1 {
-		t.Fatalf("ada events = %+v, want 1", adaEvents)
-	}
-	ev := adaEvents[0]
-	if ev.Name != productEventAssistantFeedback || ev.Source != "assistant" || ev.Value != 1 ||
-		ev.DedupKey != "assistant-feedback:"+ada+":turn-1" || ev.OccurredAt.IsZero() {
-		t.Errorf("stored event = %+v", ev)
+	stored := getFeedback(ada, "turn-1")
+	if stored == nil || stored.Rating != "up" || stored.Provider != "deepseek" || stored.Model != "deepseek-chat" || stored.UpdatedAt.IsZero() {
+		t.Fatalf("stored feedback = %+v, want up with provider and model", stored)
 	}
 
-	// A retried submission for the same turn deduplicates.
-	rec = postFeedback(token, validBody)
+	// Changing the rating overwrites the same turn row rather than adding a second one.
+	rec = postFeedback(token, `{"turnId":"turn-1","rating":"down","provider":"groq","model":"llama-3"}`)
 	if rec.Code != http.StatusOK {
-		t.Fatalf("duplicate feedback status = %d", rec.Code)
+		t.Fatalf("changed feedback status = %d: %s", rec.Code, rec.Body.String())
 	}
-	if got := len(listProductEvents(t, repo, ada)); got != 1 {
-		t.Errorf("duplicate wrote a second event: count = %d", got)
+	stored = getFeedback(ada, "turn-1")
+	if stored == nil || stored.Rating != "down" || stored.Provider != "groq" || stored.Model != "llama-3" {
+		t.Fatalf("changed feedback = %+v, want down with updated attribution", stored)
 	}
 
-	// Another learner using the same turn id gets an isolated event.
+	// Another learner using the same turn id gets an isolated row.
 	bobToken, bobUser, err := s.auth.Signup("Bob Feedback", "bobfeedback", "Engine!n1")
 	if err != nil {
 		t.Fatalf("signup bob: %v", err)
 	}
-	rec = postFeedback(bobToken, `{"turn_id":"turn-1","rating":-1}`)
+	rec = postFeedback(bobToken, `{"turnId":"turn-1","rating":"up","provider":"openai","model":"gpt-4o-mini"}`)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("bob feedback status = %d: %s", rec.Code, rec.Body.String())
 	}
-	bobEvents := listProductEvents(t, repo, bobUser.ID)
-	if len(bobEvents) != 1 || bobEvents[0].Value != -1 ||
-		bobEvents[0].DedupKey != "assistant-feedback:"+bobUser.ID+":turn-1" {
-		t.Errorf("bob events = %+v", bobEvents)
+	bobStored := getFeedback(bobUser.ID, "turn-1")
+	if bobStored == nil || bobStored.Rating != "up" || bobStored.Provider != "openai" || bobStored.Model != "gpt-4o-mini" {
+		t.Fatalf("bob feedback = %+v", bobStored)
 	}
-	adaEvents = listProductEvents(t, repo, ada)
-	if len(adaEvents) != 1 || adaEvents[0].Value != 1 {
-		t.Errorf("ada events changed after bob's feedback: %+v", adaEvents)
+	stored = getFeedback(ada, "turn-1")
+	if stored == nil || stored.Rating != "down" || stored.Provider != "groq" {
+		t.Fatalf("ada feedback changed after bob's rating: %+v", stored)
 	}
 
-	// Anonymous callers get ok:true and record nothing.
-	rec = postFeedback("", `{"turn_id":"anon-turn","rating":1}`)
+	// Clear removes only that learner's row for the turn.
+	rec = postFeedback(token, `{"turnId":"turn-1","rating":"clear"}`)
 	if rec.Code != http.StatusOK {
+		t.Fatalf("clear feedback status = %d: %s", rec.Code, rec.Body.String())
+	}
+	if got := getFeedback(ada, "turn-1"); got != nil {
+		t.Fatalf("cleared feedback still present: %+v", got)
+	}
+	if got := getFeedback(bobUser.ID, "turn-1"); got == nil || got.Rating != "up" {
+		t.Fatalf("bob feedback changed after ada cleared: %+v", got)
+	}
+	// Clearing again is idempotent.
+	if rec = postFeedback(token, `{"turnId":"turn-1","rating":"clear"}`); rec.Code != http.StatusOK {
+		t.Fatalf("repeat clear status = %d: %s", rec.Code, rec.Body.String())
+	}
+
+	// Anonymous callers get ok:true and change no learner state.
+	if rec = postFeedback("", `{"turnId":"anon-turn","rating":"up","provider":"deepseek","model":"deepseek-chat"}`); rec.Code != http.StatusOK {
 		t.Fatalf("anonymous feedback status = %d: %s", rec.Code, rec.Body.String())
 	}
-	if got := len(listProductEvents(t, repo, ada)); got != 1 {
-		t.Errorf("anonymous feedback wrote to ada: count = %d", got)
+	if rec = postFeedback("", `{"turnId":"turn-1","rating":"clear"}`); rec.Code != http.StatusOK {
+		t.Fatalf("anonymous clear status = %d: %s", rec.Code, rec.Body.String())
 	}
-	if got := len(listProductEvents(t, repo, bobUser.ID)); got != 1 {
-		t.Errorf("anonymous feedback wrote to bob: count = %d", got)
+	if got := getFeedback(bobUser.ID, "turn-1"); got == nil || got.Rating != "up" {
+		t.Fatalf("anonymous feedback changed bob: %+v", got)
 	}
 
-	// Validation happens before any event is stored.
+	// Validation happens before any feedback is stored.
+	if rec = postFeedback(token, `{"turnId":"turn-2","rating":"up"}`); rec.Code != http.StatusOK {
+		t.Fatalf("seed validation row status = %d: %s", rec.Code, rec.Body.String())
+	}
 	ctx := context.WithValue(context.Background(), authStudentKey{}, ada)
 	cases := []struct {
 		name string
@@ -456,13 +480,18 @@ func TestAIAssistantFeedbackValidationAndStorage(t *testing.T) {
 	}{
 		{"method", httptest.NewRequest(http.MethodGet, "/api/ai/assistant/feedback", nil), http.StatusMethodNotAllowed},
 		{"bad json", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{`)), http.StatusBadRequest},
-		{"empty turn", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turn_id":"","rating":1}`)), http.StatusBadRequest},
-		{"long turn", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turn_id":"`+strings.Repeat("a", 129)+`","rating":1}`)), http.StatusBadRequest},
-		{"unsafe turn", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turn_id":"bad id","rating":1}`)), http.StatusBadRequest},
-		{"control turn", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader("{\"turn_id\":\"bad\\nid\",\"rating\":1}")), http.StatusBadRequest},
-		{"rating zero", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turn_id":"turn-2","rating":0}`)), http.StatusBadRequest},
-		{"rating two", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turn_id":"turn-2","rating":2}`)), http.StatusBadRequest},
-		{"oversized", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turn_id":"`+strings.Repeat("a", maxAIBody+100)+`","rating":1}`)), http.StatusBadRequest},
+		{"empty turn", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turnId":"","rating":"up"}`)), http.StatusBadRequest},
+		{"long turn", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turnId":"`+strings.Repeat("a", 129)+`","rating":"up"}`)), http.StatusBadRequest},
+		{"unsafe turn", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turnId":"bad id","rating":"up"}`)), http.StatusBadRequest},
+		{"control turn", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader("{\"turnId\":\"bad\nid\",\"rating\":\"up\"}")), http.StatusBadRequest},
+		{"legacy snake_case", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turn_id":"turn-2","rating":1}`)), http.StatusBadRequest},
+		{"numeric rating", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turnId":"turn-2","rating":1}`)), http.StatusBadRequest},
+		{"unknown rating", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turnId":"turn-2","rating":"meh"}`)), http.StatusBadRequest},
+		{"missing rating", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turnId":"turn-2"}`)), http.StatusBadRequest},
+		{"long provider", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turnId":"turn-2","rating":"up","provider":"`+strings.Repeat("p", 65)+`"}`)), http.StatusBadRequest},
+		{"long model", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turnId":"turn-2","rating":"up","model":"`+strings.Repeat("m", 65)+`"}`)), http.StatusBadRequest},
+		{"control provider", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader("{\"turnId\":\"turn-2\",\"rating\":\"up\",\"provider\":\"bad\nname\"}")), http.StatusBadRequest},
+		{"oversized", httptest.NewRequest(http.MethodPost, "/api/ai/assistant/feedback", strings.NewReader(`{"turnId":"`+strings.Repeat("a", maxAIBody+100)+`","rating":"up"}`)), http.StatusBadRequest},
 	}
 	for _, tc := range cases {
 		req := tc.req.WithContext(ctx)
@@ -472,7 +501,7 @@ func TestAIAssistantFeedbackValidationAndStorage(t *testing.T) {
 			t.Errorf("%s: status = %d, want %d (%s)", tc.name, rr.Code, tc.code, rr.Body.String())
 		}
 	}
-	if got := len(listProductEvents(t, repo, ada)); got != 1 {
-		t.Errorf("invalid feedback stored an event: count = %d", got)
+	if got := getFeedback(ada, "turn-2"); got == nil || got.Rating != "up" {
+		t.Fatalf("invalid feedback changed stored row: %+v", got)
 	}
 }
