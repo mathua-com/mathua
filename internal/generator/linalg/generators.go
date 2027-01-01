@@ -396,47 +396,100 @@ func (g *matrixAddGen) Grade(expected, userAnswer string) grader.Result {
 	return gradeMatrix(expected, userAnswer)
 }
 
+// Generate asks for a whole 2x2 result matrix. Each tier adds structure: a sum
+// or a positive scaling, then a difference or a scaling by either sign, then a
+// linear combination of two matrices. Operand entries are never zero and the
+// result is never the zero matrix.
 func (g *matrixAddGen) Generate(ctx generator.GeneratorContext) generator.Problem {
-	scale := int(1 + ctx.Difficulty*5)
-	a := make([][]int, 2)
-	b := make([][]int, 2)
-	for i := range a {
-		a[i] = make([]int, 2)
-		b[i] = make([]int, 2)
-		for j := range a[i] {
-			a[i][j] = rand.Intn(max(1, scale*2)) - scale
-			b[i][j] = rand.Intn(max(1, scale*2)) - scale
+	tier := mathutil.DifficultyTier(ctx.Difficulty)
+	bound := 5 + tier*2
+	for attempt := 0; ; attempt++ {
+		var coefs []int
+		switch {
+		case tier >= 2:
+			coefs = []int{signed(smallInt(2, 4)), signed(smallInt(2, 4))}
+		case rand.Intn(2) == 0:
+			if tier == 0 {
+				coefs = []int{1, 1}
+			} else {
+				coefs = []int{1, -1}
+			}
+		case tier == 0:
+			coefs = []int{smallInt(2, 4)}
+		default:
+			coefs = []int{signed(smallInt(2, 4))}
 		}
-	}
-	if rand.Intn(2) == 0 {
-		sum := make([][]int, 2)
-		for i := range sum {
-			sum[i] = make([]int, 2)
-			for j := range sum[i] {
-				sum[i][j] = a[i][j] + b[i][j]
+
+		mats := make([][][]int, len(coefs))
+		for m := range mats {
+			mats[m] = [][]int{make([]int, 2), make([]int, 2)}
+			for i := range mats[m] {
+				for j := range mats[m][i] {
+					mats[m][i][j] = signed(smallInt(1, bound))
+				}
 			}
 		}
+
+		result := [][]int{make([]int, 2), make([]int, 2)}
+		var steps []string
+		zero := true
+		for i := range result {
+			for j := range result[i] {
+				parts := make([]string, len(coefs))
+				for m, k := range coefs {
+					result[i][j] += k * mats[m][i][j]
+					parts[m] = fmt.Sprintf("(%d)(%d)", k, mats[m][i][j])
+				}
+				zero = zero && result[i][j] == 0
+				steps = append(steps, fmt.Sprintf("Row %d, column %d: \\(%s = %d\\).", i+1, j+1, strings.Join(parts, " + "), result[i][j]))
+			}
+		}
+
+		var expr strings.Builder
+		for m, k := range coefs {
+			if m > 0 {
+				if k < 0 {
+					expr.WriteString(" - ")
+					k = -k
+				} else {
+					expr.WriteString(" + ")
+				}
+			}
+			switch {
+			case len(coefs) == 1:
+				fmt.Fprintf(&expr, "%d \\cdot ", k)
+			case k != 1:
+				fmt.Fprintf(&expr, "%d", k)
+			}
+			expr.WriteString(formatMatrix(mats[m]))
+		}
+
+		answer := formatMatrix(result)
+		// A - B equals B when A = 2B, which would print the answer in the question.
+		if zero || strings.Contains(expr.String(), answer) {
+			if retryable(attempt) {
+				continue
+			}
+			return matrixAddFallback()
+		}
 		return generator.Problem{
-			Question:    fmt.Sprintf("Add matrices: \\(%s + %s =\\) ?", formatMatrix(a), formatMatrix(b)),
-			Answer:      formatMatrix(sum),
-			Explanation: fmt.Sprintf("%s + %s = %s (add corresponding entries)", formatMatrix(a), formatMatrix(b), formatMatrix(sum)),
+			Question:    fmt.Sprintf("Compute the matrix \\(%s\\).", expr.String()),
+			Answer:      answer,
+			Explanation: fmt.Sprintf("Work one entry at a time.\n%s\nSo the result is %s.", strings.Join(steps, "\n"), answer),
 		}
 	}
-	scalar := rand.Intn(max(1, scale)) + 2
-	if rand.Intn(2) == 0 {
-		scalar = -scalar
-	}
-	prod := make([][]int, 2)
-	for i := range prod {
-		prod[i] = make([]int, 2)
-		for j := range prod[i] {
-			prod[i][j] = scalar * a[i][j]
-		}
-	}
+}
+
+func matrixAddFallback() generator.Problem {
 	return generator.Problem{
-		Question:    fmt.Sprintf("Compute scalar multiplication: \\(%d \\cdot %s =\\) ?", scalar, formatMatrix(a)),
-		Answer:      formatMatrix(prod),
-		Explanation: fmt.Sprintf("%d * %s = %s", scalar, formatMatrix(a), formatMatrix(prod)),
+		Question: `Compute the matrix \([[1,2],[3,4]] + [[2,1],[4,3]]\).`,
+		Answer:   "[[3,3],[7,7]]",
+		Explanation: "Work one entry at a time.\n" +
+			"Row 1, column 1: \\((1)(1) + (1)(2) = 3\\).\n" +
+			"Row 1, column 2: \\((1)(2) + (1)(1) = 3\\).\n" +
+			"Row 2, column 1: \\((1)(3) + (1)(4) = 7\\).\n" +
+			"Row 2, column 2: \\((1)(4) + (1)(3) = 7\\).\n" +
+			"So the result is [[3,3],[7,7]].",
 	}
 }
 

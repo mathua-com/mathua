@@ -400,6 +400,20 @@ def test_mathlive_spaced_functions_and_multiplication_signs():
     assert result["correct"] is True, f"Expected True via service, got {result}"
 
 
+def test_matrix_literal_equivalence_and_mismatches():
+    assert sympy_service.grade("[[1,2],[3,4]]", "[[1, 4/2],[3,4]]") == (True, "")
+    assert grade_via_service("[[1,2],[3,4]]", "[[1, 4/2],[3,4]]")["correct"] is True
+
+    wrong, feedback = sympy_service.grade("[[1,2],[3,4]]", "[[1,2],[3,5]]")
+    assert wrong is False and "Mismatch at (2,2)" in feedback
+
+    wrong, feedback = sympy_service.grade("[[1,2],[3,4]]", "[[1,2,3],[3,4,5]]")
+    assert wrong is False and "dimension mismatch" in feedback.lower()
+
+    wrong, feedback = sympy_service.grade("[[1,2],[3,4]]", "1")
+    assert wrong is False and "Parse error" in feedback
+
+
 def test_numerical_check_is_deterministic_across_calls():
     """_numerical_check must not depend on prior global RNG state."""
     import random

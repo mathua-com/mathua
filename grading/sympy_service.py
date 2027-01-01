@@ -12,7 +12,7 @@ from sympy.parsing.sympy_parser import (
     implicit_multiplication_application,
     convert_xor,
 )
-from sympy import Expr, S, simplify, expand, trigsimp, radsimp, powsimp, factor, pi, E, I, Symbol
+from sympy import Expr, MatrixBase, S, simplify, expand, trigsimp, radsimp, powsimp, factor, pi, E, I, Symbol, Matrix
 
 MAX_INPUT_LENGTH = 500
 ALLOWED_CHARS = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-*/^()[]=., _|π")
@@ -243,6 +243,41 @@ def _try_parse(s: str):
     return expr
 
 
+def _looks_like_matrix_literal(s: str) -> bool:
+    t = s.strip()
+    return t.startswith("[[") and t.endswith("]]")
+
+
+def _try_parse_matrix(s: str):
+    if not _looks_like_matrix_literal(s):
+        return None
+    try:
+        expr = parse_expr(
+            "Matrix(" + s + ")",
+            transformations=TRANSFORMATIONS,
+            local_dict={**COMMON_SYMBOLS, "Matrix": Matrix},
+        )
+    except Exception:
+        return None
+    if not isinstance(expr, MatrixBase):
+        return None
+    return expr
+
+
+def _matrix_equal(em, am) -> tuple[bool, str]:
+    if em.shape != am.shape:
+        return False, "Matrix dimension mismatch"
+    for i in range(em.rows):
+        for j in range(em.cols):
+            ee, ea = em[i, j], am[i, j]
+            correct, _ = _symbolic_equal(ee, ea)
+            if not correct:
+                correct, _ = _numerical_check(ee, ea)
+            if not correct:
+                return False, f"Mismatch at ({i + 1},{j + 1})"
+    return True, ""
+
+
 def _has_undefined_atom(expr: Expr) -> bool:
     return expr.has(S.NaN, S.ComplexInfinity)
 
@@ -349,6 +384,13 @@ def grade(expected: str, answer: str) -> tuple[bool, str]:
     is_integral = bool(_EXPECTED_INTEGRAL_RE.search(expected))
     e = preprocess(expected, is_integral=is_integral)
     a = preprocess(answer, is_integral=is_integral)
+
+    if _looks_like_matrix_literal(e) and _looks_like_matrix_literal(a):
+        em = _try_parse_matrix(e)
+        am = _try_parse_matrix(a)
+        if em is None or am is None:
+            return False, "Parse error: could not parse matrix"
+        return _matrix_equal(em, am)
 
     ee = _try_parse(e)
     ea = _try_parse(a)

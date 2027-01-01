@@ -58,10 +58,53 @@ func TestVectorConceptGenFollowsTheKnowledgePoint(t *testing.T) {
 		}
 	}
 }
-func TestVectorAddGen(t *testing.T)        { fuzzGen(t, &vectorAddGen{}) }
-func TestVectorDotGen(t *testing.T)        { fuzzGen(t, &vectorDotGen{}) }
-func TestMatrixConceptGen(t *testing.T)    { fuzzGen(t, &matrixConceptGen{}) }
-func TestMatrixAddGen(t *testing.T)        { fuzzGen(t, &matrixAddGen{}) }
+func TestVectorAddGen(t *testing.T)     { fuzzGen(t, &vectorAddGen{}) }
+func TestVectorDotGen(t *testing.T)     { fuzzGen(t, &vectorDotGen{}) }
+func TestMatrixConceptGen(t *testing.T) { fuzzGen(t, &matrixConceptGen{}) }
+func TestMatrixAddGen(t *testing.T)     { fuzzGen(t, &matrixAddGen{}) }
+func TestMatrixAddGenAnswerKey(t *testing.T) {
+	g := &matrixAddGen{}
+	matrix := `\[\[-?\d+,-?\d+\],\[-?\d+,-?\d+\]\]`
+	term := regexp.MustCompile(`([+-])?\s*(\d+)?(?: \\cdot )?(` + matrix + `)`)
+	for _, d := range []float64{0, 0.34, 0.35, 0.69, 0.7, 1} {
+		for i := 0; i < 500; i++ {
+			p := g.Generate(generator.GeneratorContext{Difficulty: d})
+			var want [2][2]int
+			for _, m := range term.FindAllStringSubmatch(p.Question, -1) {
+				k := 1
+				if m[2] != "" {
+					k, _ = strconv.Atoi(m[2])
+				}
+				// A leading minus on a lone scalar sits before the digits.
+				if m[1] == "-" {
+					k = -k
+				}
+				mat, ok := parseMatrix(m[3])
+				if !ok {
+					t.Fatalf("unparseable operand in %q", p.Question)
+				}
+				for r := range want {
+					for c := range want[r] {
+						if mat[r][c] == 0 {
+							t.Fatalf("zero operand entry: %q", p.Question)
+						}
+						want[r][c] += k * mat[r][c]
+					}
+				}
+			}
+			answer := formatMatrix([][]int{want[0][:], want[1][:]})
+			if p.Answer != answer || want == [2][2]int{} {
+				t.Fatalf("difficulty %.2f: answer %q, derived %q: %q", d, p.Answer, answer, p.Question)
+			}
+			if strings.Contains(p.Question, p.Answer) || !strings.Contains(p.Explanation, p.Answer) {
+				t.Fatalf("answer leaked or unexplained: %q / %q", p.Question, p.Explanation)
+			}
+			if !g.Grade(p.Answer, p.Answer).Correct {
+				t.Fatalf("own answer rejected: %q", p.Answer)
+			}
+		}
+	}
+}
 func TestMatrixMultGen(t *testing.T)       { fuzzGen(t, &matrixMultGen{}) }
 func TestMatrixIdentityGen(t *testing.T)   { fuzzGen(t, &matrixIdentityGen{}) }
 func TestDet2x2Gen(t *testing.T)           { fuzzGen(t, &det2x2Gen{}) }
