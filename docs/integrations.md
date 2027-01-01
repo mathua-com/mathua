@@ -7,7 +7,7 @@ is an engineering reference, not a claim that every provider is available.
 
 For Mathua's read-only Model Context Protocol server (`/api/mcp`, OAuth 2.1 with
 PKCE, RFC 8707 resource indicators, RFC 7009 revocation, scoped personal access
-tokens and the global external AI client compatibility matrix) and the 31-provider
+tokens and the global external AI client compatibility matrix) and the 32-provider
 AI ecosystem (`/api/ai/*`), see [`docs/mcp-integrations.md`](mcp-integrations.md).
 
 ## Status

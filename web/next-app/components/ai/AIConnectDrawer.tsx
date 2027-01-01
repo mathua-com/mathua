@@ -330,7 +330,7 @@ export default function AIConnectDrawer({
 
         {/* Body: 2-step on mobile (< md), 2-column side-by-side on desktop (md+) */}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:grid md:grid-cols-12">
-          {/* Step 1 / Left rail: searchable 31-provider catalogue */}
+          {/* Step 1 / Left rail: searchable 32-provider catalogue */}
           <div
             className={`${
               mobileStep === 'pick' ? 'flex' : 'hidden'
@@ -345,7 +345,7 @@ export default function AIConnectDrawer({
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search 31 providers or models..."
+                  placeholder="Search 32 providers or models..."
                   aria-label="Search AI providers"
                   className="min-h-[44px] sm:min-h-0 sm:h-9 w-full border border-mathua-border bg-mathua-bg pl-8 pr-3 text-sm sm:text-xs text-mathua-primary placeholder:text-mathua-muted focus:border-mathua-blue focus:outline-none"
                 />

@@ -3,7 +3,7 @@
 This reference documents two complementary surfaces in Mathua:
 
 1. **External AI Client Integration (MCP):** Mathua exposes an authenticated, read-only Model Context Protocol (MCP) server at `/api/mcp` so students worldwide can connect their own AI assistants and coding agents to their Mathua learning state.
-2. **Global AI Provider Ecosystem (BYOK, Aggregators and Self-Hosted):** Students can also connect their own AI model providers inside Mathua (for Socratic tutoring, Course Mapper matching suggestions and the Document Assistant) across 31 verified direct providers, aggregators, inference platforms and local runtimes.
+2. **Global AI Provider Ecosystem (BYOK, Aggregators and Self-Hosted):** Students can also connect their own AI model providers inside Mathua (for Socratic tutoring, Course Mapper matching suggestions and the Document Assistant) across 32 verified direct providers, aggregators, inference platforms and local runtimes.
 
 ---
 
@@ -123,7 +123,7 @@ In addition to letting external clients read Mathua via MCP, students can connec
 
 - **Direct major providers:** OpenAI, Anthropic, Google Gemini, DeepSeek, xAI (Grok), Mistral AI and Cohere.
 - **International providers:** Alibaba Cloud Model Studio (Qwen), Z.ai (GLM), MiniMax, Moonshot AI (Kimi), Baidu Qianfan (ERNIE), Tencent Cloud and NVIDIA NIM.
-- **Aggregators and gateways:** OpenRouter and AI/ML API (first-class discovery and underlying provider attribution) and LiteLLM-compatible gateways.
+- **Aggregators and gateways:** OpenRouter, AI/ML API and MartLLM (first-class discovery and underlying provider attribution) and LiteLLM-compatible gateways.
 - **Inference platforms:** Groq, Together AI, Fireworks AI, Cerebras, DeepInfra, Novita AI, SiliconFlow, Replicate and Hugging Face Inference Providers.
 - **Self-hosted and local runtimes:** Ollama, vLLM, LM Studio, SGLang and custom OpenAI-compatible endpoints with custom base URLs, HTTPS enforcement for remote hosts, SSRF protection blocking private and loopback ranges from cloud backends and explicit local-development boundaries.
 

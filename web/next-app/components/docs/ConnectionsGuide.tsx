@@ -29,7 +29,7 @@ const AI_ECOSYSTEM_GROUPS = [
   },
   {
     name: 'Aggregators and inference platforms',
-    detail: 'OpenRouter and AI/ML API (first-class discovery and provider attribution), LiteLLM gateways, Groq, Together AI, Fireworks AI, Cerebras, DeepInfra, Novita AI, SiliconFlow, Replicate and Hugging Face.',
+    detail: 'OpenRouter, AI/ML API and MartLLM (first-class discovery and provider attribution), LiteLLM gateways, Groq, Together AI, Fireworks AI, Cerebras, DeepInfra, Novita AI, SiliconFlow, Replicate and Hugging Face.',
   },
   {
     name: 'Self-hosted and local runtimes',
@@ -194,13 +194,13 @@ export default function ConnectionsGuide() {
 
       <section aria-labelledby="byok" className="space-y-4 scroll-mt-24">
         <div className="border-b border-mathua-border pb-2">
-          <p className="font-mono text-[10px] uppercase tracking-wide text-mathua-blue">Encrypted vault · 31 AI providers, aggregators and local runtimes</p>
+          <p className="font-mono text-[10px] uppercase tracking-wide text-mathua-blue">Encrypted vault · 32 AI providers, aggregators and local runtimes</p>
           <h2 id="byok" className="mt-1 text-xl font-normal text-mathua-primary">
             Bring your own AI key
           </h2>
         </div>
         <p className="text-sm text-mathua-secondary leading-relaxed">
-          Connect your own API keys, OpenRouter, AI/ML API or LiteLLM gateways or self-hosted endpoints to power the Socratic Tutor, optional Course Mapper AI matching suggestions and the Document Assistant. You can manage providers in Settings or switch models directly from the inline AI model button inside Socratic Tutor and Course Mapper.
+          Connect API keys, OpenRouter, AI/ML API, MartLLM or LiteLLM gateways or self-hosted endpoints to power the Socratic Tutor, optional Course Mapper AI matching suggestions and the Document Assistant. You can manage providers in Settings or switch models directly from the inline AI model button inside Socratic Tutor and Course Mapper.
         </p>
         <div className="grid gap-2.5 sm:grid-cols-2">
           {AI_ECOSYSTEM_GROUPS.map((g) => (

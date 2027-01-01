@@ -261,6 +261,8 @@ export const SETTINGS_ITEMS: SettingsSearchItem[] = [
       'openrouter',
       'aimlapi',
       'ai/ml api',
+      'martllm',
+      'mart llm',
       'deepseek',
       'groq',
       'mistral',
