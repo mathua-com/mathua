@@ -122,10 +122,10 @@ Verified against official provider documentation on `2026-12-07`. A model provid
 In addition to letting external clients read Mathua via MCP, students can connect their own AI providers inside **Settings -> Connections & AI** (or inline from the `<AIModelButton />` switcher inside Socratic Tutor and Course Mapper):
 
 - **Direct major providers:** OpenAI, Anthropic, Google Gemini, DeepSeek, xAI (Grok), Mistral AI and Cohere.
-- **International providers:** Alibaba Cloud Model Studio (Qwen), Z.ai (GLM), MiniMax, Moonshot AI (Kimi), Baidu Qianfan (ERNIE), Tencent Cloud and NVIDIA NIM.
-- **Aggregators and gateways:** OpenRouter, AI/ML API and MartLLM (first-class discovery and underlying provider attribution) and LiteLLM-compatible gateways.
+- **International providers:** Alibaba Cloud Model Studio (Qwen), Z.ai / Zhipu GLM, MiniMax, Moonshot AI (Kimi), Baidu Qianfan (ERNIE), Tencent Cloud (Hunyuan) and NVIDIA NIM.
+- **Aggregators and gateways:** OpenRouter, AI/ML API, MartLLM (first-class discovery and underlying provider attribution) and LiteLLM Gateway. AI/ML API uses one aggregator key for 500+ chat models from 75+ upstream providers, with current curated models and live discovery.
 - **Inference platforms:** Groq, Together AI, Fireworks AI, Cerebras, DeepInfra, Novita AI, SiliconFlow, Replicate and Hugging Face Inference Providers.
-- **Self-hosted and local runtimes:** Ollama, vLLM, LM Studio, SGLang and custom OpenAI-compatible endpoints with custom base URLs, HTTPS enforcement for remote hosts, SSRF protection blocking private and loopback ranges from cloud backends and explicit local-development boundaries.
+- **Self-hosted and local runtimes:** Ollama (Local / Self-Hosted), vLLM (Self-Hosted), LM Studio (Local), SGLang (Self-Hosted) and Custom OpenAI-Compatible Endpoint with custom base URLs, HTTPS enforcement for remote hosts, SSRF protection blocking private and loopback ranges from cloud backends and explicit local-development boundaries.
 
 ### Storage and Routing Guarantees
 

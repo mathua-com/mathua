@@ -116,7 +116,7 @@ interface ConnectedAppsPanelProps {
 
 export default function ConnectedAppsPanel({
   returnTo = '/settings/integrations',
-  renderByok = true,
+  renderByok = false,
   onByokEnabledChange,
 }: ConnectedAppsPanelProps) {
   const [enabled, setEnabled] = useState<boolean | null>(null)

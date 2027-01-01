@@ -49,6 +49,24 @@ func TestAIMLAPIManifestPinsOfficialHost(t *testing.T) {
 	if !foundDefault {
 		t.Fatalf("aimlapi default model %q missing from curated catalogue", m.DefaultModel)
 	}
+	for _, want := range []string{
+		"deepseek/deepseek-v4.1-flash-1214",
+		"anthropic/claude-opus-5.6",
+		"zhipu/glm-5.4",
+		"openai/gpt-6.3-astra",
+		"moonshotai/kimi-k3.2-flash",
+	} {
+		found := false
+		for _, cm := range m.CuratedModels {
+			if cm.ModelID == want {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("aimlapi curated catalogue missing recent model %q", want)
+		}
+	}
 }
 
 func TestAIMLAPIDiscoveryKeepsOnlyChatCompletionModels(t *testing.T) {
@@ -66,6 +84,15 @@ func TestAIMLAPIDiscoveryKeepsOnlyChatCompletionModels(t *testing.T) {
 				{"id": "google/gemini-2.5-flash", "type": "anthropic/messages"},
 				{"id": "google/gemini-2.5-flash", "type": "openai/chat-completions"},
 				{"id": "openai/gpt-4o-mini", "type": "openai/chat-completions"},
+				{
+					"id":   "moonshotai/kimi-k3.2-flash",
+					"type": "openai/chat-completions",
+					"info": map[string]any{
+						"name":          "Kimi K3.2 Flash",
+						"contextLength": 1048576,
+						"outputMax":     1048576,
+					},
+				},
 				{"id": "flux/schnell", "type": "openai/image-generations"},
 				{"id": "kling/v2", "type": "internal/video-generations/submit"},
 			},
@@ -82,11 +109,20 @@ func TestAIMLAPIDiscoveryKeepsOnlyChatCompletionModels(t *testing.T) {
 	for _, mm := range res.Models {
 		ids = append(ids, mm.ModelID)
 	}
-	if strings.Join(ids, ",") != "google/gemini-2.5-flash,openai/gpt-4o-mini" {
+	if strings.Join(ids, ",") != "google/gemini-2.5-flash,moonshotai/kimi-k3.2-flash,openai/gpt-4o-mini" {
 		t.Fatalf("expected only chat-completions models, got %v", ids)
 	}
 	if res.Models[0].UnderlyingProvider != "google" || !res.Models[0].SupportsTools || !res.Models[0].SupportsVision {
 		t.Fatalf("unexpected aimlapi model metadata: %+v", res.Models[0])
+	}
+	var kimi ModelMetadata
+	for _, mm := range res.Models {
+		if mm.ModelID == "moonshotai/kimi-k3.2-flash" {
+			kimi = mm
+		}
+	}
+	if kimi.DisplayName != "Kimi K3.2 Flash" || kimi.ContextWindow != 1048576 || kimi.MaxOutputTokens != 1048576 {
+		t.Fatalf("aimlapi nested info metadata was not parsed: %+v", kimi)
 	}
 
 	// Providers without a type filter keep every entry, as before.

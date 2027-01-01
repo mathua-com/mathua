@@ -25,15 +25,15 @@ const AI_ECOSYSTEM_GROUPS = [
   },
   {
     name: 'International providers',
-    detail: 'Alibaba Cloud Model Studio (Qwen), Z.ai (GLM), MiniMax, Moonshot AI (Kimi), Baidu Qianfan (ERNIE), Tencent Cloud and NVIDIA NIM.',
+    detail: 'Alibaba Cloud Model Studio (Qwen), Z.ai / Zhipu GLM, MiniMax, Moonshot AI (Kimi), Baidu Qianfan (ERNIE), Tencent Cloud (Hunyuan) and NVIDIA NIM.',
   },
   {
     name: 'Aggregators and inference platforms',
-    detail: 'OpenRouter, AI/ML API and MartLLM (first-class discovery and provider attribution), LiteLLM gateways, Groq, Together AI, Fireworks AI, Cerebras, DeepInfra, Novita AI, SiliconFlow, Replicate and Hugging Face.',
+    detail: 'OpenRouter, AI/ML API and MartLLM (first-class discovery and provider attribution), LiteLLM Gateway, Groq, Together AI, Fireworks AI, Cerebras, DeepInfra, Novita AI, SiliconFlow, Replicate and Hugging Face Inference Providers. AI/ML API uses one aggregator key for 500+ chat models from 75+ upstream providers, with current curated models and live discovery.',
   },
   {
     name: 'Self-hosted and local runtimes',
-    detail: 'Ollama, vLLM, LM Studio, SGLang and OpenAI-compatible endpoints with custom base URLs, HTTPS enforcement on remote hosts and server-side SSRF protection.',
+    detail: 'Ollama (Local / Self-Hosted), vLLM (Self-Hosted), LM Studio (Local), SGLang (Self-Hosted) and Custom OpenAI-Compatible Endpoint with custom base URLs, HTTPS enforcement on remote hosts and server-side SSRF protection.',
   },
 ]
 

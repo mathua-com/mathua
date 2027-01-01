@@ -248,7 +248,8 @@ func TestBYOKGeminiAndOpenRouterCatalogAndRouting(t *testing.T) {
 	defer mockGemini.Close()
 	s.byokBaseURLs = map[string]string{"gemini": mockGemini.URL}
 
-	// Verify catalog lists all 8 providers.
+	// Verify the legacy catalog includes the original providers and the
+	// ecosystem additions such as AI/ML API and MartLLM.
 	listRec := httptest.NewRecorder()
 	listReq := httptest.NewRequest(http.MethodGet, "/api/byok", nil)
 	listReq.Header.Set("Authorization", "Bearer "+aliceToken)
@@ -256,7 +257,7 @@ func TestBYOKGeminiAndOpenRouterCatalogAndRouting(t *testing.T) {
 	if listRec.Code != http.StatusOK {
 		t.Fatalf("GET /api/byok status = %d", listRec.Code)
 	}
-	for _, want := range []string{"gemini", "openai", "anthropic", "openrouter", "deepseek", "groq", "mistral", "xai"} {
+	for _, want := range []string{"gemini", "openai", "anthropic", "openrouter", "deepseek", "groq", "mistral", "xai", "aimlapi", "martllm", "qwen", "cohere"} {
 		if !strings.Contains(listRec.Body.String(), `"`+want+`"`) {
 			t.Errorf("BYOK catalog missing provider %q", want)
 		}
@@ -285,5 +286,65 @@ func TestBYOKGeminiAndOpenRouterCatalogAndRouting(t *testing.T) {
 	}
 	if gotAuth != "Bearer "+gemKey || gotModel != "gemini-2.5-flash" || res.Response.Text != `{"ok":true}` {
 		t.Fatalf("unexpected Gemini BYOK call: auth=%q model=%q text=%q", gotAuth, gotModel, res.Response.Text)
+	}
+}
+
+func TestBYOKAIMLAPICatalogAndRouting(t *testing.T) {
+	s, mux, _, aliceToken, aliceID, _ := newBYOKTestServer(t)
+
+	var gotAuth, gotModel string
+	mockAIMLAPI := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotAuth = r.Header.Get("Authorization")
+		var body struct {
+			Model string `json:"model"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		gotModel = body.Model
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{
+			"model":"deepseek/deepseek-v4.1-flash-1214",
+			"choices":[{"message":{"role":"assistant","content":"{\"ok\":true}"},"finish_reason":"stop"}],
+			"usage":{"prompt_tokens":5,"completion_tokens":3}
+		}`))
+	}))
+	defer mockAIMLAPI.Close()
+	s.byokBaseURLs = map[string]string{"aimlapi": mockAIMLAPI.URL}
+
+	// Verify the legacy catalog includes the original providers and the
+	// ecosystem additions such as AI/ML API and MartLLM.
+	listRec := httptest.NewRecorder()
+	listReq := httptest.NewRequest(http.MethodGet, "/api/byok", nil)
+	listReq.Header.Set("Authorization", "Bearer "+aliceToken)
+	mux.ServeHTTP(listRec, listReq)
+	if listRec.Code != http.StatusOK {
+		t.Fatalf("GET /api/byok status = %d", listRec.Code)
+	}
+	if !strings.Contains(listRec.Body.String(), `"aimlapi"`) {
+		t.Fatal("BYOK catalog missing aimlapi")
+	}
+
+	apiKey := "aiml-api-key-123456"
+	model := "deepseek/deepseek-v4.1-flash-1214"
+	putReq := httptest.NewRequest(http.MethodPut, "/api/byok/aimlapi", strings.NewReader(`{"api_key":"`+apiKey+`","model":"`+model+`"}`))
+	putReq.Header.Set("Authorization", "Bearer "+aliceToken)
+	putRec := httptest.NewRecorder()
+	mux.ServeHTTP(putRec, putReq)
+	if putRec.Code != http.StatusOK {
+		t.Fatalf("PUT /api/byok/aimlapi status = %d body=%s", putRec.Code, putRec.Body.String())
+	}
+
+	chain, isBYOK := s.aiChainForStudent(context.Background(), aliceID)
+	if !isBYOK || chain == nil || !chain.Enabled() {
+		t.Fatal("expected active AI/ML API BYOK chain")
+	}
+	res, err := chain.Complete(context.Background(), ai.DataPseudonymous, ai.Request{
+		Messages:  []ai.Message{{Role: ai.RoleUser, Content: "hi"}},
+		MaxTokens: 32,
+	})
+	if err != nil {
+		t.Fatalf("AI/ML API BYOK Complete: %v", err)
+	}
+	if gotAuth != "Bearer "+apiKey || gotModel != model || res.Response.Text != `{"ok":true}` {
+		t.Fatalf("unexpected AI/ML API BYOK call: auth=%q model=%q text=%q", gotAuth, gotModel, res.Response.Text)
 	}
 }

@@ -259,13 +259,18 @@ func parseDiscoveredModels(m ProviderManifest, raw []byte, verifiedAt string) []
 	// OpenAI / OpenRouter / Anthropic / Groq / Together / Fireworks / HF format: { data: [...] }
 	var env struct {
 		Data []struct {
-			ID                  string   `json:"id"`
-			Type                string   `json:"type"`
-			Name                string   `json:"name"`
-			DisplayName         string   `json:"display_name"`
-			ContextLength       int      `json:"context_length"`
-			MaxCompletionTokens int      `json:"max_completion_tokens"`
-			MaxOutputTokens     int      `json:"max_output_tokens"`
+			ID                  string `json:"id"`
+			Type                string `json:"type"`
+			Name                string `json:"name"`
+			DisplayName         string `json:"display_name"`
+			ContextLength       int    `json:"context_length"`
+			MaxCompletionTokens int    `json:"max_completion_tokens"`
+			MaxOutputTokens     int    `json:"max_output_tokens"`
+			Info                struct {
+				Name          string `json:"name"`
+				ContextLength int    `json:"contextLength"`
+				OutputMax     int    `json:"outputMax"`
+			} `json:"info"`
 			SupportedParameters []string `json:"supported_parameters"`
 			Architecture        struct {
 				InputModalities  []string `json:"input_modalities"`
@@ -305,7 +310,7 @@ func parseDiscoveredModels(m ProviderManifest, raw []byte, verifiedAt string) []
 		meta := ModelMetadata{
 			Provider:           m.ID,
 			ModelID:            id,
-			DisplayName:        firstNonEmpty(item.DisplayName, item.Name, id),
+			DisplayName:        firstNonEmpty(item.DisplayName, item.Name, item.Info.Name, id),
 			InputModalities:    []string{"text"},
 			OutputModalities:   []string{"text"},
 			SupportsStreaming:  true,
@@ -331,6 +336,8 @@ func parseDiscoveredModels(m ProviderManifest, raw []byte, verifiedAt string) []
 		}
 		if item.ContextLength > 0 {
 			meta.ContextWindow = item.ContextLength
+		} else if item.Info.ContextLength > 0 {
+			meta.ContextWindow = item.Info.ContextLength
 		} else if item.TopProvider.ContextLength > 0 {
 			meta.ContextWindow = item.TopProvider.ContextLength
 		}
@@ -338,6 +345,8 @@ func parseDiscoveredModels(m ProviderManifest, raw []byte, verifiedAt string) []
 			meta.MaxOutputTokens = item.MaxCompletionTokens
 		} else if item.MaxOutputTokens > 0 {
 			meta.MaxOutputTokens = item.MaxOutputTokens
+		} else if item.Info.OutputMax > 0 {
+			meta.MaxOutputTokens = item.Info.OutputMax
 		} else if item.TopProvider.MaxCompletionTokens > 0 {
 			meta.MaxOutputTokens = item.TopProvider.MaxCompletionTokens
 		}

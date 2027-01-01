@@ -9,6 +9,7 @@ import Loading from '../../components/Loading'
 import {
   askAgent,
   getConfig,
+  listAIConnections,
   listByokKeys,
   listPlaybooks,
   type AgentAnswer,
@@ -62,15 +63,26 @@ export default function AgentPage() {
           return
         }
         if (cfg?.byok_enabled && cfg?.documents_enabled && cfg?.extractions_enabled) {
-          try {
-            const byok = await listByokKeys()
-            const ready = byok.keys.length > 0
-            setEnabled(ready)
-            if (ready) listPlaybooks().then(setPlaybooks).catch(() => setPlaybooks([]))
-            return
-          } catch {
-            // Fall through to disabled.
+          let ready = false
+          if (typeof listAIConnections === 'function') {
+            try {
+              const connections = await listAIConnections()
+              ready = connections.enabled && connections.connections.length > 0
+            } catch {
+              // Fall back to legacy BYOK keys below.
+            }
           }
+          if (!ready && typeof listByokKeys === 'function') {
+            try {
+              const byok = await listByokKeys()
+              ready = byok.keys.length > 0
+            } catch {
+              // Fall through to disabled.
+            }
+          }
+          setEnabled(ready)
+          if (ready) listPlaybooks().then(setPlaybooks).catch(() => setPlaybooks([]))
+          return
         }
         setEnabled(false)
       })

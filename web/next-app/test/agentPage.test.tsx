@@ -4,11 +4,15 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 const getConfigMock = vi.fn()
 const askAgentMock = vi.fn()
 const listPlaybooksMock = vi.fn()
+const listAIConnectionsMock = vi.fn()
+const listByokKeysMock = vi.fn()
 
 vi.mock('../lib/api', () => ({
   getConfig: (...a: unknown[]) => getConfigMock(...a),
   askAgent: (...a: unknown[]) => askAgentMock(...a),
   listPlaybooks: (...a: unknown[]) => listPlaybooksMock(...a),
+  listAIConnections: (...a: unknown[]) => listAIConnectionsMock(...a),
+  listByokKeys: (...a: unknown[]) => listByokKeysMock(...a),
 }))
 
 vi.mock('../lib/auth', () => ({
@@ -27,6 +31,19 @@ describe('Assistant page', () => {
     getConfigMock.mockReset().mockResolvedValue({ agent_enabled: true })
     askAgentMock.mockReset()
     listPlaybooksMock.mockReset().mockResolvedValue([])
+    listAIConnectionsMock.mockReset().mockResolvedValue({
+      enabled: true,
+      connections: [],
+      routing: {
+        default_connection_id: '',
+        default_model: '',
+        task_routes: {},
+        explicit_fallback_enabled: false,
+        fallback_connection_ids: [],
+      },
+      usage: [],
+    })
+    listByokKeysMock.mockReset().mockResolvedValue({ enabled: true, providers: [], keys: [] })
   })
 
   it('explains when the deployment has no assistant', async () => {
@@ -34,6 +51,47 @@ describe('Assistant page', () => {
     render(<AgentPage />)
     expect(await screen.findByText('The assistant is not enabled here.')).toBeInTheDocument()
     expect(screen.queryByLabelText('Your question')).toBeNull()
+  })
+
+  it('enables the assistant when a modern AI connection is configured', async () => {
+    getConfigMock.mockResolvedValue({
+      agent_enabled: false,
+      byok_enabled: true,
+      documents_enabled: true,
+      extractions_enabled: true,
+    })
+    listAIConnectionsMock.mockResolvedValue({
+      enabled: true,
+      connections: [{ id: 'conn_aimlapi', provider_id: 'aimlapi' }],
+      routing: {
+        default_connection_id: 'conn_aimlapi',
+        default_model: 'google/gemini-2.5-flash',
+        task_routes: {},
+        explicit_fallback_enabled: false,
+        fallback_connection_ids: [],
+      },
+      usage: [],
+    })
+    render(<AgentPage />)
+    expect(await screen.findByLabelText('Your question')).toBeInTheDocument()
+    expect(listByokKeysMock).not.toHaveBeenCalled()
+  })
+
+  it('falls back to legacy BYOK keys for older AI setups', async () => {
+    getConfigMock.mockResolvedValue({
+      agent_enabled: false,
+      byok_enabled: true,
+      documents_enabled: true,
+      extractions_enabled: true,
+    })
+    listByokKeysMock.mockResolvedValue({
+      enabled: true,
+      providers: [],
+      keys: [{ provider: 'openai', label: 'OpenAI', key_hint: 'sk-...1234', model: 'gpt-4o-mini' }],
+    })
+    render(<AgentPage />)
+    expect(await screen.findByLabelText('Your question')).toBeInTheDocument()
+    expect(listAIConnectionsMock).toHaveBeenCalled()
   })
 
   it('answers with the passages the server collected', async () => {
