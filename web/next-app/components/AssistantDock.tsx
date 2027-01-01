@@ -15,6 +15,15 @@ import {
 	type AssistantTurn,
 } from '../lib/api'
 import { splitMath } from '../lib/assistantMath'
+import { splitStreamingMath } from '../lib/streamingMathBuffer'
+import { useSmartAutoScroll } from '../lib/useSmartAutoScroll'
+import {
+	parseSavedHistory,
+	sanitizeInternalMathuaHref,
+	type SafeHistoryMessage,
+	type SafeHistoryPart,
+} from '../lib/historyValidation'
+import { SlopeFieldTrace, type AssistantTracePhase } from './SlopeFieldTrace'
 import {
 	ArrowDown,
 	ArrowUp,
@@ -24,7 +33,6 @@ import {
 	Copy,
 	CopyCheck,
 	Expand,
-	LoaderCircle,
 	MessagesSquare,
 	RotateCcw,
 	Scan,
@@ -36,15 +44,8 @@ import {
 import { useAnnouncementsFeed } from './announcements/useAnnouncementsFeed'
 import AIModelButton from './ai/AIModelButton'
 
-// KaTeX is a large dependency and the dock is mounted in the root layout, so it
-// would otherwise be pulled into every route's bundle. Loading it through a
-// dynamic import means a reply with no mathematics, an orientation answer, which
-// is most of them, never downloads it.
 const AssistantMath = dynamic(() => import('./AssistantMath'), { ssr: false })
 
-// AssistantText renders one prose segment of a reply. Mathematics inside it is
-// split out and rendered; everything else is the characters the model wrote,
-// including any Markdown it used despite being asked not to.
 function AssistantText({ text }: { text: string }) {
 	const parts = splitMath(text)
 	if (parts.length === 1 && parts[0].kind === 'text') return <>{text}</>
@@ -61,47 +62,23 @@ function AssistantText({ text }: { text: string }) {
 	)
 }
 
-// The product assistant, as a dock in the corner.
-//
-// It is mounted once in the root layout rather than per page, so the conversation
-// survives navigation within the app: a visitor who asks "where do I start" and
-// then follows a link can come back to the answer.
-//
-// Three constraints are deliberate.
-//
-// **It always renders, and the server decides what it can do.** `/api/config`
-// exposes whether a model is available at all. Hiding the button when AI is off
-// made a switched-off feature indistinguishable from a missing one: the same
-// page looked identical whether the assistant was unimplemented, unconfigured or
-// broken. With a provider the panel answers; without one it says so once and
-// offers the same destinations as links, which is what a visitor wanted anyway.
-// It never pretends to answer, and it never leaves an empty box behind.
-//
-// **Replies are text, never HTML.** The server returns plain prose and a list of
-// links whose hrefs it chose itself, so there is no markup to sanitise and no URL
-// the model could have written. The links are rendered as Next `Link`s from that
-// list, never parsed out of the reply.
-//
-// **A failed request is not an empty conversation.** A spent quota and an outage
-// produce different copy, because "try again later" is wrong advice for a limit
-// that resets tomorrow.
-
 type Bubble = AssistantTurn & {
 	id?: string
 	parts?: AssistantPart[]
 	providerLabel?: string
 	providerId?: string
+	providerName?: string
 	modelId?: string
 	usingUserModel?: boolean
 	streaming?: boolean
 	stopped?: boolean
-	rating?: 1 | -1
+	rating?: 'up' | 'down' | null
+	phase?: AssistantTracePhase
+	traceCollapsed?: boolean
+	createdAt?: number
+	startedAt?: number
+	durationMs?: number
 }
-
-type StoredBubble = Pick<
-	Bubble,
-	'id' | 'role' | 'content' | 'parts' | 'providerLabel' | 'providerId' | 'modelId' | 'usingUserModel' | 'rating'
->
 
 type Status = 'loading' | 'on' | 'off'
 
@@ -125,9 +102,6 @@ function suggestionsForPath(pathname: string, hasModel: boolean): string[] {
 	return SUGGESTIONS
 }
 
-// AREAS is what the panel offers when the assistant cannot answer. These are
-// routes the app owns regardless of AI, so the dock is useful in a deployment
-// with no provider, which is every fresh checkout until a key is set.
 const AREAS = [
 	{ label: 'Start learning', href: '/learn' },
 	{ label: 'Socratic reasoning', href: '/reasoning' },
@@ -137,27 +111,11 @@ const AREAS = [
 	{ label: 'Glossary', href: '/glossary' },
 ]
 
-// Consent before the first message.
-//
-// The dock is the one surface where a visitor's own words leave the server, so it is the one
-// place that has to say so before they type. The gate is deliberately small: a notice, one
-// checkbox and a Start button, inside the panel they have already opened. Nothing is sent
-// until it is accepted, and an unaccepted panel has no input at all rather than a dead one.
-//
-// It is an attestation, not a check. No account is required, because registration is the
-// easiest thing for a minor to complete and would have made signing up the loophole. Email
-// ownership shows that someone can receive mail, not how old they are.
-//
-// The key is versioned: if what leaves the server ever changes, bump the version and every
-// visitor is asked again, instead of being covered by an acceptance of the old wording.
 export const ASSISTANT_CONSENT_KEY = 'mathua.assistant-consent'
 export const ASSISTANT_CONSENT_VERSION = 'v2'
 export const ASSISTANT_EXPANDED_KEY = 'mathua.assistant-expanded'
 export const ASSISTANT_HISTORY_KEY = 'mathua.assistant-history'
 
-// 'unknown' is the first client render, before storage has been read. It is not 'needed',
-// because that would flash the notice at every visitor who had already accepted it, and it
-// is not 'given', because that would render an input nobody has agreed to yet.
 type Consent = 'unknown' | 'given' | 'needed'
 
 function failureCopy(e: unknown, isConnected: boolean): string {
@@ -183,34 +141,67 @@ function newTurnId(): string {
 	return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
+function phaseOf(turn: Bubble): AssistantTracePhase {
+	if (turn.phase) return turn.phase
+	if (turn.streaming) return turn.content ? 'streaming' : 'thinking'
+	if (turn.stopped) return 'stopped'
+	return 'done'
+}
+
+function isActivePhase(phase: AssistantTracePhase): boolean {
+	return phase === 'thinking' || phase === 'streaming'
+}
+
+function safePartHref(part: AssistantPart): string | null {
+	if (!part.link) return null
+	return sanitizeInternalMathuaHref(part.link.href)
+}
+
+function historyParts(turn: Bubble): SafeHistoryPart[] {
+	if (turn.parts && turn.parts.length > 0) {
+		const parts: SafeHistoryPart[] = []
+		for (const part of turn.parts) {
+			if (part.link) {
+				const href = sanitizeInternalMathuaHref(part.link.href)
+				if (href) parts.push({ type: 'link', label: part.link.label.slice(0, 200), href })
+				else if (part.link.label) parts.push({ type: 'text', text: part.link.label.slice(0, 200) })
+			} else if (typeof part.text === 'string' && part.text !== '') {
+				parts.push({ type: 'text', text: part.text.slice(0, 32_000) })
+			}
+		}
+		if (parts.length > 0) return parts
+	}
+	const content = turn.content.trim()
+	if (!content) return []
+	return [{ type: 'text', text: content.slice(0, 32_000) }]
+}
+
+function bubbleFromSaved(message: SafeHistoryMessage): Bubble {
+	const parts: AssistantPart[] = message.parts.map(part =>
+		part.type === 'link'
+			? { link: { id: 'history-link', label: part.label, href: part.href } }
+			: { text: part.text },
+	)
+	const content = message.parts.map(part => (part.type === 'text' ? part.text : part.label)).join('')
+	return {
+		id: message.id,
+		role: message.role,
+		content,
+		parts,
+		createdAt: message.createdAt,
+		providerName: message.provider,
+		providerId: message.provider,
+		modelId: message.model,
+		providerLabel: message.provider ? [message.provider, message.model].filter(Boolean).join(' · ') : undefined,
+		rating: message.rating ?? null,
+		phase: 'done',
+		streaming: false,
+	}
+}
+
 function loadHistory(raw: string): Bubble[] {
 	if (!raw) return []
-	try {
-		const parsed = JSON.parse(raw) as unknown
-		if (!Array.isArray(parsed)) return []
-		const out: Bubble[] = []
-		for (const item of parsed) {
-			if (!item || typeof item !== 'object') continue
-			const record = item as Record<string, unknown>
-			if (record.role !== 'user' && record.role !== 'assistant') continue
-			if (typeof record.content !== 'string') continue
-			const bubble: Bubble = {
-				id: typeof record.id === 'string' ? record.id : newTurnId(),
-				role: record.role,
-				content: record.content.slice(0, 20000),
-			}
-			if (Array.isArray(record.parts)) bubble.parts = record.parts as AssistantPart[]
-			if (typeof record.providerLabel === 'string') bubble.providerLabel = record.providerLabel
-			if (typeof record.providerId === 'string') bubble.providerId = record.providerId
-			if (typeof record.modelId === 'string') bubble.modelId = record.modelId
-			if (typeof record.usingUserModel === 'boolean') bubble.usingUserModel = record.usingUserModel
-			if (record.rating === 1 || record.rating === -1) bubble.rating = record.rating
-			out.push(bubble)
-		}
-		return out.slice(-40)
-	} catch {
-		return []
-	}
+	return parseSavedHistory(raw).slice(-40).map(bubbleFromSaved)
 }
 
 function historyForRequest(turns: Bubble[], limit = 8): AssistantTurn[] {
@@ -218,6 +209,94 @@ function historyForRequest(turns: Bubble[], limit = 8): AssistantTurn[] {
 		.filter(t => !t.streaming && t.content.trim() !== '')
 		.slice(-limit)
 		.map(t => ({ role: t.role, content: t.content }))
+}
+
+function modelLabel(model: { label: string; model: string } | null): string {
+	if (!model) return ''
+	return [model.label, model.model].filter(Boolean).join(' · ')
+}
+
+function ReplyBody({ turn, onNavigate }: { turn: Bubble; onNavigate?: () => void }) {
+	const phase = phaseOf(turn)
+	const streaming = phase === 'streaming'
+	const text = streaming ? cleanStreamingText(turn.content) : turn.content
+	const settledParts = !streaming && turn.parts && turn.parts.length > 0 ? turn.parts : null
+
+	if (settledParts) {
+		return (
+			<div className="mathua-prose-stream">
+				<p className="whitespace-pre-wrap break-words">
+					{settledParts.map((part, index) => {
+						if (part.link) {
+							const href = safePartHref(part)
+							if (!href) return <span key={index}>{part.link.label}</span>
+							return (
+								<Link
+									key={index}
+									href={href}
+									onClick={onNavigate}
+									className="text-mathua-blue underline decoration-mathua-border underline-offset-2 hover:decoration-mathua-blue"
+								>
+									{part.link.label}
+								</Link>
+							)
+						}
+						return <AssistantText key={index} text={part.text ?? ''} />
+					})}
+				</p>
+			</div>
+		)
+	}
+
+	if (streaming) {
+		const { stableContent, pendingMath } = splitStreamingMath(text, true)
+		return (
+			<div className="mathua-prose-stream">
+				{stableContent ? (
+					<p className="whitespace-pre-wrap break-words">
+						<AssistantText text={stableContent} />
+						{!pendingMath ? <span className="mathua-stream-caret" aria-hidden="true" /> : null}
+						{pendingMath?.kind === 'inline' ? (
+							<>
+								<span className="mathua-math-pending-inline" aria-label="Rendering equation">
+									…
+								</span>
+								<span className="mathua-stream-caret" aria-hidden="true" />
+							</>
+						) : null}
+					</p>
+				) : null}
+				{pendingMath?.kind === 'display' ? (
+					<div className="mathua-math-pending-block">
+						<span>Rendering equation</span>
+						<span className="mathua-stream-caret" aria-hidden="true" />
+					</div>
+				) : null}
+				{!stableContent && pendingMath?.kind === 'inline' ? (
+					<p>
+						<span className="mathua-math-pending-inline" aria-label="Rendering equation">
+							…
+						</span>
+						<span className="mathua-stream-caret" aria-hidden="true" />
+					</p>
+				) : null}
+				{!stableContent && !pendingMath ? (
+					<p>
+						<span className="mathua-stream-caret" aria-hidden="true" />
+					</p>
+				) : null}
+			</div>
+		)
+	}
+
+	if (!text.trim()) return null
+	return (
+		<div className="mathua-prose-stream">
+			<p className="whitespace-pre-wrap break-words">
+				<AssistantText text={text} />
+			</p>
+		</div>
+	)
 }
 
 export default function AssistantDock() {
@@ -237,13 +316,33 @@ export default function AssistantDock() {
 	const [lastFailed, setLastFailed] = useState<{ message: string; history: AssistantTurn[] } | null>(null)
 	const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
 	const [activeModel, setActiveModel] = useState<{ label: string; model: string } | null>(null)
-	const [showJump, setShowJump] = useState(false)
+	const [clock, setClock] = useState(() => Date.now())
 	const inputRef = useRef<HTMLTextAreaElement>(null)
-	const listRef = useRef<HTMLDivElement>(null)
 	const panelRef = useRef<HTMLElement>(null)
 	const launcherRef = useRef<HTMLButtonElement>(null)
 	const abortRef = useRef<AbortController | null>(null)
 	const wasOpenRef = useRef(false)
+
+	const lastTurn = turns[turns.length - 1]
+	const scrollDependency = useMemo(
+		() => `${open}:${turns.length}:${lastTurn?.content.length ?? 0}:${lastTurn ? phaseOf(lastTurn) : ''}:${error}`,
+		[open, turns.length, lastTurn, error],
+	)
+	const {
+		containerRef: listRef,
+		isDetached,
+		handleScroll: handleListScroll,
+		scrollToBottom,
+	} = useSmartAutoScroll<HTMLDivElement>(scrollDependency, busy && streamingNow)
+
+	const thinkingActive = turns.some(turn => phaseOf(turn) === 'thinking')
+
+	useEffect(() => {
+		if (!thinkingActive) return
+		setClock(Date.now())
+		const id = window.setInterval(() => setClock(Date.now()), 1000)
+		return () => window.clearInterval(id)
+	}, [thinkingActive])
 
 	const handleModelChanged = useCallback(
 		(state: { connection: AIConnectionView | null; model: string }) => {
@@ -269,9 +368,6 @@ export default function AssistantDock() {
 					setStatus(c?.ai_enabled ? 'on' : 'off')
 				})
 				.catch(() => {
-					// A config read that fails is not a reason to show an assistant that
-					// cannot answer, but it is also not a reason to hide a control the
-					// page now always offers; the panel says it is unavailable instead.
 					if (alive) setStatus('off')
 				})
 		}
@@ -283,9 +379,6 @@ export default function AssistantDock() {
 		}
 	}, [])
 
-	// Read the acceptance and browser-local history once, on mount. Storage can be
-	// unavailable, a private window, blocked cookies and the safe failure is to show
-	// the notice again, not to assume it was given.
 	useEffect(() => {
 		let stored = ''
 		let storedExpanded = ''
@@ -305,27 +398,32 @@ export default function AssistantDock() {
 		if (given) setTurns(loadHistory(storedHistory))
 	}, [])
 
-	// Save the conversation locally only after consent. The server does not store
-	// message text; keeping the copy here lets a learner return to it without
-	// adding a server-side transcript.
 	useEffect(() => {
 		if (consent !== 'given') return
 		try {
-			if (turns.length === 0) {
+			const stored: SafeHistoryMessage[] = turns
+				.filter(turn => {
+					const phase = phaseOf(turn)
+					return phase !== 'thinking' && phase !== 'streaming'
+				})
+				.slice(-40)
+				.map(turn => {
+					const parts = historyParts(turn)
+					return {
+						id: turn.id ?? newTurnId(),
+						role: turn.role,
+						parts,
+						createdAt: turn.createdAt ?? Date.now(),
+						provider: turn.providerId || turn.providerName || undefined,
+						model: turn.modelId || undefined,
+						rating: turn.rating ?? null,
+					}
+				})
+				.filter(turn => turn.parts.length > 0)
+			if (stored.length === 0) {
 				window.localStorage.removeItem(ASSISTANT_HISTORY_KEY)
 				return
 			}
-			const stored: StoredBubble[] = turns.slice(-40).map(t => ({
-				id: t.id,
-				role: t.role,
-				content: t.content,
-				parts: t.parts,
-				providerLabel: t.providerLabel,
-				providerId: t.providerId,
-				modelId: t.modelId,
-				usingUserModel: t.usingUserModel,
-				rating: t.rating,
-			}))
 			window.localStorage.setItem(ASSISTANT_HISTORY_KEY, JSON.stringify(stored))
 		} catch {
 			// Ignore storage failures in private browsing.
@@ -356,7 +454,6 @@ export default function AssistantDock() {
 		setError('')
 		setLastFailed(null)
 		setCopiedIndex(null)
-		setShowJump(false)
 		setDraft('')
 		try {
 			window.localStorage.removeItem(ASSISTANT_HISTORY_KEY)
@@ -389,8 +486,7 @@ export default function AssistantDock() {
 		try {
 			window.localStorage.setItem(ASSISTANT_CONSENT_KEY, ASSISTANT_CONSENT_VERSION)
 		} catch {
-			// Not persisting only means this visitor is asked again next time. The answer
-			// they just gave is still the answer, so the panel opens either way.
+			// Not persisting only means this visitor is asked again next time.
 		}
 		setConsent('given')
 	}, [])
@@ -398,14 +494,9 @@ export default function AssistantDock() {
 	useEffect(() => {
 		if (open) {
 			inputRef.current?.focus()
-		} else {
-			setShowJump(false)
 		}
 	}, [open, consent])
 
-	// Lock the page behind the panel and give focus back to the launcher when it
-	// closes. Both matter on a phone: without the lock the page scrolls under a
-	// full-height sheet, and without restore a keyboard user loses their place.
 	useEffect(() => {
 		if (!open) {
 			if (wasOpenRef.current) {
@@ -422,23 +513,9 @@ export default function AssistantDock() {
 		}
 	}, [open])
 
-	useEffect(() => {
-		const list = listRef.current
-		if (list && !showJump) list.scrollTop = list.scrollHeight
-	}, [turns, busy, error, showJump])
-
-	const onListScroll = useCallback(() => {
-		const list = listRef.current
-		if (!list) return
-		const distance = list.scrollHeight - list.scrollTop - list.clientHeight
-		setShowJump(distance > 120)
-	}, [])
-
 	const jumpToLatest = useCallback(() => {
-		const list = listRef.current
-		if (list) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' })
-		setShowJump(false)
-	}, [])
+		scrollToBottom('smooth')
+	}, [scrollToBottom])
 
 	useEffect(() => {
 		if (!open) return
@@ -474,6 +551,12 @@ export default function AssistantDock() {
 		return () => window.removeEventListener('keydown', onKey)
 	}, [open, fullscreen, closePanel])
 
+	const markTraceLocked = useCallback((turnId: string) => {
+		setTurns(prev => prev.map(t => (t.id === turnId ? { ...t, traceCollapsed: true } : t)))
+	}, [])
+
+	const activeProviderLabel = useMemo(() => modelLabel(activeModel), [activeModel])
+
 	const runRequest = useCallback(
 		async (message: string, history: AssistantTurn[], appendUser: boolean) => {
 			if (!message || busy || status !== 'on' || consent !== 'given') return
@@ -481,21 +564,52 @@ export default function AssistantDock() {
 			setLastFailed(null)
 			setDraft('')
 			const assistantId = newTurnId()
+			const startedAt = Date.now()
 			if (appendUser) {
-				const user: Bubble = { id: newTurnId(), role: 'user', content: message }
-				const placeholder: Bubble = { id: assistantId, role: 'assistant', content: '', streaming: true }
+				const user: Bubble = { id: newTurnId(), role: 'user', content: message, createdAt: startedAt, phase: 'done' }
+				const placeholder: Bubble = {
+					id: assistantId,
+					role: 'assistant',
+					content: '',
+					streaming: true,
+					phase: 'thinking',
+					traceCollapsed: false,
+					createdAt: startedAt,
+					startedAt,
+				}
 				setTurns(prev => [...prev, user, placeholder])
 			} else {
-				const placeholder: Bubble = { id: assistantId, role: 'assistant', content: '', streaming: true }
+				const placeholder: Bubble = {
+					id: assistantId,
+					role: 'assistant',
+					content: '',
+					streaming: true,
+					phase: 'thinking',
+					traceCollapsed: false,
+					createdAt: startedAt,
+					startedAt,
+				}
 				setTurns(prev => [...prev, placeholder])
 			}
+			setClock(startedAt)
 			setBusy(true)
 			setStreamingNow(true)
 			const controller = new AbortController()
 			abortRef.current = controller
 			try {
 				const onDelta = (text: string) => {
-					setTurns(prev => prev.map(t => (t.id === assistantId ? { ...t, content: t.content + text } : t)))
+					setTurns(prev =>
+						prev.map(t =>
+							t.id === assistantId
+								? {
+										...t,
+										content: t.content + text,
+										phase: 'streaming',
+										streaming: true,
+									}
+								: t,
+						),
+					)
 				}
 				let res: AssistantReply
 				if (typeof askAssistantStream === 'function') {
@@ -506,6 +620,7 @@ export default function AssistantDock() {
 				const providerLabel = res.using_user_model
 					? [res.provider_name || res.provider_id, res.model_id].filter(Boolean).join(' · ')
 					: undefined
+				const finishedAt = Date.now()
 				setTurns(prev =>
 					prev.map(t =>
 						t.id === assistantId
@@ -515,9 +630,13 @@ export default function AssistantDock() {
 									parts: res.segments,
 									providerLabel,
 									providerId: res.provider_id,
+									providerName: res.provider_name || res.provider_id,
 									modelId: res.model_id,
 									usingUserModel: res.using_user_model,
 									streaming: false,
+									phase: 'done',
+									traceCollapsed: true,
+									durationMs: Math.max(0, finishedAt - (t.startedAt ?? startedAt)),
 								}
 							: t,
 					),
@@ -527,11 +646,20 @@ export default function AssistantDock() {
 				if (aborted) {
 					setTurns(prev => {
 						const target = prev.find(t => t.id === assistantId)
-						const partial = target ? cleanStreamingText(target.content).trim() : ''
-						if (target && partial) {
-							return prev.map(t => (t.id === assistantId ? { ...t, content: partial, streaming: false, stopped: true } : t))
-						}
-						return prev.filter(t => t.id !== assistantId)
+						if (!target) return prev
+						const partial = cleanStreamingText(target.content).trim()
+						return prev.map(t =>
+							t.id === assistantId
+								? {
+										...t,
+										content: partial,
+										streaming: false,
+										stopped: true,
+										phase: 'stopped',
+										traceCollapsed: partial !== '' ? true : Boolean(t.traceCollapsed),
+									}
+								: t,
+						)
 					})
 				} else {
 					setTurns(prev => prev.filter(t => t.id !== assistantId))
@@ -586,22 +714,22 @@ export default function AssistantDock() {
 		[turns, busy, runRequest],
 	)
 
-	const sendFeedback = useCallback(async (turn: Bubble, rating: 1 | -1) => {
+	const sendFeedback = useCallback(async (turn: Bubble, kind: 'up' | 'down') => {
 		if (!turn.id) return
-		const nextRating = turn.rating === rating ? undefined : rating
-		setTurns(prev => prev.map(t => (t.id === turn.id ? { ...t, rating: nextRating } : t)))
-		if (nextRating === undefined) return
+		const previous = turn.rating ?? null
+		const next = previous === kind ? null : kind
+		setTurns(prev => prev.map(t => (t.id === turn.id ? { ...t, rating: next } : t)))
 		try {
 			if (typeof rateAssistant === 'function') {
 				await rateAssistant({
-					turn_id: turn.id,
-					rating: nextRating,
-					provider_id: turn.providerId,
-					model_id: turn.modelId,
+					turnId: turn.id,
+					rating: next ?? 'clear',
+					provider: turn.providerId || turn.providerName || undefined,
+					model: turn.modelId || undefined,
 				})
 			}
 		} catch {
-			// Feedback is best-effort and must never interrupt the conversation.
+			setTurns(prev => prev.map(t => (t.id === turn.id ? { ...t, rating: previous } : t)))
 		}
 	}, [])
 
@@ -642,9 +770,6 @@ export default function AssistantDock() {
 	}, [turns])
 
 	return (
-		// The mobile offset carries the safe-area inset for the same reason the tab
-		// bar does: on a phone with a home indicator, a plain 5rem lands the trigger
-		// on top of the tabs. On desktop the tab bar is gone, so the inset is too.
 		<div className="fixed right-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-2 print:hidden lg:right-4 lg:bottom-6">
 			{open && (expanded || fullscreen) && (
 				<div
@@ -825,16 +950,16 @@ export default function AssistantDock() {
 							<div className="relative min-h-0 flex-1">
 								<div
 									ref={listRef}
-									onScroll={onListScroll}
+									onScroll={handleListScroll}
 									aria-live="polite"
 									className={[
 										'min-h-0 h-full overflow-y-auto',
-										expanded || fullscreen ? 'px-5 py-5' : 'px-3.5 py-3.5',
+										expanded || fullscreen ? 'px-5 py-3' : 'px-3.5 py-2',
 									].join(' ')}
 								>
-									<div className={expanded || fullscreen ? 'mx-auto w-full max-w-3xl space-y-4' : 'space-y-3'}>
+									<div className={expanded || fullscreen ? 'mx-auto w-full max-w-3xl' : ''}>
 										{turns.length === 0 && (
-											<div className={expanded || fullscreen ? 'space-y-4 border border-mathua-border bg-mathua-surface p-5' : 'space-y-3'}>
+											<div className={expanded || fullscreen ? 'mt-3 space-y-4 border border-mathua-border bg-mathua-surface p-5' : 'mt-3 space-y-3'}>
 												<div className="flex items-start gap-2">
 													<Sparkles size={14} className="mt-0.5 shrink-0 text-mathua-blue" />
 													<p className={expanded || fullscreen ? 'text-sm leading-relaxed text-mathua-secondary' : 'text-[13px] leading-relaxed text-mathua-muted'}>
@@ -858,109 +983,152 @@ export default function AssistantDock() {
 											</div>
 										)}
 
-										{turns.map((t, i) => (
-											<div key={t.id ?? i} className={t.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
-												<div
-													className={[
-														'min-w-0 rounded-none whitespace-pre-wrap break-words',
-														expanded || fullscreen ? 'px-4 py-3 text-[14px] leading-[1.65]' : 'px-3 py-2 text-[13px] leading-relaxed',
-														t.role === 'user'
-															? expanded || fullscreen
-																? 'max-w-[78%] border border-mathua-border bg-mathua-surface-elevated text-mathua-primary'
-																: 'max-w-[85%] bg-mathua-surface-elevated text-mathua-primary'
-															: expanded || fullscreen
-																? 'w-full overflow-x-auto border border-mathua-border bg-mathua-surface text-mathua-primary'
-																: 'max-w-[94%] overflow-x-auto border border-mathua-border bg-mathua-surface text-mathua-primary',
-													].join(' ')}
-												>
-													{t.role === 'assistant' && (
-														<p className="mb-1 font-mono text-[9px] uppercase tracking-wider text-mathua-muted">Mathua</p>
-													)}
-													{t.parts && t.parts.length > 0
-														? t.parts.map((p, j) =>
-																p.link ? (
-																	<Link
-																		key={j}
-																		href={p.link.href}
-																		onClick={closePanel}
-																		className="text-mathua-blue underline decoration-mathua-border underline-offset-2 hover:decoration-mathua-blue"
-																	>
-																		{p.link.label}
-																	</Link>
-																) : (
-																	<AssistantText key={j} text={p.text ?? ''} />
-																),
-															)
-														: t.role === 'assistant'
-															? <AssistantText text={t.streaming ? cleanStreamingText(t.content) : t.content} />
-															: t.content}
-													{t.streaming && (
-														<div className="mt-2 flex items-center gap-2 font-mono text-[10px] text-mathua-muted" role="status">
-															<LoaderCircle size={12} className="motion-safe:animate-spin text-mathua-blue" />
-															<span>{t.content ? 'Writing' : activeModel ? `Thinking with ${activeModel.label}` : 'Thinking'}</span>
-															<span className="inline-flex items-center gap-0.5" aria-hidden="true">
-																<span className="h-1 w-1 animate-pulse rounded-full bg-mathua-blue [animation-delay:0ms]" />
-																<span className="h-1 w-1 animate-pulse rounded-full bg-mathua-blue [animation-delay:150ms]" />
-																<span className="h-1 w-1 animate-pulse rounded-full bg-mathua-blue [animation-delay:300ms]" />
-															</span>
+										{turns.map((t, i) => {
+											if (t.role === 'user') {
+												return (
+													<article key={t.id ?? i} className="border-b border-mathua-border py-4 last:border-b-0">
+														<div className="mb-2 flex items-center font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
+															<span>You</span>
 														</div>
-													)}
-													{t.role === 'assistant' && !t.streaming && (t.content.trim() !== '' || (t.parts && t.parts.length > 0)) && (
-														<div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-mathua-border pt-1.5 font-mono text-[10px] text-mathua-muted">
-															<span className="truncate">{t.providerLabel ?? ''}</span>
-															<div className="flex shrink-0 items-center gap-1">
+														<div className={expanded || fullscreen ? 'whitespace-pre-wrap break-words text-[14px] leading-[1.65] text-mathua-primary' : 'whitespace-pre-wrap break-words text-[13px] leading-[1.65] text-mathua-primary'}>
+															{t.content}
+														</div>
+													</article>
+												)
+											}
+											const phase = phaseOf(t)
+											const active = isActivePhase(phase)
+											const traceVisible =
+												phase === 'thinking' || phase === 'streaming' || phase === 'stopped'
+											const thinkingElapsed =
+												phase === 'thinking' && t.startedAt ? Math.floor(Math.max(0, clock - t.startedAt) / 1000) : 0
+											const statusText =
+												phase === 'thinking'
+													? activeProviderLabel
+														? `Thinking with ${activeProviderLabel}`
+														: 'Thinking'
+													: phase === 'streaming'
+														? 'Writing'
+														: 'Stopped'
+											const settledLabel = t.providerLabel ?? ''
+											const durationSeconds =
+												typeof t.durationMs === 'number' && t.durationMs > 0
+													? `${(t.durationMs / 1000).toFixed(1)}s`
+													: ''
+											const contentReady = t.content.trim() !== '' || Boolean(t.parts && t.parts.length > 0)
+											const canRegenerate = !busy && (phase === 'stopped' || i === lastAssistantIndex)
+
+											return (
+												<article key={t.id ?? i} className="border-b border-mathua-border py-4 last:border-b-0">
+													<div className="mathua-active-rail" data-active={active ? 'true' : 'false'} />
+													<div className="mt-2 flex min-w-0 items-center justify-between gap-2 font-mono text-[10px] text-mathua-muted">
+														<div className="flex min-w-0 items-center gap-2">
+															{traceVisible && (
+																<div className="mathua-trace-slot" data-collapsed={t.traceCollapsed ? 'true' : 'false'}>
+																	<SlopeFieldTrace
+																		phase={phase}
+																		onLockComplete={() => markTraceLocked(t.id ?? '')}
+																	/>
+																</div>
+															)}
+															{phase === 'stopped' ? (
+																<>
+																	<span className="border border-mathua-border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide text-mathua-muted">
+																		Stopped
+																	</span>
+																</>
+															) : active ? (
+																<span role="status" aria-live="polite" className="truncate">
+																	{statusText}
+																</span>
+															) : (
+																<span className="flex min-w-0 items-center">
+																	<span className="truncate">{settledLabel}</span>
+																	{durationSeconds ? <span className="shrink-0"> · {durationSeconds}</span> : null}
+																</span>
+															)}
+															{phase === 'thinking' && thinkingElapsed >= 3 ? (
+																<span aria-hidden="true" className="shrink-0">
+																	· {thinkingElapsed}s
+																</span>
+															) : null}
+														</div>
+														{active ? (
+															<button
+																type="button"
+																onClick={stopStreaming}
+																aria-label="Stop generating"
+																title="Stop generating"
+																className="inline-flex h-8 shrink-0 items-center justify-center rounded-none border border-mathua-border px-2 text-mathua-muted hover:border-mathua-red hover:text-mathua-red"
+															>
+																<CircleStop size={12} />
+																<span className="ml-1 hidden sm:inline">Stop</span>
+															</button>
+														) : null}
+													</div>
+
+													{phase !== 'thinking' && contentReady ? (
+														<div className={[
+															'min-w-0 overflow-x-auto text-mathua-primary',
+															expanded || fullscreen ? 'mt-2 text-[14px] leading-[1.65]' : 'mt-2 text-[13px] leading-[1.65]',
+														].join(' ')}>
+															<ReplyBody turn={t} onNavigate={closePanel} />
+														</div>
+													) : null}
+
+													<div className="mt-3 flex min-h-[32px] items-center justify-end gap-1 font-mono text-[10px] text-mathua-muted">
+														{!active && phase !== 'stopped' && contentReady && (
+															<>
 																<button
 																	type="button"
-																	onClick={() => void sendFeedback(t, 1)}
+																	onClick={() => void copyReply(i, t.content)}
+																	aria-label={copiedIndex === i ? 'Copied reply' : 'Copy reply'}
+																	className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-none px-1.5 text-mathua-muted opacity-80 transition-opacity hover:bg-mathua-surface-elevated hover:text-mathua-primary hover:opacity-100 focus-visible:opacity-100"
+																>
+																	{copiedIndex === i ? <CopyCheck size={12} /> : <Copy size={12} />}
+																	<span>{copiedIndex === i ? 'Copied' : 'Copy'}</span>
+																</button>
+																<button
+																	type="button"
+																	onClick={() => void sendFeedback(t, 'up')}
 																	title="Helpful reply"
 																	aria-label="Helpful reply"
-																	aria-pressed={t.rating === 1}
-																	className={`inline-flex h-8 w-8 items-center justify-center rounded-none hover:bg-mathua-surface-elevated hover:text-mathua-primary ${t.rating === 1 ? 'text-mathua-green' : 'text-mathua-muted'}`}
+																	aria-pressed={t.rating === 'up'}
+																	className={`inline-flex h-8 w-8 items-center justify-center rounded-none opacity-80 transition-opacity hover:bg-mathua-surface-elevated hover:text-mathua-primary hover:opacity-100 focus-visible:opacity-100 ${t.rating === 'up' ? 'text-mathua-green' : 'text-mathua-muted'}`}
 																>
 																	<ThumbsUp size={12} />
 																</button>
 																<button
 																	type="button"
-																	onClick={() => void sendFeedback(t, -1)}
+																	onClick={() => void sendFeedback(t, 'down')}
 																	title="Not helpful reply"
 																	aria-label="Not helpful reply"
-																	aria-pressed={t.rating === -1}
-																	className={`inline-flex h-8 w-8 items-center justify-center rounded-none hover:bg-mathua-surface-elevated hover:text-mathua-primary ${t.rating === -1 ? 'text-mathua-red' : 'text-mathua-muted'}`}
+																	aria-pressed={t.rating === 'down'}
+																	className={`inline-flex h-8 w-8 items-center justify-center rounded-none opacity-80 transition-opacity hover:bg-mathua-surface-elevated hover:text-mathua-primary hover:opacity-100 focus-visible:opacity-100 ${t.rating === 'down' ? 'text-mathua-red' : 'text-mathua-muted'}`}
 																>
 																	<ThumbsDown size={12} />
 																</button>
-																{i === lastAssistantIndex && !busy && (
-																	<button
-																		type="button"
-																		onClick={() => regenerate(i)}
-																		title="Regenerate reply"
-																		aria-label="Regenerate reply"
-																		className="inline-flex h-8 w-8 items-center justify-center rounded-none text-mathua-muted hover:bg-mathua-surface-elevated hover:text-mathua-primary"
-																	>
-																		<RotateCcw size={12} />
-																	</button>
-																)}
-																<button
-																	type="button"
-																	onClick={() => void copyReply(i, t.content)}
-																	aria-label={copiedIndex === i ? 'Copied reply' : 'Copy reply'}
-																	className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-none px-1.5 text-mathua-muted hover:bg-mathua-surface-elevated hover:text-mathua-primary"
-																>
-																	{copiedIndex === i ? <CopyCheck size={12} /> : <Copy size={12} />}
-																	<span>{copiedIndex === i ? 'Copied' : 'Copy'}</span>
-																</button>
-															</div>
-														</div>
-													)}
-													{t.stopped && (
-														<p className="mt-1 font-mono text-[10px] text-mathua-muted">Stopped.</p>
-													)}
-												</div>
-											</div>
-										))}
+															</>
+														)}
+														{canRegenerate && (phase === 'stopped' || contentReady) && (
+															<button
+																type="button"
+																onClick={() => regenerate(i)}
+																title="Regenerate reply"
+																aria-label="Regenerate reply"
+																className="inline-flex h-8 items-center gap-1 rounded-none px-1.5 text-mathua-muted opacity-80 transition-opacity hover:bg-mathua-surface-elevated hover:text-mathua-primary hover:opacity-100 focus-visible:opacity-100"
+															>
+																<RotateCcw size={12} />
+																{phase === 'stopped' ? <span>Regenerate</span> : null}
+															</button>
+														)}
+													</div>
+												</article>
+											)
+										})}
 
 										{error && (
-											<div className="flex flex-wrap items-center justify-between gap-2 border border-mathua-red bg-mathua-surface px-3 py-2">
+											<div className="my-3 flex flex-wrap items-center justify-between gap-2 border border-mathua-red bg-mathua-surface px-3 py-2">
 												<p className="min-w-0 flex-1 text-[12px] text-mathua-red">{error}</p>
 												{lastFailed && (
 													<button
@@ -976,7 +1144,7 @@ export default function AssistantDock() {
 										)}
 									</div>
 								</div>
-								{showJump && (
+								{isDetached && busy && streamingNow && (
 									<button
 										type="button"
 										onClick={jumpToLatest}
@@ -984,7 +1152,7 @@ export default function AssistantDock() {
 										className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 border border-mathua-border bg-mathua-bg px-2.5 py-1.5 font-mono text-[10px] text-mathua-blue shadow-sm hover:border-mathua-blue"
 									>
 										<ArrowDown size={12} />
-										Latest
+										Jump to live
 									</button>
 								)}
 							</div>
@@ -1017,26 +1185,14 @@ export default function AssistantDock() {
 											aria-label="Your question"
 											className="max-h-40 min-h-[34px] min-w-0 flex-1 resize-none bg-transparent py-1.5 text-sm sm:text-[13px] leading-snug text-mathua-primary outline-none placeholder:text-mathua-muted"
 										/>
-										{busy && streamingNow ? (
-											<button
-												type="button"
-												onClick={stopStreaming}
-												aria-label="Stop generating"
-												title="Stop generating"
-												className="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-mathua-border bg-mathua-surface text-mathua-primary hover:border-mathua-red hover:text-mathua-red sm:h-8 sm:w-8"
-											>
-												<CircleStop size={15} />
-											</button>
-										) : (
-											<button
-												type="submit"
-												disabled={busy || !draft.trim()}
-												aria-label="Send"
-												className="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-mathua-blue bg-mathua-blue-faint text-mathua-blue hover:bg-mathua-blue hover:text-white disabled:border-mathua-border disabled:bg-transparent disabled:text-mathua-muted sm:h-8 sm:w-8"
-											>
-												<ArrowUp size={15} />
-											</button>
-										)}
+										<button
+											type="submit"
+											disabled={busy || !draft.trim()}
+											aria-label="Send"
+											className="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-mathua-blue bg-mathua-blue-faint text-mathua-blue hover:bg-mathua-blue hover:text-white disabled:border-mathua-border disabled:bg-transparent disabled:text-mathua-muted sm:h-8 sm:w-8"
+										>
+											<ArrowUp size={15} />
+										</button>
 									</div>
 									{expanded || fullscreen ? (
 										<p className="hidden font-mono text-[10px] text-mathua-muted sm:block">

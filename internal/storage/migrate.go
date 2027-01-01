@@ -1061,6 +1061,19 @@ CREATE INDEX IF NOT EXISTS idx_ai_usage_events_student_time
 CREATE INDEX IF NOT EXISTS idx_ai_usage_events_conn_time
     ON ai_usage_events(student_id, connection_id, created_at DESC);
 
+-- Mutable assistant feedback: one row per learner and turn. Rating changes
+-- overwrite the row and clearing removes it; no message text is stored.
+CREATE TABLE IF NOT EXISTS assistant_feedback (
+    student_id TEXT NOT NULL,
+    turn_id    TEXT NOT NULL,
+    rating     TEXT NOT NULL,
+    provider   TEXT NOT NULL DEFAULT '',
+    model      TEXT NOT NULL DEFAULT '',
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (student_id, turn_id),
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+);
+
 -- Course Mapper. Uploaded bytes are private to the owner and are never served
 -- through a public object URL. The extraction record is immutable; the map is
 -- an editable overlay and the plan is a separate revisioned record.

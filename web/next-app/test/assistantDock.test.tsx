@@ -36,25 +36,24 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('../components/ai/AIModelButton', async () => {
 	const React = await import('react')
-	return {
-		default: ({
-			taskKey,
-			onChanged,
-		}: {
-			taskKey: string
-			onChanged?: (state: typeof mockedModelSelection) => void
-		}) => {
-			React.useEffect(() => {
-				onChanged?.(mockedModelSelection)
-			}, [onChanged])
-			if (!mockedModelSelection.connection) return null
-			return (
-				<button type="button" data-testid="assistant-model-button" data-task-key={taskKey}>
-					{mockedModelSelection.connection.label} · {mockedModelSelection.model}
-				</button>
-			)
-		},
+	function MockAIModelButton({
+		taskKey,
+		onChanged,
+	}: {
+		taskKey: string
+		onChanged?: (state: typeof mockedModelSelection) => void
+	}) {
+		React.useEffect(() => {
+			onChanged?.(mockedModelSelection)
+		}, [onChanged])
+		if (!mockedModelSelection.connection) return null
+		return (
+			<button type="button" data-testid="assistant-model-button" data-task-key={taskKey}>
+				{mockedModelSelection.connection.label} · {mockedModelSelection.model}
+			</button>
+		)
 	}
+	return { default: MockAIModelButton }
 })
 
 vi.mock('next/link', () => ({
@@ -88,7 +87,6 @@ vi.mock('../components/icons', () => ({
 	Copy: () => <span aria-hidden="true">copy</span>,
 	CopyCheck: () => <span aria-hidden="true">copied</span>,
 	Expand: () => <span aria-hidden="true">expand</span>,
-	LoaderCircle: () => <span aria-hidden="true">loader</span>,
 	MessagesSquare: () => <span aria-hidden="true">chat</span>,
 	RotateCcw: () => <span aria-hidden="true">reset</span>,
 	Scan: () => <span aria-hidden="true">fullscreen</span>,
@@ -345,7 +343,7 @@ describe('AssistantDock', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Stop generating' }))
 
 		expect(await screen.findByText('Partial answer')).toBeInTheDocument()
-		expect(await screen.findByText('Stopped.')).toBeInTheDocument()
+		expect(await screen.findByText('Stopped')).toBeInTheDocument()
 		expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument()
 	})
 
@@ -447,7 +445,7 @@ describe('AssistantDock', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Helpful reply' }))
 		await waitFor(() =>
 			expect(rateAssistantMock).toHaveBeenCalledWith(
-				expect.objectContaining({ rating: 1, turn_id: expect.any(String) }),
+				expect.objectContaining({ rating: 'up', turnId: expect.any(String) }),
 			),
 		)
 		expect(screen.getByRole('button', { name: 'Helpful reply' })).toHaveAttribute('aria-pressed', 'true')
@@ -455,6 +453,182 @@ describe('AssistantDock', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Regenerate reply' }))
 		expect(await screen.findByText('Second answer.')).toBeInTheDocument()
 		expect(askAssistantMock).toHaveBeenCalledTimes(2)
+	})
+
+	it('toggles feedback clear and rolls back a failed rating', async () => {
+		getConfigMock.mockResolvedValue({ ai_enabled: true })
+		askAssistantMock.mockResolvedValue({
+			reply: 'Answer with attribution.',
+			segments: [],
+			provider_id: 'deepseek',
+			provider_name: 'DeepSeek',
+			model_id: 'deepseek-chat',
+			using_user_model: true,
+		})
+		render(<AssistantDock />)
+
+		await screen.findByRole('button', { name: 'Open assistant' })
+		openPanel()
+		fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'Why?' } })
+		fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+		expect(await screen.findByText('Answer with attribution.')).toBeInTheDocument()
+
+		fireEvent.click(screen.getByRole('button', { name: 'Helpful reply' }))
+		await waitFor(() =>
+			expect(rateAssistantMock).toHaveBeenCalledWith(
+				expect.objectContaining({
+					turnId: expect.any(String),
+					rating: 'up',
+					provider: 'deepseek',
+					model: 'deepseek-chat',
+				}),
+			),
+		)
+		expect(screen.getByRole('button', { name: 'Helpful reply' })).toHaveAttribute('aria-pressed', 'true')
+
+		// Clicking the active thumb again clears the saved rating.
+		fireEvent.click(screen.getByRole('button', { name: 'Helpful reply' }))
+		await waitFor(() =>
+			expect(rateAssistantMock).toHaveBeenLastCalledWith(expect.objectContaining({ rating: 'clear' })),
+		)
+		expect(screen.getByRole('button', { name: 'Helpful reply' })).toHaveAttribute('aria-pressed', 'false')
+
+		// A failed write rolls the optimistic state back.
+		rateAssistantMock.mockRejectedValueOnce(new Error('offline'))
+		fireEvent.click(screen.getByRole('button', { name: 'Not helpful reply' }))
+		expect(screen.getByRole('button', { name: 'Not helpful reply' })).toHaveAttribute('aria-pressed', 'true')
+		await waitFor(() =>
+			expect(screen.getByRole('button', { name: 'Not helpful reply' })).toHaveAttribute(
+				'aria-pressed',
+				'false',
+			),
+		)
+
+		fireEvent.click(screen.getByRole('button', { name: 'Not helpful reply' }))
+		await waitFor(() =>
+			expect(screen.getByRole('button', { name: 'Not helpful reply' })).toHaveAttribute('aria-pressed', 'true'),
+		)
+		expect(rateAssistantMock).toHaveBeenLastCalledWith(
+			expect.objectContaining({ rating: 'down', provider: 'deepseek', model: 'deepseek-chat' }),
+		)
+	})
+
+	it('holds incomplete LaTeX while streaming, shows a caret and renders math once closed', async () => {
+		getConfigMock.mockResolvedValue({ ai_enabled: true })
+		let emit: ((text: string) => void) | undefined
+		let finish: ((reply: unknown) => void) | undefined
+		askAssistantStreamMock.mockImplementation(
+			(_body: unknown, handlers?: { onDelta?: (text: string) => void }) =>
+				new Promise((resolve) => {
+					emit = handlers?.onDelta
+					finish = resolve
+				}),
+		)
+		render(<AssistantDock />)
+
+		await screen.findByRole('button', { name: 'Open assistant' })
+		openPanel()
+		fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'Derivative?' } })
+		fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+
+		await waitFor(() => expect(emit).toBeDefined())
+		expect(screen.getByTestId('slope-field-trace')).toHaveAttribute('data-phase', 'thinking')
+
+		act(() => emit?.('The rule is $x'))
+		expect(await screen.findByLabelText('Rendering equation')).toBeInTheDocument()
+		expect(document.querySelector('.mathua-stream-caret')).not.toBeNull()
+		expect(screen.getByTestId('slope-field-trace')).toHaveAttribute('data-phase', 'streaming')
+		expect(screen.queryByTestId('math')).toBeNull()
+
+		await act(async () => {
+			emit?.('^2$')
+		})
+		expect(await screen.findByTestId('math')).toHaveTextContent('x^2')
+		expect(screen.queryByLabelText('Rendering equation')).toBeNull()
+		expect(document.querySelector('.mathua-stream-caret')).not.toBeNull()
+
+		await act(async () => {
+			finish?.({ reply: 'The rule is $x^2$.', segments: [] })
+		})
+		expect(await screen.findByTestId('math')).toHaveTextContent('x^2')
+		expect(document.querySelector('.mathua-stream-caret')).toBeNull()
+	})
+
+	it('shows elapsed thinking seconds only after three seconds', async () => {
+		getConfigMock.mockResolvedValue({ ai_enabled: true })
+		askAssistantStreamMock.mockImplementation(() => new Promise(() => {}))
+		render(<AssistantDock />)
+
+		await screen.findByRole('button', { name: 'Open assistant' })
+		openPanel()
+		vi.useFakeTimers()
+		try {
+			fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'Slow question' } })
+			fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+			expect(screen.getByTestId('slope-field-trace')).toHaveAttribute('data-phase', 'thinking')
+			expect(screen.queryByText(/· 2s/)).toBeNull()
+			expect(screen.queryByText(/· 3s/)).toBeNull()
+
+			await act(async () => {
+				vi.advanceTimersByTime(2000)
+			})
+			expect(screen.queryByText(/· 2s/)).toBeNull()
+			expect(screen.queryByText(/· 3s/)).toBeNull()
+
+			await act(async () => {
+				vi.advanceTimersByTime(1000)
+			})
+			expect(screen.getByText(/· 3s/)).toBeInTheDocument()
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('drops unsafe saved links and legacy untyped saved history', async () => {
+		window.localStorage.setItem(ASSISTANT_CONSENT_KEY, ASSISTANT_CONSENT_VERSION)
+		window.localStorage.setItem(
+			ASSISTANT_HISTORY_KEY,
+			JSON.stringify([
+				{ id: 'm1', role: 'user', parts: [{ type: 'text', text: 'Safe question' }], createdAt: 1 },
+				{
+					id: 'm2',
+					role: 'assistant',
+					parts: [
+						{ type: 'text', text: 'Internal path ' },
+						{ type: 'link', label: 'Learn', href: '/learn' },
+						{ type: 'link', label: 'Evil', href: 'https://evil.example/steal' },
+						{ type: 'link', label: 'Script', href: 'javascript:alert(1)' },
+						{ type: 'link', label: 'Protocol relative', href: '//evil.example' },
+					],
+					createdAt: 2,
+					provider: 'deepseek',
+					model: 'deepseek-chat',
+					rating: 'up',
+				},
+				{ id: 'legacy', role: 'assistant', content: 'Legacy reply' },
+				{
+					id: 'only-evil',
+					role: 'assistant',
+					parts: [{ type: 'link', label: 'Only evil', href: 'https://evil.example' }],
+					createdAt: 3,
+				},
+			]),
+		)
+		getConfigMock.mockResolvedValue({ ai_enabled: true })
+		render(<AssistantDock />)
+
+		await screen.findByRole('button', { name: 'Open assistant' })
+		openPanel()
+
+		expect(await screen.findByText('Safe question')).toBeInTheDocument()
+		expect(screen.getByText(/Internal path/)).toBeInTheDocument()
+		expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/learn')
+		expect(screen.queryByRole('link', { name: 'Evil' })).toBeNull()
+		expect(screen.queryByText('Evil')).toBeNull()
+		expect(screen.queryByText('Script')).toBeNull()
+		expect(screen.queryByText('Protocol relative')).toBeNull()
+		expect(screen.queryByText('Legacy reply')).toBeNull()
+		expect(screen.queryByText('Only evil')).toBeNull()
 	})
 
 	it('keeps the draft on failure and retries the same question', async () => {

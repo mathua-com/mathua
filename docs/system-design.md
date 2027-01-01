@@ -70,13 +70,13 @@ The architecture is streamlined with a single UI delivery method through the RES
 
 ### Schema Overview
 
-The schema has 109 tables. The five that carry the learning loop are `students`, `concept_progress`,
+The schema has 110 tables. The five that carry the learning loop are `students`, `concept_progress`,
 `sessions`, `attempts` and `questions`. The rest support the product around them, including
 `active_sessions`, `student_topic_speed`, `quiz_completions`, `avatar_images`,
 `password_resets`, `identities`, `email_verifications`, `link_tokens`, `question_reports`,
 `admin_invitations`, `admin_audit`, `server_sessions`, `schema_migrations`,
-`personal_access_tokens`, `ai_connections`, `ai_routing_prefs`, `ai_usage_events` and the seven
-Course Mapper tables described below.
+`personal_access_tokens`, `ai_connections`, `ai_routing_prefs`, `ai_usage_events`,
+`assistant_feedback` and the seven Course Mapper tables described below.
 
 ![Data Model](diagrams/system-design-data-model-dark.svg)
 
@@ -628,7 +628,7 @@ Trade-off: generation latency. Complex polynomial questions require a SymPy subp
 
 ### Why No ORM?
 
-The schema has 109 tables with straightforward relationships. Raw SQL with `database/sql` gives:
+The schema has 110 tables with straightforward relationships. Raw SQL with `database/sql` gives:
 - Full control over query optimization (especially the FSRS-6 review upsert and leaderboard queries)
 - No query generation overhead
 - Transparent SQL for debugging
@@ -702,9 +702,9 @@ The commercial tables are `entitlements`, `billing_subscriptions`, `billing_even
 `billing_transactions`, `contributors` and `contributor_audit`. Course Mapper adds seven
 owner-scoped tables, and MCP plus the global AI ecosystem add `personal_access_tokens`,
 `ai_connections`, `ai_routing_prefs` and `ai_usage_events`. Durable AI turns, private
-model history, preview imports, playbooks, persistent memory, formatted exports and
-learning pages add their own owner-scoped tables. All are included in the 109-table
-count.
+model history, preview imports, playbooks, persistent memory, formatted exports,
+learning pages and mutable assistant feedback add their own owner-scoped tables. All
+are included in the 110-table count.
 
 ## 13. Production Operations and Backup
 

@@ -65,6 +65,32 @@ type ProductEventStore interface {
 	ListProductEvents(studentID string, limit int) ([]ProductEvent, error)
 }
 
+// AssistantFeedback is one learner's mutable rating of one assistant turn.
+//
+// There is one row per (student_id, turn_id). Changing a rating overwrites the
+// same row, and clearing it deletes the row. Provider and model are optional
+// attribution labels bounded to 64 printable characters; no message text is
+// stored here.
+type AssistantFeedback struct {
+	StudentID string
+	TurnID    string
+	Rating    string
+	Provider  string
+	Model     string
+	UpdatedAt time.Time
+}
+
+// AssistantFeedbackStore is the assistant feedback persistence surface.
+type AssistantFeedbackStore interface {
+	// UpsertAssistantFeedback inserts or replaces the rating for one turn.
+	UpsertAssistantFeedback(feedback AssistantFeedback) error
+	// ClearAssistantFeedback deletes the rating for one turn. Missing rows are
+	// not an error.
+	ClearAssistantFeedback(studentID, turnID string) error
+	// GetAssistantFeedback returns nil and no error when no rating exists.
+	GetAssistantFeedback(studentID, turnID string) (*AssistantFeedback, error)
+}
+
 type entitlementAccess struct {
 	db     *sql.DB
 	rebind func(string) string
@@ -82,6 +108,34 @@ var _ EntitlementStore = (*SQLiteStore)(nil)
 var _ EntitlementStore = (*PostgresStore)(nil)
 var _ ProductEventStore = (*SQLiteStore)(nil)
 var _ ProductEventStore = (*PostgresStore)(nil)
+var _ AssistantFeedbackStore = (*SQLiteStore)(nil)
+var _ AssistantFeedbackStore = (*PostgresStore)(nil)
+
+const maxAssistantFeedbackLabelLen = 64
+
+func validAssistantFeedbackTurnID(s string) bool {
+	if s == "" || len(s) > 128 {
+		return false
+	}
+	for _, r := range s {
+		if r < 0x21 || r > 0x7e {
+			return false
+		}
+	}
+	return true
+}
+
+func validAssistantFeedbackLabel(s string) bool {
+	if len(s) > maxAssistantFeedbackLabelLen {
+		return false
+	}
+	for _, r := range s {
+		if r < 0x20 || r > 0x7e {
+			return false
+		}
+	}
+	return true
+}
 
 func normalizedEntitlement(record EntitlementRecord) EntitlementRecord {
 	record.StudentID = strings.TrimSpace(record.StudentID)
@@ -261,6 +315,89 @@ func (a entitlementAccess) listEvents(studentID string, limit int) ([]ProductEve
 	return out, nil
 }
 
+func (a entitlementAccess) upsertAssistantFeedback(feedback AssistantFeedback) error {
+	feedback.StudentID = strings.TrimSpace(feedback.StudentID)
+	feedback.TurnID = strings.TrimSpace(feedback.TurnID)
+	feedback.Rating = strings.TrimSpace(feedback.Rating)
+	feedback.Provider = strings.TrimSpace(feedback.Provider)
+	feedback.Model = strings.TrimSpace(feedback.Model)
+	if feedback.StudentID == "" {
+		return fmt.Errorf("assistant feedback: student_id is required")
+	}
+	if !validAssistantFeedbackTurnID(feedback.TurnID) {
+		return fmt.Errorf("assistant feedback: invalid turn_id")
+	}
+	if feedback.Rating != "up" && feedback.Rating != "down" {
+		return fmt.Errorf("assistant feedback: rating must be up or down")
+	}
+	if !validAssistantFeedbackLabel(feedback.Provider) {
+		return fmt.Errorf("assistant feedback: invalid provider")
+	}
+	if !validAssistantFeedbackLabel(feedback.Model) {
+		return fmt.Errorf("assistant feedback: invalid model")
+	}
+	updatedAt := feedback.UpdatedAt.UTC()
+	if updatedAt.IsZero() {
+		updatedAt = time.Now().UTC()
+	}
+	_, err := a.db.ExecContext(context.Background(), a.rebind(`
+		INSERT INTO assistant_feedback (student_id, turn_id, rating, provider, model, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?)
+		ON CONFLICT(student_id, turn_id) DO UPDATE SET
+			rating = excluded.rating,
+			provider = excluded.provider,
+			model = excluded.model,
+			updated_at = excluded.updated_at
+	`), feedback.StudentID, feedback.TurnID, feedback.Rating,
+		feedback.Provider, feedback.Model, updatedAt.UnixNano())
+	if err != nil {
+		return fmt.Errorf("assistant feedback: write: %w", err)
+	}
+	return nil
+}
+
+func (a entitlementAccess) clearAssistantFeedback(studentID, turnID string) error {
+	studentID = strings.TrimSpace(studentID)
+	turnID = strings.TrimSpace(turnID)
+	if studentID == "" || turnID == "" {
+		return nil
+	}
+	if _, err := a.db.ExecContext(context.Background(), a.rebind(`
+		DELETE FROM assistant_feedback WHERE student_id = ? AND turn_id = ?
+	`), studentID, turnID); err != nil {
+		return fmt.Errorf("assistant feedback: clear: %w", err)
+	}
+	return nil
+}
+
+func (a entitlementAccess) getAssistantFeedback(studentID, turnID string) (*AssistantFeedback, error) {
+	studentID = strings.TrimSpace(studentID)
+	turnID = strings.TrimSpace(turnID)
+	if studentID == "" || turnID == "" {
+		return nil, nil
+	}
+	var (
+		feedback  AssistantFeedback
+		updatedAt int64
+	)
+	err := a.db.QueryRowContext(context.Background(), a.rebind(`
+		SELECT student_id, turn_id, rating, provider, model, updated_at
+		FROM assistant_feedback
+		WHERE student_id = ? AND turn_id = ?
+	`), studentID, turnID).Scan(
+		&feedback.StudentID, &feedback.TurnID, &feedback.Rating,
+		&feedback.Provider, &feedback.Model, &updatedAt,
+	)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("assistant feedback: read: %w", err)
+	}
+	feedback.UpdatedAt = time.Unix(0, updatedAt).UTC()
+	return &feedback, nil
+}
+
 func (s *SQLiteStore) GetEntitlement(studentID string) (*EntitlementRecord, error) {
 	return s.entitlements().get(studentID)
 }
@@ -277,6 +414,18 @@ func (s *SQLiteStore) ListProductEvents(studentID string, limit int) ([]ProductE
 	return s.entitlements().listEvents(studentID, limit)
 }
 
+func (s *SQLiteStore) UpsertAssistantFeedback(feedback AssistantFeedback) error {
+	return s.entitlements().upsertAssistantFeedback(feedback)
+}
+
+func (s *SQLiteStore) ClearAssistantFeedback(studentID, turnID string) error {
+	return s.entitlements().clearAssistantFeedback(studentID, turnID)
+}
+
+func (s *SQLiteStore) GetAssistantFeedback(studentID, turnID string) (*AssistantFeedback, error) {
+	return s.entitlements().getAssistantFeedback(studentID, turnID)
+}
+
 func (s *PostgresStore) GetEntitlement(studentID string) (*EntitlementRecord, error) {
 	return s.entitlements().get(studentID)
 }
@@ -291,4 +440,16 @@ func (s *PostgresStore) RecordProductEvent(event ProductEvent) (bool, error) {
 
 func (s *PostgresStore) ListProductEvents(studentID string, limit int) ([]ProductEvent, error) {
 	return s.entitlements().listEvents(studentID, limit)
+}
+
+func (s *PostgresStore) UpsertAssistantFeedback(feedback AssistantFeedback) error {
+	return s.entitlements().upsertAssistantFeedback(feedback)
+}
+
+func (s *PostgresStore) ClearAssistantFeedback(studentID, turnID string) error {
+	return s.entitlements().clearAssistantFeedback(studentID, turnID)
+}
+
+func (s *PostgresStore) GetAssistantFeedback(studentID, turnID string) (*AssistantFeedback, error) {
+	return s.entitlements().getAssistantFeedback(studentID, turnID)
 }
