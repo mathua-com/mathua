@@ -673,9 +673,9 @@ const PLUS_CAPABILITIES = [
   {
     icon: Network,
     title: 'Ask Docs, BYOK & Live MCP',
-    metric: '31 AI providers · MCP',
+    metric: '32 AI providers · MCP',
     detail:
-      'Page-cited search over your uploaded textbooks, 31 supported AI providers (including Ollama and custom endpoints) and read-only MCP for Claude, ChatGPT, Cursor and VS Code.',
+      'Page-cited search over your uploaded textbooks, 32 supported AI providers (including Ollama and custom endpoints) and read-only MCP for Claude, ChatGPT, Cursor and VS Code.',
   },
   {
     icon: BookOpen,

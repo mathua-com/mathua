@@ -100,7 +100,7 @@ func textModel(provider, id, name string, ctx, maxOut int, tools, structured, re
 }
 
 var registry = []ProviderManifest{
-	// ---------------- Priority 1: Broad API Compatibility (11 providers) ----------------
+	// ---------------- Priority 1: Broad API Compatibility (12 providers) ----------------
 	{
 		ID:                    "openrouter",
 		Name:                  "OpenRouter",
@@ -380,6 +380,31 @@ var registry = []ProviderManifest{
 			textModel("aimlapi", "google/gemini-2.5-flash", "Gemini 2.5 Flash (via AI/ML API)", 1000000, 65536, true, true, true, true, fptr(0.30), fptr(2.50), "USD"),
 			textModel("aimlapi", "openai/gpt-4o-mini", "GPT-4o mini (via AI/ML API)", 128000, 16384, true, true, false, true, fptr(0.15), fptr(0.60), "USD"),
 			textModel("aimlapi", "openai/gpt-4.1-mini", "GPT-4.1 mini (via AI/ML API)", 1000000, 32768, true, true, false, true, fptr(0.40), fptr(1.60), "USD"),
+		},
+	},
+	{
+		ID:                    "martllm",
+		Name:                  "MartLLM",
+		Priority:              1,
+		Category:              "aggregator",
+		ConnectionTypes:       []string{"aggregator_key"},
+		DefaultConnectionType: "aggregator_key",
+		WireFormat:            "openai",
+		Regions: []RegionEndpoint{
+			{ID: "global", Label: "Global", BaseURL: "https://api.martllm.com/v1"},
+		},
+		DefaultModel:       "deepseek/deepseek-chat",
+		KeyPlaceholder:     "Paste MartLLM API key",
+		RequiresAPIKey:     true,
+		SupportsDiscovery:  true,
+		DiscoveryPath:      "/models",
+		DiscoveryModelType: "chat",
+		DocsURL:            "https://martllm.com/docs?ref=agent:mathua",
+		BillingNote:        "Prepaid MartLLM account credit with per-key spending limits and daily caps; requests over the limit return HTTP 402 with nothing charged.",
+		PrivacyNote:        "Requests route through MartLLM to the selected upstream model provider.",
+		RegionNotes:        "Accessible internationally with card payments; individual upstream models may enforce regional policies.",
+		CuratedModels: []ModelMetadata{
+			textModel("martllm", "deepseek/deepseek-chat", "DeepSeek V3 (via MartLLM)", 163840, 16000, true, true, false, false, fptr(0.28), fptr(0.78), "USD"),
 		},
 	},
 

@@ -265,6 +265,7 @@ func parseDiscoveredModels(m ProviderManifest, raw []byte, verifiedAt string) []
 			DisplayName         string   `json:"display_name"`
 			ContextLength       int      `json:"context_length"`
 			MaxCompletionTokens int      `json:"max_completion_tokens"`
+			MaxOutputTokens     int      `json:"max_output_tokens"`
 			SupportedParameters []string `json:"supported_parameters"`
 			Architecture        struct {
 				InputModalities  []string `json:"input_modalities"`
@@ -312,7 +313,7 @@ func parseDiscoveredModels(m ProviderManifest, raw []byte, verifiedAt string) []
 			VerifiedAt:         verifiedAt,
 			Source:             "live_discovery",
 		}
-		if (m.ID == "openrouter" || m.ID == "aimlapi") && strings.Contains(id, "/") {
+		if (m.ID == "openrouter" || m.ID == "aimlapi" || m.ID == "martllm") && strings.Contains(id, "/") {
 			meta.UnderlyingProvider = strings.SplitN(id, "/", 2)[0]
 		}
 		if base, ok := curatedByID[id]; ok {
@@ -335,6 +336,8 @@ func parseDiscoveredModels(m ProviderManifest, raw []byte, verifiedAt string) []
 		}
 		if item.MaxCompletionTokens > 0 {
 			meta.MaxOutputTokens = item.MaxCompletionTokens
+		} else if item.MaxOutputTokens > 0 {
+			meta.MaxOutputTokens = item.MaxOutputTokens
 		} else if item.TopProvider.MaxCompletionTokens > 0 {
 			meta.MaxOutputTokens = item.TopProvider.MaxCompletionTokens
 		}
