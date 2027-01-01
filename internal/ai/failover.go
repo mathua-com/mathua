@@ -147,3 +147,100 @@ func (c *Chain) Complete(ctx context.Context, class DataClass, req Request) (Res
 	c.stats.fallback()
 	return Result{}, lastErr
 }
+
+// Stream sends req to each eligible provider in turn, delivering text deltas
+// through onDelta. Failover follows Complete's rules, with one extra rule:
+// once a provider has emitted any text the chain never tries another provider,
+// because a second provider's answer would interleave with the partial reply.
+// Providers that do not implement Streamer fall back to Chat and emit its text
+// once.
+func (c *Chain) Stream(ctx context.Context, class DataClass, req Request, onDelta func(string)) (Result, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if err := ctx.Err(); err != nil {
+		return Result{}, err
+	}
+	if c == nil || c.registry == nil {
+		return Result{}, ErrNoProvider
+	}
+	c.stats.request()
+	callCtx := ctx
+	if c.deadline > 0 {
+		var cancel context.CancelFunc
+		callCtx, cancel = context.WithTimeout(ctx, c.deadline)
+		defer cancel()
+	}
+	providers := c.registry.Select(class)
+	if len(providers) == 0 {
+		c.stats.fallback()
+		return Result{}, ErrNoProvider
+	}
+	var lastErr error
+	for i, p := range providers {
+		if err := callCtx.Err(); err != nil {
+			c.stats.fallback()
+			if ctx.Err() != nil {
+				return Result{}, ctx.Err()
+			}
+			return Result{}, err
+		}
+		emitted := false
+		emit := func(delta string) {
+			if delta == "" {
+				return
+			}
+			emitted = true
+			if onDelta != nil {
+				onDelta(delta)
+			}
+		}
+		var (
+			resp Response
+			err  error
+		)
+		if streamer, ok := p.(Streamer); ok {
+			resp, err = streamer.ChatStream(callCtx, req, emit)
+		} else {
+			resp, err = p.Chat(callCtx, req)
+			if err == nil && resp.Text != "" {
+				emit(resp.Text)
+			}
+		}
+		if err == nil {
+			if i > 0 {
+				c.stats.failover()
+			}
+			c.stats.success()
+			return Result{Response: resp, Provider: p.ID(), Attempts: i + 1}, nil
+		}
+		// A provider that already streamed text cannot be failed over: the
+		// learner has seen part of its answer, and another provider's text
+		// would be interleaved with it.
+		if emitted {
+			if ctx.Err() != nil {
+				return Result{}, ctx.Err()
+			}
+			c.stats.fallback()
+			return Result{}, err
+		}
+		// A cancelled context is the caller's decision, not a provider fault.
+		if ctx.Err() != nil {
+			return Result{}, ctx.Err()
+		}
+		// Our own whole-chain deadline ran out. There is no budget left to try
+		// the next provider, and pretending otherwise would push the response
+		// past the server's write deadline.
+		if callCtx.Err() != nil {
+			c.stats.fallback()
+			return Result{}, callCtx.Err()
+		}
+		lastErr = err
+		if !IsTransient(err) {
+			c.stats.fallback()
+			return Result{}, err
+		}
+	}
+	c.stats.fallback()
+	return Result{}, lastErr
+}

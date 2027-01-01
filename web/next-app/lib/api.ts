@@ -5265,6 +5265,17 @@ export interface AssistantReply {
  * `history` is replayed so follow-up questions keep context; the server bounds
  * it and keeps only user and assistant turns.
  */
+function normalizeAssistantReply(data: AssistantReply): AssistantReply {
+	return {
+		reply: data.reply,
+		segments: data.segments ?? [],
+		provider_id: data.provider_id,
+		provider_name: data.provider_name,
+		model_id: data.model_id,
+		using_user_model: data.using_user_model,
+	}
+}
+
 export async function askAssistant(body: { message: string; history?: AssistantTurn[] }): Promise<AssistantReply> {
 	const headers = { 'Content-Type': 'application/json', ...getAuthHeaders() } satisfies Record<string, string>
 	const res = await authedFetch(`${API_BASE}/api/ai/assistant`, {
@@ -5274,14 +5285,127 @@ export async function askAssistant(body: { message: string; history?: AssistantT
 	})
 	if (!res.ok) await throwWithResponse(res, `Assistant unavailable: ${res.status}`)
 	const data = (await res.json()) as AssistantReply
-	return {
-		reply: data.reply,
-		segments: data.segments ?? [],
-		provider_id: data.provider_id,
-		provider_name: data.provider_name,
-		model_id: data.model_id,
-		using_user_model: data.using_user_model,
+	return normalizeAssistantReply(data)
+}
+
+export interface AssistantStreamHandlers {
+	onDelta?: (text: string) => void
+	signal?: AbortSignal
+}
+
+/**
+ * Ask the floating assistant and consume its server-sent events. The stream
+ * sends `delta` events with raw text chunks, then one `done` event carrying the
+ * same shape as the JSON endpoint. Quota and configuration failures happen
+ * before the stream opens, so they still arrive as a normal HTTP response.
+ */
+export async function askAssistantStream(
+	body: { message: string; history?: AssistantTurn[] },
+	handlers: AssistantStreamHandlers = {},
+): Promise<AssistantReply> {
+	const headers = {
+		'Content-Type': 'application/json',
+		Accept: 'text/event-stream',
+		...getAuthHeaders(),
+	} satisfies Record<string, string>
+	const res = await authedFetch(`${API_BASE}/api/ai/assistant`, {
+		method: 'POST',
+		headers,
+		body: JSON.stringify({ ...body, stream: true }),
+		signal: handlers.signal,
+	})
+	if (!res.ok) await throwWithResponse(res, `Assistant unavailable: ${res.status}`)
+	if (!res.body) throw new Error('Assistant unavailable: empty stream')
+
+	const reader = res.body.getReader()
+	const decoder = new TextDecoder()
+	let buffer = ''
+	let eventName = ''
+	let dataLines: string[] = []
+	let finalReply: AssistantReply | null = null
+
+	const dispatch = () => {
+		const raw = dataLines.join('\n')
+		const event = eventName
+		eventName = ''
+		dataLines = []
+		if (!raw) return
+		if (event === 'delta') {
+			try {
+				const parsed = JSON.parse(raw) as { text?: string }
+				if (parsed.text) handlers.onDelta?.(parsed.text)
+			} catch {
+				// Ignore a malformed delta; the final done event carries the full reply.
+			}
+			return
+		}
+		if (event === 'error') {
+			let message = 'The assistant is unavailable right now. Everything else still works.'
+			try {
+				const parsed = JSON.parse(raw) as { error?: string }
+				if (parsed.error) message = parsed.error
+			} catch {
+				// Keep the generic message.
+			}
+			throw new Error(message)
+		}
+		if (event === 'done') {
+			const parsed = JSON.parse(raw) as AssistantReply
+			finalReply = normalizeAssistantReply(parsed)
+		}
 	}
+
+	const processLine = (rawLine: string) => {
+		const line = rawLine.replace(/\r$/, '')
+		if (line === '') {
+			dispatch()
+		} else if (line.startsWith('event:')) {
+			eventName = line.slice(6).trim()
+		} else if (line.startsWith('data:')) {
+			dataLines.push(line.slice(5).trimStart())
+		}
+	}
+
+	const consume = (chunk: string) => {
+		buffer += chunk
+		let newline = buffer.indexOf('\n')
+		while (newline !== -1) {
+			const line = buffer.slice(0, newline)
+			buffer = buffer.slice(newline + 1)
+			processLine(line)
+			newline = buffer.indexOf('\n')
+		}
+	}
+
+	try {
+		for (;;) {
+			const { value, done } = await reader.read()
+			if (done) break
+			consume(decoder.decode(value, { stream: true }))
+		}
+		consume(decoder.decode())
+		if (buffer) processLine(buffer)
+		dispatch()
+	} finally {
+		reader.releaseLock()
+	}
+	if (finalReply) return finalReply
+	throw new Error('The assistant did not finish its reply.')
+}
+
+export async function rateAssistant(body: {
+	turn_id: string
+	rating: 1 | -1
+	provider_id?: string
+	model_id?: string
+}): Promise<void> {
+	const headers = { 'Content-Type': 'application/json', ...getAuthHeaders() } satisfies Record<string, string>
+	const res = await authedFetch(`${API_BASE}/api/ai/assistant/feedback`, {
+		method: 'POST',
+		headers,
+		body: JSON.stringify(body),
+	})
+	if (!res.ok) await throwWithResponse(res, `Assistant feedback failed: ${res.status}`)
 }
 
 export interface GoalScopeRes {

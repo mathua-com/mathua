@@ -136,10 +136,19 @@ type chatBody struct {
 	ResponseFormat  *responseFormat `json:"response_format,omitempty"`
 	ReasoningEffort string          `json:"reasoning_effort,omitempty"`
 	Thinking        *thinkingConfig `json:"thinking,omitempty"`
+	Stream          bool            `json:"stream,omitempty"`
 }
 
 type responseFormat struct {
 	Type string `json:"type"`
+}
+
+type chatUsage struct {
+	PromptTokens            int `json:"prompt_tokens"`
+	CompletionTokens        int `json:"completion_tokens"`
+	CompletionTokensDetails struct {
+		ReasoningTokens int `json:"reasoning_tokens"`
+	} `json:"completion_tokens_details"`
 }
 
 type chatResponse struct {
@@ -149,23 +158,27 @@ type chatResponse struct {
 		Message      chatMessage `json:"message"`
 		FinishReason string      `json:"finish_reason"`
 	} `json:"choices"`
-	Usage struct {
-		PromptTokens            int `json:"prompt_tokens"`
-		CompletionTokens        int `json:"completion_tokens"`
-		CompletionTokensDetails struct {
-			ReasoningTokens int `json:"reasoning_tokens"`
-		} `json:"completion_tokens_details"`
-	} `json:"usage"`
+	Usage chatUsage `json:"usage"`
 }
 
-// Chat sends one completion. It never retries; a failure is classified so the
-// failover layer can decide whether another provider is worth trying.
-func (p *OpenAIProvider) Chat(ctx context.Context, req Request) (Response, error) {
+type chatStreamChunk struct {
+	Model    string `json:"model"`
+	Provider string `json:"provider"`
+	Choices  []struct {
+		Delta struct {
+			Content string `json:"content"`
+		} `json:"delta"`
+		FinishReason string `json:"finish_reason"`
+	} `json:"choices"`
+	Usage *chatUsage `json:"usage"`
+}
+
+func (p *OpenAIProvider) buildChatBody(req Request, stream bool) chatBody {
 	model := req.Model
 	if model == "" {
 		model = p.model
 	}
-	body := chatBody{Model: model, MaxTokens: req.MaxTokens}
+	body := chatBody{Model: model, MaxTokens: req.MaxTokens, Stream: stream}
 	effort := p.effort
 	reqEffort := strings.TrimSpace(req.ReasoningEffort)
 	if reqEffort != "" && (p.supportsReasoningEffort || p.effort != "") {
@@ -190,15 +203,13 @@ func (p *OpenAIProvider) Chat(ctx context.Context, req Request) (Response, error
 	if req.JSON {
 		body.ResponseFormat = &responseFormat{Type: "json_object"}
 	}
+	return body
+}
 
-	payload, err := json.Marshal(body)
-	if err != nil {
-		return Response{}, NewPermanent(0, fmt.Errorf("marshal request: %w", err))
-	}
-
+func (p *OpenAIProvider) newHTTPRequest(ctx context.Context, payload []byte) (*http.Request, error) {
 	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, p.baseURL+"/chat/completions", bytes.NewReader(payload))
 	if err != nil {
-		return Response{}, NewPermanent(0, fmt.Errorf("build request: %w", err))
+		return nil, err
 	}
 	httpReq.Header.Set("Content-Type", "application/json")
 	if p.apiKey != "" {
@@ -208,6 +219,53 @@ func (p *OpenAIProvider) Chat(ctx context.Context, req Request) (Response, error
 		if strings.TrimSpace(k) != "" && strings.TrimSpace(v) != "" {
 			httpReq.Header.Set(k, v)
 		}
+	}
+	return httpReq, nil
+}
+
+func (p *OpenAIProvider) statusError(resp *http.Response) error {
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
+	msg := providerErrorSummary(resp.StatusCode, raw)
+	retryAfter := parseRetryAfter(resp.Header.Get("Retry-After"))
+	if isTransientStatus(resp.StatusCode) {
+		return NewTransient(resp.StatusCode, retryAfter, fmt.Errorf("%s: %s: %s", p.id, resp.Status, msg))
+	}
+	return NewPermanent(resp.StatusCode, fmt.Errorf("%s: %s: %s", p.id, resp.Status, msg))
+}
+
+// finalizeChatResponse applies the empty-reply and truncation checks shared by
+// Chat and ChatStream.
+//
+// A reasoning model given too small a budget spends all of it on hidden
+// reasoning and returns empty content with finish_reason "length". Reporting
+// that as a successful reply is a blank answer the learner sees and nobody
+// logs, so both cases are errors the chain can fail over.
+func (p *OpenAIProvider) finalizeChatResponse(out Response, status, maxTokens int) (Response, error) {
+	if out.Text == "" {
+		return Response{}, NewTransient(status, 0, fmt.Errorf(
+			"%s: %w (finish_reason=%q reasoning_tokens=%d max_tokens=%d)",
+			p.id, ErrEmptyCompletion, out.FinishReason, out.ReasoningTokens, maxTokens))
+	}
+	if out.FinishReason == "length" {
+		return Response{}, NewTransient(status, 0, fmt.Errorf(
+			"%s: %w (reasoning_tokens=%d max_tokens=%d)",
+			p.id, ErrTruncated, out.ReasoningTokens, maxTokens))
+	}
+	return out, nil
+}
+
+// Chat sends one completion. It never retries; a failure is classified so the
+// failover layer can decide whether another provider is worth trying.
+func (p *OpenAIProvider) Chat(ctx context.Context, req Request) (Response, error) {
+	body := p.buildChatBody(req, false)
+	payload, err := json.Marshal(body)
+	if err != nil {
+		return Response{}, NewPermanent(0, fmt.Errorf("marshal request: %w", err))
+	}
+
+	httpReq, err := p.newHTTPRequest(ctx, payload)
+	if err != nil {
+		return Response{}, NewPermanent(0, fmt.Errorf("build request: %w", err))
 	}
 
 	resp, err := p.client.Do(httpReq)
@@ -222,13 +280,7 @@ func (p *OpenAIProvider) Chat(ctx context.Context, req Request) (Response, error
 	defer resp.Body.Close()
 
 	if resp.StatusCode >= 400 {
-		raw, _ := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
-		msg := providerErrorSummary(resp.StatusCode, raw)
-		retryAfter := parseRetryAfter(resp.Header.Get("Retry-After"))
-		if isTransientStatus(resp.StatusCode) {
-			return Response{}, NewTransient(resp.StatusCode, retryAfter, fmt.Errorf("%s: %s: %s", p.id, resp.Status, msg))
-		}
-		return Response{}, NewPermanent(resp.StatusCode, fmt.Errorf("%s: %s: %s", p.id, resp.Status, msg))
+		return Response{}, p.statusError(resp)
 	}
 
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, maxSuccessBody))
@@ -252,21 +304,90 @@ func (p *OpenAIProvider) Chat(ctx context.Context, req Request) (Response, error
 		FinishReason:       choice.FinishReason,
 		ReasoningTokens:    parsed.Usage.CompletionTokensDetails.ReasoningTokens,
 	}
-	// A reasoning model given too small a budget spends all of it on hidden
-	// reasoning and returns empty content with finish_reason "length". Reporting
-	// that as a successful reply is a blank answer the learner sees and nobody
-	// logs, so both cases are errors the chain can fail over.
-	if out.Text == "" {
-		return Response{}, NewTransient(resp.StatusCode, 0, fmt.Errorf(
-			"%s: %w (finish_reason=%q reasoning_tokens=%d max_tokens=%d)",
-			p.id, ErrEmptyCompletion, out.FinishReason, out.ReasoningTokens, req.MaxTokens))
+	return p.finalizeChatResponse(out, resp.StatusCode, req.MaxTokens)
+}
+
+// ChatStream sends one streaming completion and invokes onDelta for each text
+// chunk. The final Response carries the full text, model, usage and finish
+// reason, and is validated exactly like Chat.
+func (p *OpenAIProvider) ChatStream(ctx context.Context, req Request, onDelta func(string)) (Response, error) {
+	body := p.buildChatBody(req, true)
+	payload, err := json.Marshal(body)
+	if err != nil {
+		return Response{}, NewPermanent(0, fmt.Errorf("marshal request: %w", err))
 	}
-	if out.FinishReason == "length" {
-		return Response{}, NewTransient(resp.StatusCode, 0, fmt.Errorf(
-			"%s: %w (reasoning_tokens=%d max_tokens=%d)",
-			p.id, ErrTruncated, out.ReasoningTokens, req.MaxTokens))
+	httpReq, err := p.newHTTPRequest(ctx, payload)
+	if err != nil {
+		return Response{}, NewPermanent(0, fmt.Errorf("build request: %w", err))
 	}
-	return out, nil
+	resp, err := p.client.Do(httpReq)
+	if err != nil {
+		if ctx.Err() != nil {
+			return Response{}, &Error{Kind: ErrPermanent, Err: ctx.Err()}
+		}
+		return Response{}, NewTransient(0, 0, fmt.Errorf("%s: %w", p.id, err))
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode >= 400 {
+		return Response{}, p.statusError(resp)
+	}
+
+	lr := &io.LimitedReader{R: resp.Body, N: maxSuccessBody + 1}
+	sse := newSSEReader(lr)
+	out := Response{}
+	var text strings.Builder
+	for {
+		_, data, err := sse.next()
+		if err != nil {
+			if err == io.EOF {
+				break
+			}
+			if ctx.Err() != nil {
+				return Response{}, &Error{Kind: ErrPermanent, Err: ctx.Err()}
+			}
+			return Response{}, NewTransient(0, 0, fmt.Errorf("%s: read stream: %w", p.id, err))
+		}
+		data = strings.TrimSpace(data)
+		if data == "" {
+			continue
+		}
+		if data == "[DONE]" {
+			break
+		}
+		var chunk chatStreamChunk
+		if err := json.Unmarshal([]byte(data), &chunk); err != nil {
+			return Response{}, NewTransient(resp.StatusCode, 0, fmt.Errorf("%s: decode stream chunk: %w", p.id, err))
+		}
+		if chunk.Model != "" {
+			out.Model = chunk.Model
+		}
+		if chunk.Provider != "" {
+			out.UnderlyingProvider = strings.TrimSpace(chunk.Provider)
+		}
+		if chunk.Usage != nil {
+			out.PromptTokens = chunk.Usage.PromptTokens
+			out.OutputTokens = chunk.Usage.CompletionTokens
+			out.ReasoningTokens = chunk.Usage.CompletionTokensDetails.ReasoningTokens
+		}
+		if len(chunk.Choices) > 0 {
+			choice := chunk.Choices[0]
+			if choice.FinishReason != "" {
+				out.FinishReason = choice.FinishReason
+			}
+			if delta := choice.Delta.Content; delta != "" {
+				text.WriteString(delta)
+				if onDelta != nil {
+					onDelta(delta)
+				}
+			}
+		}
+	}
+	if lr.N <= 0 {
+		return Response{}, NewTransient(0, 0, fmt.Errorf("%s: stream response too large", p.id))
+	}
+	out.Text = strings.TrimSpace(text.String())
+	return p.finalizeChatResponse(out, resp.StatusCode, req.MaxTokens)
 }
 
 // maxErrorSummaryRunes bounds the provider-authored text that survives into an

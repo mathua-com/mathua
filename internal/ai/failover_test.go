@@ -271,6 +271,119 @@ func TestStats_LineAndNilReceiver(t *testing.T) {
 	}
 }
 
+type streamingTestProvider struct {
+	*Stub
+	deltas      []string
+	streamErr   error
+	streamCalls int
+}
+
+func (p *streamingTestProvider) ChatStream(_ context.Context, req Request, onDelta func(string)) (Response, error) {
+	p.streamCalls++
+	var b strings.Builder
+	for _, d := range p.deltas {
+		b.WriteString(d)
+		if onDelta != nil {
+			onDelta(d)
+		}
+	}
+	if p.streamErr != nil {
+		return Response{}, p.streamErr
+	}
+	return Response{Text: b.String(), Model: req.Model}, nil
+}
+
+func TestChainStreamFailsOverBeforeAnyDelta(t *testing.T) {
+	first := &streamingTestProvider{
+		Stub:      stub("first", productionPolicy(DataPseudonymous)),
+		streamErr: NewTransient(429, 0, errors.New("rate limited")),
+	}
+	second := &streamingTestProvider{
+		Stub:   stub("second", productionPolicy(DataPseudonymous)),
+		deltas: []string{"from ", "second"},
+	}
+	c := NewChain(testRegistry(t, Options{}, first, second))
+	var deltas []string
+	res, err := c.Stream(context.Background(), DataPseudonymous, Request{}, func(d string) { deltas = append(deltas, d) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Provider != "second" || res.Response.Text != "from second" || res.Attempts != 2 {
+		t.Errorf("result = %+v", res)
+	}
+	if strings.Join(deltas, "") != "from second" {
+		t.Errorf("deltas = %q", deltas)
+	}
+	if first.streamCalls != 1 || second.streamCalls != 1 {
+		t.Errorf("stream calls: first=%d second=%d, want 1 each", first.streamCalls, second.streamCalls)
+	}
+	s := c.Stats().Snapshot()
+	if s.Failovers != 1 || s.Successes != 1 || s.Fallbacks != 0 {
+		t.Errorf("stats = %+v, want one failover and one success", s)
+	}
+}
+
+func TestChainStreamDoesNotFailOverAfterDelta(t *testing.T) {
+	first := &streamingTestProvider{
+		Stub:      stub("first", productionPolicy(DataPseudonymous)),
+		deltas:    []string{"partial "},
+		streamErr: NewTransient(503, 0, errors.New("stream broke")),
+	}
+	second := &streamingTestProvider{
+		Stub:   stub("second", productionPolicy(DataPseudonymous)),
+		deltas: []string{"second answer"},
+	}
+	c := NewChain(testRegistry(t, Options{}, first, second))
+	var deltas []string
+	_, err := c.Stream(context.Background(), DataPseudonymous, Request{}, func(d string) { deltas = append(deltas, d) })
+	if err == nil {
+		t.Fatal("want error after mid-stream failure")
+	}
+	if second.streamCalls != 0 || second.Calls() != 0 {
+		t.Errorf("second provider called after delta: stream=%d chat=%d", second.streamCalls, second.Calls())
+	}
+	if strings.Join(deltas, "") != "partial " {
+		t.Errorf("deltas = %q, want only the partial text", deltas)
+	}
+	s := c.Stats().Snapshot()
+	if s.Failovers != 0 || s.Successes != 0 || s.Fallbacks != 1 {
+		t.Errorf("stats = %+v, want fallback only", s)
+	}
+}
+
+func TestChainStreamFallsBackToChatOnce(t *testing.T) {
+	p := stub("plain", productionPolicy(DataPseudonymous))
+	p.Reply = "whole reply"
+	c := NewChain(testRegistry(t, Options{}, p))
+	var deltas []string
+	res, err := c.Stream(context.Background(), DataPseudonymous, Request{}, func(d string) { deltas = append(deltas, d) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Provider != "plain" || res.Response.Text != "whole reply" {
+		t.Errorf("result = %+v", res)
+	}
+	if len(deltas) != 1 || deltas[0] != "whole reply" {
+		t.Errorf("deltas = %q, want one Chat fallback delta", deltas)
+	}
+	if p.Calls() != 1 {
+		t.Errorf("Chat calls = %d, want 1", p.Calls())
+	}
+}
+
+func TestChainStreamHonoursDeadline(t *testing.T) {
+	first := &blockingProvider{id: "first", pol: productionPolicy(DataPseudonymous)}
+	second := stub("second", productionPolicy(DataPseudonymous))
+	c := NewChain(testRegistry(t, Options{}, first, second)).WithDeadline(60 * time.Millisecond)
+	_, err := c.Stream(context.Background(), DataPseudonymous, Request{}, nil)
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("err = %v, want DeadlineExceeded", err)
+	}
+	if second.Calls() != 0 {
+		t.Errorf("second provider called after deadline: %d", second.Calls())
+	}
+}
+
 func TestProviderError_FormattingAndUnwrap(t *testing.T) {
 	inner := errors.New("timeout connecting")
 	e := NewTransient(504, 3*time.Second, inner)

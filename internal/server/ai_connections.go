@@ -764,6 +764,17 @@ type routedAIResult struct {
 // configured connection and model. It NEVER silently substitutes another
 // provider unless explicit_fallback_enabled is true and consented.
 func (s *Server) routeAIForStudent(ctx context.Context, studentID, taskKey string, req ai.Request) routedAIResult {
+	return s.routeAIForStudentMode(ctx, studentID, taskKey, req, false, nil)
+}
+
+// routeAIForStudentStream is routeAIForStudent with incremental delivery. It
+// streams through a provider's Streamer implementation and falls back to one
+// Chat call for providers that only implement Provider.
+func (s *Server) routeAIForStudentStream(ctx context.Context, studentID, taskKey string, req ai.Request, onDelta func(string)) routedAIResult {
+	return s.routeAIForStudentMode(ctx, studentID, taskKey, req, true, onDelta)
+}
+
+func (s *Server) routeAIForStudentMode(ctx context.Context, studentID, taskKey string, req ai.Request, stream bool, onDelta func(string)) routedAIResult {
 	ecoStore := s.aiEcosystemStore()
 	if ecoStore == nil || studentID == "" {
 		return routedAIResult{}
@@ -864,7 +875,22 @@ func (s *Server) routeAIForStudent(ctx context.Context, studentID, taskKey strin
 		callReq := req
 		callReq.Model = cand.model
 		start := time.Now()
-		resp, err := prov.Chat(ctx, callReq)
+		emitted := false
+		attemptDelta := func(delta string) {
+			if delta == "" {
+				return
+			}
+			emitted = true
+			if onDelta != nil {
+				onDelta(delta)
+			}
+		}
+		var resp ai.Response
+		if stream {
+			resp, err = callProviderStream(ctx, prov, callReq, attemptDelta)
+		} else {
+			resp, err = prov.Chat(ctx, callReq)
+		}
 		latency := int(time.Since(start).Milliseconds())
 		if err != nil {
 			lastErr = err
@@ -877,7 +903,7 @@ func (s *Server) routeAIForStudent(ctx context.Context, studentID, taskKey strin
 				Status:       "error",
 				LatencyMS:    latency,
 			})
-			if !prefs.ExplicitFallbackEnabled {
+			if emitted || !prefs.ExplicitFallbackEnabled {
 				break
 			}
 			continue
@@ -1048,6 +1074,22 @@ func (c *routedStudentCompleter) Enabled() bool {
 	return c.fallback != nil && c.fallback.Enabled()
 }
 
+// callProviderStream uses a provider's streaming implementation when it has
+// one, and otherwise makes a single Chat call and emits its text once.
+func callProviderStream(ctx context.Context, prov ai.Provider, req ai.Request, onDelta func(string)) (ai.Response, error) {
+	if streamer, ok := prov.(ai.Streamer); ok {
+		return streamer.ChatStream(ctx, req, onDelta)
+	}
+	resp, err := prov.Chat(ctx, req)
+	if err != nil {
+		return resp, err
+	}
+	if onDelta != nil && resp.Text != "" {
+		onDelta(resp.Text)
+	}
+	return resp, nil
+}
+
 func (c *routedStudentCompleter) Complete(ctx context.Context, class ai.DataClass, req ai.Request) (ai.Result, error) {
 	if c == nil {
 		return ai.Result{}, errors.New("ai: disabled")
@@ -1082,6 +1124,45 @@ func (c *routedStudentCompleter) Complete(ctx context.Context, class ai.DataClas
 		return c.s.callSharedAIForStudent(ctx, c.studentID, c.fallback, req)
 	}
 	return c.fallback.Complete(ctx, class, req)
+}
+
+// CompleteStream is the streaming counterpart of Complete. It uses the same
+// routing, spending caps, consent, usage attribution and browser-local skips;
+// a candidate that has already emitted text is never failed over to another.
+func (c *routedStudentCompleter) CompleteStream(ctx context.Context, class ai.DataClass, req ai.Request, onDelta func(string)) (ai.Result, error) {
+	if c == nil {
+		return ai.Result{}, errors.New("ai: disabled")
+	}
+	if c.isBYOK {
+		res := c.s.routeAIForStudentStream(ctx, c.studentID, c.taskKey, req, onDelta)
+		if res.UsingUserModel {
+			if res.Err != nil {
+				return ai.Result{}, res.Err
+			}
+			resp := res.Response
+			if resp.Model == "" {
+				resp.Model = res.ModelID
+			}
+			return ai.Result{
+				Provider: res.ProviderID,
+				Response: resp,
+			}, nil
+		}
+		if c.fallback != nil && c.fallback.Enabled() {
+			if c.sharedFallback {
+				return c.s.callSharedAIForStudentStream(ctx, c.studentID, chainStreamCompleter{chain: c.fallback}, req, onDelta)
+			}
+			return c.fallback.Stream(ctx, class, req, onDelta)
+		}
+		return ai.Result{}, errors.New("ai: no connected provider available")
+	}
+	if c.fallback == nil || !c.fallback.Enabled() {
+		return ai.Result{}, errors.New("ai: disabled")
+	}
+	if c.sharedFallback {
+		return c.s.callSharedAIForStudentStream(ctx, c.studentID, chainStreamCompleter{chain: c.fallback}, req, onDelta)
+	}
+	return c.fallback.Stream(ctx, class, req, onDelta)
 }
 
 // studentTaskCompleter returns an AICompleter scoped to a semantic task key

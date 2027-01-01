@@ -4,16 +4,19 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/chuma-beep/mathua/internal/ai"
 	"github.com/chuma-beep/mathua/internal/ai/ecosystem"
 	"github.com/chuma-beep/mathua/internal/entitlements"
 	"github.com/chuma-beep/mathua/internal/metering"
+	"github.com/chuma-beep/mathua/internal/storage"
 )
 
 // Bounds for the AI endpoints. They are small on purpose: an assistant message
@@ -44,6 +47,17 @@ type aiGoalScopeRequest struct {
 type aiAssistantRequest struct {
 	Message string       `json:"message"`
 	History []aiChatTurn `json:"history"`
+	Stream  bool         `json:"stream,omitempty"`
+}
+
+// aiAssistantFeedbackRequest is the assistant feedback endpoint's body. Only a
+// rating and a client-chosen turn id cross this boundary; message text is never
+// accepted or stored.
+type aiAssistantFeedbackRequest struct {
+	TurnID     string `json:"turn_id"`
+	Rating     int    `json:"rating"`
+	ProviderID string `json:"provider_id,omitempty"`
+	ModelID    string `json:"model_id,omitempty"`
 }
 
 // aiChatTurn is one replayed turn as the client sends it.
@@ -256,9 +270,8 @@ func (s *Server) handleAIAssistant(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var completer interface {
-		Complete(context.Context, ai.DataClass, ai.Request) (ai.Result, error)
-	}
+	var completer aiCompleter
+	var streamCompleter aiStreamCompleter
 	isBYOK := false
 	studentID, _ := r.Context().Value(authStudentKey{}).(string)
 	if studentID != "" && s.registeredAccount(studentID) {
@@ -266,12 +279,14 @@ func (s *Server) handleAIAssistant(w http.ResponseWriter, r *http.Request) {
 		if ent.Allows(entitlements.CapabilityReasoningLab) || ent.Allows(entitlements.CapabilityCourseMapper) {
 			if c, byok := s.studentTaskCompleter(r.Context(), studentID, "assistant"); c != nil && c.Enabled() && byok {
 				completer = c
+				streamCompleter = c
 				isBYOK = true
 			}
 		}
 	}
 	if completer == nil && s.aiChain != nil && s.aiChain.Enabled() {
 		completer = s.aiChain
+		streamCompleter = chainStreamCompleter{chain: s.aiChain}
 	}
 	if completer == nil {
 		writeError(w, "ai unavailable", http.StatusServiceUnavailable)
@@ -285,10 +300,6 @@ func (s *Server) handleAIAssistant(w http.ResponseWriter, r *http.Request) {
 	msg := strings.TrimSpace(req.Message)
 	if msg == "" || len([]rune(msg)) > maxAssistantMsgLen {
 		writeError(w, "message must be 1 to 2000 characters", http.StatusBadRequest)
-		return
-	}
-
-	if !isBYOK && !s.reserveAIUsage(w, r) {
 		return
 	}
 
@@ -306,10 +317,18 @@ func (s *Server) handleAIAssistant(w http.ResponseWriter, r *http.Request) {
 	if isBYOK && maxTokens < byokAssistantMinMaxTokens {
 		maxTokens = byokAssistantMinMaxTokens
 	}
-	res, err, handled := s.completeAI(w, r, completer, isBYOK, ai.Request{
+	aiReq := ai.Request{
 		Messages:  actx.Messages(),
 		MaxTokens: maxTokens,
-	})
+	}
+	if req.Stream {
+		s.handleAIAssistantStream(w, r, streamCompleter, isBYOK, aiReq, actx)
+		return
+	}
+	if !isBYOK && !s.reserveAIUsage(w, r) {
+		return
+	}
+	res, err, handled := s.completeAI(w, r, completer, isBYOK, aiReq)
 	if handled {
 		return
 	}
@@ -317,7 +336,11 @@ func (s *Server) handleAIAssistant(w http.ResponseWriter, r *http.Request) {
 		s.writeAIError(w, "assistant", err)
 		return
 	}
-	reply, segments := assistantLinks(res.Response.Text, actx.Destinations)
+	writeJSON(w, assistantResponseFromResult(res, actx.Destinations, isBYOK))
+}
+
+func assistantResponseFromResult(res ai.Result, destinations []ai.Destination, isBYOK bool) aiAssistantResponse {
+	reply, segments := assistantLinks(res.Response.Text, destinations)
 	out := aiAssistantResponse{Reply: reply, Segments: segments}
 	if isBYOK {
 		out.UsingUserModel = true
@@ -329,7 +352,132 @@ func (s *Server) handleAIAssistant(w http.ResponseWriter, r *http.Request) {
 			out.ProviderName = res.Provider
 		}
 	}
-	writeJSON(w, out)
+	return out
+}
+
+// handleAIAssistantStream serves the assistant as server-sent events. All
+// validation and quota checks run before headers are written, so quota errors
+// keep the normal JSON status and copy. Once streaming starts, failures are
+// reported as a final error event carrying only the safe message the JSON path
+// would expose.
+func (s *Server) handleAIAssistantStream(w http.ResponseWriter, r *http.Request, streamer aiStreamCompleter, isBYOK bool, aiReq ai.Request, actx ai.AssistantContext) {
+	flusher, canFlush := w.(http.Flusher)
+	if !canFlush {
+		writeError(w, "streaming unavailable", http.StatusInternalServerError)
+		return
+	}
+	if streamer == nil {
+		writeError(w, "ai unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	budget, ok := s.beginAIStream(w, r, isBYOK, aiReq)
+	if !ok {
+		return
+	}
+
+	streamCtx, cancel := context.WithCancel(r.Context())
+	defer cancel()
+	streamReq := r.WithContext(streamCtx)
+
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("X-Accel-Buffering", "no")
+	w.WriteHeader(http.StatusOK)
+	flusher.Flush()
+
+	clientGone := false
+	writeSSE := func(event string, payload interface{}) error {
+		data, err := json.Marshal(payload)
+		if err != nil {
+			return err
+		}
+		if _, err := fmt.Fprintf(w, "event: %s\ndata: %s\n\n", event, data); err != nil {
+			return err
+		}
+		flusher.Flush()
+		return nil
+	}
+	onDelta := func(delta string) {
+		if delta == "" || clientGone || r.Context().Err() != nil {
+			return
+		}
+		if err := writeSSE("delta", struct {
+			Text string `json:"text"`
+		}{Text: delta}); err != nil {
+			clientGone = true
+			cancel()
+		}
+	}
+
+	res, err := s.completeAIStream(streamReq, budget, streamer, onDelta)
+	if err != nil {
+		if clientGone || r.Context().Err() != nil {
+			return
+		}
+		msg := "ai request failed"
+		if errors.Is(err, ai.ErrNoProvider) {
+			msg = "ai unavailable"
+		} else {
+			log.Printf("ai assistant: %v", err)
+		}
+		_ = writeSSE("error", struct {
+			Error string `json:"error"`
+		}{Error: msg})
+		return
+	}
+	_ = writeSSE("done", assistantResponseFromResult(res, actx.Destinations, isBYOK))
+}
+
+// POST /api/ai/assistant/feedback records a thumbs up or down for one assistant
+// turn. Anonymous callers and deployments without analytics storage still get
+// ok:true; only the rating and an opaque turn id are stored.
+func (s *Server) handleAIAssistantFeedback(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeError(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var req aiAssistantFeedbackRequest
+	if err := decodeAIJSON(w, r, &req); err != nil {
+		return
+	}
+	turnID := strings.TrimSpace(req.TurnID)
+	if !validAssistantTurnID(turnID) {
+		writeError(w, "turn_id must be 1 to 128 printable characters", http.StatusBadRequest)
+		return
+	}
+	if req.Rating != 1 && req.Rating != -1 {
+		writeError(w, "rating must be 1 or -1", http.StatusBadRequest)
+		return
+	}
+	if studentID, _ := r.Context().Value(authStudentKey{}).(string); studentID != "" {
+		if store, ok := s.productEventStore(); ok {
+			event := storage.ProductEvent{
+				StudentID:  studentID,
+				Name:       productEventAssistantFeedback,
+				DedupKey:   "assistant-feedback:" + studentID + ":" + turnID,
+				OccurredAt: time.Now().UTC(),
+				Source:     "assistant",
+				Value:      int64(req.Rating),
+			}
+			if _, err := store.RecordProductEvent(event); err != nil {
+				log.Printf("warning: record product event %s for %s: %v", event.Name, studentID, err)
+			}
+		}
+	}
+	writeJSON(w, map[string]bool{"ok": true})
+}
+
+func validAssistantTurnID(s string) bool {
+	if s == "" || len(s) > 128 {
+		return false
+	}
+	for _, r := range s {
+		if r < 0x21 || r > 0x7e {
+			return false
+		}
+	}
+	return true
 }
 
 // Goal-scope reasons. They exist so a failure is not silently indistinguishable

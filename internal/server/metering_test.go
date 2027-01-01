@@ -296,6 +296,138 @@ func TestAITokenCeilingReservesReconcilesAndReleases(t *testing.T) {
 	}
 }
 
+type fakeAIStreamCompleter struct {
+	res   ai.Result
+	err   error
+	calls int
+}
+
+func (f *fakeAIStreamCompleter) CompleteStream(_ context.Context, _ ai.DataClass, req ai.Request, onDelta func(string)) (ai.Result, error) {
+	f.calls++
+	if f.err != nil {
+		return ai.Result{}, f.err
+	}
+	if onDelta != nil && f.res.Response.Text != "" {
+		onDelta(f.res.Response.Text)
+	}
+	return f.res, nil
+}
+
+func TestStreamingTokenQuotaDeniedBeforeSSEHeaders(t *testing.T) {
+	store, _ := storage.NewSQLiteStore(":memory:")
+	t.Cleanup(func() { store.Close() })
+	m := metering.New(store, metering.Options{FlushInterval: time.Hour})
+	q := metering.NewQuota(store)
+	provider := &assistantStreamProvider{id: "streamy", pol: prodPolicy(), deltas: []string{"ok"}}
+	reg, err := ai.NewRegistry([]ai.Provider{provider}, ai.Options{AllowDev: true})
+	if err != nil {
+		t.Fatalf("ai registry: %v", err)
+	}
+	_, mux, _, _ := meteringTestServer(t, store, m, q,
+		WithAI(ai.NewChain(reg), nil, AILimits{AssistantMaxTokens: 100}),
+		WithResourcePolicy(func(entitlements.Entitlement) entitlements.ResourceLimits {
+			return entitlements.ResourceLimits{AIRequestsDaily: 10, AITokensDaily: 50}
+		}))
+	post := func() *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/api/ai/assistant", strings.NewReader(`{"message":"hi","stream":true}`))
+		req.RemoteAddr = "198.51.100.9:1234"
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		return rec
+	}
+	first := post()
+	if first.Code != http.StatusOK {
+		t.Fatalf("first stream status = %d: %s", first.Code, first.Body.String())
+	}
+	if provider.calls != 1 {
+		t.Fatalf("provider calls after first stream = %d, want 1", provider.calls)
+	}
+	rec := post()
+	if rec.Code != http.StatusTooManyRequests {
+		t.Fatalf("token quota denial status = %d, want 429: %s", rec.Code, rec.Body.String())
+	}
+	if ct := rec.Header().Get("Content-Type"); ct != "application/json" {
+		t.Errorf("Content-Type = %q, want JSON error before SSE", ct)
+	}
+	if ra := rec.Header().Get("Retry-After"); ra != "60" {
+		t.Errorf("Retry-After = %q, want 60", ra)
+	}
+	if strings.Contains(rec.Body.String(), "event:") {
+		t.Errorf("quota error wrote SSE: %s", rec.Body.String())
+	}
+	var errBody struct {
+		Error string `json:"error"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &errBody); err != nil ||
+		errBody.Error != "usage limit reached for this plan; try again later" {
+		t.Errorf("quota error body = %s, err = %v", rec.Body.String(), err)
+	}
+	if provider.calls != 1 {
+		t.Errorf("provider calls = %d, want 1 on denied stream", provider.calls)
+	}
+}
+
+func TestStreamingTokenMeteringEstimatesMissingUsage(t *testing.T) {
+	store, _ := storage.NewSQLiteStore(":memory:")
+	t.Cleanup(func() { store.Close() })
+	m := metering.New(store, metering.Options{FlushInterval: time.Hour})
+	q := metering.NewQuota(store)
+	s, _, _, _ := meteringTestServer(t, store, m, q,
+		WithResourcePolicy(func(entitlements.Entitlement) entitlements.ResourceLimits {
+			return entitlements.ResourceLimits{AIRequestsDaily: 10, AITokensDaily: 100000}
+		}))
+	req := httptest.NewRequest(http.MethodPost, "/api/ai/assistant", strings.NewReader(`{"message":"hi","stream":true}`))
+	req.RemoteAddr = "198.51.100.10:1234"
+	aiReq := ai.Request{Messages: []ai.Message{{Role: ai.RoleUser, Content: "hi"}}, MaxTokens: 100}
+
+	if prompt, output := completionTokenCounts(aiReq, ai.Response{Text: "ignored", PromptTokens: 100, OutputTokens: 50}); prompt != 100 || output != 50 {
+		t.Errorf("reported token counts changed: prompt=%d output=%d", prompt, output)
+	}
+
+	budget, ok := s.beginAIStream(httptest.NewRecorder(), req, false, aiReq)
+	if !ok {
+		t.Fatal("beginAIStream denied a request within quota")
+	}
+	stream := &fakeAIStreamCompleter{res: ai.Result{Response: ai.Response{Text: "hello world", Model: "m"}}}
+	if _, err := s.completeAIStream(req, budget, stream, nil); err != nil {
+		t.Fatalf("completeAIStream: %v", err)
+	}
+	if stream.calls != 1 {
+		t.Fatalf("stream calls = %d, want 1", stream.calls)
+	}
+	day := time.Now().UTC().Format("2006-01-02")
+	tokenTotal := func() int64 {
+		rows, err := store.UsageTotals(context.Background(), day, day)
+		if err != nil {
+			t.Fatalf("totals: %v", err)
+		}
+		var total int64
+		for _, r := range rows {
+			if r.Metric == metering.MetricAITokens && r.SubjectKind == storage.UsageSubjectSystem {
+				total += r.Value
+			}
+		}
+		return total
+	}
+	// "hi" estimates to 1 prompt token and "hello world" to 2 output tokens.
+	if got := tokenTotal(); got != 3 {
+		t.Fatalf("reconciled token usage = %d, want estimated 3", got)
+	}
+
+	// A failed stream releases the reservation.
+	budget, ok = s.beginAIStream(httptest.NewRecorder(), req, false, aiReq)
+	if !ok {
+		t.Fatal("second beginAIStream denied within quota")
+	}
+	failing := &fakeAIStreamCompleter{err: errors.New("stream broke")}
+	if _, err := s.completeAIStream(req, budget, failing, nil); err == nil {
+		t.Fatal("failing stream returned nil error")
+	}
+	if got := tokenTotal(); got != 3 {
+		t.Errorf("failed stream left %d token units, want 3", got)
+	}
+}
+
 func TestSharedAIQuotaCoversRoutedAndCourseMapPaths(t *testing.T) {
 	store, _ := storage.NewSQLiteStore(":memory:")
 	t.Cleanup(func() { store.Close() })

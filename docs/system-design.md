@@ -905,7 +905,7 @@ learner surface and the state it reads or writes.
 | Course Mapper | `internal/coursemapper` | `/course-mapper` (Plus) | private document, map, topics, plan |
 | Notifications | `internal/notifications` | `/notifications`, push | delivery, subscription, preferences |
 | Friends | friends feature flag | `/friends` | friendship and block rows |
-| AI assistant | `internal/ai` | assistant dock | quota only; message text is not stored |
+| AI assistant | `internal/ai` | assistant dock | quota and feedback rating metadata only; message text stays in the browser |
 | Efficacy analytics | efficacy handlers | `/efficacy`, `/profile` | aggregate event and attempt data |
 | Admin and moderation | `internal/admin`, `internal/server/adminv2.go` | `/admin` | staff roles, reports, audit |
 | Privacy and deletion | `internal/storage` | `/settings`, `/privacy` | account-scoped rows, contributor detach |

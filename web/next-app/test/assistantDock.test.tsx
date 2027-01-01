@@ -1,13 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import AssistantDock, {
 	ASSISTANT_CONSENT_KEY,
 	ASSISTANT_CONSENT_VERSION,
 	ASSISTANT_EXPANDED_KEY,
+	ASSISTANT_HISTORY_KEY,
 } from '../components/AssistantDock'
 
 const getConfigMock = vi.fn()
 const askAssistantMock = vi.fn()
+const askAssistantStreamMock = vi.fn(async (...args: unknown[]) => {
+	const body = args[0] as { message: string; history?: unknown[] }
+	const handlers = args[1] as { onDelta?: (text: string) => void } | undefined
+	const res = await askAssistantMock(body)
+	handlers?.onDelta?.(res.reply)
+	return res
+})
+const rateAssistantMock = vi.fn()
+let currentPath = '/'
 let mockedModelSelection: { connection: { id: string; label: string; default_model: string } | null; model: string } = {
 	connection: null,
 	model: '',
@@ -16,6 +26,12 @@ let mockedModelSelection: { connection: { id: string; label: string; default_mod
 vi.mock('../lib/api', () => ({
 	getConfig: (...a: unknown[]) => getConfigMock(...a),
 	askAssistant: (...a: unknown[]) => askAssistantMock(...a),
+	askAssistantStream: (...a: unknown[]) => askAssistantStreamMock(...a),
+	rateAssistant: (...a: unknown[]) => rateAssistantMock(...a),
+}))
+
+vi.mock('next/navigation', () => ({
+	usePathname: () => currentPath,
 }))
 
 vi.mock('../components/ai/AIModelButton', async () => {
@@ -64,15 +80,22 @@ vi.mock('next/dynamic', () => ({
 // not what this test is about. A plain span keeps the assertions about copy and
 // links, so a change to the icon set does not fail a behaviour test.
 vi.mock('../components/icons', () => ({
+	ArrowDown: () => <span aria-hidden="true">down</span>,
 	ArrowUp: () => <span aria-hidden="true">up</span>,
 	Bell: () => <span aria-hidden="true">bell</span>,
+	CircleStop: () => <span aria-hidden="true">stop</span>,
 	Close: () => <span aria-hidden="true">close</span>,
 	Copy: () => <span aria-hidden="true">copy</span>,
 	CopyCheck: () => <span aria-hidden="true">copied</span>,
 	Expand: () => <span aria-hidden="true">expand</span>,
+	LoaderCircle: () => <span aria-hidden="true">loader</span>,
 	MessagesSquare: () => <span aria-hidden="true">chat</span>,
 	RotateCcw: () => <span aria-hidden="true">reset</span>,
+	Scan: () => <span aria-hidden="true">fullscreen</span>,
 	Shrink: () => <span aria-hidden="true">shrink</span>,
+	Sparkles: () => <span aria-hidden="true">sparkles</span>,
+	ThumbsDown: () => <span aria-hidden="true">down</span>,
+	ThumbsUp: () => <span aria-hidden="true">up</span>,
 }))
 
 function openPanel() {
@@ -82,6 +105,14 @@ function openPanel() {
 beforeEach(() => {
 	getConfigMock.mockReset()
 	askAssistantMock.mockReset()
+	askAssistantStreamMock.mockReset()
+	askAssistantStreamMock.mockImplementation(async (body: { message: string; history?: unknown[] }, handlers?: { onDelta?: (text: string) => void }) => {
+		const res = await askAssistantMock(body)
+		handlers?.onDelta?.(res.reply)
+		return res
+	})
+	rateAssistantMock.mockReset().mockResolvedValue(undefined)
+	currentPath = '/'
 	mockedModelSelection = { connection: null, model: '' }
 	// These tests are about what the panel does, not about the notice that comes
 	// before it. Seeding the acceptance keeps that step out of their way, and the
@@ -263,6 +294,188 @@ describe('AssistantDock', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Collapse assistant' }))
 		expect(dialog).toHaveAttribute('data-expanded', 'false')
 		expect(window.localStorage.getItem(ASSISTANT_EXPANDED_KEY)).toBe('0')
+	})
+
+	it('separates a switched-off shared assistant from a missing BYOK connection', async () => {
+		getConfigMock.mockResolvedValue({ ai_enabled: false, byok_enabled: true })
+		render(<AssistantDock />)
+
+		await screen.findByRole('button', { name: 'Open assistant' })
+		openPanel()
+
+		expect(await screen.findByText(/connect your own AI provider/i)).toBeInTheDocument()
+		expect(screen.getByRole('link', { name: 'Connect AI provider' })).toHaveAttribute(
+			'href',
+			'/settings/integrations#setting-ai-providers',
+		)
+	})
+
+	it('offers route-aware starter questions', async () => {
+		currentPath = '/review'
+		getConfigMock.mockResolvedValue({ ai_enabled: true })
+		render(<AssistantDock />)
+
+		await screen.findByRole('button', { name: 'Open assistant' })
+		openPanel()
+
+		expect(await screen.findByRole('button', { name: 'How does review work?' })).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: 'Where should I start?' })).toBeInTheDocument()
+	})
+
+	it('shows the thinking state while streaming and stops a reply with the stop action', async () => {
+		getConfigMock.mockResolvedValue({ ai_enabled: true })
+		askAssistantStreamMock.mockImplementation(
+			(_body: unknown, handlers?: { onDelta?: (text: string) => void; signal?: AbortSignal }) =>
+				new Promise((_resolve, reject) => {
+					handlers?.onDelta?.('Partial answer')
+					handlers?.signal?.addEventListener('abort', () =>
+						reject(new DOMException('Aborted', 'AbortError')),
+					)
+				}),
+		)
+		render(<AssistantDock />)
+
+		await screen.findByRole('button', { name: 'Open assistant' })
+		openPanel()
+		fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'Explain limits' } })
+		fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+
+		expect(await screen.findByText('Partial answer')).toBeInTheDocument()
+		expect(screen.getByRole('status')).toHaveTextContent('Writing')
+		fireEvent.click(screen.getByRole('button', { name: 'Stop generating' }))
+
+		expect(await screen.findByText('Partial answer')).toBeInTheDocument()
+		expect(await screen.findByText('Stopped.')).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument()
+	})
+
+	it('renders streamed deltas and settles on the final reply', async () => {
+		getConfigMock.mockResolvedValue({ ai_enabled: true })
+		let emit: ((text: string) => void) | undefined
+		let finish: ((reply: unknown) => void) | undefined
+		askAssistantStreamMock.mockImplementation(
+			(_body: unknown, handlers?: { onDelta?: (text: string) => void }) =>
+				new Promise((resolve) => {
+					emit = handlers?.onDelta
+					finish = resolve
+				}),
+		)
+		render(<AssistantDock />)
+
+		await screen.findByRole('button', { name: 'Open assistant' })
+		openPanel()
+		fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'What is a limit?' } })
+		fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+
+		await waitFor(() => expect(emit).toBeDefined())
+		act(() => emit?.('Hel'))
+		expect(await screen.findByText('Hel')).toBeInTheDocument()
+		expect(screen.getByRole('status')).toHaveTextContent('Writing')
+		await act(async () => {
+			finish?.({
+				reply: 'Hello there.',
+				segments: [{ text: 'Hello there.' }],
+				provider_id: 'deepseek',
+				provider_name: 'DeepSeek',
+				model_id: 'deepseek-chat',
+				using_user_model: true,
+			})
+		})
+		expect(await screen.findByText('Hello there.')).toBeInTheDocument()
+	})
+
+	it('toggles full screen on larger screens and exits it with Escape before closing', async () => {
+		getConfigMock.mockResolvedValue({ ai_enabled: true })
+		render(<AssistantDock />)
+
+		await screen.findByRole('button', { name: 'Open assistant' })
+		openPanel()
+		const dialog = screen.getByRole('dialog', { name: 'Mathua assistant' })
+		expect(dialog).toHaveAttribute('data-fullscreen', 'false')
+
+		fireEvent.click(screen.getByRole('button', { name: 'Full screen assistant' }))
+		expect(dialog).toHaveAttribute('data-fullscreen', 'true')
+		expect(screen.getByRole('button', { name: 'Exit full screen' })).toBeInTheDocument()
+
+		fireEvent.keyDown(window, { key: 'Escape' })
+		expect(dialog).toHaveAttribute('data-fullscreen', 'false')
+		expect(screen.getByRole('dialog', { name: 'Mathua assistant' })).toBeInTheDocument()
+
+		fireEvent.click(screen.getByRole('button', { name: 'Full screen assistant' }))
+		fireEvent.click(screen.getByRole('button', { name: 'Exit full screen' }))
+		expect(dialog).toHaveAttribute('data-fullscreen', 'false')
+	})
+
+	it('stores history in this browser and clears it with a new conversation', async () => {
+		getConfigMock.mockResolvedValue({ ai_enabled: true })
+		askAssistantMock.mockResolvedValue({ reply: 'Remembered reply.', segments: [] })
+		const first = render(<AssistantDock />)
+
+		await screen.findByRole('button', { name: 'Open assistant' })
+		openPanel()
+		fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'Remember this' } })
+		fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+		expect(await screen.findByText('Remembered reply.')).toBeInTheDocument()
+		await waitFor(() =>
+			expect(window.localStorage.getItem(ASSISTANT_HISTORY_KEY)).toContain('Remembered reply.'),
+		)
+		first.unmount()
+
+		render(<AssistantDock />)
+		await screen.findByRole('button', { name: 'Open assistant' })
+		openPanel()
+		expect(await screen.findByText('Remembered reply.')).toBeInTheDocument()
+
+		fireEvent.click(screen.getByRole('button', { name: 'New conversation' }))
+		expect(screen.queryByText('Remembered reply.')).toBeNull()
+		expect(window.localStorage.getItem(ASSISTANT_HISTORY_KEY)).toBeNull()
+	})
+
+	it('records helpful feedback and regenerates the last reply', async () => {
+		getConfigMock.mockResolvedValue({ ai_enabled: true })
+		askAssistantMock
+			.mockResolvedValueOnce({ reply: 'First answer.', segments: [] })
+			.mockResolvedValueOnce({ reply: 'Second answer.', segments: [] })
+		render(<AssistantDock />)
+
+		await screen.findByRole('button', { name: 'Open assistant' })
+		openPanel()
+		fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'Why?' } })
+		fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+		expect(await screen.findByText('First answer.')).toBeInTheDocument()
+
+		fireEvent.click(screen.getByRole('button', { name: 'Helpful reply' }))
+		await waitFor(() =>
+			expect(rateAssistantMock).toHaveBeenCalledWith(
+				expect.objectContaining({ rating: 1, turn_id: expect.any(String) }),
+			),
+		)
+		expect(screen.getByRole('button', { name: 'Helpful reply' })).toHaveAttribute('aria-pressed', 'true')
+
+		fireEvent.click(screen.getByRole('button', { name: 'Regenerate reply' }))
+		expect(await screen.findByText('Second answer.')).toBeInTheDocument()
+		expect(askAssistantMock).toHaveBeenCalledTimes(2)
+	})
+
+	it('keeps the draft on failure and retries the same question', async () => {
+		getConfigMock.mockResolvedValue({ ai_enabled: true })
+		askAssistantMock
+			.mockRejectedValueOnce(new Error('503 unavailable'))
+			.mockResolvedValueOnce({ reply: 'Recovered answer.', segments: [] })
+		render(<AssistantDock />)
+
+		await screen.findByRole('button', { name: 'Open assistant' })
+		openPanel()
+		fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'Keep my draft' } })
+		fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+
+		expect(await screen.findByText(/assistant is unavailable right now/i)).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
+		expect(screen.getByLabelText('Your question')).toHaveValue('Keep my draft')
+
+		fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+		expect(await screen.findByText('Recovered answer.')).toBeInTheDocument()
+		expect(screen.getByLabelText('Your question')).toHaveValue('')
 	})
 })
 
