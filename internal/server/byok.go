@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/chuma-beep/mathua/internal/ai"
+	"github.com/chuma-beep/mathua/internal/ai/ecosystem"
 	"github.com/chuma-beep/mathua/internal/audit"
 	"github.com/chuma-beep/mathua/internal/credentials"
 )
@@ -34,71 +35,39 @@ type byokProviderSpec struct {
 	kind         string // "openai" or "anthropic"
 }
 
-var byokCatalog = []byokProviderSpec{
-	{
-		Name:         "gemini",
-		Label:        "Google Gemini",
-		DefaultModel: "gemini-2.5-flash",
-		Placeholder:  "AIza...",
-		baseURL:      "https://generativelanguage.googleapis.com/v1beta/openai",
-		kind:         "openai",
-	},
-	{
-		Name:         "openai",
-		Label:        "OpenAI",
-		DefaultModel: "gpt-4o-mini",
-		Placeholder:  "sk-...",
-		baseURL:      "https://api.openai.com/v1",
-		kind:         "openai",
-	},
-	{
-		Name:         "anthropic",
-		Label:        "Anthropic",
-		DefaultModel: "claude-3-5-haiku-latest",
-		Placeholder:  "sk-ant-...",
-		baseURL:      "https://api.anthropic.com",
-		kind:         "anthropic",
-	},
-	{
-		Name:         "openrouter",
-		Label:        "OpenRouter",
-		DefaultModel: "google/gemini-2.5-flash",
-		Placeholder:  "sk-or-...",
-		baseURL:      "https://openrouter.ai/api/v1",
-		kind:         "openai",
-	},
-	{
-		Name:         "deepseek",
-		Label:        "DeepSeek",
-		DefaultModel: "deepseek-chat",
-		Placeholder:  "sk-...",
-		baseURL:      "https://api.deepseek.com/v1",
-		kind:         "openai",
-	},
-	{
-		Name:         "groq",
-		Label:        "Groq",
-		DefaultModel: "llama-3.3-70b-versatile",
-		Placeholder:  "gsk_...",
-		baseURL:      "https://api.groq.com/openai/v1",
-		kind:         "openai",
-	},
-	{
-		Name:         "mistral",
-		Label:        "Mistral",
-		DefaultModel: "mistral-small-latest",
-		Placeholder:  "Paste Mistral API key",
-		baseURL:      "https://api.mistral.ai/v1",
-		kind:         "openai",
-	},
-	{
-		Name:         "xai",
-		Label:        "xAI (Grok)",
-		DefaultModel: "grok-3-mini",
-		Placeholder:  "xai-...",
-		baseURL:      "https://api.x.ai/v1",
-		kind:         "openai",
-	},
+// byokCatalog is derived from the ecosystem registry so the legacy single-key
+// BYOK endpoints list the same cloud providers as the modern connection flow.
+// Local runtimes, custom endpoints and non-chat wire formats use the modern
+// connection flow because they need per-connection URLs instead of one key.
+var byokCatalog = buildBYOKCatalog()
+
+func buildBYOKCatalog() []byokProviderSpec {
+	manifests := ecosystem.AllManifests()
+	out := make([]byokProviderSpec, 0, len(manifests))
+	for _, m := range manifests {
+		if !m.RequiresAPIKey || m.SupportsCustomBaseURL || (m.WireFormat != "openai" && m.WireFormat != "anthropic") {
+			continue
+		}
+		baseURL := ""
+		for _, region := range m.Regions {
+			if strings.TrimSpace(region.BaseURL) != "" {
+				baseURL = region.BaseURL
+				break
+			}
+		}
+		if baseURL == "" {
+			continue
+		}
+		out = append(out, byokProviderSpec{
+			Name:         m.ID,
+			Label:        m.Name,
+			DefaultModel: m.DefaultModel,
+			Placeholder:  m.KeyPlaceholder,
+			baseURL:      baseURL,
+			kind:         m.WireFormat,
+		})
+	}
+	return out
 }
 
 func lookupBYOKSpec(name string) (byokProviderSpec, bool) {

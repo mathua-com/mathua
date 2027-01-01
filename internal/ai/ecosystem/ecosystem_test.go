@@ -5,6 +5,9 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/chuma-beep/mathua/internal/ai"
@@ -31,6 +34,25 @@ func TestRegistryCoversAllThreePriorities(t *testing.T) {
 		}
 		if len(m.ConnectionTypes) == 0 || m.BillingNote == "" || m.PrivacyNote == "" {
 			t.Errorf("provider %q missing required disclosure metadata", id)
+		}
+	}
+}
+
+func TestProviderCatalogueDocsListEveryProvider(t *testing.T) {
+	docs := []string{
+		filepath.Join("..", "..", "..", "web", "next-app", "components", "docs", "ConnectionsGuide.tsx"),
+		filepath.Join("..", "..", "..", "docs", "mcp-integrations.md"),
+	}
+	for _, path := range docs {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatalf("read %s: %v", path, err)
+		}
+		text := string(raw)
+		for _, manifest := range AllManifests() {
+			if !strings.Contains(text, manifest.Name) {
+				t.Errorf("%s does not list provider %q (%s)", path, manifest.Name, manifest.ID)
+			}
 		}
 	}
 }
