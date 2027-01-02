@@ -91,6 +91,11 @@ interface Props {
    * `/study?concept=Y`). Carried in the URL so a navigation does not strand it.
    */
   returnStack?: ReturnEntry[]
+  /**
+   * Start directly in active practice questions (used by explicit remediation
+   * links so a mastered concept opens into retrieval instead of a mastered banner).
+   */
+  autoPractice?: boolean
 }
 
 let keySeq = 1
@@ -128,7 +133,7 @@ function catalogEntries() {
 // Profile dedupe via lib/nextUp; re-exported under the guard's name for tests.
 export { hrefConceptId as headConceptId }
 
-export default function LearnStepper({ conceptId, returnStack = [] }: Props) {
+export default function LearnStepper({ conceptId, returnStack = [], autoPractice = false }: Props) {
   const [entries, setEntries] = useState<Entry[]>([])
   const [kps, setKps] = useState<KpInfo[]>([])
   // The concept's own diagram. The KP endpoint has always returned it and the client has
@@ -279,18 +284,35 @@ export default function LearnStepper({ conceptId, returnStack = [] }: Props) {
       }
       const pr = await getLessonPractice(conceptId, 3, { seed: Date.now() % 100000, difficulty: 0.4, kp_ordinal: 1 })
       seenRef.current = pr.questions.map(q => q.question)
-      setBuffer(pr.questions)
       const first = pr.questions[0]
       if (first?.answer_hint) {
         setServedFormat({ hint: first.answer_hint, inputMode: first.answer_input_mode === 'numeric' ? 'numeric' : 'text' })
       }
-      setEntries([{ key: nextKey(), kind: 'intro', kpIndex: 0 }])
+      if (autoPractice && first) {
+        practiceStartedRef.current = true
+        setBuffer(pr.questions.slice(1))
+        setEntries([
+          {
+            key: nextKey(),
+            kind: 'q',
+            kpIndex: 0,
+            q: first,
+            answer: initialProofAnswer(first),
+            checking: false,
+            servedAt: Date.now(),
+            feedback: null,
+          },
+        ])
+      } else {
+        setBuffer(pr.questions)
+        setEntries([{ key: nextKey(), kind: 'intro', kpIndex: 0 }])
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to load lesson')
     } finally {
       setLoading(false)
     }
-  }, [conceptId, clearPendingTimers])
+  }, [conceptId, autoPractice, clearPendingTimers])
 
   useEffect(() => {
     setEntries([])
@@ -759,7 +781,7 @@ export default function LearnStepper({ conceptId, returnStack = [] }: Props) {
 
       {error && <p className="mb-4 font-mono text-xs text-red-400">{error}</p>}
 
-      {isMastered && (
+      {isMastered && !autoPractice && (
         <div className="border border-mathua-green-faint bg-mathua-surface p-5 mb-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>

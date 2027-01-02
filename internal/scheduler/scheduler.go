@@ -320,7 +320,12 @@ func buildCandidates(dag *concepts.DAG, snapshots map[string]*ConceptSnapshot, n
 		// inserted. That made the graph show review debt the queue refused.
 		if !isReview {
 			if effStatus == mastery.StatusMastered {
-				if snap == nil || snap.WeaknessScore < weaknessPracticeFloor {
+				// Genuinely mastered concepts that are not due for review must
+				// not bounce back into practice from passive weakness scores.
+				// Only provisional or placement-seeded prerequisites can be
+				// pulled back via weakness; genuine mastered concepts return
+				// via spaced review or explicit remediation (timed quiz / halt).
+				if snap == nil || (!snap.IsProvisional && !snap.Placement) || snap.WeaknessScore < weaknessPracticeFloor {
 					continue
 				}
 			}
