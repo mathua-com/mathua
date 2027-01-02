@@ -468,7 +468,7 @@ The web server exposes a REST API through Go's standard `net/http` package. No e
 | GET | `/.well-known/oauth-protected-resource`, `/.well-known/oauth-protected-resource/api/mcp`, `/.well-known/oauth-authorization-server` | public, `mcpPublicCORS` | RFC 9728 and RFC 8414 OAuth 2.1 discovery metadata (proxied by Cloudflare Worker on `mathua.com`) |
 | POST/GET | `/api/mcp/oauth/{register,client,token,revoke}` | public, `mcpPublicCORS` | RFC 7591 DCR, PKCE S256 + RFC 8707 resource token exchange and RFC 7009 token revocation |
 | POST | `/api/mcp/oauth/authorize` | auth (non-guest), strict `cors` | Learner approval/denial of an external MCP client request |
-| GET/POST/PUT/DELETE | `/api/ai/providers`, `/api/ai/connections`, `/api/ai/routing`, `/api/ai/usage` | auth (providers public) | Global 32-provider AI ecosystem catalog, encrypted BYOK connections, per-task capability routing and usage logs |
+| GET/POST/PUT/DELETE | `/api/ai/providers`, `/api/ai/connections`, `/api/ai/routing`, `/api/ai/usage` | auth (providers public) | Global 33-provider AI ecosystem catalog, encrypted BYOK connections, per-task capability routing and usage logs |
 | GET/POST | `/api/socratic/sessions`, `/api/socratic/turn` | auth, `aiLimiter`, `slowConcurrency` | Socratic Tutor studio and Course Mapper Socratic workspace sessions |
 | GET | `/metrics` | `MATHUA_METRICS_TOKEN` or admin JWT | Prometheus text metrics (HTTP latency histograms, SQL pool stats, SymPy stats, rate-limiter keys/rejections and Go runtime) |
 | GET | `/api/health` | no | `{"status":"ok"}` |

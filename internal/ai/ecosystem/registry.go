@@ -100,7 +100,7 @@ func textModel(provider, id, name string, ctx, maxOut int, tools, structured, re
 }
 
 var registry = []ProviderManifest{
-	// ---------------- Priority 1: Broad API Compatibility (12 providers) ----------------
+	// ---------------- Priority 1: Broad API Compatibility (13 providers) ----------------
 	{
 		ID:                    "openrouter",
 		Name:                  "OpenRouter",
@@ -418,6 +418,32 @@ var registry = []ProviderManifest{
 		RegionNotes:        "Accessible internationally with card payments; individual upstream models may enforce regional policies.",
 		CuratedModels: []ModelMetadata{
 			textModel("martllm", "deepseek/deepseek-chat", "DeepSeek V3 (via MartLLM)", 163840, 16000, true, true, false, false, fptr(0.28), fptr(0.78), "USD"),
+		},
+	},
+	{
+		ID:                    "aiapi_network",
+		Name:                  "AI API (aiapi.network)",
+		Priority:              1,
+		Category:              "aggregator",
+		ConnectionTypes:       []string{"aggregator_key"},
+		DefaultConnectionType: "aggregator_key",
+		WireFormat:            "openai",
+		Regions: []RegionEndpoint{
+			{ID: "global", Label: "Global", BaseURL: "https://api.aiapi.network/v1"},
+		},
+		DefaultModel:       "gpt-6.1-terra",
+		KeyPlaceholder:     "Paste AI API key",
+		RequiresAPIKey:     true,
+		SupportsDiscovery:  true,
+		DiscoveryPath:      "/models",
+		DiscoveryModelType: "text",
+		DocsURL:            "https://docs.aiapi.network",
+		BillingNote:        "Prepaid AI API account credit with an optional monthly limit on each key. Create a key at https://aiapi.network/keys.",
+		PrivacyNote:        "AI API (aiapi.network) sends requests to independent AI providers. They run the models or pass requests on to other companies.",
+		RegionNotes:        "Individual upstream models may enforce regional policies.",
+		CuratedModels: []ModelMetadata{
+			textModel("aiapi_network", "gpt-6.1-terra", "GPT-6.1 Terra (via AI API)", 1050000, 128000, true, true, true, true, nil, nil, "USD"),
+			textModel("aiapi_network", "glm-5.3-flash", "GLM 5.3 Flash (via AI API)", 1048576, 131072, true, true, true, true, nil, nil, "USD"),
 		},
 	},
 

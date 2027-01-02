@@ -99,7 +99,7 @@ export default function ByokKeysSection() {
     <div className="bg-mathua-surface border border-mathua-border rounded-none p-4 sm:p-6 w-full max-w-full min-w-0">
       <span className="font-mono text-sm text-mathua-primary">Bring your own AI key</span>
       <p className="text-mathua-muted text-xs mt-1">
-        Store an encrypted API key for a supported direct provider, aggregator or inference platform from the same catalogue as AI models and providers, including Google Gemini, OpenAI, Anthropic, OpenRouter, AI/ML API, MartLLM and newer additions. Local runtimes and custom endpoints are configured under AI models and providers. Keys are sealed with AES-256-GCM at rest and never shown again after saving.
+        Store an encrypted API key for a supported direct provider, aggregator or inference platform from the same catalogue as AI models and providers, including Google Gemini, OpenAI, Anthropic, OpenRouter, AI/ML API, MartLLM, AI API (aiapi.network) and newer additions. Local runtimes and custom endpoints are configured under AI models and providers. Keys are sealed with AES-256-GCM at rest and never shown again after saving.
       </p>
 
       {loading ? (

@@ -263,6 +263,8 @@ export const SETTINGS_ITEMS: SettingsSearchItem[] = [
       'ai/ml api',
       'martllm',
       'mart llm',
+      'ai api',
+      'aiapi.network',
       'deepseek',
       'groq',
       'mistral',

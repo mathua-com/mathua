@@ -257,7 +257,7 @@ func TestBYOKGeminiAndOpenRouterCatalogAndRouting(t *testing.T) {
 	if listRec.Code != http.StatusOK {
 		t.Fatalf("GET /api/byok status = %d", listRec.Code)
 	}
-	for _, want := range []string{"gemini", "openai", "anthropic", "openrouter", "deepseek", "groq", "mistral", "xai", "aimlapi", "martllm", "qwen", "cohere"} {
+	for _, want := range []string{"gemini", "openai", "anthropic", "openrouter", "deepseek", "groq", "mistral", "xai", "aimlapi", "martllm", "aiapi_network", "qwen", "cohere"} {
 		if !strings.Contains(listRec.Body.String(), `"`+want+`"`) {
 			t.Errorf("BYOK catalog missing provider %q", want)
 		}
