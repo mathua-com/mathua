@@ -133,6 +133,10 @@ type RecommendInput struct {
 	// day, which is exactly what placement does, because it seeds reachability rather
 	// than mastery. Without this, a finished diagnostic reappeared as the active task.
 	DiagnosticCompleted bool
+	// ActivePath, when non-empty, scopes new, practice and resume candidates to
+	// the learner's selected course without discarding due reviews or
+	// prerequisite mastery evidence outside the course.
+	ActivePath map[string]bool
 	// ExcludeConceptIds drops concepts already shown, the finished concept must not be offered
 	// back as the next thing to learn.
 	ExcludeConceptIds []string
@@ -455,6 +459,9 @@ func (s *Scheduler) conceptRecommendations(in RecommendInput, now time.Time, cap
 		if excluded[c.Concept.ID] {
 			continue
 		}
+		if !c.IsReview && len(in.ActivePath) > 0 && !in.ActivePath[c.Concept.ID] {
+			continue
+		}
 		if in.ServedToday != nil && in.ServedToday[c.Concept.ID] >= limit {
 			continue
 		}
@@ -551,9 +558,15 @@ func (s *Scheduler) render(c *concepts.Concept, kind Kind, reason Reason, priori
 			r.CTA = "Keep practicing →"
 		}
 	default:
-		r.Badge = "New"
-		r.Detail = "Ready to learn — all prerequisites complete."
-		r.CTA = "Start →"
+		if reason == ReasonPrerequisite {
+			r.Badge = "In progress"
+			r.Detail = "Pick up where you left off."
+			r.CTA = "Continue →"
+		} else {
+			r.Badge = "New"
+			r.Detail = "Ready to learn — all prerequisites complete."
+			r.CTA = "Start →"
+		}
 	}
 	return r
 }

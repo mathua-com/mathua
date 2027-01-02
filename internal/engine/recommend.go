@@ -327,10 +327,12 @@ func (e *Engine) RecommendNext(studentID string, exclude []string) (scheduler.Re
 		return scheduler.RecommendationResponse{}, fmt.Errorf("read remedial queue: %w", err)
 	}
 	e.mu.Lock()
+	var activePath map[string]bool
 	if path := e.activePath[studentID]; len(path) > 0 {
-		for cid := range snapshots {
-			if !path[cid] {
-				delete(snapshots, cid)
+		activePath = make(map[string]bool, len(path))
+		for cid, ok := range path {
+			if ok {
+				activePath[cid] = true
 			}
 		}
 	}
@@ -421,6 +423,7 @@ func (e *Engine) RecommendNext(studentID string, exclude []string) (scheduler.Re
 
 	return scheduler.New(e.dag).Recommend(scheduler.RecommendInput{
 		Snapshots:           snapshots,
+		ActivePath:          activePath,
 		Now:                 time.Now(),
 		Weakness:            weakness,
 		DueReviews:          due,

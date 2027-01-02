@@ -125,15 +125,15 @@ where \( X_{\text{max}} \) and \( X_{\text{min}} \) represent, respectively, the
 
 ## Connection with the normal distribution
 
-As a consequence of the [Central Limit Theorem](<../normal-distribution/>), when the sample size \( n \) becomes large, the distribution of the sample mean \( \overline{X} \) approaches a normal distribution with mean \( \mu \) and variance \( \frac{\sigma^2}{n} \). This can be expressed through the standardized variable
+As a consequence of the [Central Limit Theorem](<../normal-distribution/>), for independent, identically distributed (iid) observations with mean \( \mu \) and finite positive variance \( \sigma^2 > 0 \), the standardized sample mean
 
 \[Z = \frac{\overline{X} - \mu}{\sigma / \sqrt{n}} \]
 
-which, for sufficiently large \( n \), follows approximately the [standard normal distribution](<../standard-normal-z-table/>)
+converges in distribution to the [standard normal distribution](<../standard-normal-z-table/>)
 
 \[Z \sim \mathcal{N}(x; 0, 1) \]
 
-regardless of the shape of the population distribution. There is no exact value of \( n \) that guarantees normality, since the Central Limit Theorem describes an asymptotic behavior.
+as \( n \to \infty \), regardless of the shape of the population distribution (so long as the variance is finite and positive; heavy-tailed distributions such as the Cauchy do not satisfy the theorem). There is no exact value of \( n \) that guarantees normality, since the Central Limit Theorem describes an asymptotic behavior.
 However, in practice, the sample mean tends to be approximately normal when:
 
   * \( n \ge 30 \) for most population distributions with finite variance.

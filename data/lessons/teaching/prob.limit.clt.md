@@ -1,6 +1,6 @@
 # The Central Limit Theorem
 
-**Central limit theorem:** If $X_1, \dots, X_n$ are independent and identically distributed with mean $\mu$ and finite variance $\sigma^2$, the standardised sum $(S_n - n\mu)/(\sigma\sqrt{n})$ converges in distribution to the standard normal.
+**Central limit theorem:** If $X_1, \dots, X_n$ are independent and identically distributed with mean $\mu$ and finite positive variance $\sigma^2 > 0$, the standardised sum $(S_n - n\mu)/(\sigma\sqrt{n})$ converges in distribution to the standard normal.
 
 ## Standardising the sum
 

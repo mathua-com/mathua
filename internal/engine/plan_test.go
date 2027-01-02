@@ -222,3 +222,42 @@ func TestDestinations_And_PlanPersistence(t *testing.T) {
 		t.Error("expected probes sample in estimate response")
 	}
 }
+
+func TestRecommendCourseSwitchKeepsDueReview(t *testing.T) {
+	e, _, store := newTestEngineWithPlanner(t)
+	st, err := store.CreateStudent("Review check")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.SetDiagnosticCompleted(st.ID); err != nil {
+		t.Fatal(err)
+	}
+	last, due := time.Now().UTC().Add(-25*time.Hour), time.Now().UTC().Add(-time.Hour)
+	const id = "geo.circle.area"
+	err = store.UpsertProgress(&storage.ConceptProgress{
+		StudentID:     st.ID,
+		ConceptID:     id,
+		Status:        "MASTERED",
+		LastReviewed:  &last,
+		NextReviewDue: &due,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, course := range []string{"geo", "a1"} {
+		if _, err := e.SetActiveCourse(st.ID, course); err != nil {
+			t.Fatal(err)
+		}
+		n, err := e.ReviewsDue(st.ID)
+		if err != nil || n != 1 {
+			t.Fatalf("course=%s due=%d err=%v", course, n, err)
+		}
+		r, err := e.RecommendNext(st.ID, nil)
+		if err != nil || r.Primary == nil {
+			t.Fatalf("course=%s no primary: %v", course, err)
+		}
+		if r.Primary.Kind != "review" || r.Primary.ConceptID != id {
+			t.Errorf("course=%s primary=(%s, %s), want (review, %s)", course, r.Primary.Kind, r.Primary.ConceptID, id)
+		}
+	}
+}

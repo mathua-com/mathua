@@ -1645,7 +1645,7 @@ func (g *normalDistGen) Generate(ctx generator.GeneratorContext) generator.Probl
 		{"If X = 70 comes from a Normal population with mean 50 and SD 10, what is the z-score?", "2", "Standardization: z = (x - mean)/SD = 20/10."},
 		{"The Normal distribution is symmetric about its ____.", "mean", "The Normal distribution is symmetric about μ."},
 		{"What is the shape of the Normal distribution?", "bell curve", "The Normal distribution has the characteristic bell curve shape."},
-		{"Do sample means approach a Normal distribution as the sample size grows? (yes/no)", "yes", "CLT: sample means of independent identical variables approach Normal as n grows."},
+		{"For iid observations with finite positive variance, does the standardized sample mean approach a standard Normal distribution as the sample size grows? (yes/no)", "yes", "CLT: for iid observations with finite positive variance, the standardized sample mean converges in distribution to N(0, 1) as n grows."},
 	}
 	e := entries[rand.Intn(len(entries))]
 	return generator.Problem{
