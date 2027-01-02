@@ -112,8 +112,10 @@ describe('TimedQuizHost', () => {
     const start = await screen.findByRole('button', { name: 'Start timed quiz' })
     fireEvent.click(start)
 
-    typeAnswer(await findAnswerField(), '4')
-    fireEvent.click(screen.getByRole('button', { name: 'Submit & finish' }))
+    typeAnswer(await findAnswerField('math'), '4')
+    const submitBtn = screen.getByRole('button', { name: 'Submit & finish' })
+    await waitFor(() => expect(submitBtn).toHaveProperty('disabled', false))
+    fireEvent.click(submitBtn)
 
     await waitFor(() => expect(screen.getByText('100% correct')).toBeDefined())
     expect(submitTimedQuizAnswer).toHaveBeenCalledWith(
@@ -269,9 +271,11 @@ describe('TimedQuizHost', () => {
     fireEvent.click(retakeBtn)
     expect(startTimedQuizSession).toHaveBeenCalledWith({ retake: true })
 
-    typeAnswer(await findAnswerField(), '4')
+    typeAnswer(await findAnswerField('math'), '4')
     expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }))
+    const submitBtn = screen.getByRole('button', { name: 'Submit answer' })
+    await waitFor(() => expect(submitBtn).toHaveProperty('disabled', false))
+    fireEvent.click(submitBtn)
 
     // Immediately advances to question 2 without leaking any worked solution mid-quiz.
     await screen.findByText('3 + 3')
