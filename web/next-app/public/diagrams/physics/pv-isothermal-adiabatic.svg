@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="490" height="240" viewBox="0 0 490 240">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+
+    <line x1="60" y1="185" x2="395" y2="185" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr)"/>
+    <line x1="60" y1="185" x2="60" y2="28" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="402" y="189" font-style="italic" fill="#4b5563">V</text>
+    <text x="46" y="34" text-anchor="end" font-style="italic" fill="#4b5563">P</text>
+    <!-- Work shaded area under isotherm -->
+    <path d="M 110 55 Q 200 105 335 128 L 335 185 L 110 185 Z" fill="rgba(37, 99, 235, 0.10)" stroke="none"/>
+    <!-- Isotherm (shallower) -->
+    <path d="M 110 55 Q 200 105 335 128" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+    <text x="342" y="126" font-size="12" font-weight="600" fill="#2563eb">Isothermal (PV = const)</text>
+    <!-- Adiabat (steeper) -->
+    <path d="M 110 55 Q 175 130 315 162" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+    <text x="322" y="164" font-size="12" font-weight="600" fill="#dc2626">Adiabatic (PV^γ = const)</text>
+    <circle cx="110" cy="55" r="4.5" fill="#111827"/>
+    <text x="110" y="200" text-anchor="middle" font-size="11" fill="#4b5563">V₁</text>
+    <text x="335" y="200" text-anchor="middle" font-size="11" fill="#4b5563">V₂</text>
+    <text x="215" y="162" text-anchor="middle" font-size="12" fill="#2563eb">W = ∫ P dV</text>
+    <text x="240" y="224" text-anchor="middle" font-size="12" fill="#4b5563">Adiabatic expansion cools the gas, so its PV curve drops faster</text>
+
+  </g>
+</svg>

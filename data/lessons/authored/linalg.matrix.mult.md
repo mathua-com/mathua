@@ -1,8 +1,11 @@
 # Matrix multiplication
 
-This lesson focuses on Matrix multiplication in the linear algebra domain. It develops Introduction; Vectors and the zero matrix; Square matrices and special types and connects the key ideas through worked steps and checks. By the end you should be able to Match columns of A against rows of B; Multiply A times a column vector confidently.
+This lesson covers Matrix multiplication in linear algebra, focusing on Introduction, Vectors and the zero matrix and Square matrices and special types. Work through the definitions, worked examples and practice checks below.
 
 ## Introduction
+
+
+![Matrix product C = AB where entry cij equals the dot product of row i of A and column j of B.](/diagrams/linalg/matrix-multiplication-dot.svg)
 
 A matrix is a rectangular array of real numbers arranged in rows and columns. A matrix with \( m \) rows and \( n \) columns is said to have dimensions \( m \\times n \), and is called an \( m \\times n \) matrix. For example, a \( 3 \\times 2 \) matrix has 3 rows and 2 columns. Each number appearing in a matrix is called an element. Elements are identified by two subscript indices: the first indicates the row and the second the column. Thus \( a_{2,3} \) denotes the element in the second row and third column. A matrix \( A \) of dimensions \( m \\times n \) is written as follows:
 

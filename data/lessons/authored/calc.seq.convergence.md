@@ -1,6 +1,6 @@
 # Convergent and divergent sequences
 
-This lesson focuses on Convergent and divergent sequences in the calc1 domain. It develops Behavior of a sequence; Convergent sequence; Example and connects the key ideas through worked steps and checks. By the end you should be able to Test a_n to L via |a_n-L| < eps; Fix eps and solve N from |a_n-L| < eps confidently.
+This lesson covers Convergent and divergent sequences in calc1, focusing on Behavior of a sequence, Convergent sequence and Example. Work through the definitions, worked examples and practice checks below.
 
 ## Behavior of a sequence
 

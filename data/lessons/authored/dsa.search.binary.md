@@ -4,6 +4,9 @@ Objective: use the sorted-order invariant to halve a search interval, prove the 
 
 ## The halving argument
 
+
+![Binary search halving a sorted 8-element array after checking the midpoint.](/diagrams/dsa/binary-search-halving.svg)
+
 Compare the target with the middle element. If the target is smaller, it can only lie in the left half. If it is larger, only in the right half. If it is equal, the search succeeds. Each comparison discards roughly half of the remaining candidates, so after \(k\) comparisons at most \(\lceil n/2^k \rceil\) candidates remain. The loop runs at most \(\lfloor \log_2 n \rfloor + 1\) times, which is \(\Theta(\log n)\) and is optimal for comparison search by the same decision-tree argument as sorting.
 
 ## The bound invariant

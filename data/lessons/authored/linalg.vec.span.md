@@ -1,6 +1,6 @@
 # Span and linear independence
 
-This lesson focuses on Span and linear independence in the linear algebra domain. It develops Definition; Coordinate representation; Matrix–Vector interpretation and connects the key ideas through worked steps and checks. By the end you should be able to Form all sums c1v1 + ... + ckvk; Fix the standard basis e1..en confidently.
+This lesson covers Span and linear independence in linear algebra, focusing on Definition, Coordinate representation and Matrix–Vector interpretation. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

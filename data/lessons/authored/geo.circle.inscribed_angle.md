@@ -4,6 +4,9 @@ This lesson develops Inscribed and central angles in geometry. It brings togethe
 
 ## The inscribed-angle theorem
 
+
+![Inscribed angle theta equal to half the central angle 2 theta subtending the same arc AB.](/diagrams/geometry/circle-inscribed-angle.svg)
+
 An angle whose vertex lies on a circle and whose sides are chords is inscribed. The theorem says an inscribed angle is half the central angle that subtends the same arc.
 
 An arc with a central angle of 100 degrees therefore subtends an inscribed angle of 50 degrees. The central angle must be even for the inscribed one to be a whole number of degrees, which is why the examples use such values.

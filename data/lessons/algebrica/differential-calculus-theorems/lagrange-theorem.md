@@ -71,7 +71,7 @@ which corresponds exactly to the thesis we wanted to prove.
 
 From Lagrange’s theorem, it follows that if a function \( f(x) \) is continuous on the interval \([a,b]\), differentiable on the interval \( ]a,b[ \), and \( f'(x) \) is zero at every point in the interior of the interval, then \( f(x) \) is constant on the entire interval \([a,b]\).
 
-![](/diagrams/algebrica/lagrange-theorem-2.png)
+![Diagram illustrating lagrange theorem](/diagrams/algebrica/lagrange-theorem-2.png)
 
 Indeed, if we take a point \(\overline{x} \in [a,b]\) and apply the theorem to the interval \([a, \overline{x}]\), then there exists a point \(c \in ]a, \overline{x}[\) such that: \[f'\left( c \right) = \frac{f(\overline{x})-f(a)}{\overline{x}-a} \]
 

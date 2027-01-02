@@ -1,6 +1,6 @@
 # Multiplying Polynomials
 
-Previously in  the section , we learned how to multiply two monomials together (such as $4xy\cdot3x^2$). And in  the section , we learned how to add and subtract polynomials even when there is more than one term (such as $(4x^2-3x)+(5x^2+x-2)$). In this section, we will learn how to *multiply* polynomials with *more than one* term.
+Previously in an earlier section , we learned how to multiply two monomials together (such as $4xy\cdot3x^2$). And in an earlier section , we learned how to add and subtract polynomials even when there is more than one term (such as $(4x^2-3x)+(5x^2+x-2)$). In this section, we will learn how to *multiply* polynomials with *more than one* term.
 
 **Example**
 
@@ -253,7 +253,7 @@ multiplying the exponents instead of adding them.
 
 ## Definition
 
-And in  the section , we learned how to add and subtract polynomials even when there is more than one term (such as $(4x^2-3x)+(5x^2+x-2)$).
+And in an earlier section , we learned how to add and subtract polynomials even when there is more than one term (such as $(4x^2-3x)+(5x^2+x-2)$).
 
 ## Related concepts
 

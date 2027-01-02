@@ -4,6 +4,9 @@ Electric flux measures how strongly an electric field pierces a given surface, w
 
 ## Uniform field flux through a tilted surface
 
+
+![Spherical Gaussian surface of radius r enclosing charge +Q with radial electric flux lines.](/diagrams/physics/gauss-law-flux.svg)
+
 For a flat surface of area $A$ with unit normal $\hat{\mathbf{n}}$ placed in a uniform electric field $\mathbf{E}$, the electric flux is the dot product
 $$\Phi_E = \mathbf{E} \cdot (A\hat{\mathbf{n}}) = E A \cos\theta,$$
 where $\theta$ is the angle between $\mathbf{E}$ and the surface normal $\hat{\mathbf{n}}$. Flux is maximal when the field is perpendicular to the plane ($\theta = 0^\circ$) and vanishes when the field grazes the surface parallel to it ($\theta = 90^\circ$).

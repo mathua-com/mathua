@@ -214,10 +214,6 @@ For the second inequality we have \(x \geq 0\). The intersection of the interval
 
 | \[-\sqrt{2}\]| \[0\]| \[+\sqrt{2}\]|
 ---|---|---|---|---
-| | | |
-| | | |
-| | | |
-| | | |
 
 The system admits solutions in the interval \([\sqrt{2}, +\infty)\).
 

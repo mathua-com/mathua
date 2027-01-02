@@ -1,6 +1,6 @@
 # Finite arithmetic series and the sum formula
 
-This lesson focuses on Finite arithmetic series and the sum formula in the precalculus domain. It develops What is a series; Nature of a series; Necessary condition for convergence and connects the key ideas through worked steps and checks. By the end you should be able to Accumulate s_n = a1+...+an term by term; Take lim s_n: finite means converge, infinite means diverge confidently.
+This lesson covers Finite arithmetic series and the sum formula in precalculus, focusing on What is a series, Nature of a series and Necessary condition for convergence. Work through the definitions, worked examples and practice checks below.
 
 ## What is a series
 

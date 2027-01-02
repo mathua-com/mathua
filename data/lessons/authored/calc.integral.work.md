@@ -1,6 +1,6 @@
 # Work computed by integration
 
-This lesson focuses on Work computed by integration in the calc2 domain. It develops Work by a variable force; Power-law forces; Spring work and connects the key ideas through worked steps and checks. By the end you should be able to Write W as ∫F(x)dx; Integrate x^2 over [1,2] to 7/3 confidently.
+This lesson covers Work computed by integration in calc2, focusing on Work by a variable force, Power-law forces and Spring work. Work through the definitions, worked examples and practice checks below.
 
 ## Work by a variable force
 

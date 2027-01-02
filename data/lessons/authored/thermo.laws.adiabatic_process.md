@@ -4,6 +4,9 @@ When a gas expands or compresses inside a thermally insulated cylinder — or so
 
 ## Adiabatic pressure-volume and temperature-volume scaling
 
+
+![Steeper adiabatic expansion curve PV^gamma = constant below an isothermal PV curve.](/diagrams/physics/pv-isothermal-adiabatic.svg)
+
 For a reversible adiabatic process of an ideal gas with constant adiabatic index $\gamma = C_P/C_V$, the state variables satisfy three equivalent invariants:
 $$P_1 V_1^{\gamma} = P_2 V_2^{\gamma}, \qquad T_1 V_1^{\gamma - 1} = T_2 V_2^{\gamma - 1}, \qquad T_1^{\gamma} P_1^{1-\gamma} = T_2^{\gamma} P_2^{1-\gamma}.$$
 Because $\gamma > 1$, the slope $(\partial P/\partial V)_S = -\gamma P/V$ is steeper by a factor of $\gamma$ than the isothermal slope $-P/V$ through the same state.

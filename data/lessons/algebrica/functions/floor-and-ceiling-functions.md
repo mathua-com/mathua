@@ -42,7 +42,7 @@ The graph of $y = \lfloor x \rfloor$ is a staircase with steps of unit width and
 
 The graph of $y = \lceil x \rceil$ has the same staircase shape, with the endpoint convention reversed. On $(n-1, n]$ the ceiling is constant with value $n,$ and each segment includes its right endpoint and excludes its left endpoint.
 
-![](/diagrams/algebrica/floor-and-ceiling-functions-2.svg)
+![Diagram illustrating floor and ceiling functions](/diagrams/algebrica/floor-and-ceiling-functions-2.svg)
 
 ## The fractional part and rounding to the nearest integer
 

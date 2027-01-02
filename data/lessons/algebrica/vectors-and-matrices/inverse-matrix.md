@@ -5,6 +5,9 @@ This lesson develops Identity matrix and matrix inverses in linear algebra. It b
 
 ## Definition
 
+
+![Matrix row and column entry indexing.](/diagrams/linalg/matrix-rows-cols.svg)
+
 Given a square matrix of order \( n \), the inverse of \( A \), denoted \( A^{-1} \), is the matrix such that:
 
 \[

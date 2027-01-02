@@ -50,7 +50,7 @@ The parity of the index also determines the sign of the values. An even root is 
 
 The simplest irrational function is $y = \sqrt{x},$ with domain and range both equal to $0, +\infty).$ It is the [inverse of $x \mapsto x^2$ on $0, +\infty),$ where squaring is injective. Its graph is the reflection of the right half of the [parabola $y = x^2$ across the line $y = x.$
 
-![](/diagrams/algebrica/irrational-functions-1.svg)
+![Root function graphs](/diagrams/algebrica/irrational-functions-1.svg)
 
 The function is strictly increasing because $0 \leq x_1 < x_2$ implies $\sqrt{x_1} < \sqrt{x_2}.$ On $(0, +\infty),$ its first two derivatives are:
 
@@ -74,7 +74,7 @@ $$y' = \frac{2}{3\sqrt[3]{x}}$$
 
 This derivative tends to $-\infty$ as $x \to 0^-$ and to $+\infty$ as $x \to 0^+.$ The graph has a cusp at the origin, with two oppositely directed vertical half-tangents. The function attains its minimum value 0 there.
 
-![](/diagrams/algebrica/irrational-functions-2.svg)
+![Diagram illustrating irrational functions](/diagrams/algebrica/irrational-functions-2.svg)
 
 ## Fractional exponents and reduction of the index
 
@@ -127,7 +127,7 @@ $$
 
 The denominator tends to $+\infty$ as $x \to +\infty,$ so the difference tends to 0 and the line $y = x$ is an asymptote. Replacing $x$ by $-x$ gives the asymptote $y = -x$ as $x \to -\infty.$
 
-![](/diagrams/algebrica/irrational-functions-3.svg)
+![Diagram illustrating irrational functions](/diagrams/algebrica/irrational-functions-3.svg)
 
 ## Example 1
 

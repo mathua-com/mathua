@@ -10,6 +10,12 @@ If \((x-r)^m\) is a factor, then \(r\) is a zero of multiplicity \(m\). A factor
 
 An even multiplicity makes the graph touch the axis and turn around. An odd multiplicity makes it cross.
 
+![Simple root of multiplicity 1 crossing the x-axis transversally.](/diagrams/algebrica/roots-of-a-polynomial-1.svg)
+
+![Double root of multiplicity 2 touching the x-axis tangentially.](/diagrams/algebrica/roots-of-a-polynomial-2.svg)
+
+![Triple root of multiplicity 3 crossing the x-axis with flattening.](/diagrams/algebrica/roots-of-a-polynomial-3.svg)
+
 ## Degree from multiplicity
 
 The degree of a factored polynomial is the sum of its multiplicities. A factor \((x-2)^3\) contributes 3 to the degree.

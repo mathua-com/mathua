@@ -6,6 +6,9 @@ A comparison sort learns about the input only by asking questions of the form "i
 
 ## Decision trees and leaves
 
+
+![Balanced binary recursion tree of height log n illustrating O(n log n) comparison sorting.](/diagrams/dsa/merge-sort-tree.svg)
+
 Every input permutation must end at a distinct leaf, because two different permutations that reach the same leaf would receive the same output and one of them would be sorted incorrectly. There are \(n!\) input permutations of \(n\) distinct keys, so the decision tree has at least \(n!\) leaves. A binary tree of height \(h\) has at most \(2^h\) leaves, so \(2^h \ge n!\) and \(h \ge \lceil \log_2(n!) \rceil\). Stirling's formula gives \(\log_2(n!) = \Theta(n \log n)\).
 
 ## The height bound

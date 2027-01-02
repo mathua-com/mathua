@@ -4,6 +4,9 @@ This lesson develops triangle congruence criteria through three connected ideas.
 
 ## The Congruence Idea
 
+
+![Triangle congruence criteria: SSS, SAS, ASA and AAS.](/diagrams/geometry/triangle-congruence.svg)
+
 The Congruence Idea is one part of the larger picture. Read the statements below, draw a small example and check each claim against the drawing. The aim is to recognise the pattern first, then apply the rule and finally check the result.
 
 - Identify the objects and labels used in the congruence idea.

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="470" height="158" viewBox="0 0 470 158">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+
+    <!-- SSS -->
+    <polygon points="22,95 102,95 55,32" fill="rgba(37, 99, 235, 0.10)" stroke="#111827" stroke-width="2"/>
+    <line x1="35" y1="60" x2="43" y2="66" stroke="#2563eb" stroke-width="2"/>
+    <line x1="75" y1="58" x2="83" y2="54" stroke="#2563eb" stroke-width="2"/>
+    <line x1="78" y1="63" x2="86" y2="59" stroke="#2563eb" stroke-width="2"/>
+    <line x1="60" y1="90" x2="60" y2="100" stroke="#2563eb" stroke-width="2"/>
+    <text x="62" y="122" text-anchor="middle" font-weight="600" fill="#2563eb">SSS</text>
+    <text x="62" y="138" text-anchor="middle" font-size="11" fill="#4b5563">3 sides</text>
+
+    <!-- SAS -->
+    <polygon points="135,95 215,95 168,32" fill="rgba(5, 150, 105, 0.10)" stroke="#111827" stroke-width="2"/>
+    <line x1="148" y1="60" x2="156" y2="66" stroke="#059669" stroke-width="2"/>
+    <line x1="173" y1="90" x2="173" y2="100" stroke="#059669" stroke-width="2"/>
+    <path d="M 155 95 A 20 20 0 0 0 147 79" fill="none" stroke="#dc2626" stroke-width="2"/>
+    <text x="175" y="122" text-anchor="middle" font-weight="600" fill="#059669">SAS</text>
+    <text x="175" y="138" text-anchor="middle" font-size="11" fill="#4b5563">included angle</text>
+
+    <!-- ASA -->
+    <polygon points="248,95 328,95 281,32" fill="rgba(220, 38, 38, 0.10)" stroke="#111827" stroke-width="2"/>
+    <line x1="288" y1="90" x2="288" y2="100" stroke="#2563eb" stroke-width="2"/>
+    <path d="M 268 95 A 20 20 0 0 0 260 79" fill="none" stroke="#dc2626" stroke-width="2"/>
+    <path d="M 310 95 A 18 18 0 0 1 317 81" fill="none" stroke="#dc2626" stroke-width="2"/>
+    <text x="288" y="122" text-anchor="middle" font-weight="600" fill="#dc2626">ASA</text>
+    <text x="288" y="138" text-anchor="middle" font-size="11" fill="#4b5563">included side</text>
+
+    <!-- AAS -->
+    <polygon points="360,95 440,95 393,32" fill="rgba(217,119,6,0.10)" stroke="#111827" stroke-width="2"/>
+    <line x1="373" y1="60" x2="381" y2="66" stroke="#d97706" stroke-width="2"/>
+    <path d="M 422 95 A 18 18 0 0 1 429 81" fill="none" stroke="#d97706" stroke-width="2"/>
+    <path d="M 383 48 A 18 18 0 0 0 403 46" fill="none" stroke="#d97706" stroke-width="2"/>
+    <text x="400" y="122" text-anchor="middle" font-weight="600" fill="#d97706">AAS</text>
+    <text x="400" y="138" text-anchor="middle" font-size="11" fill="#4b5563">non-included side</text>
+
+  </g>
+</svg>

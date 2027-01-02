@@ -10,6 +10,8 @@ A rational inequality is an inequality that involves at least one rational expre
 
 In each case, \(P(x)\) and \(Q(x)\) are polynomials with real coefficients, and the expression on the left-hand side is defined only where \(Q(x) \neq 0\). These inequalities take their name from the notion of a rational function, in the same way that [rational equations](<../rational-equations>) do. All four forms are handled by the same method, as illustrated in the examples below.
 
+![Sign analysis highlighting the intervals where a curve lies above the x-axis.](/diagrams/algebrica/sign-analysis-in-inequalities-1.svg)
+
 
 Solving a rational inequality means finding all values of \(x\) in the natural domain of the expression for which the inequality holds. The standard approach proceeds through the following steps.
 

@@ -1,6 +1,6 @@
 # Rate word problems
 
-This lesson focuses on Rate word problems in the prealgebra domain. It develops Write the rate from the story; Find the rate for one unit; Answer the question in its units and connects the key ideas through worked steps and checks. By the end you should be able to Find the two amounts the story compares; Divide the amount by the time or the count confidently.
+This lesson covers Rate word problems in prealgebra, focusing on Write the rate from the story, Find the rate for one unit and Answer the question in its units. Work through the definitions, worked examples and practice checks below.
 
 A rate compares quantities with different units, such as kilometres per hour or price per kilogram. The word per signals the division, and the unit of the rate is the quotient of the two units.
 
@@ -212,13 +212,7 @@ To compare the prices, we first find the unit price for each type of detergent.
 |  | Liquid | Powder |
 | Write as a rate. | $\frac{\text{\$14.99}}{\text{64 loads}}$ | $\frac{\text{\$15.99}}{\text{80 loads}}$ |
 | Find the unit price. | $\frac{\text{\$0.234…}}{\text{1 load}}$ | $\frac{\text{\$0.199…}}{\text{1 load}}$ |
-| Round to the nearest cent. | \$\begin{array}{l}
-\text{\$0.23/load} \\
-\text{(23 cents per load.)}
-\end{array}$ | $\begin{array}{l}
-\text{\$0.20/load} \\
-\text{(20 cents per load)}
-\end{array}\$ |
+| Round to the nearest cent. | $\begin{array}{l} \text{\$0.23/load} \\ \text{(23 cents per load.)} \end{array}$ | $\begin{array}{l} \text{\$0.20/load} \\ \text{(20 cents per load)} \end{array}$ |
 
 Now we compare the unit prices. The unit price of the liquid detergent is about $\text{\$0.23}$ per load and the unit price of the powder detergent is about $\text{\$0.20}$ per load. The powder is the better buy.
 

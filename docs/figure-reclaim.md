@@ -1240,7 +1240,7 @@ Section 2 records that a fetched figure is put on the dialect's greys, and these
 as they land.
 
 **The conversion is applied at fetch time, because the renderer applies nothing.** A lesson figure
-reaches the page as a plain `<img>` with no filter (`KatexContent.tsx:208`), so a tone that is not
+reaches the page as a plain `<img>` with no filter (`KatexContent.tsx:210`), so a tone that is not
 baked into the asset does not exist. Each fetched asset is flattened to `sRGB`, dropped to grey,
 stretched with `-auto-level`, and mapped through a 256x1 lookup table of the dialect's five levels, 
 `#333333`, `#636363`, `#BABABA`, `#E6E6E6` and white, which is a dialect color too.

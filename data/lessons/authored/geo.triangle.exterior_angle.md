@@ -4,6 +4,9 @@ This lesson develops The exterior angle theorem in geometry. It brings together 
 
 ## The theorem
 
+
+![Triangle exterior angle theta equal to the sum of remote interior angles alpha and beta.](/diagrams/geometry/triangle-exterior-angle.svg)
+
 An exterior angle of a triangle equals the sum of the two interior angles that are not adjacent to it. Extending one side past a vertex creates the exterior angle, and the two remote interior angles are the ones at the other two vertices.
 
 The theorem is a shortcut past the two-step route through the third angle, and it is the reason the exterior angle is always larger than either remote angle.

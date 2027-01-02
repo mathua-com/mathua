@@ -58,6 +58,12 @@ A root \(x_0\) is said to have multiplicity \(m\) if the factor \((x - x_0)^m\) 
 
 The multiplicity of a root has a geometric interpretation: a simple root corresponds to a transversal crossing of the graph of the polynomial with the horizontal axis, while a root of even multiplicity corresponds to a tangency point where the graph touches but does not cross the axis.
 
+![Simple root of multiplicity 1 crossing the x-axis transversally.](/diagrams/algebrica/roots-of-a-polynomial-1.svg)
+
+![Double root of multiplicity 2 touching the x-axis tangentially without crossing.](/diagrams/algebrica/roots-of-a-polynomial-2.svg)
+
+![Triple root of multiplicity 3 crossing the x-axis with an inflection-like flattening.](/diagrams/algebrica/roots-of-a-polynomial-3.svg)
+
 ## Rational root theorem
 
 When the coefficients of a polynomial equation are integers, it is possible to identify all candidates for rational roots without solving the equation directly. Suppose the equation is the following.

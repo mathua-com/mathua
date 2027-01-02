@@ -4,6 +4,9 @@ Stationary electric charges exert long-range forces on one another across empty 
 
 ## Force magnitude between two point charges
 
+
+![Electric field lines leaving a positive charge +q and entering a negative charge -q.](/diagrams/physics/coulomb-electric-field.svg)
+
 Two point charges $q_1$ and $q_2$ separated by a center-to-center distance $r > 0$ in vacuum interact with force magnitude
 $$F = k_e \frac{|q_1 q_2|}{r^2}, \qquad k_e = \frac{1}{4\pi\varepsilon_0} \approx 8.988 \times 10^9\text{ N}\cdot\text{m}^2/\text{C}^2,$$
 where $\varepsilon_0 \approx 8.854 \times 10^{-12}\text{ C}^2/(\text{N}\cdot\text{m}^2)$ is the vacuum permittivity. Doubling the separation cuts the force by a factor of four, while doubling either charge doubles the force.

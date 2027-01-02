@@ -1,6 +1,6 @@
 # Trapezoidal rule for numerical integration
 
-This lesson focuses on Trapezoidal rule for numerical integration in the calc2 domain. It develops Trapezoidal rule; Quadrature principle; Trapezoid error sense and connects the key ideas through worked steps and checks. By the end you should be able to Weight endpoints once, interior twice; Replace f by local approximants confidently.
+This lesson covers Trapezoidal rule for numerical integration in calc2, focusing on Trapezoidal rule, Quadrature principle and Trapezoid error sense. Work through the definitions, worked examples and practice checks below.
 
 ## General principle of a quadrature formula
 

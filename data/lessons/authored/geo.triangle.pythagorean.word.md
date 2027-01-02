@@ -1,6 +1,6 @@
 # Pythagorean word problems
 
-This lesson focuses on Pythagorean word problems in the geometry domain. It develops Name the sides in the story; Choose the form of the theorem; Recognise the triangle and connects the key ideas through worked steps and checks. By the end you should be able to Find the right angle in the picture; Add the squares when the longest side is missing confidently.
+This lesson covers Pythagorean word problems in geometry, focusing on Name the sides in the story, Choose the form of the theorem and Recognise the triangle. Work through the definitions, worked examples and practice checks below.
 
 ## Statement
 

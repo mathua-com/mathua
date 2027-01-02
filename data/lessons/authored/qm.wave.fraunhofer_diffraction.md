@@ -4,6 +4,9 @@ Whenever a wavefront passes through a finite aperture, Huygens-Fresnel secondary
 
 ## Single-slit diffraction minima and central width
 
+
+![Far-field wave interference geometry from slits separated by d onto a distant screen.](/diagrams/physics/double-slit-interference.svg)
+
 Pairing strips separated by $a/2$ across a slit of width $a$ shows complete cancellation whenever $a\sin\theta = m\lambda$ ($m = \pm 1, \pm 2, \dots$; $m = 0$ is the central peak). The central bright lobe has twice the width of secondary lobes, spanning $W = 2\lambda L/a$ at small angles.
 
 ## Single-slit Fraunhofer intensity profile

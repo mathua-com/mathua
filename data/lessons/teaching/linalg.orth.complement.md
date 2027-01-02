@@ -4,6 +4,9 @@
 
 ## Vectors orthogonal to a whole subspace
 
+
+![Orthogonal decomposition splitting vector v into component along u and perpendicular component.](/diagrams/linalg/inner-product-projection.svg)
+
 Checking orthogonality to a spanning set is enough: if $v$ is orthogonal to each basis vector of $U$, it is orthogonal to every linear combination. In $\mathbb{R}^n$ this turns into a homogeneous linear system whose solutions form $U^\perp$.
 
 ## Worked: complements in R^3

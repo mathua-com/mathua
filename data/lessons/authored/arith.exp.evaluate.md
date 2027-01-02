@@ -1,6 +1,6 @@
 # Evaluate simple exponents
 
-This lesson focuses on Evaluate simple exponents in the arithmetic domain. It develops Introduction to powers; Powers with real exponents; Fundamental rules of powers and connects the key ideas through worked steps and checks. By the end you should be able to Identify the base and the exponent; Evaluate positive exponents confidently.
+This lesson covers Evaluate simple exponents in arithmetic, focusing on Introduction to powers, Powers with real exponents and Fundamental rules of powers. Work through the definitions, worked examples and practice checks below.
 
 An exponent records how many copies of a base are multiplied together. Powers let very large and very small numbers be written compactly, and their rules follow from counting factors rather than from a new arithmetic.
 

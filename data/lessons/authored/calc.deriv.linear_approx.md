@@ -1,6 +1,6 @@
 # Linear approximation of functions
 
-This lesson focuses on Linear approximation of functions in the calc1 domain. It develops Linearization idea; Worked linear approximations; Linearization of exponentials and connects the key ideas through worked steps and checks. By the end you should be able to Replace f near a by its tangent line; Follow the tangent-line geometry confidently.
+This lesson covers Linear approximation of functions in calc1, focusing on Linearization idea, Worked linear approximations and Linearization of exponentials. Work through the definitions, worked examples and practice checks below.
 
 Consider \(f(x)\) a [differentiable](<../derivatives>) function on the interval \([a,b]\). Since the function is differentiable, it is also [continuous](<../continuous-functions/>) on the given interval. Let us consider two points \(x\) and \(x + \Delta x \in [a,b]\).
 
@@ -16,7 +16,7 @@ From the formula, it follows that the first derivative of a function is the rati
 
 \[f'(x) = \frac{\mathrm{d}y}{\mathrm{d}x} \tag{3} \]
 
-![](/diagrams/algebrica/differential.png)
+![Diagram illustrating differential](/diagrams/algebrica/differential.png)
 
 From a geometric point of view, consider the triangle ABC. By the properties of [trigonometry](<../tag/trigonometry/>) and of right triangles, the side \(\overline{BC}\) can be rewritten as:
 

@@ -1,6 +1,6 @@
 # Parabolas as conic sections: focus and directrix
 
-This lesson focuses on Parabolas as conic sections: focus and directrix in the precalculus domain. It develops Introduction to Conic Sections; Each coefficient carries specific geometric information about the conic.; Degenerate conic and connects the key ideas through worked steps and checks. By the end you should be able to Write the conic in the general quadratic f(x,y) = 0 form; Read curvature and shape off a11 and a22 confidently.
+This lesson covers Parabolas as conic sections: focus and directrix in precalculus, focusing on Introduction to Conic Sections, Each coefficient carries specific geometric information about the conic. and Degenerate conic. Work through the definitions, worked examples and practice checks below.
 
 ## Introduction to Conic Sections
 

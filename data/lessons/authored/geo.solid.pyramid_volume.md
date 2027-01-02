@@ -4,6 +4,9 @@ This lesson develops The volume of a pyramid in geometry. It brings together One
 
 ## One third of a prism
 
+
+![Square pyramid with base area B and perpendicular height h showing V = 1/3 B h.](/diagrams/geometry/solids-prism-pyramid.svg)
+
 A pyramid's volume is one third of the prism with the same base and height:
 
 \[

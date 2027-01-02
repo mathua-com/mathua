@@ -698,7 +698,7 @@ describe('LearnStepper grading recovery', () => {
     expect(study.getAttribute('href')).toContain('/study?concept=arith.mult.2_5_10')
     expect(study.getAttribute('href')).toContain(`return=${encodeURIComponent(`/learn?concept=${CID}`)}`)
     expect(screen.getByText('Your answer: 5')).toBeTruthy()
-    expect(screen.getByText(/you answered “6”/)).toBeTruthy()
+    expect(screen.getByText(/You answered “6”/)).toBeTruthy()
     expect(screen.getByText(/0\/1 correct/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Check' })).toBeNull()
     expect(screen.queryByText(/connection/)).toBeNull()
@@ -725,7 +725,7 @@ describe('LearnStepper grading recovery', () => {
     const card = answerCard(answerField())
     expect(await within(card).findByRole('alert')).toHaveTextContent(/connection/i)
     expect(within(card).getByRole('button', { name: 'Check' })).toBeEnabled()
-    expect(screen.getByText(/you answered “6”/)).toBeTruthy()
+    expect(screen.getByText(/You answered “6”/)).toBeTruthy()
     expect(screen.getByText(/0\/1 correct/)).toBeTruthy()
 
     await answerCurrent('5')

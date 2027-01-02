@@ -59,7 +59,7 @@ When the inequality is of the form \(ax^2+bx+c \leq 0\) or \(ax^2+bx+c < 0\):
 
 From a geometric perspective, recalling that a second-degree polynomial represents a [parabola](<../parabola/>), we obtain the following intervals:
 
-![](/diagrams/algebrica/quadratic-inequalities-1-1.png)
+![Quadratic inequalities](/diagrams/algebrica/quadratic-inequalities-1-1.png)
 
 ###### Unless otherwise specified, the assumption \(a > 0\) is maintained throughout this page. If \(a < 0\), the parabola opens downward, and the solution sets in the subsequent sections are reversed: expressions positive for \(a > 0\) become negative for \(a < 0\), and the converse holds.
 
@@ -77,7 +77,7 @@ When the inequality is of the form \(ax^2+bx+c \leq 0\) or \(ax^2+bx+c < 0\):
 
 From a geometric point of view, when \(\Delta = 0\), the curve always takes positive values (assuming the coefficient \(a\) is greater than zero). The only point where the curve touches the x-axis is at the double root, where the value of the expression is zero \(x_1 = x_2\).
 
-![](/diagrams/algebrica/quadratic-inequalities-2.png)
+![Discriminant: number of real solutions](/diagrams/algebrica/quadratic-inequalities-2.svg)
 
 ## Solutions when \(\Delta \lt 0\)
 
@@ -88,7 +88,7 @@ Given \( \Delta < 0 \), the associated quadratic equation has [complex roots](<.
   * When the inequality is of the form \(ax^2+bx+c \leq 0 \) or \(ax^2+bx+c \lt 0 \) we have for both cases: \(\not\exists \; x\)
 
 
-![](/diagrams/algebrica/quadratic-inequalities-3.png)
+![Diagram illustrating quadratic inequalities](/diagrams/algebrica/quadratic-inequalities-3.png)
 
 When the coefficient \( a \) is positive, the concavity of the parabola is upward, while when \( a \) is negative, the concavity is downward. In the examples, we assumed the expressions were rewritten in the form \( ax^2 + bx + c > 0 \) with \( a \) positive, resulting in a concave-up parabola.
 
@@ -112,8 +112,6 @@ Now determine the range of solutions to the inequality. We can use the graphical
 
 | \[-3\]| \[\frac{1}{2}\]|
 ---|---|---|---
-| | |
-| | |
 
 The solution of the inequality is: \[x \lt -3 \;\lor\; x \gt \frac{1}{2} \quad\text{or}\quad x \in \left(-\infty, -3\right) \cup \left(\frac{1}{2}, +\infty\right) \]
 
@@ -121,10 +119,6 @@ If the inequality had been of the form \(2x^2 +5x - 3 \lt 0\) we would have had:
 
 | \[-3\]| \[\frac{1}{2}\]|
 ---|---|---|---
-| | |
-| | |
-| | |
-| | |
 
 In this case, the range of values to be considered is \(-3 \lt x \lt \frac{1}{2}\) and the solution to the equation is \(x \in \left(-3,\frac{1}{2}\right)\).
 
@@ -162,7 +156,7 @@ In interval notation, the solution set is:
 
 Plotting the curve on the axes, we obtain:
 
-![](/diagrams/algebrica/quadratic-inequalities-4-1.png)
+![Diagram illustrating quadratic inequalities 4](/diagrams/algebrica/quadratic-inequalities-4-1.png)
 
 In this way, we have solved the inequality using the sign table without resorting to solving the associated quadratic equation using the [quadratic formula](<../quadratic-formula>), which would have led to the same result.
 

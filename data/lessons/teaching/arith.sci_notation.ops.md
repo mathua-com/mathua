@@ -128,7 +128,7 @@ One main reason for having scientific notation is to make calculations involving
 
 **Example**
 
-On Sept. 30th, 2016, the  was about $$\$19{,}600{,}000{,}000{,}000$$ and the US population was about $323{,}000{,}000$. What was the average debt per person that day?
+On Sept. 30th, 2016, the US national debt was about $$\$19{,}600{,}000{,}000{,}000$$ and the US population was about $323{,}000{,}000$. What was the average debt per person that day?
 
 1. Calculate the answer using the numbers provided, which are not in scientific notation.
 2. First, confirm that the given values in scientific notation are $1.96 \times 10^{13}$ and $3.23 \times 10^8$. Then calculate the answer using scientific notation.

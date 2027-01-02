@@ -4,6 +4,9 @@ Whenever an object speeds up, slows down or reverses direction along a line, its
 
 ## Definition
 
+
+![Constant gravitational acceleration acting along a parabolic trajectory.](/diagrams/physics/projectile-motion.svg)
+
 For one-dimensional motion along an $x$-axis with unit vector $\hat{\mathbf{i}}$, instantaneous acceleration is $a_x(t) = dv_x/dt = d^2x/dt^2$, with dimension $[L][T]^{-2}$ and SI unit $\text{m/s}^2$. Average acceleration over $[t_1, t_2]$ is $a_{\text{avg}} = (v_x(t_2) - v_x(t_1))/(t_2 - t_1)$. We take the positive $x$-direction as fixed beforehand; an object speeds up when $v_x$ and $a_x$ share the same sign and slows down when they carry opposite signs. Initial conditions at $t = 0$ are denoted $x_0 = x(0)$ and $v_0 = v_x(0)$.
 
 ## Instantaneous and average acceleration

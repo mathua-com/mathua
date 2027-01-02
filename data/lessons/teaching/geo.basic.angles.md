@@ -5,6 +5,9 @@ An **angle** is formed by two rays that share a common endpoint, called the **ve
 
 ## Measuring the "Opening" of an Angle
 
+
+![Acute, right, obtuse and straight angle types with degree ranges.](/diagrams/geometry/angle-types.svg)
+
 What makes one angle different from another is how wide it opens. The most important benchmark is the angle formed by a square corner:
 
 A **right angle** measures exactly $90^\circ$. It is marked with a small square at the vertex.

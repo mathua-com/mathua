@@ -48,7 +48,7 @@ $$D_n = \langle\ r, s \mid r^n = s^2 = e, \ srs = r^{-1}\ \rangle$$
 
 For $n = 6,$ the Cayley graph for the generating set $\{\ r, s \ \}$ has one vertex for each element of $D_6.$ A solid arrow from $g$ to $gr$ records right multiplication by $r,$ while a dashed edge joins $g$ to $gs.$
 
-![](/diagrams/algebrica/dihedral-groups-1.svg)
+![Diagram illustrating dihedral groups](/diagrams/algebrica/dihedral-groups-1.svg)
 
 The outer cycle contains the rotations $e, r, \ldots, r^5,$ while the inner cycle contains the reflections $s, rs, \ldots, r^5s.$ The solid arrows run in opposite directions on the two cycles because $(r^ks)r = r^{k-1}s.$ Each dashed edge joins $r^k$ to $r^ks,$ and traversing it twice returns to the initial vertex, as $s^2 = e.$
 

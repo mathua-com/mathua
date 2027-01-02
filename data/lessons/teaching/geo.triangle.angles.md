@@ -9,6 +9,9 @@ The three interior angles of any triangle always add up to exactly $180^\circ$.
 
 ## Why It Works
 
+
+![Triangle with parallel line through top vertex proving the interior angles sum to 180 degrees.](/diagrams/geometry/triangle-angle-sum.svg)
+
 Draw a triangle on a sheet of paper, then draw a straight line through one vertex parallel to the opposite side. The three angles of the triangle reappear at that vertex as three angles forming a straight line and a straight line measures $180^\circ$. This is why the sum never changes: it is forced by the parallel lines.
 
 ## Using the Rule

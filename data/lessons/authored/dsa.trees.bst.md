@@ -4,6 +4,9 @@ Objective: maintain the binary-search-tree ordering invariant under search, inse
 
 ## The BST invariant
 
+
+![Binary search tree showing left subtree smaller than root and right subtree larger than root.](/diagrams/dsa/binary-search-tree.svg)
+
 For every node, all keys in its left subtree are less than its key and all keys in its right subtree are greater. The invariant is global, not local: comparing a node only with its immediate children is not enough, because a deep descendant can violate the range set by an ancestor. A correct insertion walks from the root and places the new key at the first empty child, which preserves the invariant by construction.
 
 ## Search and insertion

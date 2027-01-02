@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="630" height="380" viewBox="0 0 630 380" role="img" aria-labelledby="t d">
+  <title id="t">Vertical Line Test across six graphs</title>
+  <desc id="d">Six coordinate panels illustrating graphs that fail or pass the vertical line test.</desc>
+  <rect x="20" y="26" width="185" height="145" fill="#FFFFFF" stroke="#BABABA" stroke-width="1"/>
+  <line x1="32" y1="98.5" x2="193" y2="98.5" stroke="#BABABA" stroke-width="1.2"/>
+  <line x1="112.5" y1="38" x2="112.5" y2="159" stroke="#BABABA" stroke-width="1.2"/>
+  <line x1="80.5" y1="40" x2="80.5" y2="157" stroke="#636363" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="80.5" cy="82.5" r="3.5" fill="#333333"/>
+  <circle cx="80.5" cy="122.5" r="3.5" fill="#333333"/>
+  <circle cx="104.5" cy="76.5" r="3.5" fill="#333333"/>
+  <circle cx="130.5" cy="110.5" r="3.5" fill="#333333"/>
+  <circle cx="154.5" cy="90.5" r="3.5" fill="#333333"/>
+  <text x="112.5" y="20" fill="#333333" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">1. Not a function</text>
+  <text x="112.5" y="185" fill="#636363" font-size="10.5" text-anchor="middle" font-family="sans-serif">(-3, 1) and (-3, -2)</text>
+  <rect x="223" y="26" width="185" height="145" fill="#FFFFFF" stroke="#BABABA" stroke-width="1"/>
+  <line x1="235" y1="98.5" x2="396" y2="98.5" stroke="#BABABA" stroke-width="1.2"/>
+  <line x1="315.5" y1="38" x2="315.5" y2="159" stroke="#BABABA" stroke-width="1.2"/>
+  <polyline points="338.1,53.5 335.9,54.5 333.7,55.5 331.6,56.5 329.5,57.5 327.5,58.5 325.5,59.5 323.6,60.5 321.7,61.5 319.9,62.5 318.1,63.5 316.4,64.5 314.7,65.5 313.1,66.5 311.5,67.5 310.0,68.5 308.5,69.5 307.1,70.5 305.7,71.5 304.4,72.5 303.1,73.5 301.9,74.5 300.7,75.5 299.6,76.5 298.5,77.5 297.5,78.5 296.5,79.5 295.6,80.5 294.7,81.5 293.9,82.5 293.1,83.5 292.4,84.5 291.7,85.5 291.1,86.5 290.5,87.5 290.0,88.5 289.5,89.5 289.1,90.5 288.7,91.5 288.4,92.5 288.1,93.5 287.9,94.5 287.7,95.5 287.6,96.5 287.5,97.5 287.5,98.5 287.5,99.5 287.6,100.5 287.7,101.5 287.9,102.5 288.1,103.5 288.4,104.5 288.7,105.5 289.1,106.5 289.5,107.5 290.0,108.5 290.5,109.5 291.1,110.5 291.7,111.5 292.4,112.5 293.1,113.5 293.9,114.5 294.7,115.5 295.6,116.5 296.5,117.5 297.5,118.5 298.5,119.5 299.6,120.5 300.7,121.5 301.9,122.5 303.1,123.5 304.4,124.5 305.7,125.5 307.1,126.5 308.5,127.5 310.0,128.5 311.5,129.5 313.1,130.5 314.7,131.5 316.4,132.5 318.1,133.5 319.9,134.5 321.7,135.5 323.6,136.5 325.5,137.5 327.5,138.5 329.5,139.5 331.6,140.5 333.7,141.5 335.9,142.5 338.1,143.5" fill="none" stroke="#333333" stroke-width="2"/>
+  <line x1="337.5" y1="40" x2="337.5" y2="157" stroke="#636363" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="337.5" cy="53.8" r="3.5" fill="#333333"/>
+  <circle cx="337.5" cy="143.2" r="3.5" fill="#333333"/>
+  <text x="315.5" y="20" fill="#333333" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">2. Not a function</text>
+  <text x="315.5" y="185" fill="#636363" font-size="10.5" text-anchor="middle" font-family="sans-serif">(2, -2) and (2, 4)</text>
+  <rect x="426" y="26" width="185" height="145" fill="#FFFFFF" stroke="#BABABA" stroke-width="1"/>
+  <line x1="438" y1="98.5" x2="599" y2="98.5" stroke="#BABABA" stroke-width="1.2"/>
+  <line x1="518.5" y1="38" x2="518.5" y2="159" stroke="#BABABA" stroke-width="1.2"/>
+  <polyline points="453.5,129.9 455.5,124.8 457.5,120.1 459.5,115.7 461.5,111.8 463.5,108.1 465.5,104.9 467.5,101.9 469.5,99.3 471.5,96.9 473.5,94.9 475.5,93.1 477.5,91.6 479.5,90.3 481.5,89.3 483.5,88.5 485.5,87.9 487.5,87.5 489.5,87.4 491.5,87.3 493.5,87.5 495.5,87.8 497.5,88.3 499.5,88.9 501.5,89.6 503.5,90.4 505.5,91.3 507.5,92.2 509.5,93.3 511.5,94.4 513.5,95.5 515.5,96.7 517.5,97.9 519.5,99.1 521.5,100.3 523.5,101.5 525.5,102.6 527.5,103.7 529.5,104.8 531.5,105.7 533.5,106.6 535.5,107.4 537.5,108.1 539.5,108.7 541.5,109.2 543.5,109.5 545.5,109.7 547.5,109.6 549.5,109.5 551.5,109.1 553.5,108.5 555.5,107.7 557.5,106.7 559.5,105.4 561.5,103.9 563.5,102.1 565.5,100.1 567.5,97.7 569.5,95.1 571.5,92.1 573.5,88.9 575.5,85.2 577.5,81.3 579.5,76.9 581.5,72.2 583.5,67.1" fill="none" stroke="#333333" stroke-width="2"/>
+  <line x1="536.5" y1="40" x2="536.5" y2="157" stroke="#636363" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="536.5" cy="107.8" r="3.5" fill="#333333"/>
+  <text x="518.5" y="20" fill="#333333" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">3. Function</text>
+  <text x="518.5" y="185" fill="#636363" font-size="10.5" text-anchor="middle" font-family="sans-serif">One y for each x</text>
+  <rect x="20" y="217" width="185" height="145" fill="#FFFFFF" stroke="#BABABA" stroke-width="1"/>
+  <line x1="32" y1="289.5" x2="193" y2="289.5" stroke="#BABABA" stroke-width="1.2"/>
+  <line x1="112.5" y1="229" x2="112.5" y2="350" stroke="#BABABA" stroke-width="1.2"/>
+  <line x1="38" y1="311.5" x2="187" y2="275.5" stroke="#333333" stroke-width="2"/>
+  <circle cx="76.5" cy="301.5" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.6"/>
+  <circle cx="76.5" cy="267.5" r="3.8" fill="#333333"/>
+  <circle cx="138.5" cy="287.5" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.6"/>
+  <circle cx="138.5" cy="315.5" r="3.8" fill="#333333"/>
+  <text x="112.5" y="211" fill="#333333" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">4. Function</text>
+  <text x="112.5" y="376" fill="#636363" font-size="10.5" text-anchor="middle" font-family="sans-serif">Holes with shifted dots</text>
+  <rect x="223" y="217" width="185" height="145" fill="#FFFFFF" stroke="#BABABA" stroke-width="1"/>
+  <line x1="235" y1="289.5" x2="396" y2="289.5" stroke="#BABABA" stroke-width="1.2"/>
+  <line x1="315.5" y1="229" x2="315.5" y2="350" stroke="#BABABA" stroke-width="1.2"/>
+  <line x1="315.5" y1="233" x2="315.5" y2="346" stroke="#333333" stroke-width="2.6"/>
+  <circle cx="315.5" cy="253.5" r="3.5" fill="#333333"/>
+  <circle cx="315.5" cy="275.5" r="3.5" fill="#333333"/>
+  <circle cx="315.5" cy="299.5" r="3.5" fill="#333333"/>
+  <circle cx="315.5" cy="321.5" r="3.5" fill="#333333"/>
+  <text x="315.5" y="211" fill="#333333" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">5. Not a function</text>
+  <text x="315.5" y="376" fill="#636363" font-size="10.5" text-anchor="middle" font-family="sans-serif">Vertical line x = 0</text>
+  <rect x="426" y="217" width="185" height="145" fill="#FFFFFF" stroke="#BABABA" stroke-width="1"/>
+  <line x1="438" y1="289.5" x2="599" y2="289.5" stroke="#BABABA" stroke-width="1.2"/>
+  <line x1="518.5" y1="229" x2="518.5" y2="350" stroke="#BABABA" stroke-width="1.2"/>
+  <circle cx="518.5" cy="289.5" r="40" fill="none" stroke="#333333" stroke-width="2"/>
+  <line x1="540.5" y1="231" x2="540.5" y2="348" stroke="#636363" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="540.5" cy="256.1" r="3.5" fill="#333333"/>
+  <circle cx="540.5" cy="322.9" r="3.5" fill="#333333"/>
+  <text x="518.5" y="211" fill="#333333" font-size="11.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">6. Not a function</text>
+  <text x="518.5" y="376" fill="#636363" font-size="10.5" text-anchor="middle" font-family="sans-serif">Circle hits x = 2 twice</text>
+</svg>

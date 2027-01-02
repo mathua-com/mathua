@@ -1,6 +1,6 @@
 # Gaussian elimination for solving linear systems
 
-This lesson focuses on Gaussian elimination for solving linear systems in the algebra domain. It develops What is Gaussian elimination; The process; Connection with matrices and connects the key ideas through worked steps and checks. By the end you should be able to Set up the augmented matrix; Eliminate below each pivot confidently.
+This lesson covers Gaussian elimination for solving linear systems in algebra, focusing on What is Gaussian elimination, The process and Connection with matrices. Work through the definitions, worked examples and practice checks below.
 
 ## What is Gaussian elimination
 

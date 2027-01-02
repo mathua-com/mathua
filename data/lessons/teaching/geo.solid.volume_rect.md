@@ -9,6 +9,9 @@ where $l$, $w$, and $h$ are the length, width, and height.
 
 ## Why Multiply?
 
+
+![Rectangular prism with dimensions l, w, h and volume V = l w h.](/diagrams/geometry/solids-prism-pyramid.svg)
+
 A box 5 inches long, 4 inches wide, and 3 inches high holds a bottom layer of $5 \cdot 4 = 20$ one-inch cubes. The box is 3 layers high, so:
 
 \[V = 5 \cdot 4 \cdot 3 = 60 \text{ in}^3\]

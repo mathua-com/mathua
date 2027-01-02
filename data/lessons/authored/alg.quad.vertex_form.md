@@ -10,6 +10,8 @@ Take half of the \(x\)-coefficient and square it. For \(x^2+bx\),
 x^2+bx=\left(x+\frac{b}{2}\right)^2-\frac{b^2}{4}.
 \]
 
+![Geometric area interpretation of completing the square on x squared plus 6x.](/diagrams/algebrica/completing-the-square-1.svg)
+
 Adding the square and subtracting it changes nothing, so the expression keeps its value. With the quadratic monic, the coefficient of \(x^2\) is one, and the completed square always has the form \((x-h)^2\).
 
 ## Read off the vertex

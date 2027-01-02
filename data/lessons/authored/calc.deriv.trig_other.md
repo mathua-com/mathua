@@ -1,6 +1,6 @@
 # Derivatives of tangent, secant, cosecant, cotangent
 
-This lesson focuses on Derivatives of tangent, secant, cosecant, cotangent in the calc1 domain. It develops Tangent and cotangent derivatives; Secant and cosecant derivatives; Chain-rule trig composites and connects the key ideas through worked steps and checks. By the end you should be able to Recall tan and cot as sin/cos ratios; Recall sec and csc as reciprocal trig confidently.
+This lesson covers Derivatives of tangent, secant, cosecant, cotangent in calc1, focusing on Tangent and cotangent derivatives, Secant and cosecant derivatives and Chain-rule trig composites. Work through the definitions, worked examples and practice checks below.
 
 ## Example 1
 

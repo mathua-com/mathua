@@ -1,6 +1,6 @@
 # Vectors: magnitude and direction
 
-This lesson focuses on Vectors: magnitude and direction in the linear algebra domain. It develops Geometric representation; Components and coordinate representation; Vector operations and connects the key ideas through worked steps and checks. By the end you should be able to Draw the directed segment from tail to head; Drop perpendiculars to read x/y/z components confidently.
+This lesson covers Vectors: magnitude and direction in linear algebra, focusing on Geometric representation, Components and coordinate representation and Vector operations. Work through the definitions, worked examples and practice checks below.
 
 ## Geometric representation
 

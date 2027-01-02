@@ -13,7 +13,7 @@ Specifically, \(\operatorname{sgn}(x)\) returns \(-1\) for negative values, 0 wh
 
 The graph of \(y = \operatorname{sgn}(x)\) consists of two horizontal rays and one isolated point. The ray on \(y = -1\) extends over all \(x < 0\), the ray on \(y = 1\) extends over all \(x > 0\), and the isolated point at the origin \((0, 0)\) lies on \(y = 0\). The two rays approach but do not intersect the y-axis.
 
-![Sign function.](/diagrams/algebrica/sign-function-1.png)
+![Sign function.](/diagrams/algebrica/sign-function-1.svg)
 
 The sign function is classified as an [odd function](<../even-and-odd-functions/>) because it satisfies the identity:
 

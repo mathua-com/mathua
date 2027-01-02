@@ -4,6 +4,9 @@ Tracking how an object moves through space begins by anchoring a coordinate orig
 
 ## Definition
 
+
+![Parabolic projectile trajectory showing launch velocity, apex velocity components, gravity and range.](/diagrams/physics/projectile-motion.svg)
+
 Let $\mathbf{r}(t) = x(t)\hat{\mathbf{i}} + y(t)\hat{\mathbf{j}} + z(t)\hat{\mathbf{k}}$ denote the position vector of a particle at time $t$ in a fixed Cartesian inertial frame with origin $O$. Position has dimension $[L]$ and SI unit meter ($\text{m}$), while time $t$ has dimension $[T]$ and SI unit second ($\text{s}$). Over an interval $[t_1, t_2]$ with $\Delta t = t_2 - t_1 > 0$, the displacement vector is $\Delta \mathbf{r} = \mathbf{r}(t_2) - \mathbf{r}(t_1)$ in meters. The average velocity is $\mathbf{v}_{\text{avg}} = \Delta \mathbf{r} / \Delta t$ and the instantaneous velocity is the time derivative $\mathbf{v}(t) = d\mathbf{r}/dt$, both with dimension $[L][T]^{-1}$ and SI unit $\text{m/s}$. Along a single axis, positive $x$ points in the chosen reference direction, so negative $v_x$ indicates motion toward decreasing $x$.
 
 ## Position vectors and path displacement

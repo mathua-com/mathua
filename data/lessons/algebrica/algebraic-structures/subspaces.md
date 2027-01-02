@@ -2,6 +2,9 @@ This lesson develops Subspaces in linear algebra. It brings together Three check
 
 ## Definition of a subspace
 
+
+![Plane subspace spanned by u and v passing through the origin 0.](/diagrams/linalg/subspace-span.svg)
+
 A vector space $V$ over a field $F$ has an addition and a scalar multiplication. For a subset $W \subseteq V,$ these operations restrict to $W$ only when their values belong to $W.$ The following three subsets fail this requirement in different ways.
 
 The first quadrant $Q = \{\ (x, y) \in \mathbb{R}^2 \mid x \geq 0,\ y \geq 0 \ \}$ contains the sum of any two of its elements, since the sum of nonnegative numbers is nonnegative. It is not closed under scalar multiplication, because $(-1)(1, 1) = (-1, -1)$ lies outside $Q.$

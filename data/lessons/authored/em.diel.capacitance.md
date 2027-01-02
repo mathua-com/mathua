@@ -4,6 +4,9 @@ Two isolated conductors carrying equal and opposite charges $+Q$ and $-Q$ establ
 
 ## Parallel-plate capacitance and stored charge
 
+
+![RC circuit with voltage source V0, resistor R and capacitor C alongside exponential charging curve.](/diagrams/physics/capacitor-rc-circuit.svg)
+
 For two large parallel conducting plates of area $A$ separated by distance $d \ll \sqrt{A}$ and filled with a uniform linear dielectric of dielectric constant $\kappa$, the fringe fields are negligible and the capacitance is
 $$C = \frac{\kappa \varepsilon_0 A}{d}, \qquad Q = C \Delta V.$$
 Increasing plate area or inserting a higher-$\kappa$ insulator increases capacitance, whereas widening the gap decreases it.

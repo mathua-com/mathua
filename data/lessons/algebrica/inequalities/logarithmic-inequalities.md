@@ -57,10 +57,6 @@ Using a graphical representation and considering the solution intervals of the [
 
 | \[-3\]| \[\frac{1}{2}\]|
 ---|---|---|---
-| | |
-| | |
-| | |
-| | |
 
 Therefore, the domain \(D\) of the original inequality is given by the following interval: \[\left(-\frac{1}{2}, +\infty\right) \]
 
@@ -88,10 +84,6 @@ Using a graphical representation and considering the solution intervals of the l
 
 | \[-1\]| \[2\]|
 ---|---|---|---
-| | |
-| | |
-| | |
-| | |
 
 Therefore, the domain \(D\) of the original inequality is given by the following interval: \[(-1, 2) \]
 

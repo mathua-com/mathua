@@ -1,6 +1,6 @@
 # Derivatives of exponential functions with general base
 
-This lesson focuses on Derivatives of exponential functions with general base in the calc1 domain. It develops Natural exponential derivative; General base power rule; Worked general-base examples and connects the key ideas through worked steps and checks. By the end you should be able to Differentiate e^x to e^x; Rewrite a^x as e^(x ln a) confidently.
+This lesson covers Derivatives of exponential functions with general base in calc1, focusing on Natural exponential derivative, General base power rule and Worked general-base examples. Work through the definitions, worked examples and practice checks below.
 
 ### Derivative of the Exponential Function
 

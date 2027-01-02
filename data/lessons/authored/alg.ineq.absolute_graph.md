@@ -28,6 +28,10 @@ A greater-than inequality such as \(|x-h|>r\) describes the two rays outside the
 
 The graph of $y=a|x-h|+k$ is a V with vertex $(h,k)$, opening upward when $a>0$ and downward when $a<0$, with slopes $\pm a$ on the two arms.
 
+![Parabola y = x squared minus 1 showing the negative portion on (-1, 1) before taking absolute value.](/diagrams/algebrica/absolute-value-function-1.svg)
+
+![Graph of y = |x squared minus 1| obtained by reflecting the negative portion above the x-axis.](/diagrams/algebrica/absolute-value-function-2.svg)
+
 ## Proof
 
 For $x\ge h$ the expression equals $a(x-h)+k$, a line of slope $a$; for $x<h$ it equals $-a(x-h)+k$, a line of slope $-a$. The two lines meet at $(h,k)$, and $|x-h|$ is symmetric about $h$, so the picture is a V with the stated opening direction fixed by the sign of $a$.

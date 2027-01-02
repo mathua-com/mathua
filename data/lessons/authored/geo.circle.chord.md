@@ -4,6 +4,9 @@ This lesson develops Chords and the perpendicular from the centre in geometry. I
 
 ## The perpendicular bisects the chord
 
+
+![Perpendicular OM from circle center O to chord AB bisecting the chord.](/diagrams/geometry/circle-chord-perpendicular.svg)
+
 The perpendicular drawn from the centre of a circle to a chord bisects it. The two right triangles it forms share the radius as hypotenuse, the distance from the centre as one leg, and the two halves of the chord as the other, so they are congruent.
 
 The converse is also true: the perpendicular bisector of a chord passes through the centre, which is how the centre is found from a chord and is why any two chords' perpendicular bisectors meet there.

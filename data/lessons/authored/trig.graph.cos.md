@@ -1,6 +1,6 @@
 # Graph of cosine function
 
-This lesson focuses on Graph of cosine function in the trigonometry domain. It develops Introduction; Definition of sine and cosine; Fundamental trigonometric identity and connects the key ideas through worked steps and checks. By the end you should be able to Meet sine and cosine as circle coordinates; Project P onto the y-axis for sine confidently.
+This lesson covers Graph of cosine function in trigonometry, focusing on Introduction, Definition of sine and cosine and Fundamental trigonometric identity. Work through the definitions, worked examples and practice checks below.
 
 ## Introduction
 

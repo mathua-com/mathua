@@ -18,7 +18,7 @@ Given a [function](<../functions/>) \( y = f(x) \) defined on a closed and bound
 
 The following graph illustrates theorem. At a local maximum point \( \mu \) within the interval \( I \), the derivative of the function is equal to zero.
 
-![](/diagrams/algebrica/fermat-1.png)
+![Fermat's theorem on stationary points](/diagrams/algebrica/fermat-1.png)
 
 ###### In certain cases, the derivative of a function becomes zero at a point that is neither a maximum nor a minimum. Such points are referred to as stationary points without an extremum, including stationary [inflection points](<../maximum-minimum-and-inflection-points/>), where the derivative is zero but the function maintains its direction.
 
@@ -80,7 +80,7 @@ Evaluating the function confirms this classification: \(f(0) = 2 \) is a local m
 
 The function \( f(x) = x^3 \) provides a clear example showing that a zero derivative does not necessarily imply the presence of a local extremum.
 
-![](/diagrams/algebrica/fermat-2.png)
+![Diagram illustrating fermat](/diagrams/algebrica/fermat-2.png)
 
 The derivative is:
 

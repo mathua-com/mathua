@@ -4,6 +4,9 @@ Mechanical work is not the only channel through which a macroscopic body exchang
 
 ## Energy balance in thermodynamic processes
 
+
+![Thermodynamic cycle in the PV plane showing heat input Q_H, heat rejection Q_C and net work W.](/diagrams/physics/carnot-cycle-pv.svg)
+
 For any closed system transitioning between two equilibrium states, the change in internal energy equals the net heat absorbed by the system minus the net work done by the system:
 $$\Delta U = Q - W.$$
 In our sign convention, $Q > 0$ means heat flows into the system, $Q < 0$ means heat leaves the system, $W > 0$ means the system does work on its surroundings and $W < 0$ means work is done on the system.

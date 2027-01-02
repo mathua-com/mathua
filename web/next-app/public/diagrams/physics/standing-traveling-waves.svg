@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="475" height="226" viewBox="0 0 475 226">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+
+    <line x1="45" y1="75" x2="365" y2="75" stroke="#e5e7eb" stroke-width="1.4"/>
+    <polyline points="45,75.0 53,72.5 61,70.0 69,67.5 77,65.1 85,62.8 93,60.5 101,58.3 109,56.2 117,54.2 125,52.4 133,50.7 141,49.1 149,47.7 157,46.5 165,45.4 173,44.6 181,43.9 189,43.4 197,43.1 205,43.0 213,43.1 221,43.4 229,43.9 237,44.6 245,45.4 253,46.5 261,47.7 269,49.1 277,50.7 285,52.4 293,54.2 301,56.2 309,58.3 317,60.5 325,62.8 333,65.1 341,67.5 349,70.0 357,72.5 365,75.0" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+    <circle cx="45" cy="75" r="4" fill="#111827"/><circle cx="365" cy="75" r="4" fill="#111827"/>
+    <text x="378" y="79" font-size="12" font-weight="600" fill="#2563eb">n = 1 (λ = 2L)</text>
+
+    <line x1="45" y1="158" x2="365" y2="158" stroke="#e5e7eb" stroke-width="1.4"/>
+    <polyline points="45,158.0 53,153.6 61,149.3 69,145.3 77,141.5 85,138.2 93,135.3 101,133.1 109,131.4 117,130.3 125,130.0 133,130.3 141,131.4 149,133.1 157,135.3 165,138.2 173,141.5 181,145.3 189,149.3 197,153.6 205,158.0 213,162.4 221,166.7 229,170.7 237,174.5 245,177.8 253,180.7 261,182.9 269,184.6 277,185.7 285,186.0 293,185.7 301,184.6 309,182.9 317,180.7 325,177.8 333,174.5 341,170.7 349,166.7 357,162.4 365,158.0" fill="none" stroke="#059669" stroke-width="2.4"/>
+    <polyline points="45,158.0 53,162.4 61,166.7 69,170.7 77,174.5 85,177.8 93,180.7 101,182.9 109,184.6 117,185.7 125,186.0 133,185.7 141,184.6 149,182.9 157,180.7 165,177.8 173,174.5 181,170.7 189,166.7 197,162.4 205,158.0 213,153.6 221,149.3 229,145.3 237,141.5 245,138.2 253,135.3 261,133.1 269,131.4 277,130.3 285,130.0 293,130.3 301,131.4 309,133.1 317,135.3 325,138.2 333,141.5 341,145.3 349,149.3 357,153.6 365,158.0" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <circle cx="45" cy="158" r="4" fill="#111827"/><circle cx="205" cy="158" r="4" fill="#dc2626"/><circle cx="365" cy="158" r="4" fill="#111827"/>
+    <text x="205" y="182" text-anchor="middle" font-size="11" fill="#dc2626">Node</text>
+    <text x="378" y="162" font-size="12" font-weight="600" fill="#059669">n = 2 (λ = L)</text>
+    <text x="225" y="210" text-anchor="middle" font-size="12" fill="#4b5563">Fixed-end standing waves: λ_n = 2L/n  ·  f_n = nv/(2L)</text>
+
+  </g>
+</svg>

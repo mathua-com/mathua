@@ -4,6 +4,9 @@ Unlike an electric field that accelerates stationary charges, a magnetic field e
 
 ## Magnetic force magnitude and right-hand rule
 
+
+![Positive charge +q moving in uniform magnetic field B into the page following a circular cyclotron orbit.](/diagrams/physics/magnetic-lorentz-force.svg)
+
 A particle with charge $q$ moving at velocity $\mathbf{v}$ through a magnetic field $\mathbf{B}$ experiences the magnetic force
 $$\mathbf{F}_B = q(\mathbf{v} \times \mathbf{B}), \qquad F_B = |q| v B \sin\theta,$$
 where $\theta$ is the angle between $\mathbf{v}$ and $\mathbf{B}$. Point the fingers of the right hand along $\mathbf{v}$ and curl toward $\mathbf{B}$: the thumb gives the direction of $\mathbf{v} \times \mathbf{B}$, which is the force direction for $q > 0$ and opposite to the force direction for $q < 0$.

@@ -4,6 +4,9 @@ Complex electrical networks with multiple voltage sources and cross-linked branc
 
 ## Kirchhoff's junction rule for branch currents
 
+
+![Single-loop RC circuit showing voltage source V0, resistor R and capacitor C.](/diagrams/physics/capacitor-rc-circuit.svg)
+
 At any circuit node (junction) where conducting branches meet and no charge accumulates, the sum of currents entering the node equals the sum of currents leaving it:
 $$\sum I_{\text{in}} = \sum I_{\text{out}}, \qquad \text{equivalently } \sum_k I_k = 0$$
 with entering currents taken positive and leaving currents taken negative. For a circuit with $N$ nodes, exactly $N - 1$ junction equations are linearly independent.

@@ -4,6 +4,9 @@ When a gas is dilute and warm enough that molecules spend almost all their time 
 
 ## Macroscopic ideal gas state relation
 
+
+![Pressure-volume diagram comparing isothermal (PV constant) and adiabatic (PV^gamma constant) expansion.](/diagrams/physics/pv-isothermal-adiabatic.svg)
+
 For $n$ moles of an ideal gas occupying volume $V$ at pressure $P$ and absolute temperature $T$, equilibrium states satisfy
 $$PV = nRT,$$
 where $R = 8.314\text{ J/(mol}\cdot\text{K)}$ is the universal molar gas constant. Because $P$ and $T$ are intensive while $V$ and $n$ are extensive, the equation can be written in intensive molar form $Pv = RT$ with molar volume $v = V/n$.

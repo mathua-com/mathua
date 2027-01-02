@@ -4,6 +4,9 @@ Objective: maintain the heap property under insertion and removal, derive the li
 
 ## The heap property
 
+
+![Max-heap binary tree alongside its contiguous array layout with children at 2i+1 and 2i+2.](/diagrams/dsa/binary-heap-array.svg)
+
 A max-heap is a complete binary tree stored in an array. For every index \(i\) other than the root, the key at \(i\) is at most the key at its parent \(\lfloor i/2 \rfloor\). The children of \(i\) are at \(2i\) and \(2i+1\). The shape is complete, so the height is \(\lfloor \log_2 n \rfloor\) and the array representation wastes no space.
 
 ## Sift-down and heapsort

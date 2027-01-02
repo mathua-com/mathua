@@ -16,7 +16,7 @@ The image shows the density of the uniform distribution over the interval \([a, 
 
 \[P(X = x_0) = 0 \]
 
-![The figure illustrates the density of the uniform distribution on the interval \[a,b\], showing its constant height and the equal likelihood assigned to all values within the range.](/diagrams/algebrica/uniform-distribution.png)
+![Density of the uniform distribution on the interval a to b showing constant height and equal likelihood.](/diagrams/algebrica/uniform-distribution-1.svg)
 
 ## Key features
 
@@ -103,7 +103,7 @@ so that:
 
 Putting everything together, we obtain:
 
-\[\mathrm{Var}(X) = \frac{b^{2} + ab + a^{2}}{3} \- \frac{a^{2} + 2ab + b^{2}}{4} \]
+\[\mathrm{Var}(X) = \frac{b^{2} + ab + a^{2}}{3} - \frac{a^{2} + 2ab + b^{2}}{4} \]
 
 After simplifying the expression, the variance reduces to the form:
 

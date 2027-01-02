@@ -4,6 +4,9 @@ Confining a wave between reflecting boundaries converts a continuum of traveling
 
 ## Interference of counter-propagating waves
 
+
+![Fixed-end standing waves for n = 1 and n = 2 showing nodes and wavelength relations.](/diagrams/physics/standing-traveling-waves.svg)
+
 Superposing two identical counter-propagating waves produces $y(x,t) = 2A\sin(kx)\cos(\omega t)$. Adjacent nodes are separated by $\lambda/2$. All points between consecutive nodes oscillate in phase with zero net time-averaged energy flux.
 
 ## Fixed-end string harmonics

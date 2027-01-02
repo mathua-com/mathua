@@ -1,6 +1,6 @@
 # Equation of the tangent line
 
-This lesson focuses on Equation of the tangent line in the calc1 domain. It develops Tangent line equation; Worked tangent examples; Slope from derivative rules and connects the key ideas through worked steps and checks. By the end you should be able to Evaluate slope f'(a) at the point; Differentiate x^3 to 3x^2 for the slope confidently.
+This lesson covers Equation of the tangent line in calc1, focusing on Tangent line equation, Worked tangent examples and Slope from derivative rules. Work through the definitions, worked examples and practice checks below.
 
 ## Example 1
 

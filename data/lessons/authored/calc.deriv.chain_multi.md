@@ -1,6 +1,6 @@
 # Chain rule in multivariable calculus
 
-This lesson focuses on Chain rule in multivariable calculus in the calc3 domain. It develops Multivariable chain rule; Worked chain examples; Partial derivatives refresher and connects the key ideas through worked steps and checks. By the end you should be able to Assemble dz/dt from fx*dx/dt + fy*dy/dt; Compute dz/dt for z = x^2 y along x = t, y = t^2 confidently.
+This lesson covers Chain rule in multivariable calculus in calc3, focusing on Multivariable chain rule, Worked chain examples and Partial derivatives refresher. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

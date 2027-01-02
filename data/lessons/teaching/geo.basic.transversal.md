@@ -4,6 +4,9 @@ This lesson develops transversals and angle pairs through three connected ideas.
 
 ## Transversal Lines
 
+
+![Parallel lines cut by a transversal showing corresponding and alternate interior angles.](/diagrams/geometry/vertical-angles-parallel.svg)
+
 Transversal Lines is one part of the larger picture. Read the statements below, draw a small example and check each claim against the drawing. The aim is to recognise the pattern first, then apply the rule and finally check the result.
 
 - Identify the objects and labels used in transversal lines.

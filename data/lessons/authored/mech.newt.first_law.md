@@ -4,6 +4,9 @@ Everyday friction makes coasting objects stop, creating the false impression tha
 
 ## Definition
 
+
+![Free-body diagram of a mass on an inclined plane showing weight mg, normal force N and friction f.](/diagrams/physics/free-body-inclined-plane.svg)
+
 A reference frame $S$ is an inertial frame if every free particle (one subject to zero net external force, $\sum \mathbf{F}_{\text{ext}} = \mathbf{0}$) moves with constant velocity $\mathbf{v} = \text{const}$ (zero acceleration $\mathbf{a} = \mathbf{0}$). Force $\mathbf{F}$ has dimension $[M][L][T]^{-2}$ and SI unit newton ($\text{N} = \text{kg}\cdot\text{m/s}^2$). Inertia is the intrinsic resistance of a body to changes in velocity, quantified by its inertial mass $m > 0$ ($\text{kg}$, dimension $[M]$). Translational equilibrium occurs whenever $\sum \mathbf{F} = \mathbf{0}$, which holds both for a body at rest ($\mathbf{v} = \mathbf{0}$) and for a body in uniform rectilinear motion ($\mathbf{v} = \mathbf{v}_0 \neq \mathbf{0}$).
 
 ## Inertial frames and force-free motion

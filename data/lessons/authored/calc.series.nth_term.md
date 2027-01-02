@@ -1,6 +1,6 @@
 # nth-term divergence test
 
-This lesson focuses on nth-term divergence test in the calc2 domain. It develops Necessary condition; What series are; Harmonic warning and connects the key ideas through worked steps and checks. By the end you should be able to State a(n) → 0 is required; Define series via partial sums confidently.
+This lesson covers nth-term divergence test in calc2, focusing on Necessary condition, What series are and Harmonic warning. Work through the definitions, worked examples and practice checks below.
 
 ## What is a series
 

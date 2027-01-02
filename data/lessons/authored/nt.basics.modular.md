@@ -1,6 +1,6 @@
 # Modular arithmetic
 
-This lesson focuses on Modular arithmetic in the number theory domain. It develops Definition; Modulo of a negative integer; Congruence modulo n and connects the key ideas through worked steps and checks. By the end you should be able to Split a = qn + r with 0 <= r < n; Force a nonnegative remainder for negatives confidently.
+This lesson covers Modular arithmetic in number theory, focusing on Definition, Modulo of a negative integer and Congruence modulo n. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

@@ -4,6 +4,9 @@ When a resistor and capacitor are connected in series with a switch, voltages an
 
 ## RC time constant and initial charging current
 
+
+![RC circuit and exponential capacitor voltage charging curve approaching V0 with time constant RC.](/diagrams/physics/capacitor-rc-circuit.svg)
+
 In a series $RC$ circuit driven by an ideal DC source $\mathcal{E}$, the product of resistance and capacitance defines the **time constant**
 $$\tau = R C.$$
 Immediately after closing the switch on an uncharged capacitor ($t = 0^+$, $q(0) = 0$), the capacitor voltage is zero, so it acts like a temporary short circuit and the initial current peaks at $I_0 = \mathcal{E}/R$. As $t \to \infty$, the capacitor approaches $V_C = \mathcal{E}$ and current drops to zero.

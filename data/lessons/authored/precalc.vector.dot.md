@@ -1,6 +1,6 @@
 # Dot product and angle between vectors
 
-This lesson focuses on Dot product and angle between vectors in the precalculus domain. It develops Geometric representation; Components and coordinate representation; Vector operations and connects the key ideas through worked steps and checks. By the end you should be able to Split a vector into magnitude plus direction; Write u, v as triples (u1,u2,u3), (v1,v2,v3) confidently.
+This lesson covers Dot product and angle between vectors in precalculus, focusing on Geometric representation, Components and coordinate representation and Vector operations. Work through the definitions, worked examples and practice checks below.
 
 ## Geometric representation
 

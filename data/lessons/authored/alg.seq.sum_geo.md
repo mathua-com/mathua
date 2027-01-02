@@ -1,12 +1,14 @@
 # Sum of geometric series
 
-This lesson focuses on Sum of geometric series in the algebra domain. It develops What is a geometric series; Example; Determine the nature and connects the key ideas through worked steps and checks. By the end you should be able to List terms with ratio r between neighbors; Compute partial sums S_n = (1 - r^(n+1))/(1 - r) confidently.
+This lesson covers Sum of geometric series in algebra, focusing on What is a geometric series, Example and Determine the nature. Work through the definitions, worked examples and practice checks below.
 
 ## What is a geometric series
 
 The **geometric series** is defined as the infinite sum:
 
 \[\sum_{n=0}^{\infty} r^n \]
+
+![Geometric sequence where each term is obtained by multiplying the previous term by a constant ratio.](/diagrams/algebrica/geometric-sequence-1.svg)
 
 \( r \) is the common ratio, which defines how each term is obtained by multiplying the previous one by \( r \). If \( r = 0 \), the geometric series converges and its sum is 1, since all terms after the first are zero: \[\sum_{n=0}^{\infty} 0^n = 1 + 0 + 0 + \dots = 1 \]
 

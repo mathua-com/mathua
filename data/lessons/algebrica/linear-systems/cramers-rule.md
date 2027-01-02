@@ -2,6 +2,9 @@ This lesson develops Cramer's rule in linear algebra. It brings together What is
 
 ## What is Cramer’s rule?
 
+
+![Determinant area ratio geometry underlying Cramer rule.](/diagrams/linalg/det-2x2-area.svg)
+
 Cramer’s Rule provides a method for solving [systems](<../systems-of-linear-equations>) of \( n \) [linear equations](<../linear-equations>) in \( n \) unknowns, by using the determinant of the system’s coefficient [matrix](<../matrices>). This rule applies only when the coefficient matrix is square and its determinant is non-zero, ensuring that the system has a unique solution.
 
 ## Applying Cramer’s Rule

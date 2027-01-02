@@ -5,6 +5,9 @@ A **quadrilateral** is a closed figure with four straight sides. The angles of a
 
 ## The Family of Quadrilaterals
 
+
+![Trapezoid, parallelogram, rectangle, rhombus and square shapes.](/diagrams/geometry/quadrilateral-types.svg)
+
 | Name | Properties |
 | --- | --- |
 | Trapezoid | exactly one pair of parallel sides |

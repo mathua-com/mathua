@@ -1,6 +1,6 @@
 # Inflection points of functions
 
-This lesson focuses on Inflection points of functions in the calc1 domain. It develops Inflection and concavity change; Concavity analysis; Worked inflection examples and connects the key ideas through worked steps and checks. By the end you should be able to Solve f''(x) = 0 for candidates; Test f'' on each side of candidates confidently.
+This lesson covers Inflection points of functions in calc1, focusing on Inflection and concavity change, Concavity analysis and Worked inflection examples. Work through the definitions, worked examples and practice checks below.
 
 ## Upward and downward concavity
 
@@ -8,14 +8,14 @@ We say that the function \( f(x) \) is **concave upward** at \( x_0 \) if there 
 
 \[f(x) > t(x) \quad \forall x \in I - \lbrace x_0 \rbrace \]
 
-![](/diagrams/algebrica/max-min-5.png)
+![Diagram illustrating max min](/diagrams/algebrica/max-min-5.png)
 
 
 Similarly, we say that the function \( f(x) \) is **concave downward** at \( x_0 \) if there exists a neighborhood \( I \) of \( x_0 \) such that, for every \( x \in I \) with \( x \neq x_0 \), the function \( f(x) \) takes values less than those of the line \( y = t(x) \).
 
 \[f(x) < t(x) \quad \forall x \in I - \lbrace x_0 \rbrace \]
 
-![](/diagrams/algebrica/maximum-minimum-6-1.png)
+![Diagram illustrating maximum minimum 6](/diagrams/algebrica/maximum-minimum-6-1.png)
 
 The concepts of concavity and convexity are discussed in detail and in their analytical formulation in the entry [Convexity and Concavity of Functions](<../convexity-and-concavity-of-functions/>)
 

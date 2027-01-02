@@ -4,6 +4,9 @@ Rather than treating electrostatic interaction as instantaneous action at a dist
 
 ## Point-charge electric field strength
 
+
+![Electric dipole field lines showing direction of the electric field E from +q to -q.](/diagrams/physics/coulomb-electric-field.svg)
+
 A single source charge $q$ located at position $\mathbf{r}'$ establishes an electric field at observation point $\mathbf{r}$ given by
 $$\mathbf{E}(\mathbf{r}) = \frac{1}{4\pi\varepsilon_0}\frac{q}{|\mathbf{r} - \mathbf{r}'|^2}\hat{\mathbf{R}}, \qquad \hat{\mathbf{R}} = \frac{\mathbf{r} - \mathbf{r}'}{|\mathbf{r} - \mathbf{r}'|}.$$
 For $q > 0$ the field points radially outward; for $q < 0$ it points radially inward. Superposition lets us compute the field of $N$ point charges as $\mathbf{E}(\mathbf{r}) = \sum_{i=1}^N \mathbf{E}_i(\mathbf{r})$.

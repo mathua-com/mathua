@@ -1,6 +1,6 @@
 'use client'
 
-import React, { ReactNode } from 'react'
+import React, { memo, ReactNode } from 'react'
 import ReactMarkdown from 'react-markdown'
 import rehypeKatex from 'rehype-katex'
 import remarkGfm from 'remark-gfm'
@@ -154,7 +154,83 @@ function rehypeKatexFallback() {
   }
 }
 
-export default function KatexContent({
+const REMARK_PLUGINS = [remarkGfm]
+const REHYPE_PLUGINS = [
+  rehypeRaw,
+  rehypeCollapseEmptyColumns,
+  [rehypeSanitize, sanitizeSchema] as const,
+  [
+    rehypeKatex,
+    {
+      throwOnError: false,
+      trust: false,
+      strict: 'warn',
+      output: 'html',
+      errorColor: '#cc0000',
+      macros: lessonMacros,
+    },
+  ] as const,
+  rehypeKatexFallback,
+]
+
+function buildMarkdownComponents(allowLinks: boolean) {
+  return {
+    // react-markdown passes its hast `node` as a prop to every component
+    // override: spreading it would render node="[object Object]" on each
+    // heading, so it is destructured out and dropped here.
+    a: ({ href, children }: { href?: string; children?: ReactNode }) =>
+      allowLinks && href ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="text-mathua-blue hover:underline"
+        >
+          {children}
+        </a>
+      ) : (
+        <>{children}</>
+      ),
+    code: ({ children }: { children?: ReactNode }) => (
+      <code className="bg-mathua-code px-1 rounded-none text-mathua-secondary">
+        {children}
+      </code>
+    ),
+    img: ({ src, alt }: { src?: string | Blob; alt?: string }) => {
+      const url = typeof src === 'string' ? resolveLessonImageUrl(src) : undefined
+      const file = (url || '').split('/').pop()?.split('?')[0] || 'diagram'
+      if (url && url.startsWith('/diagrams/')) {
+        return (
+          <span className="my-5 block">
+            <LessonDiagram src={url} alt={alt || file} maxHeight={360} />
+          </span>
+        )
+      }
+      // eslint-disable-next-line @next/next/no-img-element
+      return <img src={url} alt={alt || file} decoding="async" className="max-w-full h-auto my-4 mx-auto" />
+    },
+    h1: ({ children, node: _h1node, ...props }: { children?: ReactNode; node?: unknown }) => {
+      void _h1node
+      const text = extractText(children)
+      return <h1 id={headingId(text)} {...props}>{children}</h1>
+    },
+    h2: ({ children, node: _h2node, ...props }: { children?: ReactNode; node?: unknown }) => {
+      void _h2node
+      const text = extractText(children)
+      return <h2 id={headingId(text)} {...props}>{children}</h2>
+    },
+    h3: ({ children, node: _h3node, ...props }: { children?: ReactNode; node?: unknown }) => {
+      void _h3node
+      const text = extractText(children)
+      return <h3 id={headingId(text)} {...props}>{children}</h3>
+    },
+  }
+}
+
+const COMPONENTS_WITH_LINKS = buildMarkdownComponents(true)
+const COMPONENTS_WITHOUT_LINKS = buildMarkdownComponents(false)
+
+const KatexContent = memo(function KatexContent({
   children,
   className = '',
   allowLinks = false,
@@ -165,7 +241,7 @@ export default function KatexContent({
 }) {
   const content = prepareLessonMath(children)
   // In production KaTeX errors are still non-throwing (labeled fallback via
-  // rehypeKatexFallback below) but we emit a console warning for telemetry, 
+  // rehypeKatexFallback below) but we emit a console warning for telemetry,
   // vitest corpus gate uses throwOnError:true. Note spans are entity-encoded
   // by prepareLessonMath (`&#92;`), so the suspect check below only ever
   // matches prose leaks, never span contents.
@@ -185,66 +261,10 @@ export default function KatexContent({
   return (
     <div className={`mathua-lesson katex-content text-sm leading-relaxed ${className}`}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw, rehypeCollapseEmptyColumns, [rehypeSanitize, sanitizeSchema], [rehypeKatex, {
-          throwOnError: false,
-          trust: false,
-          strict: 'warn',
-          output: 'html',
-          errorColor: '#cc0000',
-          macros: lessonMacros,
-        }], rehypeKatexFallback]}
-        components={{
-          // react-markdown passes its hast `node` as a prop to every component
-          // override: spreading it would render node="[object Object]" on each
-          // heading, so it is destructured out and dropped here.
-          a: ({ href, children }) =>
-            allowLinks && href ? (
-              <a
-                href={href}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="text-mathua-blue hover:underline"
-              >
-                {children}
-              </a>
-            ) : (
-              <>{children}</>
-            ),
-          code: ({ children }) => (
-            <code className="bg-mathua-code px-1 rounded-none text-mathua-secondary">
-              {children}
-            </code>
-          ),
-          img: ({ src, alt }) => {
-            const url = typeof src === 'string' ? resolveLessonImageUrl(src) : undefined
-            const file = (url || '').split('/').pop()?.split('?')[0] || 'diagram'
-            if (url && url.startsWith('/diagrams/')) {
-              return (
-                <span className="my-5 block">
-                  <LessonDiagram src={url} alt={alt || file} maxHeight={360} />
-                </span>
-              )
-            }
-            // eslint-disable-next-line @next/next/no-img-element
-            return <img src={url} alt={alt || file} loading="lazy" className="max-w-full h-auto my-4 mx-auto" />
-          },
-          h1: ({ children, node: _h1node, ...props }) => {
-            void _h1node
-            const text = extractText(children)
-            return <h1 id={headingId(text)} {...props}>{children}</h1>
-          },
-          h2: ({ children, node: _h2node, ...props }) => {
-            void _h2node
-            const text = extractText(children)
-            return <h2 id={headingId(text)} {...props}>{children}</h2>
-          },
-          h3: ({ children, node: _h3node, ...props }) => {
-            void _h3node
-            const text = extractText(children)
-            return <h3 id={headingId(text)} {...props}>{children}</h3>
-          },
-        }}
+        remarkPlugins={REMARK_PLUGINS}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        rehypePlugins={REHYPE_PLUGINS as any}
+        components={allowLinks ? COMPONENTS_WITH_LINKS : COMPONENTS_WITHOUT_LINKS}
       >
         {content}
       </ReactMarkdown>
@@ -271,4 +291,6 @@ export default function KatexContent({
       `}</style>
     </div>
   )
-}
+})
+
+export default KatexContent

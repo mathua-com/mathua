@@ -4,6 +4,9 @@ This lesson develops The area of a trapezoid in geometry. It brings together The
 
 ## The average of the parallel sides
 
+
+![Trapezoid with parallel bases b1 and b2, height h and area formula.](/diagrams/geometry/parallelogram-trapezoid-area.svg)
+
 A trapezoid has one pair of parallel sides, and its area is the average of those two sides times the height:
 
 \[

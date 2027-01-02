@@ -72,12 +72,12 @@ For both parts of this example, we start by graphing the equations $y=42(x-2)^2-
 
 ![The parabola y equals 42 times x minus 2 squared minus 60 and the line y equals 21x minus 39, meeting at (1, -18) and (3.5, 34.5).](/diagrams/algebra/ineq-parabola-line-intersections.svg)
 
-1. To solve $42(x-2)^2-60 \ge 21x-39$, we need to determine where the $y$-values of the parabola are higher than (or equal to) those of the line. This region is highlighted in  Figure .
+1. To solve $42(x-2)^2-60 \ge 21x-39$, we need to determine where the $y$-values of the parabola are higher than (or equal to) those of the line. This region is highlighted in the graph below.
 
    We can see that $42(x-2)^2-60 \ge 21x-39$ for all values of $x$ where $x\le 1$ or $x\ge 3.5$. We can write this solution set in  interval notation  as $(-\infty,1]\cup[3.5,\infty)$ or in  set-builder notation  as $\{x\mid x\le 1 \text{ or } x\ge 3.5\}$.
 
    ![The parabola and line shaded where the parabola lies above the line, to the left of x equals 1 and to the right of x equals 3.5.](/diagrams/algebra/ineq-parabola-above-line.svg)
-2. To now solve $42(x-2)^2-60 \lt 21x-39$, we will need to determine where the $y$-values of the parabola are *less* than those of the line. This region is highlighted in  Figure .
+2. To now solve $42(x-2)^2-60 \lt 21x-39$, we will need to determine where the $y$-values of the parabola are *less* than those of the line. This region is highlighted in the graph below.
 
    So the solutions to this inequality include all values of $x$ for which $1\lt x \lt 3.5$. We can write this solution set in  interval notation  as $(1,3.5)$ or in  set-builder notation  as $\{x \mid 1 \lt x \lt 3.5\}$.
 
@@ -87,17 +87,21 @@ For both parts of this example, we start by graphing the equations $y=42(x-2)^2-
 
 **Example**
 
-Figure  shows a graph of $y=f(x)$. Use the graph to solve the inequality $2\le f(x) \lt 6$.
+The graph below shows $y=f(x)$. Use the graph to solve the inequality $2\le f(x) \lt 6$.
 To solve the inequality $2\le f(x) \lt 6$ means to find the $x$-values that give function values between 2 and 6, not including 6. We draw the horizontal lines $y=2$ and $y=6$. Then we look for the points of intersection and find their $x$-values. We see that when $x$ is between $-4$ and 4, not including $-4$, the inequality will be true. We have drawn the interval $(-4,4]$ along the $x$-axis, which is the solution set.
+
+![Graph of y = f(x) between horizontal lines y = 2 and y = 6 with solution interval (-4, 4] on the x-axis.](/diagrams/algebra/ineq-graph-f-strip.svg)
 
 *Graph of $y=f(x)$ and the solution set to $2\le f(x) \lt 6$*
 
 **Example**
 
-Figure  shows a graph of $y=g(x)$. Use the graph to solve the inequality $-4\lt g(x) \le 3$.
+The graph below shows $y=g(x)$. Use the graph to solve the inequality $-4\lt g(x) \le 3$.
 To solve $-4\lt g(x) \le 3$, we first draw the horizontal lines $y=-4$ and $y=3$. To solve this inequality we notice that there are two pieces of the function $g$ that are trapped between the $y$-values $-4$ and 3.
 
 The solution set is the compound inequality $(-2.1,0.7)\cup(2.4,3.2]$.
+
+![Graph of y = g(x) between horizontal lines y = -4 and y = 3 showing two solution intervals on the x-axis.](/diagrams/algebra/ineq-graph-g-strip.svg)
 
 *Graph of $y=g(x)$ and solution set to $-4\lt g(x) \le 3$*
 

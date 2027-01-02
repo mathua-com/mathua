@@ -1,6 +1,6 @@
 # Polar coordinates
 
-This lesson focuses on Polar coordinates in the geometry domain. It develops Radial–angular description of a point; Determining the angle \\(\theta\\); Non-uniqueness of polar representation and connects the key ideas through worked steps and checks. By the end you should be able to Fix pole O with polar axis and orientation; Recover rho = sqrt(x^2 + y^2) via Pythagoras confidently.
+This lesson covers Polar coordinates in geometry, focusing on Radial–angular description of a point, Determining the angle \\(\theta\\) and Non-uniqueness of polar representation. Work through the definitions, worked examples and practice checks below.
 
 ## Radial–angular description of a point
 

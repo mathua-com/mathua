@@ -44,7 +44,7 @@ $$
  x+1\qquad 2\ell+2w\qquad\frac{\sqrt{x}}{y+1}\qquad nRT
 $$
 
-Note that this definition of "algebraic expression" does *not* include anything with an equal sign ($=$) in it. The idea of an *equation* (which has an equals sign) is discussed in  the section .
+Note that this definition of "algebraic expression" does *not* include anything with an equal sign ($=$) in it. The idea of an *equation* (which has an equals sign) is discussed in an earlier section .
 
 **Example**
 
@@ -68,7 +68,7 @@ This shows us that $89^{\circ}F$ is approximately the same as $31.67^{\circ}C$.
 
 Vocabulary
 
-The steps in  the example  are not "solving", as far as algebra vocabulary is concerned. "Solving" is a word you might want to use because in everyday English you are "finding an answer". However in algebra, there is a special meaning for the term "solving" that is discussed in  the section . Here, when we substitute in values for variables and then compute the result, we are "evaluating an expression", not solving anything.
+The steps in  the example  are not "solving", as far as algebra vocabulary is concerned. "Solving" is a word you might want to use because in everyday English you are "finding an answer". However in algebra, there is a special meaning for the term "solving" that is discussed in an earlier section . Here, when we substitute in values for variables and then compute the result, we are "evaluating an expression", not solving anything.
 
 **Exercise**
 

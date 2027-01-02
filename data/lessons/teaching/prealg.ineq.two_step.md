@@ -1,6 +1,6 @@
 # Solving Multistep Linear Inequalities
 
-We solved inequalities in  the section  where only one step was needed to isolate the variable. Now we will work with inequalities that need more than one step.
+We solved inequalities in an earlier section  where only one step was needed to isolate the variable. Now we will work with inequalities that need more than one step.
 
 ## Solving Multistep Inequalities
 

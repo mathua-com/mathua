@@ -4,6 +4,9 @@ This lesson develops Dilations in geometry. It brings together Scaling about a p
 
 ## Scaling about a point
 
+
+![Dilation of a triangle by scale factor k preserving angles and scaling sides.](/diagrams/geometry/similar-triangles-dilation.svg)
+
 A dilation has a centre and a factor. Every point moves along the ray from the centre through it, to a distance multiplied by the factor. A factor of 2 doubles every distance from the centre, and a factor of 1/3 divides them by three.
 
 The centre itself is fixed, because a point at distance zero from the centre stays at distance zero.

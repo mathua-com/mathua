@@ -5,6 +5,9 @@ The **surface area** of a solid is the total area of all its faces, the amount o
 
 ## The Formula
 
+
+![Rectangular prism showing length l, width w and height h.](/diagrams/geometry/solids-prism-pyramid.svg)
+
 Each face appears twice (top/bottom, front/back, left/right):
 
 | Pair | Area |

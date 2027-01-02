@@ -6,6 +6,9 @@ A divide-and-conquer algorithm splits a problem of size \(n\) into \(a\) subprob
 
 ## Unrolling a recurrence
 
+
+![Asymptotic growth classes produced by divide-and-conquer recurrences.](/diagrams/dsa/asymptotic-growth-curves.svg)
+
 For \(T(n) = T(n-1) + d\) with \(T(1) = c\), substitution gives \(T(n) = c + d(n-1)\), which is \(\Theta(n)\). For \(T(n) = T(n-1) + n\) with \(T(1) = 1\), the sum is \(1 + 2 + \cdots + n = n(n+1)/2\), which is \(\Theta(n^2)\). Unrolling is the right first method when the subproblem size shrinks by a constant, because the number of levels is then linear.
 
 ## The master theorem

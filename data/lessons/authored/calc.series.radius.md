@@ -1,6 +1,6 @@
 # Radius and interval of convergence
 
-This lesson focuses on Radius and interval of convergence in the calc2 domain. It develops Radius of convergence; Differentiating term by term; Taylor series connection and connects the key ideas through worked steps and checks. By the end you should be able to Distinguish absolute convergence inside from divergence outside; Track how endpoints can flip under differentiation confidently.
+This lesson covers Radius and interval of convergence in calc2, focusing on Radius of convergence, Differentiating term by term and Taylor series connection. Work through the definitions, worked examples and practice checks below.
 
 A **power series** centered at \(x = a\) is an infinite polynomial:
 \(\sum_{n=0}^{\infty} c_n (x-a)^n\). Near the center it behaves like a

@@ -15,10 +15,6 @@ import {
 import { getUserInfo } from '../lib/auth'
 import type { LessonAsset } from '../lib/api'
 
-vi.mock('next/image', () => ({
-  default: ({ alt, src }: { alt?: string; src?: string }) => <img alt={alt ?? ''} data-src={src} />,
-}))
-
 vi.mock('../lib/api', async (importOriginal) => {
   const mod = await importOriginal<typeof import('../lib/api')>()
   return {
@@ -132,7 +128,7 @@ describe('/learn figures', () => {
     const { container } = await renderStepper()
     await waitFor(() => expect(getLessonKPs).toHaveBeenCalled())
     await waitFor(() =>
-      expect(container.querySelector('[data-src="/diagrams/algebrica/concept-diagram.svg"]')).toBeTruthy(),
+      expect(container.querySelector('[data-diagram-src="/diagrams/algebrica/concept-diagram.svg"]')).toBeTruthy(),
     )
   })
 
@@ -143,7 +139,7 @@ describe('/learn figures', () => {
       // A relative markdown reference is resolved to the served URL, exactly as the prose
       // around it is. One rule, or the same figure renders in one place and 404s in another.
       expect(
-        container.querySelector('[data-src="/diagrams/algebrica/unit-circle-labeled.svg"]'),
+        container.querySelector('[data-diagram-src="/diagrams/algebrica/unit-circle-labeled.svg"]'),
       ).toBeTruthy(),
     )
   })
@@ -153,7 +149,7 @@ describe('/learn figures', () => {
     // instruction. The tangent figure belongs to KP 2 and must not leak into KP 1.
     const { container } = await renderStepper()
     await waitFor(() => expect(container.textContent).toContain('The unit circle'))
-    expect(container.querySelector('[data-src="/diagrams/algebrica/unit-circle-tangent.svg"]')).toBeNull()
+    expect(container.querySelector('[data-diagram-src="/diagrams/algebrica/unit-circle-tangent.svg"]')).toBeNull()
   })
 
   it('uses the asset alt text, and falls back to the id when there is none', async () => {

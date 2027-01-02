@@ -1,6 +1,6 @@
 # Summation notation: evaluating sigma expressions
 
-This lesson focuses on Summation notation: evaluating sigma expressions in the precalculus domain. It develops What is a sequence; Example; Recursively defined sequences and connects the key ideas through worked steps and checks. By the end you should be able to Index each term by n in N; Cut n = 2 out of the domain of 1/(n-2) confidently.
+This lesson covers Summation notation: evaluating sigma expressions in precalculus, focusing on What is a sequence, Example and Recursively defined sequences. Work through the definitions, worked examples and practice checks below.
 
 ## What is a sequence
 

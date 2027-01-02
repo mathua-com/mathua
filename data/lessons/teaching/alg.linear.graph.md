@@ -2,6 +2,8 @@
 
 In this section, we will explore the most common way to write the equation of a line. It's known as "slope-intercept form".
 
+![Graph of a linear equation y = (2/3)x showing all solution points along the line.](/diagrams/algebrica/linear-equations-1.svg)
+
 This lesson develops Graph a linear equation in algebra. It brings together Slope-intercept definition, Graphing slope-intercept and From two points and connects the key steps through worked examples and checks. Use the definitions and conditions in each section before working the practice problems.
 
 ## Slope-Intercept Definition

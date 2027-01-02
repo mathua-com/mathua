@@ -72,7 +72,7 @@ Because the chi-square distribution is asymmetric and lacks a simple closed-form
 
 When using these critical values, it is important to understand what they represent. In many statistical procedures, one is interested in the value \(\chi^{2}_{\alpha}\) for which the area in the right tail of the chi-square distribution equals \(\alpha\). This value satisfies: \[P(\chi^{2}_{k} > \chi^{2}_{\alpha}) = \alpha \] meaning that only a fraction \(\alpha\) of the total probability lies to the right of the critical point.
 
-![](/diagrams/algebrica/chi-squared-distribution-2.png)
+![Diagram illustrating chi squared distribution](/diagrams/algebrica/chi-squared-distribution-2.png)
 
 The shaded region in the figure illustrates precisely this idea: the dark area corresponds to the probability \(\alpha\), and the boundary between the shaded and unshaded regions marks the critical value \(\chi^{2}_{\alpha}\).
 

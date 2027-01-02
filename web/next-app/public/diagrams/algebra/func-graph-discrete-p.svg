@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="310" viewBox="0 0 480 310" role="img" aria-labelledby="t d">
+  <title id="t">Graph of the discrete function p</title>
+  <desc id="d">Coordinate plane with four plotted points at (1, 4), (2, 3), (5, 3) and (6, 1).</desc>
+  <line x1="60.0" y1="36" x2="60.0" y2="256" stroke="#E6E6E6" stroke-width="1"/>
+  <line x1="111.4" y1="36" x2="111.4" y2="256" stroke="#E6E6E6" stroke-width="1"/>
+  <line x1="162.9" y1="36" x2="162.9" y2="256" stroke="#E6E6E6" stroke-width="1"/>
+  <line x1="214.3" y1="36" x2="214.3" y2="256" stroke="#E6E6E6" stroke-width="1"/>
+  <line x1="265.7" y1="36" x2="265.7" y2="256" stroke="#E6E6E6" stroke-width="1"/>
+  <line x1="317.1" y1="36" x2="317.1" y2="256" stroke="#E6E6E6" stroke-width="1"/>
+  <line x1="368.6" y1="36" x2="368.6" y2="256" stroke="#E6E6E6" stroke-width="1"/>
+  <line x1="420.0" y1="36" x2="420.0" y2="256" stroke="#E6E6E6" stroke-width="1"/>
+  <line x1="60" y1="256.0" x2="420" y2="256.0" stroke="#E6E6E6" stroke-width="1"/>
+  <line x1="60" y1="212.0" x2="420" y2="212.0" stroke="#E6E6E6" stroke-width="1"/>
+  <line x1="60" y1="168.0" x2="420" y2="168.0" stroke="#E6E6E6" stroke-width="1"/>
+  <line x1="60" y1="124.0" x2="420" y2="124.0" stroke="#E6E6E6" stroke-width="1"/>
+  <line x1="60" y1="80.0" x2="420" y2="80.0" stroke="#E6E6E6" stroke-width="1"/>
+  <line x1="60" y1="36.0" x2="420" y2="36.0" stroke="#E6E6E6" stroke-width="1"/>
+  <rect x="60" y="36" width="360" height="220" fill="none" stroke="#BABABA" stroke-width="1"/>
+  <line x1="60" y1="256.0" x2="430" y2="256.0" stroke="#333333" stroke-width="1.5"/>
+  <path d="M424 252.0 L430 256.0 L424 260.0" fill="none" stroke="#333333" stroke-width="1.5"/>
+  <text x="435" y="260.0" fill="#636363" font-size="11" font-family="sans-serif">x</text>
+  <line x1="60.0" y1="26" x2="60.0" y2="256" stroke="#333333" stroke-width="1.5"/>
+  <path d="M56.0 32 L60.0 26 L64.0 32" fill="none" stroke="#333333" stroke-width="1.5"/>
+  <text x="60.0" y="21" fill="#636363" font-size="11" text-anchor="middle" font-family="sans-serif">y</text>
+  <text x="60.0" y="272" fill="#636363" font-size="10" text-anchor="middle" font-family="sans-serif">0</text>
+  <text x="111.4" y="272" fill="#636363" font-size="10" text-anchor="middle" font-family="sans-serif">1</text>
+  <text x="162.9" y="272" fill="#636363" font-size="10" text-anchor="middle" font-family="sans-serif">2</text>
+  <text x="214.3" y="272" fill="#636363" font-size="10" text-anchor="middle" font-family="sans-serif">3</text>
+  <text x="265.7" y="272" fill="#636363" font-size="10" text-anchor="middle" font-family="sans-serif">4</text>
+  <text x="317.1" y="272" fill="#636363" font-size="10" text-anchor="middle" font-family="sans-serif">5</text>
+  <text x="368.6" y="272" fill="#636363" font-size="10" text-anchor="middle" font-family="sans-serif">6</text>
+  <text x="420.0" y="272" fill="#636363" font-size="10" text-anchor="middle" font-family="sans-serif">7</text>
+  <text x="52" y="259.5" fill="#636363" font-size="10" text-anchor="end" font-family="sans-serif">0</text>
+  <text x="52" y="215.5" fill="#636363" font-size="10" text-anchor="end" font-family="sans-serif">1</text>
+  <text x="52" y="171.5" fill="#636363" font-size="10" text-anchor="end" font-family="sans-serif">2</text>
+  <text x="52" y="127.5" fill="#636363" font-size="10" text-anchor="end" font-family="sans-serif">3</text>
+  <text x="52" y="83.5" fill="#636363" font-size="10" text-anchor="end" font-family="sans-serif">4</text>
+  <text x="52" y="39.5" fill="#636363" font-size="10" text-anchor="end" font-family="sans-serif">5</text>
+  <circle cx="111.4" cy="80.0" r="5" fill="#333333"/>
+  <text x="121.4" y="72.0" fill="#333333" font-size="11" font-family="sans-serif">(1, 4)</text>
+  <circle cx="162.9" cy="124.0" r="5" fill="#333333"/>
+  <text x="172.9" y="116.0" fill="#333333" font-size="11" font-family="sans-serif">(2, 3)</text>
+  <circle cx="317.1" cy="124.0" r="5" fill="#333333"/>
+  <text x="327.1" y="116.0" fill="#333333" font-size="11" font-family="sans-serif">(5, 3)</text>
+  <circle cx="368.6" cy="212.0" r="5" fill="#333333"/>
+  <text x="378.6" y="204.0" fill="#333333" font-size="11" font-family="sans-serif">(6, 1)</text>
+  <text x="240" y="294" fill="#636363" font-size="12" text-anchor="middle" font-family="sans-serif">Discrete graph of y = p(x): four isolated ordered pairs</text>
+</svg>

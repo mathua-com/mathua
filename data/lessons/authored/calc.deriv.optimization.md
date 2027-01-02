@@ -1,6 +1,6 @@
 # Optimization problems
 
-This lesson focuses on Optimization problems in the calc1 domain. It develops Global maximum and minimum points; Local maximum and minimum points; Upward and downward concavity and connects the key ideas through worked steps and checks. By the end you should be able to Translate the story into maximize f(x); Solve f'(x) = 0 for local candidates confidently.
+This lesson covers Optimization problems in calc1, focusing on Global maximum and minimum points, Local maximum and minimum points and Upward and downward concavity. Work through the definitions, worked examples and practice checks below.
 
 ## Global maximum and minimum points
 
@@ -61,14 +61,14 @@ We say that the function \( f(x) \) is **concave upward** at \( x_0 \) if there 
 
 \[f(x) > t(x) \quad \forall x \in I - \lbrace x_0 \rbrace \]
 
-![](/diagrams/algebrica/max-min-5.png)
+![Diagram illustrating max min](/diagrams/algebrica/max-min-5.png)
 
 
 Similarly, we say that the function \( f(x) \) is **concave downward** at \( x_0 \) if there exists a neighborhood \( I \) of \( x_0 \) such that, for every \( x \in I \) with \( x \neq x_0 \), the function \( f(x) \) takes values less than those of the line \( y = t(x) \).
 
 \[f(x) < t(x) \quad \forall x \in I - \lbrace x_0 \rbrace \]
 
-![](/diagrams/algebrica/maximum-minimum-6-1.png)
+![Diagram illustrating maximum minimum 6](/diagrams/algebrica/maximum-minimum-6-1.png)
 
 The concepts of concavity and convexity are discussed in detail and in their analytical formulation in the entry [Convexity and Concavity of Functions](<../convexity-and-concavity-of-functions/>)
 
