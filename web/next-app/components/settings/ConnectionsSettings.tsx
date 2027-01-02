@@ -55,7 +55,7 @@ export default function ConnectionsSettings({ highlightedId }: ConnectionsSettin
       <SettingsCard
         id="setting-connected-apps"
         title="School files and classes"
-        description="Connect Google Drive, OneDrive, Google Classroom or Canvas so Course Mapper can read the syllabi and files you choose."
+        description="Connect Google Drive, OneDrive, Google Classroom or Canvas so Course Mapper can read the syllabi and files you choose. Google Drive and OneDrive can also upload formatted exports."
         bare
         highlighted={highlightedId === 'setting-connected-apps'}
       >

@@ -4,6 +4,9 @@ When a roller coaster climbs a loop or a race car negotiates a winding chicane, 
 
 ## Definition
 
+
+![Tangential and normal acceleration directions along a curved path.](/diagrams/physics/circular-motion.svg)
+
 Let $s(t)$ be the arc length ($\text{m}$, dimension $[L]$) measured along a smooth space curve $\mathbf{r}(s)$ and let $v(t) = ds/dt > 0$ be the speed ($\text{m/s}$). The unit tangent vector is $\hat{\mathbf{T}} = \mathbf{v}/v = d\mathbf{r}/ds$. Where the path bends, the curvature is $\kappa = \|d\hat{\mathbf{T}}/ds\| \ge 0$ ($\text{m}^{-1}$, dimension $[L]^{-1}$), the radius of curvature is $\rho = 1/\kappa$ ($\text{m}$, dimension $[L]$) and the principal unit normal vector is $\hat{\mathbf{N}} = (1/\kappa)\,d\hat{\mathbf{T}}/ds$, pointing strictly toward the concave side of the bend. Acceleration decomposes as $\mathbf{a} = a_T\hat{\mathbf{T}} + a_N\hat{\mathbf{N}}$ in $\text{m/s}^2$.
 
 ## Tangential acceleration and speed change

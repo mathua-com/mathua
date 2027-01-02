@@ -32,10 +32,14 @@ function getInitialTheme(): Theme {
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme)
+  // Match the server-rendered `<html className="dark">` during hydration, then
+  // adopt the saved/system preference in the mount effect (theme-init.js already
+  // updated the DOM class before paint so there is no visual flash).
+  const [theme, setTheme] = useState<Theme>('dark')
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    setTheme(getInitialTheme())
     setMounted(true)
   }, [])
 

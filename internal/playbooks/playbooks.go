@@ -6,7 +6,6 @@
 package playbooks
 
 import (
-	"archive/zip"
 	"bytes"
 	"crypto/rand"
 	"crypto/sha256"
@@ -14,13 +13,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"os"
 	"path"
 	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/chuma-beep/mathua/internal/safearchive"
 )
 
 const (
@@ -442,99 +441,20 @@ func Import(filename string, data []byte, now time.Time) (Parsed, error) {
 }
 
 func importZip(source string, data []byte, checksum string, now time.Time) (Parsed, error) {
-	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+	zipArchive, err := safearchive.ReadZip(data, safearchive.Options{
+		MaxEntries:          MaxFiles,
+		MaxFileBytes:        MaxFileBytes,
+		MaxTotalBytes:       MaxTotalBytes,
+		MaxCompressionRatio: MaxCompressionRatio,
+		AllowedExtensions:   []string{".md", ".markdown", ".txt"},
+	})
 	if err != nil {
-		return Parsed{}, fmt.Errorf("%w: %w", ErrInvalidArchive, err)
+		return Parsed{}, mapPlaybookArchiveError(err)
 	}
-	if len(zr.File) == 0 {
-		return Parsed{}, fmt.Errorf("%w: archive is empty", ErrInvalidArchive)
-	}
-	if len(zr.File) > MaxFiles {
-		return Parsed{}, fmt.Errorf("%w: archive has more than %d entries", ErrInvalidArchive, MaxFiles)
-	}
-	files := make(map[string][]byte)
-	var strippedExec []string
-	entryCount := 0
-	var total int64
-	for _, f := range zr.File {
-		name := f.Name
-		if name == "" || strings.ContainsRune(name, 0) || strings.Contains(name, "\\") || strings.HasPrefix(name, "/") {
-			return Parsed{}, fmt.Errorf("%w: unsafe path", ErrInvalidArchive)
-		}
-		isDir := strings.HasSuffix(name, "/")
-		trimmed := strings.TrimSuffix(name, "/")
-		clean := path.Clean(trimmed)
-		if clean == "." || clean == ".." || strings.HasPrefix(clean, "../") || clean != trimmed {
-			return Parsed{}, fmt.Errorf("%w: path traversal", ErrInvalidArchive)
-		}
-		for _, seg := range strings.Split(clean, "/") {
-			if seg == ".." || seg == "." || seg == "" {
-				return Parsed{}, fmt.Errorf("%w: unsafe path segment", ErrInvalidArchive)
-			}
-		}
-		mode := f.Mode()
-		external := os.FileMode(f.ExternalAttrs >> 16)
-		if mode&os.ModeSymlink != 0 || external&os.ModeSymlink != 0 {
-			return Parsed{}, fmt.Errorf("%w: symlink entry %q", ErrSymlink, clean)
-		}
-		if isDir {
-			continue
-		}
-		entryCount++
-		if entryCount > MaxFiles {
-			return Parsed{}, fmt.Errorf("%w: archive has too many files", ErrInvalidArchive)
-		}
-		if mode.Type() != 0 && !mode.IsRegular() {
-			return Parsed{}, fmt.Errorf("%w: non-regular entry %q", ErrUnsupportedEntry, clean)
-		}
-		if mode.Perm()&0111 != 0 {
-			strippedExec = append(strippedExec, clean)
-		}
-		ext := strings.ToLower(path.Ext(clean))
-		if ext != ".md" && ext != ".markdown" && ext != ".txt" {
-			return Parsed{}, fmt.Errorf("%w: %s", ErrUnsupportedEntry, clean)
-		}
-		if _, duplicate := files[clean]; duplicate {
-			return Parsed{}, fmt.Errorf("%w: duplicate entry %q", ErrInvalidArchive, clean)
-		}
-		if f.UncompressedSize64 > MaxFileBytes {
-			return Parsed{}, fmt.Errorf("%w: entry %q exceeds %d bytes", ErrTooLarge, clean, MaxFileBytes)
-		}
-		if f.CompressedSize64 == 0 && f.UncompressedSize64 > 64<<10 {
-			return Parsed{}, fmt.Errorf("%w: entry %q has an implausible ratio", ErrArchiveBomb, clean)
-		}
-		if f.CompressedSize64 > 0 && f.UncompressedSize64 > 64<<10 &&
-			f.UncompressedSize64/f.CompressedSize64 > MaxCompressionRatio {
-			return Parsed{}, fmt.Errorf("%w: entry %q has an implausible ratio", ErrArchiveBomb, clean)
-		}
-		rc, err := f.Open()
-		if err != nil {
-			return Parsed{}, fmt.Errorf("%w: open %q", ErrInvalidArchive, clean)
-		}
-		content, readErr := io.ReadAll(io.LimitReader(rc, MaxFileBytes+1))
-		_ = rc.Close()
-		if readErr != nil {
-			return Parsed{}, fmt.Errorf("%w: read %q", ErrInvalidArchive, clean)
-		}
-		if len(content) > MaxFileBytes {
-			return Parsed{}, fmt.Errorf("%w: entry %q exceeds %d bytes", ErrTooLarge, clean, MaxFileBytes)
-		}
-		if uint64(len(content)) != f.UncompressedSize64 {
-			return Parsed{}, fmt.Errorf("%w: entry %q size mismatch", ErrInvalidArchive, clean)
-		}
-		if len(content) > 64<<10 && f.CompressedSize64 > 0 &&
-			uint64(len(content))/f.CompressedSize64 > MaxCompressionRatio {
-			return Parsed{}, fmt.Errorf("%w: entry %q has an implausible ratio", ErrArchiveBomb, clean)
-		}
-		if !utf8.Valid(content) || bytes.IndexByte(content, 0) >= 0 {
-			return Parsed{}, fmt.Errorf("%w: entry %q must be UTF-8 text", ErrUnsupportedEntry, clean)
-		}
-		total += int64(len(content))
-		if total > MaxTotalBytes {
-			return Parsed{}, fmt.Errorf("%w: archive expands beyond %d bytes", ErrTooLarge, MaxTotalBytes)
-		}
-		files[clean] = content
-	}
+	files := zipArchive.Files
+	entryCount := zipArchive.EntryCount
+	strippedExec := zipArchive.StrippedExecutables
+
 	var skillPath string
 	for p := range files {
 		if strings.EqualFold(path.Base(p), "SKILL.md") {
@@ -611,6 +531,21 @@ func importZip(source string, data []byte, checksum string, now time.Time) (Pars
 	sortStrings(parsed.Provenance.References)
 	sortStrings(parsed.Provenance.StrippedExecutables)
 	return parsed, nil
+}
+
+func mapPlaybookArchiveError(err error) error {
+	switch {
+	case errors.Is(err, safearchive.ErrSymlink):
+		return fmt.Errorf("%w: %w", ErrSymlink, err)
+	case errors.Is(err, safearchive.ErrArchiveBomb):
+		return fmt.Errorf("%w: %w", ErrArchiveBomb, err)
+	case errors.Is(err, safearchive.ErrTooLarge):
+		return fmt.Errorf("%w: %w", ErrTooLarge, err)
+	case errors.Is(err, safearchive.ErrUnsupportedEntry):
+		return fmt.Errorf("%w: %w", ErrUnsupportedEntry, err)
+	default:
+		return fmt.Errorf("%w: %w", ErrInvalidArchive, err)
+	}
 }
 
 func sortStrings(s []string) {

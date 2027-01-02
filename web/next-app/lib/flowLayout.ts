@@ -24,9 +24,13 @@ function isPosition(value: unknown): value is [number, number] {
 
 // Validate at the boundary: a malformed artifact degrades to an empty map,
 // which makes precomputedLayout return null so the caller recomputes with dagre.
-const positions: PositionRecord = {}
+// Pre-build the Map<string, FlowPoint> once at module load so full-corpus
+// renders reuse frozen FlowPoint references without allocating 4,035 objects.
+const allPositions = new Map<string, FlowPoint>()
 for (const [id, value] of Object.entries(raw)) {
-  if (isPosition(value)) positions[id] = value
+  if (isPosition(value)) {
+    allPositions.set(id, { x: value[0], y: value[1] })
+  }
 }
 
 /**
@@ -35,11 +39,16 @@ for (const [id, value] of Object.entries(raw)) {
  * dagre for the whole set, so no node is ever left at the origin.
  */
 export function precomputedLayout(ids: Iterable<string>): Map<string, FlowPoint> | null {
+  let count = 0
+  for (const id of ids) {
+    if (!allPositions.has(id)) return null
+    count++
+  }
+  if (count === 0) return null
+  if (count === allPositions.size) return allPositions
   const out = new Map<string, FlowPoint>()
   for (const id of ids) {
-    const p = positions[id]
-    if (!p) return null
-    out.set(id, { x: p[0], y: p[1] })
+    out.set(id, allPositions.get(id)!)
   }
-  return out.size > 0 ? out : null
+  return out
 }

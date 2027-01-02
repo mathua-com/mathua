@@ -1,6 +1,6 @@
 # Higher-order partial derivatives
 
-This lesson focuses on Higher-order partial derivatives in the calc3 domain. It develops Second partials; Mixed partials; Worked higher partials and connects the key ideas through worked steps and checks. By the end you should be able to Differentiate fx again for fxx; Cross-differentiate for fxy confidently.
+This lesson covers Higher-order partial derivatives in calc3, focusing on Second partials, Mixed partials and Worked higher partials. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

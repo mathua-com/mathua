@@ -4,6 +4,9 @@ Mechanical disturbances on taut strings, acoustic pressure ripples in air and tr
 
 ## Harmonic wave parameters and phase speed
 
+
+![First and second harmonic wave modes on a fixed string showing nodes and wavelengths.](/diagrams/physics/standing-traveling-waves.svg)
+
 A monochromatic plane wave moving in $+x$ has phase $\phi(x,t) = kx - \omega t + \phi_0$, with wavenumber $k = 2\pi/\lambda$ and angular frequency $\omega = 2\pi f$. Holding phase constant ($\mathrm{d}\phi = 0$) gives phase speed $v = \omega/k = f\lambda$. Changing the temporal sign to $kx + \omega t + \phi_0$ reverses propagation to $-x$.
 
 ## Wave speed from medium stiffness and inertia

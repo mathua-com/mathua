@@ -465,15 +465,16 @@ export default function LearnStepper({ conceptId, returnStack = [] }: Props) {
     if (practiceEpochRef.current !== epoch) return
     const [nq, ...rest] = fresh
     setBuffer(rest)
-    setEntries(prev => [...prev, { key: nextKey(), kind: 'kpdiv', kpIndex: ni }])
     if (nq) {
       setEntries(prev => [
         ...prev,
+        { key: nextKey(), kind: 'kpdiv', kpIndex: ni },
         { key: nextKey(), kind: 'q', kpIndex: ni, q: nq, answer: initialProofAnswer(nq), checking: false, servedAt: Date.now(), feedback: null },
       ])
     } else {
       setEntries(prev => [
         ...prev,
+        { key: nextKey(), kind: 'kpdiv', kpIndex: ni },
         {
           key: nextKey(),
           kind: 'done',
@@ -826,8 +827,8 @@ export default function LearnStepper({ conceptId, returnStack = [] }: Props) {
                   <VisualFigure visual={ikp.visual} />
                 ) : (
                   <>
-                    <LessonAssets assets={ikp?.assets} />
-                    {diagram && (
+                    <LessonAssets assets={ikp?.assets} excludeInMarkdown={ikp?.worked_example} />
+                    {diagram && !(ikp?.worked_example && ikp.worked_example.includes(diagram)) && (
                       <figure className="mt-4">
                         <LessonDiagram src={diagram} alt={`Diagram for ${ikp?.label || 'this topic'}`} />
                       </figure>
@@ -878,7 +879,7 @@ export default function LearnStepper({ conceptId, returnStack = [] }: Props) {
                 <details>
                   <summary className="font-mono text-[11px] uppercase tracking-wider text-mathua-blue cursor-pointer">Next: {ikp?.label || `Knowledge point ${e.kpIndex + 1}`} (worked example)</summary>
                   <KatexContent className="mt-2 text-sm text-mathua-primary whitespace-pre-wrap">{ikp?.worked_example || ''}</KatexContent>
-                  <LessonAssets assets={ikp?.assets} />
+                  <LessonAssets assets={ikp?.assets} excludeInMarkdown={ikp?.worked_example} />
                 </details>
               </div>
             )
@@ -1046,9 +1047,9 @@ export default function LearnStepper({ conceptId, returnStack = [] }: Props) {
               {locked && qe.feedback && (
                 <div className="mt-3">
                   <p className={`font-mono text-xs ${qe.feedback.correct ? 'text-green-400' : 'text-red-400'}`}>
-                    {qe.feedback.correct ? `✓ ${qe.feedback.xp ? `+${qe.feedback.xp} XP` : 'Correct'}` : '✗ Not quite.'}{' '}
+                    {qe.feedback.correct ? `✓ ${qe.feedback.xp ? `+${qe.feedback.xp} XP` : 'Correct'} ·` : '✗ Not quite.'}{' '}
                     <span className="text-mathua-muted">
-                      {qe.q.proof ? 'your arrangement was graded' : `you answered “${qe.answer}”`}
+                      {qe.q.proof ? 'Your arrangement was graded' : `You answered “${qe.answer}”`}
                     </span>
                   </p>
                   {qe.q.proof && qe.feedback.score !== undefined && (
@@ -1106,9 +1107,10 @@ export default function LearnStepper({ conceptId, returnStack = [] }: Props) {
                     className="mt-2"
                   />
                   {!qe.q.proof && (
-                    <p className="mt-1.5 font-mono text-xs text-mathua-primary">
-                      Answer: <KatexContent>{qe.feedback.expected}</KatexContent>
-                    </p>
+                    <div className="mt-1.5 font-mono text-xs text-mathua-primary flex flex-wrap items-baseline gap-1">
+                      <span>Answer:</span>
+                      <KatexContent>{qe.feedback.expected}</KatexContent>
+                    </div>
                   )}
                   {/* The explanation is the solution for *this* instance, shown
                       on both verdicts: a correct answer still needs the

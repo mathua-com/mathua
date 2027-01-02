@@ -91,13 +91,13 @@ export default function RootLayout({
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="dark light" />
-      </head>
-      <body className={`${jetbrainsMono.variable} ${spaceGrotesk.variable}`}>
-        <SkipLink />
         <Script
           src="/js/theme-init.js"
           strategy="beforeInteractive"
         />
+      </head>
+      <body className={`${jetbrainsMono.variable} ${spaceGrotesk.variable}`}>
+        <SkipLink />
         <div
           id="main-content"
           tabIndex={-1}

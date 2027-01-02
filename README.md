@@ -22,7 +22,7 @@
 
 ---
 
-Mathua is a local-first adaptive, mastery-gated learning engine inspired by the mastery-gating philosophy of Math Academy. It guides learners across 4035 atomic concepts and 50 courses spanning mathematics, physics, computer science and applied STEM through a checked prerequisite DAG, never advancing until the evidence says the prerequisite is mastered. Knowledge is scaffolded into 12105 worked examples (4035 KP shard files × 3 subgoals each) with subgoal labels and 183 dual-coded diagrams. It runs as a Go backend serving a React + Next.js frontend, covering FSRS-6 + FIRe retention, leagues, parent/teacher share links, graph visualisation and Mathua Plus (Course Mapper with automatic 24-page OCR, 466 Reasoning Lab and Lean 4 proof exercises, cited Document Q&A and BYOK/MCP integrations). Transcripts export as CSV via the API.
+Mathua is a local-first adaptive, mastery-gated learning engine inspired by the mastery-gating philosophy of Math Academy. It guides learners across 4035 atomic concepts and 50 courses spanning mathematics, physics, computer science and applied STEM through a checked prerequisite DAG, never advancing until the evidence says the prerequisite is mastered. Knowledge is scaffolded into 12105 worked examples (4035 KP shard files × 3 subgoals each) with subgoal labels and 183 dual-coded diagrams. It runs as a Go backend serving a React + Next.js frontend, covering FSRS-6 + FIRe retention, leagues, parent/teacher share links, graph visualisation and Mathua Plus (Course Mapper with automatic 24-page OCR, 466 Reasoning Lab and Lean 4 proof exercises, cited Document Q&A and BYOK/MCP integrations). Study tools add durable AI turns, Obsidian, Markdown and Logseq vault exchange, Notion import and publication, Google Drive and OneDrive export uploads, a scoped Obsidian companion plugin and static Anki TSV export.
 
 ---
 
@@ -32,7 +32,7 @@ Mathua is a local-first adaptive, mastery-gated learning engine inspired by the 
 - **Speed matters, not just accuracy.** A correct answer that took 45 seconds on a concept with a 12-second threshold counts as weak mastery. You need to be both right and fast.
 - **Nothing is forgotten.** Concepts resurface automatically through FSRS-6 spaced repetition, with FIRe supplying implicit repetition credit. A concept mastered three weeks ago will reappear before it decays.
 - **Problems are generated on demand.** Every problem is produced by a parameterised Go generator, with a stored fallback and a replay layer so a session never stalls. The same concept gives you a different problem every time, so there is nothing to memorise.
-- **Weekly leagues and shareable progress.** Bronze → Diamond leagues promote the top 2 each Monday, and any student can generate a read-only share link (Settings → Share) for a parent or teacher. Pauses, accommodated timing and a 50 XP mastery-check quiz are built in.
+- **Weekly leagues and shareable progress.** Bronze → Diamond leagues promote the top 2 each Monday, and any student can generate a read-only share link (Settings → Share) for a parent or teacher. Pauses, accommodated timing and a 150 XP mastery-check quiz are built in.
 
 ---
 
@@ -124,7 +124,7 @@ When a concept reaches MASTERED, Mathua schedules its next review with **FSRS-6*
 
 **FIRe** supplies the repetition side: work on an encompassing concept can bank implicit repetition credit for a dependent concept, and that credit can advance its review schedule without a dedicated card. The ledger is reconstructable exactly and is separate from mastery evidence, XP and diagnostics.
 
-Reviews are woven into normal sessions; every 50 XP a mastery-check quiz surfaces at 80% difficulty. Diagnostic reports include a frontier placement, gaps by domain and completion estimates for accreditation.
+Reviews are woven into normal sessions; every 150 XP a mastery-check quiz surfaces at 80% difficulty. Diagnostic reports include a frontier placement, gaps by domain and completion estimates for accreditation.
 
 ---
 
@@ -187,13 +187,13 @@ Mathua is a Go backend with one delivery method: it serves the React + Next.js f
 Web (React + Next.js) ═══ REST API ═══ Core Engine ── Grading ── Storage
 ```
 
-The five-layer architecture, UI, API, Core Engine, Grading, Storage, is fully documented at **[`docs/architecture.md`](docs/architecture.md)** and in the interactive **[web docs](/docs/architecture)** with React Flow diagrams and pre-rendered D2 SVGs. The standalone Reasoning Lab is documented at **[`docs/reasoning-lab.md`](docs/reasoning-lab.md)**. Course Mapper is documented at **[`docs/course-mapper.md`](docs/course-mapper.md)**. Cloud file and LMS integrations and their security spine are documented at **[`docs/integrations.md`](docs/integrations.md)**. External AI client MCP integration (`/api/mcp`, OAuth 2.1, 10 read-only tools and the global client compatibility matrix) and the 32-provider BYOK AI ecosystem are documented at **[`docs/mcp-integrations.md`](docs/mcp-integrations.md)** and in the **[Connections web guide](/docs/connections)**.
+The five-layer architecture, UI, API, Core Engine, Grading, Storage, is fully documented at **[`docs/architecture.md`](docs/architecture.md)** and in the interactive **[web docs](/docs/architecture)** with React Flow diagrams and pre-rendered D2 SVGs. The standalone Reasoning Lab is documented at **[`docs/reasoning-lab.md`](docs/reasoning-lab.md)**. Course Mapper is documented at **[`docs/course-mapper.md`](docs/course-mapper.md)**. Cloud file and LMS integrations and their security spine are documented at **[`docs/integrations.md`](docs/integrations.md)**. External AI client MCP integration (`/api/mcp`, OAuth 2.1, 10 read-only tools and the global client compatibility matrix) and the 32-provider BYOK AI ecosystem are documented at **[`docs/mcp-integrations.md`](docs/mcp-integrations.md)** and in the **[Connections web guide](/docs/connections)**. Study tools, vault profiles, cloud exports and the companion plugin are documented at **[`docs/study-tools.md`](docs/study-tools.md)**, with plugin source in **[`obsidian-plugin/`](obsidian-plugin/)** and Anki export notes in **[`tools/anki-export/README.md`](tools/anki-export/README.md)**.
 
 ---
 
 ## Courses and transcripts
 
-50 courses from 4th grade to university are wired through the DAG, including Calculus I/II, Linear Algebra, Discrete Math I/II, Probability & Statistics, Differential Equations, Abstract Algebra I/II, Topology and Machine Learning. Each course shows mastered/total, percent and an estimate of days remaining at your daily XP goal. Transcripts export as CSV via `GET /api/transcript?format=csv` and the read-only share link (Settings → Share) lets a parent or teacher follow along.
+50 courses from 4th grade to university are wired through the DAG, including Calculus I/II, Linear Algebra, Discrete Math I/II, Probability & Statistics, Differential Equations, Abstract Algebra I/II, Topology and Machine Learning. Each course shows mastered/total, percent and an estimate of days remaining at your daily XP goal. Transcripts export as CSV via `GET /api/transcript?format=csv` and the read-only share link (Settings → Share) lets a parent or teacher follow along. Formatted study reports, transcripts, vault archives and the static Anki TSV are available under Settings → Study tools.
 
 ## Contributing
 

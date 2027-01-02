@@ -332,7 +332,7 @@ Table 2.11 applies the divisibility tests to 1,290. In the far right column, we 
 </tr>
 <tr data-valign="top">
 <td data-align="center">3</td>
-<td data-align="left">$Is sum of digits divisible by 3?$<br />
+<td data-align="left">Is sum of digits divisible by 3?<br />
 $1 + 2 + 9 + 0 = 12$ <em>Yes.</em></td>
 <td data-align="center">yes</td>
 <td data-align="center">$1290 \div 3 = 430$</td>
@@ -400,7 +400,7 @@ Table 2.12 applies the divisibility tests to 5,625 and tests the results by find
 </tr>
 <tr data-valign="top">
 <td data-align="center">3</td>
-<td data-align="left">$Is sum of digits divisible by 3?$<br />
+<td data-align="left">Is sum of digits divisible by 3?<br />
 $5 + 6 + 2 + 5 = 18$ <em>Yes.</em></td>
 <td data-align="center">yes</td>
 <td data-align="center">$5625 \div 3 = 1875$</td>

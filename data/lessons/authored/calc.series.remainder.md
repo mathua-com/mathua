@@ -1,6 +1,6 @@
 # Alternating series remainder estimate
 
-This lesson focuses on Alternating series remainder estimate in the calc2 domain. It develops Remainder bound; Leibniz criterion refresher; Worked remainder examples and connects the key ideas through worked steps and checks. By the end you should be able to Bound |R(n)| by a(n+1); Require decreasing null sequence confidently.
+This lesson covers Alternating series remainder estimate in calc2, focusing on Remainder bound, Leibniz criterion refresher and Worked remainder examples. Work through the definitions, worked examples and practice checks below.
 
 ## What is Leibniz’s criterion used for
 

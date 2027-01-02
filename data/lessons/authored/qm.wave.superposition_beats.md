@@ -4,6 +4,9 @@ Linear wave equations obey the superposition principle: any linear combination o
 
 ## Phasor addition of equal-frequency waves
 
+
+![Superposed counter-propagating waves forming standing wave harmonics with stationary nodes.](/diagrams/physics/standing-traveling-waves.svg)
+
 Two waves of equal frequency with amplitudes $A_1, A_2$ and phase difference $\Delta\phi$ add like 2D vectors. By the law of cosines, $A_{\text{res}} = \sqrt{A_1^2 + A_2^2 + 2 A_1 A_2\cos\Delta\phi}$. In-phase alignment ($\Delta\phi = 0$) gives $A_1 + A_2$; antiphase ($\Delta\phi = \pi$) gives $|A_1 - A_2|$.
 
 ## Beat frequency and carrier modulation

@@ -99,7 +99,9 @@ More Notation Ambiguity
 
 As mentioned in  Warning , we need to remain conscious of the context of any symbol we are using.  Consider the expression $a(b)$. This could easily mean the output of a function $a$ with input $b$. It could also mean that two numbers $a$ and $b$ need to be multiplied. It all depends on the context in which these symbols are being used.
 
-Sometimes it's helpful to think of a function as a machine, as in  Figure .  A *function* has the capacity to take in all kinds of different numbers into it's hopper (feeding tray) as inputs and transform them into their outputs.
+Sometimes it's helpful to think of a function as a machine, as shown below. A *function* has the capacity to take in all kinds of different numbers into its hopper (feeding tray) as inputs and transform them into their outputs.
+
+![Function machine diagram sending input x through function f to output f(x).](/diagrams/algebra/func-machine.svg)
 ## Tables and Graphs
 
 Since functions are potentially complicated, we want ways to understand them more easily. Two basic tools for understanding a function better are tables and graphs.
@@ -108,7 +110,7 @@ Since functions are potentially complicated, we want ways to understand them mor
 
 A Table for the Budget Deficit Function
 
-Consider the function $\operatorname{BudgetDeficit}$, that takes a year as its input and outputs the US federal budget deficit for that year. For example, the Congressional Budget Office's website tells us that $\operatorname{BudgetDeficit}(2009)$ is $$\$1.41$$ trillion. If we'd like to understand this function better, we might make a table of all the inputs and outputs we can find. Using the CBO's website (), we can put together  Table .
+Consider the function $\operatorname{BudgetDeficit}$, that takes a year as its input and outputs the US federal budget deficit for that year. For example, the Congressional Budget Office's website tells us that $\operatorname{BudgetDeficit}(2009)$ is $$\$1.41$$ trillion. If we'd like to understand this function better, we might make a table of all the inputs and outputs we can find from the CBO data.
 
 How is this table helpful? There are things about the function that we can see now by looking at the numbers in this table.
 
@@ -122,7 +124,7 @@ These observations help us understand the function $\operatorname{BudgetDeficit}
 
 A Table for the Square Root Function
 
-Let's return to our example of the function $\operatorname{sqrt}$. Tabulating some inputs and outputs reveals  Figure .
+Let's return to our example of the function $\operatorname{sqrt}$. Tabulating inputs and outputs produces ordered pairs $(0,0)$, $(1,1)$, $(4,2)$ and $(9,3)$.
 
 How is this table helpful? Here are some observations that we can make now.
 
@@ -139,7 +141,9 @@ Another powerful tool for understanding a function better is a graph. Given a fu
 
 A Graph for the Budget Deficit Function
 
-Returning to the function $\operatorname{BudgetDeficit}$ that we studied in  Example , in order to make a graph of this function we view  Table  as a list of points with $x$ and $y$ coordinates, as in  Figure . We then plot these points on a set of coordinate axes, as in  Figure . The points have been connected with a curve so that we can see the overall pattern given by the progression of points. Since there was not any actual data for inputs in between any two years, the curve is dashed. That is, this curve is dashed because it just represents someone's best guess as to how to connect the plotted points. Only the plotted points themselves are precise.
+Returning to the function $\operatorname{BudgetDeficit}$, in order to make a graph of this function we view the table as a list of points with $x$ and $y$ coordinates and plot these points on a set of coordinate axes, as shown below. The points have been connected with a curve so that we can see the overall pattern given by the progression of points. Since there was not any actual data for inputs in between any two years, the curve is dashed. That is, this curve is dashed because it just represents someone's best guess as to how to connect the plotted points. Only the plotted points themselves are precise.
+
+![Plotted US federal budget deficit from 2006 to 2014 connected by a dashed curve peaking at 1.41 trillion dollars in 2009.](/diagrams/algebra/func-budget-deficit-graph.svg)
 
 How has this graph helped us to understand the function better? All of the observations that we made in  Example  are perhaps even more clear now. For instance, the spike in the deficit between 2008 and 2009 is now visually apparent. Seeking an explanation for this spike, we recall that there was a financial crisis in late 2008. Revenue from income taxes dropped at the same time that federal money was spent to prevent further losses.
 
@@ -147,7 +151,9 @@ How has this graph helped us to understand the function better? All of the obser
 
 A Graph for the Square Root Function
 
-Let's now construct a graph for $\operatorname{sqrt}$. Tabulating inputs and outputs gives the points in  Figure , which in turn gives us the graph in  Figure .
+Let's now construct a graph for $\operatorname{sqrt}$. Tabulating inputs and outputs gives the plotted points and curve shown below.
+
+![Graph of y = sqrt(x) passing through (0, 0), (1, 1), (4, 2) and (9, 3) with decreasing slope as x grows.](/diagrams/algebra/func-sqrt-graph.svg)
 
 Just as in the previous example, we've plotted points where we have concrete coordinates, and then we have made our best attempt to connect those points with a curve. Unlike the previous example, here we believe that points will continue to follow the same pattern indefinitely to the right, and so we have added an arrowhead to the graph.
 
@@ -157,7 +163,7 @@ What has this graph done to improve our understanding of $\operatorname{sqrt}$? 
 
 Graph of a Function
 
-Given a function $f$, when we refer to a *graph of $f$* we are *not* referring to an entire picture, like  Figure . A graph of $f$ is only *part* of that picture---the curve and the points that it connects. Everything else (axes, tick marks, the grid, labels, and the surrounding white space) is just useful decoration so that we can read the graph more easily.
+Given a function $f$, when we refer to a *graph of $f$* we are *not* referring to an entire picture like the figure above. A graph of $f$ is only *part* of that picture---the curve and the points that it connects. Everything else (axes, tick marks, the grid, labels and the surrounding white space) is just useful decoration so that we can read the graph more easily.
 
 **Remark**
 
@@ -175,7 +181,9 @@ Now given a graph of $f$, we interpret coordinates in the same way.
 
 **Example**
 
-In  Figure  we have a graph of a function $f$. If we wish to find $f(1)$, we recognize that 1 is being used as an input. So we would want to find a point of the form $(1,\phantom{y})$. Seeking out $x$-coordinate 1 in  Figure , we find that the only such point is $(1,2)$. Therefore the output for 1 is 2; in other words $f(1)=2$.
+In the graph below we have a graph of a function $f$. If we wish to find $f(1)$, we recognize that 1 is being used as an input. So we would want to find a point of the form $(1,\phantom{y})$. Seeking out $x$-coordinate 1 on the graph, we find that the only such point is $(1,2)$. Therefore the output for 1 is 2; in other words $f(1)=2$.
+
+![Graph of y = f(x) highlighting input x = 1 mapping to point (1, 2) so f(1) = 2.](/diagrams/algebra/func-read-f-of-1.svg)
 
 **Example**
 
@@ -216,17 +224,21 @@ The four modes for working with a given function are
 - a graph of the function
 - a formula for the function
 
-This has been visualized in  Figure .
+This has been visualized below.
+
+![Four connected boxes showing Verbal, Table, Graph and Formula perspectives of a function.](/diagrams/algebra/func-four-perspectives.svg)
 
 *Function Perspectives*
 
 **Example**
 
-Consider a function $f$ that squares its input and then adds 1. Translate this verbal description of $f$ into a table, a graph, and a formula.
+Consider a function $f$ that squares its input and then adds 1. Translate this verbal description of $f$ into a table, a graph and a formula.
 
-To make a table for $f$, we'll have to select some input $x$-values. These choices are left entirely up to us, so we might as well choose small, easy-to-work-with values. However we shouldn't shy away from negative input values. Given the verbal description, we should be able to compute a column of output values.  Figure  is one possible table that we might end up with.
+To make a table for $f$, we'll have to select some input $x$-values. These choices are left entirely up to us, so we might as well choose small, easy-to-work-with values. However we shouldn't shy away from negative input values. Given the verbal description, we compute outputs for $x = -2, -1, 0, 1, 2$ to get $5, 2, 1, 2, 5$.
 
-Once we have a table for $f$, we can make a graph for $f$ as in  Figure , using the table to plot points.
+Once we have a table for $f$, we can make a graph for $f$ as shown below, using the table to plot points.
+
+![Parabola y = x squared plus 1 plotting (-2, 5), (-1, 2), (0, 1), (1, 2) and (2, 5).](/diagrams/algebra/func-x2-plus-1.svg)
 
 Lastly, we must find a formula for $f$. This means we need to write an algebraic expression that says the same thing about $f$ as the verbal description, the table, and the graph. For this example, we can focus on the verbal description. Since $f$ takes its input, squares it, and adds 1, we have that
 
@@ -240,9 +252,11 @@ $$
 
 Let $F$ be the function that takes a Celsius temperature as input and outputs the corresponding Fahrenheit temperature. Translate this verbal description of $F$ into a table, a graph, and a formula.
 
-To make a table for $F$, we will need to rely on what we know about Celsius and Fahrenheit temperatures. It is a fact that the freezing temperature of water at sea level is $0\,\text{celsius}$, which equals $32\,\text{fahrenheit}$. Also, the boiling temperature of water at sea level is $100\,\text{celsius}$, which is the same as $212\,\text{fahrenheit}$. One more piece of information we might have is that standard human body temperature is $37\,\text{celsius}$, or $98.6\,\text{fahrenheit}$. All of this is compiled in  Figure . Note that we tabulated inputs and outputs by working with the context of the function, not with any computations.
+To make a table for $F$, we will need to rely on what we know about Celsius and Fahrenheit temperatures. It is a fact that the freezing temperature of water at sea level is $0\,\text{celsius}$, which equals $32\,\text{fahrenheit}$. Also, the boiling temperature of water at sea level is $100\,\text{celsius}$, which is the same as $212\,\text{fahrenheit}$. One more piece of information we might have is that standard human body temperature is $37\,\text{celsius}$, or $98.6\,\text{fahrenheit}$. This gives the ordered pairs $(0, 32)$, $(37, 98.6)$ and $(100, 212)$ directly from context rather than from a formula.
 
-Once a table is established, making a graph by plotting points is a simple matter, as in  Figure . The three plotted points seem to be in a straight line, so we think it is reasonable to connect them in that way.
+Once a table is established, making a graph by plotting points is a simple matter, as shown below. The three plotted points seem to be in a straight line, so we think it is reasonable to connect them in that way.
+
+![Linear graph of F(C) = (9/5)C + 32 through (0, 32), (37, 98.6) and (100, 212).](/diagrams/algebra/func-celsius-fahrenheit.svg)
 
 To find a formula for $F$, the verbal definition is not of much direct help. But $F$'s graph does seem to be a straight line. And linear equations are familiar to us. This line has a $y$-intercept at $(0,32)$ and a slope we can calculate: $\frac{212-32}{100-0}=\frac{180}{100}=\frac{9}{5}$. So the equation of this line is $y=\frac{9}{5}C+32$. On the other hand, the equation of this graph is $y=F(C)$, since it is a graph of the function $F$. So evidently,
 

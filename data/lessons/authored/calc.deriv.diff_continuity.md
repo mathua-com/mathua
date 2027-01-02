@@ -51,7 +51,7 @@ change \(f(a+h)-f(a)\) is approximated by this differential. Indeed, the
 difference between the actual change and \(f'(a)h\), divided by \(h\ne0\),
 tends to zero by the definition of the derivative.
 
-![](/diagrams/algebrica/differential.png)
+![Diagram illustrating differential](/diagrams/algebrica/differential.png)
 
 For the example above, \(h=0.02\) gives a differential of 0.12.
 The actual increment is \(6(0.02)+(0.02)^2=0.1204\).

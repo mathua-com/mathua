@@ -4,6 +4,9 @@ This lesson develops The volume of a prism in geometry. It brings together Base 
 
 ## Base area times height
 
+
+![Prism volume V = B h alongside pyramid volume V = 1/3 B h.](/diagrams/geometry/solids-prism-pyramid.svg)
+
 A prism has two congruent parallel bases and every cross-section parallel to them is the same region, so its volume is the base area times the height:
 
 \[

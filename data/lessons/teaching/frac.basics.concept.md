@@ -51,18 +51,12 @@ Name the fraction of the shape that is shaded in each of the figures.
 We need to ask two questions. First, how many equal parts are there? This will be the denominator. Second, of these equal parts, how many are shaded? This will be the numerator.
 
 (a)
-\$\begin{array}{lccl}
-\text{How many equal parts are there?} & & & {\text{There are eight equal parts}\text{.}} \\
-\text{How many are shaded?} & & & {\text{Five parts are shaded}\text{.}}
-\end{array}\$
+$\begin{array}{lccl} \text{How many equal parts are there?} & & & {\text{There are eight equal parts}\text{.}} \\ \text{How many are shaded?} & & & {\text{Five parts are shaded}\text{.}} \end{array}$
 
 Five out of eight parts are shaded. Therefore, the fraction of the circle that is shaded is $\frac{5}{8}.$
 
 (b)
-\$\begin{array}{lccl}
-\text{How many equal parts are there?} & & & {\text{There are nine equal parts}\text{.}} \\
-\text{How many are shaded?} & & & {\text{Two parts are shaded}\text{.}}
-\end{array}\$
+$\begin{array}{lccl} \text{How many equal parts are there?} & & & {\text{There are nine equal parts}\text{.}} \\ \text{How many are shaded?} & & & {\text{Two parts are shaded}\text{.}} \end{array}$
 
 Two out of nine parts are shaded. Therefore, the fraction of the square that is shaded is $\frac{2}{9}.$
 
@@ -286,7 +280,6 @@ Convert $\frac{11}{6}$ to a mixed number.
 |----|----|
 |  | $\frac{11}{6}$ |
 | Divide the denominator into the numerator. | Remember $\frac{11}{6}$ means $11 \div 6$. |
-|  |  |
 | Identify the quotient, remainder and divisor. |  |
 | Write the mixed number as $\text{quotient}\frac{\text{remainder}}{\text{divisor}}$. | $1\frac{5}{6}$ |
 | So, $\frac{11}{6} = 1\frac{5}{6}$ |  |

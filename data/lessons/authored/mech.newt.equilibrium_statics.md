@@ -4,6 +4,9 @@ Bridges, cranes, ladders leaning against walls and cantilevered balconies must r
 
 ## Definition
 
+
+![Balanced forces on an inclined plane in static equilibrium.](/diagrams/physics/free-body-inclined-plane.svg)
+
 For a rigid assembly at rest in an inertial frame, let external forces $\mathbf{F}_i$ ($\text{N}$) act at application points $\mathbf{r}_i$ ($\text{m}$) relative to a chosen reference pivot $O$. The torque of force $\mathbf{F}_i$ about $O$ is $\boldsymbol{\tau}_i = \mathbf{r}_i \times \mathbf{F}_i$, with dimension $[M][L]^2[T]^{-2}$ and SI unit newton-meter ($\text{N}\cdot\text{m}$). In planar statics in the $xy$-plane, counterclockwise torques about the $z$-axis are positive and clockwise torques are negative, with scalar magnitude $\tau = r_\perp F = r F\sin\phi$. Static equilibrium holds if and only if
 $$\sum_{i} \mathbf{F}_i = \mathbf{0}, \qquad \sum_{i} \boldsymbol{\tau}_i = \mathbf{0}.$$
 

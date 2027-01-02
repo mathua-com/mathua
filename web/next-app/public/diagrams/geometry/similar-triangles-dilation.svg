@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="226" viewBox="0 0 440 226">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+
+    <polygon points="35,165 135,165 75,85" fill="rgba(37, 99, 235, 0.10)" stroke="#2563eb" stroke-width="2.2"/>
+    <text x="85" y="183" text-anchor="middle" font-size="12" fill="#2563eb">a</text>
+    <text x="45" y="124" text-anchor="end" font-size="12" fill="#2563eb">b</text>
+    <text x="115" y="124" font-size="12" fill="#2563eb">c</text>
+
+    <line x1="158" y1="125" x2="212" y2="125" stroke="#4b5563" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="185" y="114" text-anchor="middle" font-size="12" font-weight="600" fill="#4b5563">scale k</text>
+
+    <polygon points="235,165 395,165 299,37" fill="rgba(5, 150, 105, 0.10)" stroke="#059669" stroke-width="2.2"/>
+    <text x="315" y="183" text-anchor="middle" font-size="12" fill="#059669">k·a</text>
+    <text x="255" y="100" text-anchor="end" font-size="12" fill="#059669">k·b</text>
+    <text x="358" y="100" font-size="12" fill="#059669">k·c</text>
+    <text x="215" y="210" text-anchor="middle" font-size="12" fill="#4b5563">Corresponding angles match · side ratio = k · area ratio = k²</text>
+
+  </g>
+</svg>

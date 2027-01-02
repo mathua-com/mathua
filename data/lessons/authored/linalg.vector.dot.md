@@ -1,6 +1,6 @@
 # Dot product of two vectors
 
-This lesson focuses on Dot product of two vectors in the linear algebra domain. It develops Geometric representation; Components and coordinate representation; Vector operations and connects the key ideas through worked steps and checks. By the end you should be able to Multiply |a||b|cos(theta); Multiply matching components ai*bi confidently.
+This lesson covers Dot product of two vectors in linear algebra, focusing on Geometric representation, Components and coordinate representation and Vector operations. Work through the definitions, worked examples and practice checks below.
 
 ## Geometric representation
 

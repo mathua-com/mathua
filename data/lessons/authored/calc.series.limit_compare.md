@@ -1,6 +1,6 @@
 # Limit comparison test for series
 
-This lesson focuses on Limit comparison test for series in the calc2 domain. It develops Worked limit comparison; Comparison test refresher; Benchmark choice and connects the key ideas through worked steps and checks. By the end you should be able to Form the ratio a(n)/b(n); Recall direct domination confidently.
+This lesson covers Limit comparison test for series in calc2, focusing on Worked limit comparison, Comparison test refresher and Benchmark choice. Work through the definitions, worked examples and practice checks below.
 
 ## What is a series with positive terms?
 

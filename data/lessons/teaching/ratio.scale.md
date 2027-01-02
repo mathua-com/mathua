@@ -62,7 +62,6 @@ Do you see a shortcut to find the equivalent fraction? Notice that $0.8 = \frac{
 
 |                              |                  |
 |------------------------------|------------------|
-|                              |                  |
 | "Move" the decimal 2 places. | $\frac{80}{5}$ |
 | Simplify.                    | $\frac{16}{1}$ |
 
@@ -369,13 +368,7 @@ To compare the prices, we first find the unit price for each type of detergent.
 |  | Liquid | Powder |
 | Write as a rate. | $\frac{\text{\$14.99}}{\text{64 loads}}$ | $\frac{\text{\$15.99}}{\text{80 loads}}$ |
 | Find the unit price. | $\frac{\text{\$0.234…}}{\text{1 load}}$ | $\frac{\text{\$0.199…}}{\text{1 load}}$ |
-| Round to the nearest cent. | \$\begin{array}{l}
-\text{\$0.23/load} \\
-\text{(23 cents per load.)}
-\end{array}$ | $\begin{array}{l}
-\text{\$0.20/load} \\
-\text{(20 cents per load)}
-\end{array}\$ |
+| Round to the nearest cent. | $\begin{array}{l} \text{\$0.23/load} \\ \text{(23 cents per load.)} \end{array}$ | $\begin{array}{l} \text{\$0.20/load} \\ \text{(20 cents per load)} \end{array}$ |
 
 Now we compare the unit prices. The unit price of the liquid detergent is about $\text{\$0.23}$ per load and the unit price of the powder detergent is about $\text{\$0.20}$ per load. The powder is the better buy.
 

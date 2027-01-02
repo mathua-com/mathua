@@ -1,6 +1,6 @@
 # Second derivatives of implicit functions
 
-This lesson focuses on Second derivatives of implicit functions in the calc1 domain. It develops Implicit differentiation; Implicit strategy; Second implicit derivative and connects the key ideas through worked steps and checks. By the end you should be able to Differentiate both sides term by term; Find dy/dx before touching second order confidently.
+This lesson covers Second derivatives of implicit functions in calc1, focusing on Implicit differentiation, Implicit strategy and Second implicit derivative. Work through the definitions, worked examples and practice checks below.
 
 ### Implicit Differentiation
 

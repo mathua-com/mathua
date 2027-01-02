@@ -10,7 +10,7 @@ A function is a mathematical rule that connects two non-empty [subsets](<../sets
   * The variable \( x \) is called the independent variable, while \( y \) is the dependent variable.
 
 
-![](/diagrams/algebrica/functions-5.png)
+![What is a function: domain and range](/diagrams/algebrica/functions-5.png)
 
 > If such a rule holds, we say that the function is well-defined. Otherwise, the relation is not a function, since it either assigns no value or more than one value to an element of the domain.
 
@@ -51,7 +51,7 @@ A practical graphical criterion for deciding whether a curve in the plane repres
   * If some vertical line crosses the curve in two or more points, the curve does not represent a function, because that value of \( x \) would be associated with multiple outputs.
 
 
-![](/diagrams/algebrica/functions-10-1.png)
+![Diagram illustrating functions 10](/diagrams/algebrica/functions-10-1.png)
 
 The figure shows that the curve on the left (a [parabola](<../parabola/>)) is a function, since each \( x\ \) corresponds to exactly one \( y \), whereas the curve on the right is not, since for \( x_2 \) there are multiple possible values of \( y \).
 

@@ -4,6 +4,9 @@ Objective: reason about expected and worst-case hash-table costs, compute load f
 
 ## Load factor
 
+
+![Hash table with separate chaining buckets showing keys mapped modulo m and load factor alpha.](/diagrams/dsa/hash-table-chaining.svg)
+
 A hash table with \(m\) buckets holding \(n\) keys has load factor \(\alpha = n/m\). In separate chaining, an unsuccessful search examines the whole chain at the hashed bucket, which has expected length \(\alpha\) when the hash is uniform. A successful search examines about \(1+\alpha/2\) nodes. With open addressing and linear probing, the expected number of probes grows sharply as \(\alpha\) approaches one: an unsuccessful search needs about \(\tfrac12(1+1/(1-\alpha)^2)\) probes and a successful search about \(\tfrac12(1+1/(1-\alpha))\). The uniform-hashing approximation \(1/(1-\alpha)\) is a different model and understates linear probing at high load. The load factor must stay bounded away from one for these approximations to be useful.
 
 ## Collisions and chaining

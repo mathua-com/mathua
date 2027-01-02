@@ -1,6 +1,6 @@
 # Pascal's triangle and binomial theorem
 
-This lesson focuses on Pascal's triangle and binomial theorem in the discrete math domain. It develops Introduction; Pascal's triangle; Fundamental properties of the binomial coefficient and connects the key ideas through worked steps and checks. By the end you should be able to Read C(n,k) as unordered selections from n; Build each row as sums of the pair above confidently.
+This lesson covers Pascal's triangle and binomial theorem in discrete math, focusing on Introduction, Pascal's triangle and Fundamental properties of the binomial coefficient. Work through the definitions, worked examples and practice checks below.
 
 ## Introduction
 

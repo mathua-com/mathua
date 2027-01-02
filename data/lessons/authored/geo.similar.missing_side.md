@@ -4,6 +4,9 @@ This lesson develops Finding a missing side by proportionality in geometry. It b
 
 ## Setting up the proportion
 
+
+![Proportional sides of similar triangles scaled by factor k.](/diagrams/geometry/similar-triangles-dilation.svg)
+
 A missing side in similar figures is found by writing the ratios of corresponding sides as a proportion and solving it. If two triangles are similar and the sides of the smaller are 3 and 4 while the corresponding side of the larger is 9, the proportion is
 
 \[

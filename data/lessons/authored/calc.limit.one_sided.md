@@ -1,6 +1,6 @@
 # One-sided limits
 
-This lesson focuses on One-sided limits in the calc1 domain. It develops One-sided existence; Infinite one-sided behavior; Limit intuition and connects the key ideas through worked steps and checks. By the end you should be able to Compute left and right limits; Track 1/x from right to +∞ confidently.
+This lesson covers One-sided limits in calc1, focusing on One-sided existence, Infinite one-sided behavior and Limit intuition. Work through the definitions, worked examples and practice checks below.
 
 ## Understanding limits in calculus
 
@@ -8,7 +8,7 @@ The concept of a **limit** is fundamental in mathematics. Intuitively, the limit
 
 A neighbourhood of \( x \) refers to an interval consisting of all points sufficiently close to \( x \). More formally, a neighbourhood of \( x \) is any open interval \( (x - \delta, x + \delta) \) where \( \delta > 0 \). This concept is essential for defining limits and understanding the behaviour of functions as they approach a given point.
 
-![](/diagrams/algebrica/limits-1.png)
+![Epsilon-delta definition of a limit](/diagrams/algebrica/limits-1.svg)
 
 The smaller the neighbourhood, the closer the points are to \( x \). In other words, as the interval \( (x - \delta, x + \delta) \) becomes narrower (with \( \delta \) approaching zero), the distance between the points within the neighbourhood and \( x \) decreases.
 

@@ -4,6 +4,9 @@ Two macroscopic bodies brought into contact through a heat-conducting diathermal
 
 ## Transitivity of thermal equilibrium
 
+
+![Thermal transfer pathways driving systems toward thermal equilibrium.](/diagrams/physics/heat-transfer-modes.svg)
+
 Suppose system $A$ is separated from system $B$ by an adiabatic wall that blocks heat exchange while both interact separately through diathermal walls with a third reference system $C$. The zeroth law asserts that if $A$ is in thermal equilibrium with $C$ and $B$ is in thermal equilibrium with $C$, then $A$ and $B$ are in thermal equilibrium with each other. Reflexivity, symmetry and transitivity partition equilibrium states into equivalence classes called isotherms. Any physical observable $X$ of a thermometer $C$ that varies monotonically with thermal state (such as mercury column length or platinum resistance) defines a linear empirical scale
 $$\theta(X) = \theta_1 + (\theta_2 - \theta_1)\frac{X - X_1}{X_2 - X_1}.$$
 

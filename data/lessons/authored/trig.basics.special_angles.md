@@ -1,6 +1,6 @@
 # Exact values for 30°, 45°, 60°
 
-This lesson focuses on Exact values for 30°, 45°, 60° in the trigonometry domain. It develops Using reference angles to rewrite angles; Reduction formulas for \\( \pi/2 + \alpha \\); Reduction formulas for \\( \pi/2 - \alpha \\) and connects the key ideas through worked steps and checks. By the end you should be able to Measure theta against the nearest horizontal axis; Locate pi/2 + alpha in the second quadrant confidently.
+This lesson covers Exact values for 30°, 45°, 60° in trigonometry, focusing on Using reference angles to rewrite angles, Reduction formulas for \\( \pi/2 + \alpha \\) and Reduction formulas for \\( \pi/2 - \alpha \\). Work through the definitions, worked examples and practice checks below.
 
 ## Using reference angles to rewrite angles
 

@@ -6,7 +6,7 @@ This lesson develops Read and create bar graphs in statistics. It brings togethe
 
 ## Graphing Lines by Plotting Points
 
-Sometimes, the easiest way to make a graph of an equation is by making a table and plotting points. (This was the approach in  Section .) Let's refresh ourselves on how this works.
+Sometimes, the easiest way to make a graph of an equation is by making a table and plotting points. (This was the approach used earlier.) Let's refresh ourselves on how this works.
 
 **Example**
 
@@ -72,7 +72,7 @@ Recall that the  standard form  of a line equation is $Ax+By=C$ where where $A$,
 
 **Example**
 
-Recall our bathtub draining problem from  Example , where $W(x)=-0.6x+12$ modeled the amount of water, in gallons, in the tub $x$ seconds after it started draining. Let's write the line equation $y=-0.6x+12$ in standard form.
+Recall our bathtub draining problem from the earlier example, where $W(x)=-0.6x+12$ modeled the amount of water, in gallons, in the tub $x$ seconds after it started draining. Let's write the line equation $y=-0.6x+12$ in standard form.
 
 To find the standard form of the equation, we do as in  Subsection . First, we will replace the variable $W(x)$ with $y$ because standard form relates $x$ and $y$ and does not use function notation. So $W(x)=-0.6x+12$ becomes $y=-0.6x+12$. Now to convert to standard form, move both $x$ and $y$ to the left-hand side.
 
@@ -86,7 +86,7 @@ If a linear function is given in standard form, we can relative easily find the 
 
 **Example**
 
-Let's find the intercepts of $0.6x+y=12$, still relating back to  Example . Then we may graph the equation using those intercepts.
+Let's find the intercepts of $0.6x+y=12$, still relating back to the earlier example. Then we may graph the equation using those intercepts.
 
 To find the $x$-intercept, set $y=0$ and solve for $x$.
 
@@ -123,7 +123,7 @@ Any function, linear or not, can be graphed by building a table of $x$- and $y$-
 Imagine a company called Corduroy's-Я-Us that makes pants. Their profit from their Royal Blue Corduroys, in thousands of dollars, can be modeled by the function $P(x)=-0.5x^2+33x-200$ where $x$ is the price of each pair of Royal Blue pants that they sell. Let's build a table of values and plot the function's graph.
 
 In this context, the value of $x$ must be positive. Furthermore, we shouldn't really consider $x$-values like 1, 2, etc., because it is not realistic that the price of a pair of new pants would be so low. Instead we try multiples of 10: 10, 20, etc.
-With the values in  Table , we can sketch the graph. Note that we have to estimate the how the graph curves which is a limitation of graphing a function by plotting points compared with using algebraic techniques.
+With the values in the table above, we can sketch the graph. Note that we have to estimate the how the graph curves which is a limitation of graphing a function by plotting points compared with using algebraic techniques.
 
 **Example**
 

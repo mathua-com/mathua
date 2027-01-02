@@ -18,7 +18,9 @@ $$
 
 . And so if we ever encounter a polynomial of the form $x^2-b^2$ (a "difference of squares") then we have a quick formula for factoring it. Just identify what "$b$" is, and use that in $(x-b)(x+b)$.
 
-To use this formula, it's important to recognize which numbers are perfect squares, as in  Figure .
+To use this formula, it's important to recognize which numbers are perfect squares, shown below.
+
+![Reference grid of perfect squares from 1 squared = 1 through 12 squared = 144.](/diagrams/algebra/perfect-squares-table.svg)
 
 **Example**
 
@@ -151,7 +153,7 @@ It is not enough to just see that the first and last terms are perfect squares. 
 
 **Remark**
 
-To factor these perfect square trinomials, we *could* use methods from  Section  and  Section . As an exercise for yourself, try to factor each of the three previous examples using those methods. The advantage to using    is that it is much faster. With some practice, all of the work for using it can be done mentally.
+To factor these perfect square trinomials, we *could* use methods from earlier sections. As an exercise for yourself, try to factor each of the three previous examples using those methods. The advantage to using    is that it is much faster. With some practice, all of the work for using it can be done mentally.
 
 ## Factoring in Stages
 

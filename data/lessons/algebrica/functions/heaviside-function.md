@@ -22,7 +22,7 @@ $$
 
 When $x$ denotes time, $H(x)$ models a quantity that is 0 for $x<0$ and has the constant value 1 for $x>0,$ such as the normalised voltage of a circuit switched on at time zero.
 
-![](/diagrams/algebrica/heaviside-function-1.svg)
+![Heaviside step function](/diagrams/algebrica/heaviside-function-1.svg)
 
 The graph has two horizontal half-lines, one at height 0 for $x<0$ and one at height 1 for $x>0,$ together with the isolated point $\left(0, \frac{1}{2}\right)$ midway between them. Neither horizontal half-line meets the $y$-axis.
 
@@ -109,7 +109,7 @@ The accumulated integral above is the ramp function:
 
 $$R(x) = xH(x)$$
 
-![](/diagrams/algebrica/heaviside-function-2.svg)
+![Diagram illustrating heaviside function](/diagrams/algebrica/heaviside-function-2.svg)
 
 The graph is the negative half of the $x$-axis joined to the bisector $y=x$ in the first quadrant. In circuit models, $R$ describes a voltage that grows at a constant rate after the switch closes, whereas $H$ has an instantaneous jump.
 
@@ -176,7 +176,7 @@ $$p(x) = H(x-a)-H(x-b)$$
 
 The function $p$ equals 1 on $(a,b)$ and 0 for $x<a$ or $x>b.$
 
-![](/diagrams/algebrica/heaviside-function-3.svg)
+![Diagram illustrating heaviside function](/diagrams/algebrica/heaviside-function-3.svg)
 
 Because $H(0)=\frac{1}{2},$ we have $p(a)=p(b)=\frac{1}{2}.$ The function $p$ is the rectangular pulse of unit height supported on $[a,b].$ Multiplying a formula by $p$ preserves it on $(a,b),$ makes it zero outside $[a,b],$ and halves its values at the endpoints. Away from the junctions, a function with formulas $f_1,$ $f_2,$ and $f_3$ on $(-\infty,a),$ $(a,b),$ and $(b,+\infty)$ can be written as:
 

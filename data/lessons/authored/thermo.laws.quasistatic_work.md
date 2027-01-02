@@ -4,6 +4,9 @@ When a gas expands against a movable piston slowly enough that pressure remains 
 
 ## Isobaric expansion and compression work
 
+
+![PV indicator diagram showing shaded quasistatic work W = integral of P dV under expansion.](/diagrams/physics/pv-isothermal-adiabatic.svg)
+
 For a quasistatic process at constant pressure $P$, pressure factors out of the work integral:
 $$W = \int_{V_1}^{V_2} P\,dV = P(V_2 - V_1).$$
 If the gas expands ($V_2 > V_1$), $W > 0$ because the system transfers energy outward. If compressed ($V_2 < V_1$), $W < 0$. Along an isochoric (constant-volume) segment where $dV = 0$, the boundary work is identically zero regardless of how much pressure changes.

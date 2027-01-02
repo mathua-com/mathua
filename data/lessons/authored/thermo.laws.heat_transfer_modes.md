@@ -4,6 +4,9 @@ Classical equilibrium thermodynamics tells us how much heat must flow between tw
 
 ## Steady-state Fourier conduction and thermal resistance
 
+
+![Three modes of heat transfer: conduction, convection and thermal radiation.](/diagrams/physics/heat-transfer-modes.svg)
+
 Fourier's law states that conductive heat flux is proportional to the negative temperature gradient: $\mathbf{q} = -k \nabla T$. For steady one-dimensional conduction across a slab of thickness $L$, cross-sectional area $A$ and thermal conductivity $k$, the heat current $\dot{Q}$ is
 $$\dot{Q} = \frac{k A (T_1 - T_2)}{L} = \frac{T_1 - T_2}{R_{\text{th}}}, \qquad R_{\text{th}} = \frac{L}{k A}.$$
 Just like electrical resistors, slabs in series share the same heat current $\dot{Q}$ and have additive thermal resistances $R_{\text{tot}} = \sum_i R_i$.

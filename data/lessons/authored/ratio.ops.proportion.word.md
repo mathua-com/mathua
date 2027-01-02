@@ -1,6 +1,6 @@
 # Proportion word problems
 
-This lesson focuses on Proportion word problems in the prealgebra domain. It develops Write the two ratios; Solve for the unknown; Answer the question and connects the key ideas through worked steps and checks. By the end you should be able to Match like quantities in the two ratios; Cross-multiply confidently.
+This lesson covers Proportion word problems in prealgebra, focusing on Write the two ratios, Solve for the unknown and Answer the question. Work through the definitions, worked examples and practice checks below.
 
 A proportion is an equation between two ratios, and solving it uses cross multiplication or a scale factor. Proportions model situations where quantities grow together at a constant ratio. Think of a recipe scaled up for a crowd: every ingredient grows by the same factor, and the proportion records that factor in one statement.
 
@@ -109,13 +109,10 @@ Solve: $\frac{x}{63} = \frac{4}{7}.$
 
 |  |  |  |
 |----|----|----|
-|  |  |  |
 | To isolate $x$, multiply both sides by the LCD, 63. |  |  |
 | Simplify. |  |  |
 | Divide the common factors. |  |  |
 | Check: To check our answer, we substitute into the original proportion. |  |  |
-|  |  |  |
-|  |  |  |
 | Show common factors. |  |  |
 | Simplify. |  |  |
 
@@ -129,14 +126,11 @@ Notice that the variable is in the denominator, so we will solve by finding the 
 
 |                                             |     |     |
 |---------------------------------------------|-----|-----|
-|                                             |     |     |
 | Find the cross products and set them equal. |     |     |
 | Simplify.                                   |     |     |
 | Divide both sides by 9.                     |     |     |
 | Simplify.                                   |     |     |
 | Check your answer.                          |     |     |
-|                                             |     |     |
-|                                             |     |     |
 | Show common factors..                       |     |     |
 | Simplify.                                   |     |     |
 
@@ -151,13 +145,10 @@ Solve: $\frac{52}{91} = \frac{-4}{y}.$
 |                                             |     |     |
 |---------------------------------------------|-----|-----|
 | Find the cross products and set them equal. |     |     |
-|                                             |     |     |
 | Simplify.                                   |     |     |
 | Divide both sides by 52.                    |     |     |
 | Simplify.                                   |     |     |
 | Check:                                      |     |     |
-|                                             |     |     |
-|                                             |     |     |
 | Show common factors.                        |     |     |
 | Simplify.                                   |     |     |
 

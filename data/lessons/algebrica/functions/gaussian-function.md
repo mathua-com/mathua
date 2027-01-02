@@ -8,7 +8,7 @@ $$f(x) = ae^{-\frac{(x-b)^{2}}{2c^{2}}}$$
 
 Here $a$ and $b$ are real and $c \neq 0.$ Replacing $c$ by $-c$ leaves the function unchanged, so we take $c > 0.$ We assume $a > 0.$ Under these assumptions, $a$ is the maximum value, $b$ is the center, and $c$ controls the width.
 
-![](/diagrams/algebrica/gaussian-function-1.svg)
+![Gaussian function bell curve](/diagrams/algebrica/gaussian-function-1.svg)
 
 + The domain is $\mathbb{R},$ because the formula is defined for every real $x.$
 + Since $a > 0$ and the exponential is positive, $f(x) > 0$ for every $x,$ and the range is $(0, a].$
@@ -117,7 +117,7 @@ $$
 
 The area is proportional to the height $a$ and to the width parameter $c,$ and it is independent of the center $b,$ since a translation leaves the area unchanged.
 
-![](/diagrams/algebrica/gaussian-function-2.svg)
+![Diagram illustrating gaussian function](/diagrams/algebrica/gaussian-function-2.svg)
 
 Unit area requires $ac\sqrt{2\pi} = 1,$ so $a = 1/(c\sqrt{2\pi}).$ The normalized function is:
 

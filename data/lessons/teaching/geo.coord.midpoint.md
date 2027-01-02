@@ -12,7 +12,11 @@ Everyone is in agreement to start at Carl's house. What's less obvious is that w
 
 Two numbers are used to locate the restaurant. In the Cartesian coordinate system, these  numbers are called *coordinates* and they are written as the *ordered pair*$(2,3)$. The first coordinate, 2, represents distance  traveled from Carl's house to the east (or to the right horizontally on the graph). The second coordinate, 3, represents distance to the north (up vertically on the graph).
 
+![Coordinate path from the origin (0, 0) two units right and three units up to the restaurant at (2, 3).](/diagrams/geometry/coord-path-restaurant.svg)
+
 *Path to the restaurant*
+
+![Coordinate path from the origin (0, 0) two units left and four units down to the pet shop at (-2, -4).](/diagrams/geometry/coord-path-pet-shop.svg)
 
 *Path to the pet shop*
 
@@ -48,17 +52,21 @@ Unfortunately, the notation for an ordered pair looks exactly like interval nota
 
 In a Cartesian coordinate system, the map of Carl's neighborhood would look like this:
 
+![Coordinate grid showing Carl's home at the origin, the restaurant at (2, 3) and the pet shop at (-2, -4).](/diagrams/algebra/carls-neighborhood.svg)
+
 *Carl's Neighborhood in a Cartesian Coordinate System*
 
 **Definition**
 
 Cartesian Coordinate System
 
-The  is a coordinate system that specifies each point uniquely in a plane by a pair of numerical coordinates, which are the signed (positive/negative) distances to the point from two fixed perpendicular directed lines, measured in the same unit of length. Those two reference lines  are called the *horizontal axis* and *vertical axis*, and the point  where they meet is the *origin*. The horizontal and vertical axes are often  called the *$x$-axis* and *$y$-axis*, because traditionally,  the variable $x$ represents numbers on the horizontal axis and the variable $y$ represents numbers on the vertical axis.
+The Cartesian coordinate system is a coordinate system that specifies each point uniquely in a plane by a pair of numerical coordinates, which are the signed (positive/negative) distances to the point from two fixed perpendicular directed lines, measured in the same unit of length. Those two reference lines  are called the *horizontal axis* and *vertical axis*, and the point  where they meet is the *origin*. The horizontal and vertical axes are often  called the *$x$-axis* and *$y$-axis*, because traditionally,  the variable $x$ represents numbers on the horizontal axis and the variable $y$ represents numbers on the vertical axis.
 
 The plane based on the $x$-axis and $y$-axis is called a *coordinate plane*. The ordered pair used to locate a point is called the point's *coordinates*, which consists of an *$x$-coordinate* and a *$y$-coordinate*. For example, the point $(1,2)$, has $x$-coordinate 1, and $y$-coordinate 2. The origin has coordinates $(0,0)$.
 
-A Cartesian coordinate system is divided into four *quadrants*, as shown in  the figure . The quadrants are traditionally labeled with Roman numerals.
+A Cartesian coordinate system is divided into four *quadrants*, as shown in the figure below. The quadrants are traditionally labeled with Roman numerals.
+
+![Cartesian plane divided into Quadrants I (+,+), II (-,+), III (-,-) and IV (+,-) around the origin.](/diagrams/geometry/coord-quadrants.svg)
 
 *A Cartesian grid with four quadrants marked*
 
@@ -66,7 +74,6 @@ A Cartesian coordinate system is divided into four *quadrants*, as shown in  the
 
 On paper, sketch a Cartesian coordinate system with units, and then plot the following points: $(3,2),(-5,-1),(0,-3),(4,0)$.
 
-##
 
 **Exercise**
 
@@ -80,7 +87,6 @@ A Cartesian coordinate system has seven places/regions that have special names. 
 
 How does math notation like $(-1,4)$ potentially mean two very different things, and how will you decide which meaning to use?
 
-##
 
 ## Theorem (Midpoint formula)
 

@@ -55,11 +55,11 @@ export default function DiagnosePage() {
 
         <ul className="max-w-[600px] mx-auto mt-8 space-y-3 list-none">
            {[
-             'The concept graph is sorted topologically: the diagnostic starts at the midpoint.',
-             'Each concept is probed with multiple questions at varying difficulty to get a reliable estimate.',
-             'Correct answers within the time limit move the probe forward toward harder concepts.',
-             'Incorrect or slow answers move backward toward foundational material.',
-             'The diagnostic records a mastery estimate for every concept passed through.',
+             'Mathua builds a covering set across your chosen scope (roots plus evenly spaced concepts, targeting around 30 checkpoints).',
+             'At each step, the test selects the concept with the highest information gain and asks one targeted question.',
+             'Each answer updates mastery belief on that concept and propagates evidence (±0.3) to its prerequisite and dependent neighbours.',
+             'The loop stops once the covering set is resolved with at least 25 questions asked, or at the 45-question cap.',
+             'Your starting frontier is placed at the largest drop in belief so you begin right at the edge of what you know.',
            ].map((step) => (
             <li
               key={step}

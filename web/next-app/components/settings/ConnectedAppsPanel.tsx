@@ -38,6 +38,8 @@ function scopeLabel(scope: string): string {
       return 'Basic profile'
     case 'Files.Read':
       return 'Read files you can see in OneDrive'
+    case 'Files.ReadWrite.AppFolder':
+      return 'Upload exports to the Mathua OneDrive folder'
     case 'User.Read':
       return 'Basic profile'
     case 'offline_access':
@@ -308,7 +310,7 @@ export default function ConnectedAppsPanel({
       await disconnectIntegration(connection.provider, connection.external_account_id)
       setConnections((current) => current.filter((row) => connectionKey(row) !== key))
       setConfirming('')
-      setNotice(`Disconnected ${providerLabel(providers, connection.provider)}. It can no longer read your files.`)
+      setNotice(`Disconnected ${providerLabel(providers, connection.provider)}. It can no longer read your files or upload exports.`)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not disconnect the account.')
     } finally {
@@ -365,9 +367,11 @@ export default function ConnectedAppsPanel({
                           <p className="text-mathua-muted text-[11px] mt-0.5 break-words">
                             {provider.scopes.length > 0
                               ? provider.scopes.map(scopeLabel).join(' · ')
-                              : provider.kind === 'courses'
-                                ? 'Class list and assignment titles, read only'
-                                : 'Files you choose, read only'}
+                              : provider.kind === 'notes'
+                                ? 'Pages you share with the integration, read only'
+                                : provider.kind === 'courses'
+                                  ? 'Class list and assignment titles, read only'
+                                  : 'Files you choose, read only'}
                           </p>
                           {connectedCount > 0 ? (
                             <p className="font-mono text-[10px] text-mathua-green mt-1">
@@ -376,7 +380,7 @@ export default function ConnectedAppsPanel({
                           ) : null}
                         </div>
                         <div className="flex flex-wrap gap-2">
-                          {connectedCount > 0 && provider.kind !== 'courses' ? (
+                          {connectedCount > 0 && provider.kind !== 'courses' && provider.kind !== 'notes' ? (
                             <button
                               type="button"
                               onClick={() => showBrowse(provider.name)}

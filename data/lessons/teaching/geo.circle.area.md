@@ -9,6 +9,9 @@ where $r$ is the radius and $\pi \approx 3.14159$. Note the difference from circ
 
 ## Where the Formula Comes From
 
+
+![Circle with radius r illustrating area A = pi r squared.](/diagrams/geometry/circle-parts.svg)
+
 Slice a circle into many thin pie wedges, then rearrange them alternating up and down. The wedges fit into an almost-rectangle whose height is the radius $r$ and whose width is half the circumference, $\pi r$. Rectangle area gives:
 
 \[A = (\pi r) \cdot r = \pi r^2\]

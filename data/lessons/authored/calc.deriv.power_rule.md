@@ -1,6 +1,6 @@
 # Power rule for differentiation
 
-This lesson focuses on Power rule for differentiation in the calc1 domain. It develops Definition; Degree of a polynomial; Interpolation and degree of a polynomial and connects the key ideas through worked steps and checks. By the end you should be able to Differentiate x^n to n*x^(n-1); Read the degree off the top exponent confidently.
+This lesson covers Power rule for differentiation in calc1, focusing on Definition, Degree of a polynomial and Interpolation and degree of a polynomial. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

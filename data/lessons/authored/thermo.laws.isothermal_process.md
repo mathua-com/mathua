@@ -4,6 +4,9 @@ When a gas expands or compresses slowly while remaining in continuous diathermal
 
 ## Boyle relation along an isotherm
 
+
+![Isothermal PV curve with shaded work integral compared against a steeper adiabatic curve.](/diagrams/physics/pv-isothermal-adiabatic.svg)
+
 Holding temperature $T$ and mole count $n$ constant in $PV = nRT$ gives a hyperbola in the $P$-$V$ plane:
 $$P_1 V_1 = P_2 V_2 = nRT.$$
 Because $U = U(T)$ for an ideal gas, $\Delta U = 0$ along any isothermal transition between equilibrium states at temperature $T$.

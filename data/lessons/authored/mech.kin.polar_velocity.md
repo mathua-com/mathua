@@ -4,6 +4,9 @@ Many physical systems—a planet orbiting a star, a bead sliding along a rotatin
 
 ## Definition
 
+
+![Radial and tangential velocity vectors on a circular path.](/diagrams/physics/circular-motion.svg)
+
 In cylindrical coordinates, a point is located by radial distance $r \ge 0$ ($\text{m}$, dimension $[L]$) from the $z$-axis, azimuth angle $\theta$ (dimensionless, radians) measured counterclockwise from the $+x$-axis and axial height $z$ ($\text{m}$). The local right-handed orthonormal triad is
 $$\hat{\mathbf{r}} = \cos\theta\,\hat{\mathbf{i}} + \sin\theta\,\hat{\mathbf{j}}, \qquad \hat{\boldsymbol{\theta}} = -\sin\theta\,\hat{\mathbf{i}} + \cos\theta\,\hat{\mathbf{j}}, \qquad \hat{\mathbf{z}} = \hat{\mathbf{k}}.$$
 Unlike Cartesian unit vectors, $\hat{\mathbf{r}}$ and $\hat{\boldsymbol{\theta}}$ rotate as the particle's azimuth $\theta(t)$ changes. The position vector is $\mathbf{r} = r\hat{\mathbf{r}} + z\hat{\mathbf{z}}$ and the velocity vector $\mathbf{v} = v_r\hat{\mathbf{r}} + v_\theta\hat{\boldsymbol{\theta}} + v_z\hat{\mathbf{z}}$ has SI units $\text{m/s}$ and dimension $[L][T]^{-1}$.

@@ -4,6 +4,9 @@ This lesson develops Isosceles triangles in geometry. It brings together The equ
 
 ## The equal sides and angles
 
+
+![Isosceles triangle with equal legs and equal base angles.](/diagrams/geometry/triangle-isosceles.svg)
+
 An isosceles triangle has two sides of equal length, and the angles opposite those sides are equal. The third angle, between the equal sides, is the vertex angle, and the two equal ones are the base angles.
 
 So knowing one angle determines the others: a vertex angle of 40 leaves 70 for each base angle, and a base angle of 50 leaves 80 for the vertex.

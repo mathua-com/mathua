@@ -1,6 +1,6 @@
 # Comparison test for improper integrals
 
-This lesson focuses on Comparison test for improper integrals in the calc2 domain. It develops Comparison test; Improper integral setup; Worked comparison and connects the key ideas through worked steps and checks. By the end you should be able to Dominate f by a known g; Rewrite as a limit of proper integrals confidently.
+This lesson covers Comparison test for improper integrals in calc2, focusing on Comparison test, Improper integral setup and Worked comparison. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

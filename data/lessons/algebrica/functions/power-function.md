@@ -62,7 +62,7 @@ An even power is not injective on $\mathbb{R},$ because $f(-x) = f(x).$ Restrict
 
 Let $f(x) = x^n$ with $n$ an odd integer greater than one. The exponent $n = 1$ gives the identity function $y = x,$ whose graph is the bisector of the first and third quadrants.
 
-![](/diagrams/algebrica/power-function-2.svg)
+![Diagram illustrating power function](/diagrams/algebrica/power-function-2.svg)
 
 + Domain: $\mathbb{R}$
 + Range: $\mathbb{R}$
@@ -82,7 +82,7 @@ Since $n - 1$ is even and positive, the derivative $nx^{n-1}$ is positive on bot
 
 Let $f(x) = x^{-n} = 1/x^n$ with $n$ a positive integer. Since the denominator vanishes at the origin, the domain is $\mathbb{R} \setminus \{0\}.$ The function has no zeros because its numerator is 1.
 
-![](/diagrams/algebrica/power-function-3.svg)
+![Diagram illustrating power function](/diagrams/algebrica/power-function-3.svg)
 
 The function $x^{-n}$ has the same parity as $x^n,$ because $(-x)^{-n} = (-1)^n x^{-n}.$ When $n$ is even the function is even, its range is $(0, +\infty),$ and the two branches both lie above the $x$-axis. The function increases on $(-\infty, 0)$ and decreases on $(0, +\infty),$ and both branches are convex. When $n$ is odd the function is odd, its range is $\mathbb{R} \setminus \{0\},$ and the branches occupy opposite quadrants. The function decreases on each branch, and it is concave on $(-\infty, 0)$ and convex on $(0, +\infty).$
 
@@ -105,7 +105,7 @@ The line $x = 0$ is a vertical asymptote and the line $y = 0$ is a horizontal as
 
 On the half-line $(0, +\infty)$ the power $x^a$ is defined for every real exponent. All the graphs pass through $(1, 1),$ since $1^a = 1$ for every $a.$
 
-![](/diagrams/algebrica/power-function-4.svg)
+![Diagram illustrating power function](/diagrams/algebrica/power-function-4.svg)
 
 The sign of the exponent controls the monotonicity, and the limits at the two ends of the half-line follow from $x^a = e^{a\ln x}$:
 

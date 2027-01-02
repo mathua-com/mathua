@@ -1235,11 +1235,41 @@ CREATE TABLE IF NOT EXISTS data_exports (
     created_at      BIGINT NOT NULL,
     updated_at      BIGINT NOT NULL,
     completed_at    BIGINT NOT NULL DEFAULT 0,
+    cloud_provider TEXT NOT NULL DEFAULT '',
+    cloud_account_id TEXT NOT NULL DEFAULT '',
+    cloud_file_id TEXT NOT NULL DEFAULT '',
+    cloud_file_name TEXT NOT NULL DEFAULT '',
+    cloud_file_url TEXT NOT NULL DEFAULT '',
+    cloud_uploaded_at BIGINT NOT NULL DEFAULT 0,
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_data_exports_owner ON data_exports(student_id, created_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_data_exports_idem
     ON data_exports(student_id, idempotency_key) WHERE idempotency_key <> '';
+
+-- Optional publication mappings to external note tools.
+CREATE TABLE IF NOT EXISTS external_note_mappings (
+    id                  TEXT PRIMARY KEY,
+    student_id          TEXT NOT NULL,
+    provider            TEXT NOT NULL,
+    external_account_id TEXT NOT NULL DEFAULT '',
+    destination_id      TEXT NOT NULL,
+    resource_kind       TEXT NOT NULL,
+    resource_id         TEXT NOT NULL,
+    remote_page_id      TEXT NOT NULL DEFAULT '',
+    remote_url          TEXT NOT NULL DEFAULT '',
+    checksum            TEXT NOT NULL DEFAULT '',
+    status              TEXT NOT NULL DEFAULT 'pending',
+    last_error          TEXT NOT NULL DEFAULT '',
+    run_token           TEXT NOT NULL DEFAULT '',
+    created_at          BIGINT NOT NULL,
+    updated_at          BIGINT NOT NULL,
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_external_note_mappings_key
+    ON external_note_mappings(student_id, provider, destination_id, resource_kind, resource_id);
+CREATE INDEX IF NOT EXISTS idx_external_note_mappings_owner
+    ON external_note_mappings(student_id, updated_at DESC);
 
 -- Optional persistent AI memory. It is off by default and never feeds mastery.
 CREATE TABLE IF NOT EXISTS learner_memory_preferences (
@@ -1939,7 +1969,7 @@ func (s *PostgresStore) ReadDBStats() (sql.DBStats, bool) {
 const (
 	pgSchemaBaselineVersion = 0
 	pgMigrationLockKey      = "mathua:postgres:migrations"
-	pgDataMigrationCount    = 23
+	pgDataMigrationCount    = 25
 )
 
 func (s *PostgresStore) Migrate() error {
@@ -2864,6 +2894,38 @@ func pgAuthMigrateData(db *sql.DB) error {
 			`DROP INDEX IF EXISTS idx_learner_memories_key`,
 			`CREATE UNIQUE INDEX IF NOT EXISTS idx_learner_memories_key
     ON learner_memories(student_id, kind, key) WHERE key <> '' AND forgotten = 0`,
+		},
+		24: {
+			`CREATE TABLE IF NOT EXISTS external_note_mappings (
+    id                  TEXT PRIMARY KEY,
+    student_id          TEXT NOT NULL,
+    provider            TEXT NOT NULL,
+    external_account_id TEXT NOT NULL DEFAULT '',
+    destination_id      TEXT NOT NULL,
+    resource_kind       TEXT NOT NULL,
+    resource_id         TEXT NOT NULL,
+    remote_page_id      TEXT NOT NULL DEFAULT '',
+    remote_url          TEXT NOT NULL DEFAULT '',
+    checksum            TEXT NOT NULL DEFAULT '',
+    status              TEXT NOT NULL DEFAULT 'pending',
+    last_error          TEXT NOT NULL DEFAULT '',
+    run_token           TEXT NOT NULL DEFAULT '',
+    created_at          BIGINT NOT NULL,
+    updated_at          BIGINT NOT NULL,
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+)`,
+			`CREATE UNIQUE INDEX IF NOT EXISTS idx_external_note_mappings_key
+    ON external_note_mappings(student_id, provider, destination_id, resource_kind, resource_id)`,
+			`CREATE INDEX IF NOT EXISTS idx_external_note_mappings_owner
+    ON external_note_mappings(student_id, updated_at DESC)`,
+		},
+		25: {
+			`ALTER TABLE data_exports ADD COLUMN IF NOT EXISTS cloud_provider TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE data_exports ADD COLUMN IF NOT EXISTS cloud_account_id TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE data_exports ADD COLUMN IF NOT EXISTS cloud_file_id TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE data_exports ADD COLUMN IF NOT EXISTS cloud_file_name TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE data_exports ADD COLUMN IF NOT EXISTS cloud_file_url TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE data_exports ADD COLUMN IF NOT EXISTS cloud_uploaded_at BIGINT NOT NULL DEFAULT 0`,
 		},
 	}
 	if len(dataMigrations) != pgDataMigrationCount {
@@ -4161,6 +4223,7 @@ func (s *PostgresStore) ResetProgress(studentID string) error {
 		{"DELETE FROM import_previews WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM playbooks WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM data_exports WHERE student_id = $1", []interface{}{studentID}},
+		{"DELETE FROM external_note_mappings WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM learner_memory_revisions WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM learner_memories WHERE student_id = $1", []interface{}{studentID}},
 		{"DELETE FROM learner_memory_preferences WHERE student_id = $1", []interface{}{studentID}},

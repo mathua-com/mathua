@@ -71,18 +71,20 @@ describe('AttemptList', () => {
 })
 
 describe('HistoryPage', () => {
-  it('defaults to missed filter and switches to all', async () => {
+  it('defaults to all filter and switches to missed', async () => {
     const { getAttempts } = await import('../lib/api')
-    vi.mocked(getAttempts).mockResolvedValue({ attempts: rows, total: 2 })
+    vi.mocked(getAttempts)
+      .mockResolvedValueOnce({ attempts: rows, total: 2 })
+      .mockResolvedValueOnce({ attempts: [], total: 0 })
     render(<HistoryPage />)
     await screen.findByText('Showing 2 of 2')
     expect(vi.mocked(getAttempts)).toHaveBeenCalledWith(
-      expect.objectContaining({ incorrect_only: true }),
-    )
-    fireEvent.click(screen.getByRole('button', { name: 'All' }))
-    await screen.findByText('Showing 2 of 2')
-    expect(vi.mocked(getAttempts)).toHaveBeenLastCalledWith(
       expect.not.objectContaining({ incorrect_only: true }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Missed' }))
+    await screen.findByText('No missed questions yet.')
+    expect(vi.mocked(getAttempts)).toHaveBeenLastCalledWith(
+      expect.objectContaining({ incorrect_only: true }),
     )
   })
 

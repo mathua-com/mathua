@@ -4,6 +4,9 @@ This lesson develops Matrix diagonalization in linear algebra. It brings togethe
 
 ## The diagonalization condition
 
+
+![Action of a matrix along an eigenvector direction scaled by eigenvalue lambda.](/diagrams/linalg/eigenvector-scaling.svg)
+
 A square matrix is said to be diagonalizable when it is possible to find a basis of the underlying vector space consisting entirely of eigenvectors of that matrix. When such a basis exists, the matrix can be expressed in a particularly simple form: a diagonal matrix whose entries are precisely the eigenvalues. This representation is not merely a notational convenience; it reveals the intrinsic geometric structure of the linear transformation associated with the matrix and simplifies substantially the computation of powers, exponentials, and solutions to linear differential equations.
 
 Let \(A\) be a square matrix of order \(n\) with entries in \(\mathbb{R}\) or \(\mathbb{C}\). The matrix \(A\) is diagonalizable if and only if there exists an invertible matrix \(P\) and a diagonal matrix \(D\) such that the following relation holds:

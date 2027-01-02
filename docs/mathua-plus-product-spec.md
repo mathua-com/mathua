@@ -110,8 +110,13 @@ A refusal is a server-side 403 and the pages name the plan rather than echoing
 the wire message. `TestCourseLibraryNeedsTheCourseMapperCapability` pins that a
 Free account cannot reach any of those routes and a paid one can.
 
-`export` now gates asynchronous formatted exports at `/api/exports` and
-`/api/exports/`, with the `ExportsDaily` limit on the Plus plan. A Free learner
+`export` gates asynchronous formatted exports at `/api/exports` and
+`/api/exports/`, plus cloud upload at `/api/exports/{id}/upload` when
+`integrations` is also granted, with the `ExportsDaily` limit on the Plus plan.
+The `export` capability also gates Obsidian plugin export at
+`/api/vault/export`. Vault import and Obsidian plugin import use
+`course_mapper`; Notion import uses `integrations` and `course_mapper`, and
+Notion publication uses `export` and `integrations`. A Free learner
 still has the raw privacy export at `/api/me/export`, which returns the
 learner's own profile, progress and attempt history as JSON without credentials,
 tokens or private model history. `advanced_analytics` and `unlimited_practice`
@@ -126,9 +131,16 @@ may implement or delete them.
 The DeepTutor adoption review added optional features without changing the core
 learning loop:
 
-- **Study exports:** formatted JSON study reports and CSV transcripts use the
-  `export` capability and expire 24 hours after they are ready. Raw privacy
-  export is free.
+- **Study exports:** formatted JSON study reports, CSV transcripts, Obsidian,
+  Markdown and Logseq vault ZIPs and static Anki TSV files use the `export`
+  capability and expire 24 hours after they are ready. Ready formatted exports
+  can also upload to a connected Google Drive or OneDrive account when
+  `integrations` is granted. Obsidian vaults, plain Markdown folders, Logseq
+  graphs and Notion pages can be imported as document-library reference notes;
+  Notion pages can also be published with an idempotent mapping. The Obsidian
+  companion plugin uses scoped `vault:export` and `vault:import` personal
+  tokens. Anki TSV is a one-way static export with no scheduling sync. Raw
+  privacy export is free.
 - **Persistent AI memory:** opt-in learner preferences, goals, background and
   notes, stored separately from mastery evidence. Memory is off by default,
   rejects credentials and answer keys, keeps revisions and can be forgotten or

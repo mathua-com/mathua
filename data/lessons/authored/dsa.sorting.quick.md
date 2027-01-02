@@ -4,6 +4,9 @@ Objective: prove the partition invariant, derive the quadratic worst case and th
 
 ## Partitioning
 
+
+![Quicksort partition placing elements less than or equal to pivot p left and greater elements right.](/diagrams/dsa/quicksort-partition.svg)
+
 Choose a pivot and rearrange the array so that every key at or before the pivot position is at most the pivot and every key after it is at least the pivot. Lomuto's scheme scans left to right with a boundary index \(i\). When the current key is at most the pivot, increment \(i\) and swap. At the end, swap the pivot into position \(i+1\). The invariant is that the region before \(i\) holds keys at most the pivot and the region between \(i\) and the scan pointer holds keys greater than the pivot. Partitioning is \(\Theta(n)\) and in place.
 
 ## Worst and average cases

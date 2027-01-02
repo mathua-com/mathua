@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
@@ -54,10 +55,12 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import ProfileMenu from './ProfileMenu'
-import LearnerSearchModal, { LEARNER_SEARCH_EVENT } from './LearnerSearchModal'
+import { LEARNER_SEARCH_EVENT } from '../lib/learnerSearchEvent'
 import { useTheme } from '../hooks/useTheme'
 import { signOut } from '../lib/auth'
 import { useWrappedNoticePending } from '../lib/wrappedNotice'
+
+const LearnerSearchModal = dynamic(() => import('./LearnerSearchModal'), { ssr: false })
 
 // Navigate group: destinations only. Never Diagnostic / Quiz / Review, 
 // those have dedicated cards in main content (no CTA duplication). Review is
@@ -337,9 +340,9 @@ export function AppSidebar({
                 .filter((item) => showLeaderboards || item.href !== '/leaderboard')
                 .filter((item) => showFriends || item.href !== '/friends')
                 .filter((item) => wrappedFeaturedYear > 0 || item.href !== '/wrapped')
-                // Defer the guest filter until after hydration so the server
-                // and first client render agree; otherwise the list shifts.
-                .filter((item) => !(mounted && isGuest) || item.href !== '/reasoning')
+                // Hide Reasoning until after hydration confirms a signed-in account,
+                // so guests never see the link flash and disappear on navigation.
+                .filter((item) => item.href !== '/reasoning' || (mounted && !isGuest))
                 .map((item) => {
                   const active = pathname === item.href || pathname.startsWith(item.href + '/')
                   const Icon = item.icon

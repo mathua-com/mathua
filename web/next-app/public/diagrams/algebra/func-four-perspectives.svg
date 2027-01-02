@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="244" viewBox="0 0 520 244" role="img" aria-labelledby="t d">
+  <title id="t">Four perspectives on a function</title>
+  <desc id="d">Four connected boxes linking verbal description, table, graph and algebraic formula.</desc>
+  <line x1="200" y1="62" x2="320" y2="62" stroke="#636363" stroke-width="1.5"/>
+  <line x1="200" y1="182" x2="320" y2="182" stroke="#636363" stroke-width="1.5"/>
+  <line x1="120" y1="96" x2="120" y2="148" stroke="#636363" stroke-width="1.5"/>
+  <line x1="400" y1="96" x2="400" y2="148" stroke="#636363" stroke-width="1.5"/>
+  <line x1="200" y1="88" x2="320" y2="156" stroke="#BABABA" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="320" y1="88" x2="200" y2="156" stroke="#BABABA" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <rect x="40" y="28" width="160" height="68" fill="#E6E6E6" stroke="#333333" stroke-width="1.5"/>
+  <text x="120" y="58" fill="#333333" font-size="13.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">Verbal</text>
+  <text x="120" y="78" fill="#636363" font-size="11" text-anchor="middle" font-family="sans-serif">Rule in words</text>
+  <rect x="320" y="28" width="160" height="68" fill="#E6E6E6" stroke="#333333" stroke-width="1.5"/>
+  <text x="400" y="58" fill="#333333" font-size="13.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">Table</text>
+  <text x="400" y="78" fill="#636363" font-size="11" text-anchor="middle" font-family="sans-serif">Input-output pairs</text>
+  <rect x="40" y="148" width="160" height="68" fill="#E6E6E6" stroke="#333333" stroke-width="1.5"/>
+  <text x="120" y="178" fill="#333333" font-size="13.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">Graph</text>
+  <text x="120" y="198" fill="#636363" font-size="11" text-anchor="middle" font-family="sans-serif">Points in the plane</text>
+  <rect x="320" y="148" width="160" height="68" fill="#E6E6E6" stroke="#333333" stroke-width="1.5"/>
+  <text x="400" y="178" fill="#333333" font-size="13.5" font-weight="bold" text-anchor="middle" font-family="sans-serif">Formula</text>
+  <text x="400" y="198" fill="#636363" font-size="11" text-anchor="middle" font-family="sans-serif">Algebraic equation</text>
+</svg>

@@ -4,6 +4,9 @@
 
 ## Worked: rank from singular values 5, 2, 0
 
+
+![Singular value decomposition mapping orthogonal unit-circle vectors v1, v2 to ellipse axes sigma1 u1, sigma2 u2.](/diagrams/linalg/svd-ellipse-transform.svg)
+
 Count the nonzero ones:
 1. $\sigma = (5, 2, 0)$: two nonzero.
 2. So rank is 2: the zero singular value marks a dead direction.

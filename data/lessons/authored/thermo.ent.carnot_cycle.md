@@ -4,6 +4,9 @@ Sadi Carnot proved a remarkable universality theorem: no heat engine operating b
 
 ## Carnot efficiency from reservoir temperatures
 
+
+![Carnot cycle on a PV diagram with isothermal and adiabatic stages and efficiency 1 - T_C/T_H.](/diagrams/physics/carnot-cycle-pv.svg)
+
 A reversible Carnot engine operating between a hot reservoir at absolute temperature $T_H$ and a cold reservoir at $T_C < T_H$ achieves the theoretical maximum efficiency
 $$\eta_C = 1 - \frac{T_C}{T_H}.$$
 Any real irreversible engine operating between the same reservoirs satisfies $\eta \le \eta_C$, with equality holding strictly for completely reversible operation.

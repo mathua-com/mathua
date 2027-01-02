@@ -1,6 +1,6 @@
 # Logarithmic differentiation
 
-This lesson focuses on Logarithmic differentiation in the calc1 domain. It develops Logarithmic differentiation strategy; Worked log-diff examples; When to use logarithmic differentiation and connects the key ideas through worked steps and checks. By the end you should be able to Take ln of both sides first; Follow the x^x worked example confidently.
+This lesson covers Logarithmic differentiation in calc1, focusing on Logarithmic differentiation strategy, Worked log-diff examples and When to use logarithmic differentiation. Work through the definitions, worked examples and practice checks below.
 
 ### Theorem 3.14
 

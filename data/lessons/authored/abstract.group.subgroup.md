@@ -1,6 +1,6 @@
 # Subgroups and cosets
 
-This lesson focuses on Subgroups and cosets in the abstract algebra domain. It develops Definition; Properties; Algebraic hierarchy and connects the key ideas through worked steps and checks. By the end you should be able to Test closure under the group operation; Multiply out cosets aH element by element confidently.
+This lesson covers Subgroups and cosets in abstract algebra, focusing on Definition, Properties and Algebraic hierarchy. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

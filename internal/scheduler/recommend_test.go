@@ -301,13 +301,23 @@ func TestRecommend_MasteryCheckIsATaskNotABanner(t *testing.T) {
 	if noReview.Primary.Reason != ReasonMasteryReady {
 		t.Errorf("reason = %s, want %s", noReview.Primary.Reason, ReasonMasteryReady)
 	}
-	if noReview.Primary.Action.Href != "/goals?quiz=1" {
+	if noReview.Primary.Action.Href != "/timed-quiz" {
 		t.Errorf("href = %q", noReview.Primary.Action.Href)
 	}
 	// The gate is a schedule, not learner-facing economy: the interface says
 	// when a check is ready, never how many XP it takes.
 	if strings.Contains(noReview.Primary.Detail, "XP") {
 		t.Errorf("mastery-check detail prints the gate: %q", noReview.Primary.Detail)
+	}
+
+	retake := s.Recommend(RecommendInput{Now: now, AttemptedDays: 30,
+		ConceptsMastered: 5, TimedQuizRetake: true,
+		Snapshots: map[string]*ConceptSnapshot{"a": masteredAt(now)}})
+	if retake.Primary.Kind != KindMasteryCheck || retake.Primary.Action.Href != "/timed-quiz" {
+		t.Fatalf("retake primary = %+v, want timed quiz retake", retake.Primary)
+	}
+	if retake.Primary.Badge != "Retake unlocked" {
+		t.Errorf("retake badge = %q, want Retake unlocked", retake.Primary.Badge)
 	}
 }
 

@@ -1,12 +1,15 @@
 package integrations
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
+	"net/textproto"
 	"net/url"
 	"strconv"
 	"strings"
@@ -23,6 +26,7 @@ const (
 	// quarantine. 64 MiB matches Course Mapper and covers digital textbooks
 	// while staying safely below edge request limits.
 	maxDriveDownload = 64 << 20
+	maxDriveUpload   = 8 << 20
 	maxDriveBody     = 1 << 20
 	driveFields      = "nextPageToken,files(id,name,mimeType,size,modifiedTime,webViewLink)"
 )
@@ -71,8 +75,8 @@ type DrivePage struct {
 	NextPageToken string      `json:"next_page_token,omitempty"`
 }
 
-// DriveAPI is the read-only Drive surface. It is an interface so the server can
-// be exercised with a fake and so a second provider can implement it later.
+// DriveAPI is the read surface. It is an interface so the server can be
+// exercised with a fake and so a second provider can implement it later.
 type DriveAPI interface {
 	List(ctx context.Context, accessToken string, query DriveQuery) (DrivePage, error)
 	// Download returns the body and its declared content type. The caller owns
@@ -80,10 +84,32 @@ type DriveAPI interface {
 	Download(ctx context.Context, accessToken string, fileID string) (io.ReadCloser, string, error)
 }
 
+// DriveUploadRequest is the narrow write surface for formatted exports.
+type DriveUploadRequest struct {
+	Name     string
+	MimeType string
+	FolderID string
+	Data     []byte
+}
+
+// DriveUploadResult is the remote file metadata for an upload.
+type DriveUploadResult struct {
+	ID          string
+	Name        string
+	WebViewLink string
+	Size        int64
+}
+
+// DriveUploader is implemented by providers that can write app-created files.
+type DriveUploader interface {
+	Upload(ctx context.Context, accessToken string, req DriveUploadRequest) (DriveUploadResult, error)
+}
+
 // GoogleDrive implements DriveAPI against the public Drive v3 REST API.
 type GoogleDrive struct {
-	base   string
-	client *http.Client
+	base       string
+	uploadBase string
+	client     *http.Client
 }
 
 // NewGoogleDrive builds the Drive adapter. The endpoint is a field rather than
@@ -92,7 +118,7 @@ func NewGoogleDrive(client *http.Client) *GoogleDrive {
 	if client == nil {
 		client = &http.Client{Timeout: 30 * time.Second}
 	}
-	return &GoogleDrive{base: googleDriveAPIBase, client: client}
+	return &GoogleDrive{base: googleDriveAPIBase, uploadBase: "https://www.googleapis.com/upload/drive/v3", client: client}
 }
 
 // NewGoogleDriveWithBase is for tests. Production code uses NewGoogleDrive.
@@ -100,7 +126,12 @@ func NewGoogleDriveWithBase(base string, client *http.Client) *GoogleDrive {
 	if client == nil {
 		client = &http.Client{Timeout: 30 * time.Second}
 	}
-	return &GoogleDrive{base: strings.TrimRight(base, "/"), client: client}
+	base = strings.TrimRight(base, "/")
+	uploadBase := base + "/upload"
+	if strings.HasSuffix(base, "/drive/v3") {
+		uploadBase = strings.TrimSuffix(base, "/drive/v3") + "/upload/drive/v3"
+	}
+	return &GoogleDrive{base: base, uploadBase: uploadBase, client: client}
 }
 
 // List returns one page of files the grant can see.
@@ -219,6 +250,111 @@ func (g *GoogleDrive) Download(ctx context.Context, accessToken string, fileID s
 		io.Reader
 		io.Closer
 	}{Reader: io.LimitReader(res.Body, maxDriveDownload+1), Closer: res.Body}, contentType, nil
+}
+
+func (g *GoogleDrive) Upload(ctx context.Context, accessToken string, req DriveUploadRequest) (DriveUploadResult, error) {
+	if strings.TrimSpace(accessToken) == "" {
+		return DriveUploadResult{}, ErrDriveForbidden
+	}
+	req.Name = strings.TrimSpace(req.Name)
+	if req.Name == "" || strings.ContainsAny(req.Name, "\r\n/\\") || len(req.Name) > 200 {
+		return DriveUploadResult{}, ErrDriveQuery
+	}
+	if !validMimeType(req.MimeType) || len(req.Data) > maxDriveUpload {
+		return DriveUploadResult{}, ErrDriveQuery
+	}
+	req.FolderID = strings.TrimSpace(req.FolderID)
+	if req.FolderID != "" && !validDriveID(req.FolderID) {
+		return DriveUploadResult{}, ErrDriveQuery
+	}
+	metadata := map[string]any{"name": req.Name, "mimeType": req.MimeType}
+	if req.FolderID != "" {
+		metadata["parents"] = []string{req.FolderID}
+	}
+	metaJSON, err := json.Marshal(metadata)
+	if err != nil {
+		return DriveUploadResult{}, err
+	}
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	metaHeader := make(textproto.MIMEHeader)
+	metaHeader.Set("Content-Type", "application/json; charset=UTF-8")
+	metaPart, err := writer.CreatePart(metaHeader)
+	if err != nil {
+		return DriveUploadResult{}, err
+	}
+	if _, err := metaPart.Write(metaJSON); err != nil {
+		return DriveUploadResult{}, err
+	}
+	mediaHeader := make(textproto.MIMEHeader)
+	mediaHeader.Set("Content-Type", req.MimeType)
+	mediaPart, err := writer.CreatePart(mediaHeader)
+	if err != nil {
+		return DriveUploadResult{}, err
+	}
+	if _, err := mediaPart.Write(req.Data); err != nil {
+		return DriveUploadResult{}, err
+	}
+	if err := writer.Close(); err != nil {
+		return DriveUploadResult{}, err
+	}
+	target := g.uploadBase + "/files?uploadType=multipart&fields=id,name,webViewLink,size"
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, target, &body)
+	if err != nil {
+		return DriveUploadResult{}, err
+	}
+	httpReq.Header.Set("Authorization", "Bearer "+accessToken)
+	httpReq.Header.Set("Accept", "application/json")
+	httpReq.Header.Set("Content-Type", "multipart/related; boundary="+writer.Boundary())
+	res, err := g.client.Do(httpReq)
+	if err != nil {
+		return DriveUploadResult{}, fmt.Errorf("integrations: drive upload: %w", err)
+	}
+	defer res.Body.Close()
+	switch res.StatusCode {
+	case http.StatusOK, http.StatusCreated:
+	case http.StatusBadRequest:
+		return DriveUploadResult{}, ErrDriveQuery
+	case http.StatusUnauthorized, http.StatusForbidden:
+		return DriveUploadResult{}, ErrDriveForbidden
+	case http.StatusNotFound:
+		return DriveUploadResult{}, ErrDriveNotFound
+	case http.StatusRequestEntityTooLarge:
+		return DriveUploadResult{}, ErrDriveTooLarge
+	default:
+		return DriveUploadResult{}, fmt.Errorf("integrations: drive upload status %d", res.StatusCode)
+	}
+	raw, err := io.ReadAll(io.LimitReader(res.Body, maxDriveBody+1))
+	if err != nil {
+		return DriveUploadResult{}, fmt.Errorf("integrations: drive upload read: %w", err)
+	}
+	if len(raw) > maxDriveBody {
+		return DriveUploadResult{}, ErrDriveTooLarge
+	}
+	var parsed struct {
+		ID          string          `json:"id"`
+		Name        string          `json:"name"`
+		WebViewLink string          `json:"webViewLink"`
+		Size        json.RawMessage `json:"size"`
+	}
+	if err := json.Unmarshal(raw, &parsed); err != nil {
+		return DriveUploadResult{}, fmt.Errorf("integrations: drive upload decode: %w", err)
+	}
+	if !validDriveID(parsed.ID) {
+		return DriveUploadResult{}, errors.New("integrations: drive upload returned an invalid file id")
+	}
+	name := strings.TrimSpace(parsed.Name)
+	if name == "" {
+		name = req.Name
+	}
+	size := int64(len(req.Data))
+	if len(parsed.Size) > 0 {
+		rawSize := strings.Trim(string(parsed.Size), `"`)
+		if parsedSize, parseErr := strconv.ParseInt(rawSize, 10, 64); parseErr == nil && parsedSize >= 0 {
+			size = parsedSize
+		}
+	}
+	return DriveUploadResult{ID: parsed.ID, Name: name, WebViewLink: parsed.WebViewLink, Size: size}, nil
 }
 
 func (g *GoogleDrive) do(ctx context.Context, method, path, accessToken string, body io.Reader) (*http.Response, error) {

@@ -43,6 +43,20 @@ type ProgressInfo struct {
 	MasteryPct     float64 `json:"mastery_pct"`
 }
 
+// ConceptInfos returns the static concept metadata for the requested IDs.
+// It does not read progress, lessons or any learner data.
+func (e *Engine) ConceptInfos(ids []string) map[string]ConceptInfo {
+	out := make(map[string]ConceptInfo, len(ids))
+	for _, id := range ids {
+		c := e.dag.Concept(id)
+		if c == nil {
+			continue
+		}
+		out[id] = ConceptInfo{ID: c.ID, Label: c.Label, Domain: c.Domain, Subdomain: c.Subdomain}
+	}
+	return out
+}
+
 func (e *Engine) ConceptDetail(studentID, conceptID string) (*ConceptDetail, error) {
 	c := e.dag.Concept(conceptID)
 	if c == nil {

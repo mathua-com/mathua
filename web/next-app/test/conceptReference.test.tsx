@@ -221,6 +221,36 @@ describe('reference page variant', () => {
     expect(await screen.findByText(/the whole article/)).toBeTruthy()
     expect(screen.queryByText(/There isn't a written explanation/)).toBeNull()
   })
+
+  it('uses page-appropriate footer copy without claiming questions sit below on /study', async () => {
+    render(<ConceptReference conceptId="c1" variant="page" />)
+    await screen.findByText(/KP two/)
+    expect(screen.getByText(/practice this concept in Learn/i)).toBeTruthy()
+    expect(screen.queryByText(/questions below/i)).toBeNull()
+  })
+
+  it('renders interactive KP visuals on /study reference blocks', async () => {
+    kpOverride.value = {
+      c1: {
+        kps: [
+          {
+            label: 'Cyclic generator',
+            section: 'S1',
+            subgoals: [],
+            worked_example: 'Example body',
+            visual: {
+              type: 'abstract.group',
+              title: 'One element generates the table',
+              caption: 'Highlighted powers in Z4.',
+              params: { group: 'z4', element: 1 },
+            },
+          },
+        ],
+      },
+    }
+    render(<ConceptReference conceptId="c1" variant="page" />)
+    expect(await screen.findByText(/One element generates the table/)).toBeTruthy()
+  })
 })
 
 describe('lesson text fallback', () => {

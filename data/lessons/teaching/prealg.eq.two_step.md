@@ -1,6 +1,6 @@
 # Solving Multistep Linear Equations
 
-We solved equations in  the section  where only one step was needed to isolate the variable. Now we will work with equations that need more than one step.
+We solved equations in an earlier section  where only one step was needed to isolate the variable. Now we will work with equations that need more than one step.
 
 ## Solving Two-Step Equations
 
@@ -8,7 +8,7 @@ We solved equations in  the section  where only one step was needed to isolate t
 
 A water tank can hold up to 140 gallons of water, but it starts with only 5 gallons. A tap is turned on, pouring 15 gallons of water into the tank every minute. After how many minutes will the tank be full?
 
-You might recognize that this is a "rate" scenario like we explored in  the section . If you didn't notice that, you can still explore the given information with a table. You may find a pattern that helps you understand the question better. (And even if you do not find a pattern, spending some time thinking about these quantities stills helps to understand the question better.)
+You might recognize that this is a "rate" scenario like we explored in an earlier section . If you didn't notice that, you can still explore the given information with a table. You may find a pattern that helps you understand the question better. (And even if you do not find a pattern, spending some time thinking about these quantities stills helps to understand the question better.)
 
 Each additional minute of time gives us 15 more gallons of water. So after $t$ minutes, we've added "15 times $t$" gallons of water to the 5 gallons that we started with. So after $t$ minutes, we have $15t+5$ gallons. To find when the tank will be full with 140 gallons, we can write the equation
 

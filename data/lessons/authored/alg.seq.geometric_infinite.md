@@ -8,6 +8,8 @@ The series \(a+ar+ar^2+\cdots\) converges exactly when \(|r|<1\). In that case i
 
 If \(|r|\ge 1\), the terms do not shrink to zero, so the series diverges and has no finite sum.
 
+![Decaying geometric sequence 96, 48, 24 with common ratio less than 1 approaching zero.](/diagrams/algebrica/geometric-sequence-2.svg)
+
 ## Finding the ratio
 
 If the first term and the sum are known, solve \(S=a/(1-r)\) for \(r\). Rearranging gives \(r=1-a/S\).

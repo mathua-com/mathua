@@ -1,6 +1,6 @@
 # Vector operations: addition, subtraction, scalar multiplication
 
-This lesson focuses on Vector operations: addition, subtraction, scalar multiplication in the precalculus domain. It develops Definition; Coordinate representation; Matrix–Vector interpretation and connects the key ideas through worked steps and checks. By the end you should be able to Scale each vi by ci and add into sum ci*vi; Stack each vi into an n-entry column confidently.
+This lesson covers Vector operations: addition, subtraction, scalar multiplication in precalculus, focusing on Definition, Coordinate representation and Matrix–Vector interpretation. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

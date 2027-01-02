@@ -1,6 +1,6 @@
 # Evaluate logarithms
 
-This lesson focuses on Evaluate logarithms in the algebra domain. It develops Definition; Basic identities; Properties of logarithms and connects the key ideas through worked steps and checks. By the end you should be able to Rewrite as an exponent; Evaluate log of 1 confidently.
+This lesson covers Evaluate logarithms in algebra, focusing on Definition, Basic identities and Properties of logarithms. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

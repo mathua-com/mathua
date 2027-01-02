@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="198" viewBox="0 0 430 198">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+
+    <text x="82" y="28" text-anchor="middle" font-size="12" font-weight="600">Buckets (h(k) mod m)</text>
+    <rect x="42" y="40" width="80" height="28" fill="rgba(37, 99, 235, 0.10)" stroke="#2563eb" stroke-width="1.6"/><text x="82" y="59" text-anchor="middle" font-size="12">0</text>
+    <rect x="42" y="68" width="80" height="28" fill="rgba(5, 150, 105, 0.10)" stroke="#059669" stroke-width="1.6"/><text x="82" y="87" text-anchor="middle" font-size="12">1</text>
+    <rect x="42" y="96" width="80" height="28" fill="#ffffff" stroke="#6b7280" stroke-width="1.4"/><text x="82" y="115" text-anchor="middle" font-size="12">2</text>
+    <rect x="42" y="124" width="80" height="28" fill="rgba(217, 119, 6, 0.10)" stroke="#d97706" stroke-width="1.6"/><text x="82" y="143" text-anchor="middle" font-size="12">3</text>
+    <!-- Chains -->
+    <line x1="122" y1="54" x2="165" y2="54" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-b)"/>
+    <rect x="170" y="42" width="76" height="24" fill="rgba(37, 99, 235, 0.10)" stroke="#2563eb" stroke-width="1.5"/><text x="208" y="58" text-anchor="middle" font-size="11">k₁: 12</text>
+    <line x1="246" y1="54" x2="285" y2="54" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-b)"/>
+    <rect x="290" y="42" width="76" height="24" fill="rgba(37, 99, 235, 0.10)" stroke="#2563eb" stroke-width="1.5"/><text x="328" y="58" text-anchor="middle" font-size="11">k₄: 28</text>
+    <line x1="122" y1="82" x2="165" y2="82" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-g)"/>
+    <rect x="170" y="70" width="76" height="24" fill="rgba(5, 150, 105, 0.10)" stroke="#059669" stroke-width="1.5"/><text x="208" y="86" text-anchor="middle" font-size="11">k₂: 9</text>
+    <line x1="122" y1="138" x2="165" y2="138" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr-a)"/>
+    <rect x="170" y="126" width="76" height="24" fill="rgba(217, 119, 6, 0.10)" stroke="#d97706" stroke-width="1.5"/><text x="208" y="142" text-anchor="middle" font-size="11">k₃: 19</text>
+    <text x="215" y="182" text-anchor="middle" font-size="12" fill="#4b5563">Load factor α = n/m · expected O(1 + α) lookup with chaining</text>
+
+  </g>
+</svg>

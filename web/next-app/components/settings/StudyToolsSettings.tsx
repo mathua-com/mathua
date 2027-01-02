@@ -5,11 +5,14 @@ import Link from 'next/link'
 import SettingsCard from './SettingsCard'
 import { Switch } from '../ui/switch'
 import {
+  commitNotionPages,
+  commitObsidianVault,
   consolidateMemories,
   createExport,
   createMemory,
   createPage,
   deleteExport,
+  deleteExternalNoteMapping,
   deletePage,
   deletePlaybook,
   downloadExport,
@@ -19,17 +22,35 @@ import {
   getPlaybook,
   getRawPrivacyExport,
   importPlaybook,
+  listCloudDriveAccounts,
   listExports,
+  listExternalNoteMappings,
+  listNotionAccounts,
+  listNotionPages,
   listPages,
   listPlaybooks,
+  listPublishCourses,
+  previewNotionPages,
+  previewObsidianVault,
+  publishExternalNote,
   setMemoryEnabled,
+  uploadExport,
+  type CloudDriveAccount,
   type DataExport,
+  type ExternalNoteMapping,
   type LearnerMemory,
   type LearningPage,
   type LearningPageSummary,
   type MemoryOverview,
+  type NotionAccount,
+  type NotionImportCommitResult,
+  type NotionImportPreview,
+  type NotionPage,
+  type ObsidianImportCommitResult,
+  type ObsidianImportPreview,
   type Playbook,
   type PlaybookSummary,
+  type PublishCourse,
 } from '../../lib/learnerFeatures'
 
 interface StudyToolsSettingsProps {
@@ -78,6 +99,27 @@ function errorLabel(error: string, fallback: string): string {
   return error || fallback
 }
 
+function publishResourceLabel(mapping: ExternalNoteMapping, courses: PublishCourse[]): string {
+  if (mapping.resource_kind === 'study_report') return 'Study report'
+  const course = courses.find((item) => item.id === mapping.resource_id)
+  return course ? course.name : mapping.resource_id
+}
+
+function notionAccountLabel(id: string, accounts: NotionAccount[]): string {
+  const account = accounts.find((item) => item.id === id)
+  return account ? account.label : 'Notion account'
+}
+
+function cloudProviderLabel(provider: string): string {
+  if (provider === 'google') return 'Google Drive'
+  if (provider === 'onedrive') return 'OneDrive'
+  return provider || 'cloud storage'
+}
+
+function cloudAccountKey(account: CloudDriveAccount): string {
+  return `${account.provider}:${account.id}`
+}
+
 export default function StudyToolsSettings({ highlightedId }: StudyToolsSettingsProps) {
   const [memory, setMemory] = useState<MemoryOverview>({ enabled: false, memories: [] })
   const [memoryBusy, setMemoryBusy] = useState(false)
@@ -105,6 +147,35 @@ export default function StudyToolsSettings({ highlightedId }: StudyToolsSettings
   const [exportBusy, setExportBusy] = useState(false)
   const [exportMessage, setExportMessage] = useState('')
   const [exportsLocked, setExportsLocked] = useState(false)
+  const [cloudAccounts, setCloudAccounts] = useState<CloudDriveAccount[]>([])
+  const [cloudAccountKeyValue, setCloudAccountKeyValue] = useState('')
+  const [vaultFile, setVaultFile] = useState<File | null>(null)
+  const [vaultBusy, setVaultBusy] = useState(false)
+  const [vaultMessage, setVaultMessage] = useState('')
+  const [vaultPreview, setVaultPreview] = useState<ObsidianImportPreview | null>(null)
+  const [vaultCommit, setVaultCommit] = useState<ObsidianImportCommitResult | null>(null)
+  const [vaultLocked, setVaultLocked] = useState(false)
+  const [vaultProfile, setVaultProfile] = useState<'obsidian' | 'markdown' | 'logseq'>('obsidian')
+  const [notionQuery, setNotionQuery] = useState('')
+  const [notionPages, setNotionPages] = useState<NotionPage[]>([])
+  const [notionSelected, setNotionSelected] = useState<string[]>([])
+  const [notionBusy, setNotionBusy] = useState(false)
+  const [notionMessage, setNotionMessage] = useState('')
+  const [notionPreview, setNotionPreview] = useState<NotionImportPreview | null>(null)
+  const [notionCommit, setNotionCommit] = useState<NotionImportCommitResult | null>(null)
+  const [notionLocked, setNotionLocked] = useState(false)
+  const [notionAccounts, setNotionAccounts] = useState<NotionAccount[]>([])
+  const [notionAccount, setNotionAccount] = useState('')
+  const [publishCourses, setPublishCourses] = useState<PublishCourse[]>([])
+  const [publishMappings, setPublishMappings] = useState<ExternalNoteMapping[]>([])
+  const [publishKind, setPublishKind] = useState<'study_report' | 'course'>('study_report')
+  const [publishCourseId, setPublishCourseId] = useState('')
+  const [publishQuery, setPublishQuery] = useState('')
+  const [publishPages, setPublishPages] = useState<NotionPage[]>([])
+  const [publishDestination, setPublishDestination] = useState('')
+  const [publishBusy, setPublishBusy] = useState(false)
+  const [publishMessage, setPublishMessage] = useState('')
+  const [publishLocked, setPublishLocked] = useState(false)
 
   const loadMemory = useCallback(async () => {
     try {
@@ -143,12 +214,60 @@ export default function StudyToolsSettings({ highlightedId }: StudyToolsSettings
     }
   }, [])
 
+  const loadNotionAccounts = useCallback(async () => {
+    try {
+      const listed = await listNotionAccounts()
+      const accounts = Array.isArray(listed) ? listed : []
+      setNotionAccounts(accounts)
+      setNotionAccount((current) => {
+        if (current && accounts.some((account) => account.id === current)) return current
+        return accounts[0]?.id ?? ''
+      })
+    } catch {
+      setNotionAccounts([])
+    }
+  }, [])
+
+  const loadCloudAccounts = useCallback(async () => {
+    try {
+      const listed = await listCloudDriveAccounts()
+      const accounts = Array.isArray(listed) ? listed : []
+      setCloudAccounts(accounts)
+      setCloudAccountKeyValue((current) => {
+        if (current && accounts.some((account) => cloudAccountKey(account) === current)) return current
+        return accounts[0] ? cloudAccountKey(accounts[0]) : ''
+      })
+    } catch {
+      setCloudAccounts([])
+    }
+  }, [])
+
+  const loadPublishCourses = useCallback(async () => {
+    try {
+      setPublishCourses(await listPublishCourses())
+    } catch {
+      setPublishCourses([])
+    }
+  }, [])
+
+  const loadPublishMappings = useCallback(async () => {
+    try {
+      setPublishMappings(await listExternalNoteMappings())
+    } catch (err) {
+      setPublishMessage(errorMessage(err, 'Could not load publication mappings.'))
+    }
+  }, [])
+
   useEffect(() => {
     void loadMemory()
     void loadPlaybooks()
     void loadPages()
     void loadExports()
-  }, [loadMemory, loadPlaybooks, loadPages, loadExports])
+    void loadNotionAccounts()
+    void loadCloudAccounts()
+    void loadPublishCourses()
+    void loadPublishMappings()
+  }, [loadMemory, loadPlaybooks, loadPages, loadExports, loadNotionAccounts, loadCloudAccounts, loadPublishCourses, loadPublishMappings])
 
   const handleMemoryToggle = async (enabled: boolean) => {
     setMemoryBusy(true)
@@ -341,11 +460,20 @@ export default function StudyToolsSettings({ highlightedId }: StudyToolsSettings
     }
   }
 
-  const handleCreateExport = async (kind: 'study_report' | 'transcript_csv') => {
+  const handleCreateExport = async (
+    kind: 'study_report' | 'transcript_csv' | 'obsidian_vault' | 'markdown_vault' | 'logseq_vault' | 'anki_tsv',
+  ) => {
     setExportBusy(true)
     setExportMessage('')
     try {
-      const format = kind === 'transcript_csv' ? 'csv' : 'json'
+      const format =
+        kind === 'study_report'
+          ? 'json'
+          : kind === 'transcript_csv'
+            ? 'csv'
+            : kind === 'anki_tsv'
+              ? 'tsv'
+              : 'zip'
       const result = await createExport(kind, format, newIdempotencyKey('export'))
       await loadExports()
       setExportMessage(
@@ -362,18 +490,302 @@ export default function StudyToolsSettings({ highlightedId }: StudyToolsSettings
     }
   }
 
+  const selectedCloudAccount = cloudAccounts.find((account) => cloudAccountKey(account) === cloudAccountKeyValue) ?? null
+
+  const handleUploadExport = async (item: DataExport) => {
+    if (!selectedCloudAccount) {
+      setExportMessage('Connect Google Drive or OneDrive in Connected apps first.')
+      return
+    }
+    setExportBusy(true)
+    setExportMessage('')
+    try {
+      await uploadExport(item.id, { provider: selectedCloudAccount.provider, account: selectedCloudAccount.id })
+      await loadExports()
+      setExportMessage(`Uploaded to ${cloudProviderLabel(selectedCloudAccount.provider)}.`)
+    } catch (err) {
+      const message = errorMessage(err, 'Could not upload export.')
+      setExportMessage(message)
+      if (/plan|capability|upgrade|plus/i.test(message)) {
+        setExportsLocked(true)
+      }
+    } finally {
+      setExportBusy(false)
+    }
+  }
+
   const handleDownloadExport = async (item: DataExport) => {
     setExportBusy(true)
     setExportMessage('')
     try {
       const blob = await downloadExport(item.id)
-      const fallback = item.kind === 'transcript_csv' ? 'mathua-transcript.csv' : 'mathua-study-report.json'
+      const fallback =
+        item.kind === 'transcript_csv'
+          ? 'mathua-transcript.csv'
+          : item.kind === 'obsidian_vault'
+            ? 'mathua-obsidian-vault.zip'
+            : item.kind === 'markdown_vault'
+              ? 'mathua-markdown-vault.zip'
+              : item.kind === 'logseq_vault'
+                ? 'mathua-logseq-vault.zip'
+                : item.kind === 'anki_tsv'
+                  ? 'mathua-anki.tsv'
+                  : 'mathua-study-report.json'
       downloadBlob(blob, item.filename || fallback)
       setExportMessage('Export downloaded.')
     } catch (err) {
       setExportMessage(errorMessage(err, 'Could not download export.'))
     } finally {
       setExportBusy(false)
+    }
+  }
+
+  const handlePreviewVault = async () => {
+    if (!vaultFile) {
+      setVaultMessage('Choose a vault ZIP before previewing.')
+      return
+    }
+    setVaultBusy(true)
+    setVaultMessage('')
+    setVaultCommit(null)
+    try {
+      const key = newIdempotencyKey('vault-preview')
+      const preview =
+        vaultProfile === 'obsidian'
+          ? await previewObsidianVault(vaultFile, key)
+          : await previewObsidianVault(vaultFile, key, vaultProfile)
+      setVaultPreview(preview)
+      setVaultLocked(false)
+      const counts = preview.counts
+      if (preview.status === 'ready' && counts) {
+        setVaultMessage(
+          `Ready to review ${counts.new} new, ${counts.revision} changed and ${counts.unchanged} unchanged notes.`,
+        )
+      } else {
+        const blocking = preview.issues.filter((issue) => issue.blocking).length
+        setVaultMessage(
+          blocking
+            ? `This vault has ${blocking} blocking issue${blocking === 1 ? '' : 's'}. Fix them and upload it again.`
+            : 'This vault could not be previewed.',
+        )
+      }
+    } catch (err) {
+      const message = errorMessage(err, 'Could not preview the vault.')
+      setVaultPreview(null)
+      setVaultMessage(message)
+      if (/plan|capability|upgrade|plus/i.test(message)) setVaultLocked(true)
+    } finally {
+      setVaultBusy(false)
+    }
+  }
+
+  const handleCommitVault = async () => {
+    if (!vaultPreview || vaultPreview.status !== 'ready') return
+    setVaultBusy(true)
+    setVaultMessage('')
+    try {
+      const result = await commitObsidianVault(vaultPreview.id, newIdempotencyKey('vault-commit'))
+      setVaultCommit(result)
+      setVaultPreview(null)
+      setVaultFile(null)
+      setVaultMessage(
+        result.documents.length
+          ? `Imported ${result.documents.length} note${result.documents.length === 1 ? '' : 's'} into your document library.`
+          : 'No new notes were imported.',
+      )
+    } catch (err) {
+      setVaultMessage(errorMessage(err, 'Could not import the vault.'))
+    } finally {
+      setVaultBusy(false)
+    }
+  }
+
+  const handleNotionAccountChange = (next: string) => {
+    setNotionAccount(next)
+    setNotionPages([])
+    setNotionSelected([])
+    setNotionPreview(null)
+    setNotionCommit(null)
+    setNotionMessage('')
+    setPublishPages([])
+    setPublishDestination('')
+    setPublishMessage('')
+  }
+
+  const handleNotionSearch = async () => {
+    setNotionBusy(true)
+    setNotionMessage('')
+    setNotionCommit(null)
+    try {
+      const input: { q: string; account?: string } = { q: notionQuery.trim() }
+      if (notionAccount) input.account = notionAccount
+      const result = await listNotionPages(input)
+      setNotionPages(result.pages)
+      setNotionSelected([])
+      setNotionPreview(null)
+      setNotionLocked(false)
+      setNotionMessage(
+        result.pages.length
+          ? `Found ${result.pages.length} shared page${result.pages.length === 1 ? '' : 's'}.`
+          : 'No Notion pages matched that search.',
+      )
+    } catch (err) {
+      const message = errorMessage(err, 'Could not search Notion pages.')
+      setNotionPages([])
+      setNotionPreview(null)
+      setNotionMessage(message)
+      if (/plan|capability|upgrade|plus/i.test(message)) setNotionLocked(true)
+    } finally {
+      setNotionBusy(false)
+    }
+  }
+
+  const toggleNotionPage = (id: string) => {
+    setNotionPreview(null)
+    setNotionCommit(null)
+    if (notionSelected.includes(id)) {
+      setNotionSelected(notionSelected.filter((value) => value !== id))
+      setNotionMessage('')
+      return
+    }
+    if (notionSelected.length >= 25) {
+      setNotionMessage('Choose at most 25 Notion pages at a time.')
+      return
+    }
+    setNotionSelected([...notionSelected, id])
+    setNotionMessage('')
+  }
+
+  const handleNotionPreview = async () => {
+    if (!notionSelected.length) {
+      setNotionMessage('Choose at least one Notion page before previewing.')
+      return
+    }
+    setNotionBusy(true)
+    setNotionMessage('')
+    setNotionCommit(null)
+    try {
+      const key = newIdempotencyKey('notion-preview')
+      const preview = notionAccount
+        ? await previewNotionPages(notionSelected, key, notionAccount)
+        : await previewNotionPages(notionSelected, key)
+      setNotionPreview(preview)
+      setNotionLocked(false)
+      const counts = preview.counts
+      if (preview.status === 'ready' && counts) {
+        setNotionMessage(
+          `Ready to review ${counts.new} new, ${counts.revision} changed and ${counts.unchanged} unchanged pages.`,
+        )
+      } else {
+        const blocking = preview.issues.filter((issue) => issue.blocking).length
+        setNotionMessage(
+          blocking
+            ? `This import has ${blocking} blocking issue${blocking === 1 ? '' : 's'}.`
+            : 'These Notion pages could not be previewed.',
+        )
+      }
+    } catch (err) {
+      const message = errorMessage(err, 'Could not preview Notion pages.')
+      setNotionPreview(null)
+      setNotionMessage(message)
+      if (/plan|capability|upgrade|plus/i.test(message)) setNotionLocked(true)
+    } finally {
+      setNotionBusy(false)
+    }
+  }
+
+  const handleNotionCommit = async () => {
+    if (!notionPreview || notionPreview.status !== 'ready') return
+    setNotionBusy(true)
+    setNotionMessage('')
+    try {
+      const result = await commitNotionPages(notionPreview.id, newIdempotencyKey('notion-commit'))
+      setNotionCommit(result)
+      setNotionPreview(null)
+      setNotionSelected([])
+      setNotionMessage(
+        result.documents.length
+          ? `Imported ${result.documents.length} Notion page${result.documents.length === 1 ? '' : 's'} into your document library.`
+          : 'No Notion pages were imported.',
+      )
+    } catch (err) {
+      const message = errorMessage(err, 'Could not import Notion pages.')
+      setNotionMessage(message)
+      if (/plan|capability|upgrade|plus/i.test(message)) setNotionLocked(true)
+    } finally {
+      setNotionBusy(false)
+    }
+  }
+
+  const handlePublishSearch = async () => {
+    setPublishBusy(true)
+    setPublishMessage('')
+    try {
+      const input: { q: string; account?: string } = { q: publishQuery.trim() }
+      if (notionAccount) input.account = notionAccount
+      const result = await listNotionPages(input)
+      setPublishPages(result.pages)
+      setPublishMessage(
+        result.pages.length
+          ? `Found ${result.pages.length} destination page${result.pages.length === 1 ? '' : 's'}.`
+          : 'No Notion pages matched that search.',
+      )
+    } catch (err) {
+      const message = errorMessage(err, 'Could not search Notion destinations.')
+      setPublishPages([])
+      setPublishMessage(message)
+      if (/plan|capability|upgrade|plus/i.test(message)) setPublishLocked(true)
+    } finally {
+      setPublishBusy(false)
+    }
+  }
+
+  const handlePublish = async () => {
+    if (!publishDestination) {
+      setPublishMessage('Choose a Notion destination page first.')
+      return
+    }
+    if (publishKind === 'course' && !publishCourseId) {
+      setPublishMessage('Choose a course to publish.')
+      return
+    }
+    setPublishBusy(true)
+    setPublishMessage('')
+    try {
+      const input: {
+        resource_kind: 'study_report' | 'course'
+        resource_id: string
+        destination_id: string
+        account?: string
+      } = {
+        resource_kind: publishKind,
+        resource_id: publishKind === 'study_report' ? 'latest' : publishCourseId,
+        destination_id: publishDestination,
+      }
+      if (notionAccount) input.account = notionAccount
+      await publishExternalNote(input)
+      setPublishMessage('Publication queued. Refresh mappings when the job finishes.')
+      await loadPublishMappings()
+    } catch (err) {
+      const message = errorMessage(err, 'Could not publish to Notion.')
+      setPublishMessage(message)
+      if (/plan|capability|upgrade|plus/i.test(message)) setPublishLocked(true)
+    } finally {
+      setPublishBusy(false)
+    }
+  }
+
+  const handleUnlinkMapping = async (id: string) => {
+    setPublishBusy(true)
+    setPublishMessage('')
+    try {
+      await deleteExternalNoteMapping(id)
+      await loadPublishMappings()
+      setPublishMessage('Mapping removed. The Notion page was not deleted.')
+    } catch (err) {
+      setPublishMessage(errorMessage(err, 'Could not unlink the publication mapping.'))
+    } finally {
+      setPublishBusy(false)
     }
   }
 
@@ -408,6 +820,12 @@ export default function StudyToolsSettings({ highlightedId }: StudyToolsSettings
           description="Optional learner notes that cited AI answers may reference when your provider policy allows identified study data. Memory never changes mastery or grading."
           highlighted={highlightedId === 'setting-persistent-memory'}
         >
+          <p className="mb-3 font-mono text-xs text-mathua-secondary">
+            Memory is used when you ask the assistant about your documents.{' '}
+            <Link href="/agent" className="text-mathua-blue hover:text-mathua-blue-hover">
+              Open the assistant
+            </Link>
+          </p>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="font-mono text-xs text-mathua-primary">
@@ -549,6 +967,12 @@ export default function StudyToolsSettings({ highlightedId }: StudyToolsSettings
         description="Import Agent-Skills playbooks as read-only reference text. Mathua never executes playbook code and strips self-activating flags on import."
         highlighted={highlightedId === 'setting-playbooks'}
       >
+        <p className="mb-3 font-mono text-xs text-mathua-secondary">
+          Choose a playbook as reference text when you ask the assistant about your documents.{' '}
+          <Link href="/agent" className="text-mathua-blue hover:text-mathua-blue-hover">
+            Open the assistant
+          </Link>
+        </p>
         <div className="flex flex-wrap items-center gap-2">
           <label className="min-w-0 flex-1">
             <span className="sr-only">Playbook file</span>
@@ -726,9 +1150,417 @@ export default function StudyToolsSettings({ highlightedId }: StudyToolsSettings
       </SettingsCard>
 
       <SettingsCard
+        id="setting-external-notes"
+        title="External notes"
+        description="Preview an Obsidian vault ZIP, a plain Markdown folder ZIP, a Logseq graph ZIP or Notion pages and import their notes into your document library. Vault configuration, vault metadata and non-Markdown files are skipped. Imported notes stay reference text and never change mastery, reviews or plans."
+        highlighted={highlightedId === 'setting-external-notes'}
+      >
+        {vaultLocked ? (
+          <p className="font-mono text-xs text-mathua-secondary">
+            Vault import uses the document library, which is part of Mathua Plus.{' '}
+            <Link href="/upgrade" className="text-mathua-blue hover:text-mathua-blue-hover">See Plus</Link>
+          </p>
+        ) : (
+          <div className="space-y-3">
+            <div className="min-w-[220px]">
+              <label htmlFor="vault-profile" className="block font-mono text-[11px] text-mathua-secondary mb-1">
+                Vault type
+              </label>
+              <select
+                id="vault-profile"
+                value={vaultProfile}
+                onChange={(event) => {
+                  setVaultProfile(event.target.value as 'obsidian' | 'markdown' | 'logseq')
+                  setVaultFile(null)
+                  setVaultPreview(null)
+                  setVaultCommit(null)
+                  setVaultMessage('')
+                }}
+                className={inputClass}
+              >
+                <option value="obsidian">Obsidian vault</option>
+                <option value="markdown">Plain Markdown folder</option>
+                <option value="logseq">Logseq graph</option>
+              </select>
+            </div>
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="min-w-[220px] flex-1">
+                <label htmlFor="obsidian-vault-file" className="block font-mono text-[11px] text-mathua-secondary mb-1">
+                  {vaultProfile === 'markdown'
+                    ? 'Markdown folder ZIP'
+                    : vaultProfile === 'logseq'
+                      ? 'Logseq graph ZIP'
+                      : 'Obsidian vault ZIP'}
+                </label>
+                <input
+                  id="obsidian-vault-file"
+                  key={vaultProfile}
+                  type="file"
+                  accept=".zip,application/zip"
+                  onChange={(event) => {
+                    setVaultFile(event.target.files?.[0] ?? null)
+                    setVaultPreview(null)
+                    setVaultCommit(null)
+                    setVaultMessage('')
+                  }}
+                  className="block w-full font-mono text-xs text-mathua-secondary file:mr-3 file:border file:border-mathua-border file:bg-mathua-bg file:px-3 file:py-2 file:font-mono file:text-xs file:text-mathua-primary"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => void handlePreviewVault()}
+                disabled={vaultBusy || !vaultFile}
+                className={buttonClass}
+              >
+                {vaultBusy && !vaultPreview ? 'Previewing…' : 'Preview vault'}
+              </button>
+            </div>
+            <div role="status" aria-live="polite" className="min-h-[20px]">
+              {vaultMessage ? (
+                <p className="font-mono text-[11px] text-mathua-secondary break-words">{vaultMessage}</p>
+              ) : null}
+            </div>
+            {vaultPreview ? (
+              <div className="space-y-2 border-t border-mathua-border pt-3">
+                {vaultPreview.issues.length > 0 ? (
+                  <ul className="space-y-1">
+                    {vaultPreview.issues.map((issue, index) => (
+                      <li key={`${issue.code}:${index}`} className={`font-mono text-[11px] break-words ${issue.blocking ? 'text-mathua-red' : 'text-mathua-secondary'}`}>
+                        {issue.blocking ? 'Blocking: ' : 'Warning: '}{issue.message}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {vaultPreview.notes && vaultPreview.notes.length > 0 ? (
+                  <div>
+                    <p className="font-mono text-[11px] text-mathua-secondary mb-1">
+                      {vaultPreview.status === 'ready' ? 'Notes in this vault' : 'Notes inspected'}
+                    </p>
+                    <ul className="space-y-1 max-h-48 overflow-y-auto">
+                      {vaultPreview.notes.slice(0, 50).map((note) => (
+                        <li key={note.path} className="font-mono text-[11px] text-mathua-secondary break-words">
+                          <span className="text-mathua-primary">{note.change === 'revision' ? 'changed' : note.change}</span> · {note.path}
+                        </li>
+                      ))}
+                    </ul>
+                    {vaultPreview.notes.length > 50 ? (
+                      <p className="font-mono text-[11px] text-mathua-muted mt-1">Showing the first 50 of {vaultPreview.notes.length} notes.</p>
+                    ) : null}
+                  </div>
+                ) : null}
+                {vaultPreview.status === 'ready' ? (
+                  <button type="button" onClick={() => void handleCommitVault()} disabled={vaultBusy} className={buttonClass}>
+                    {vaultBusy ? 'Importing…' : 'Import notes'}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            {vaultCommit ? (
+              <p className="font-mono text-[11px] text-mathua-secondary">
+                <Link href="/documents" className="text-mathua-blue hover:text-mathua-blue-hover">Open your documents</Link>
+              </p>
+            ) : null}
+            <div className="space-y-3 border-t border-mathua-border pt-4">
+              <p className="font-mono text-xs text-mathua-primary">Notion pages</p>
+              <p className="font-mono text-[11px] text-mathua-secondary">
+                <Link href="/settings/integrations" className="text-mathua-blue hover:text-mathua-blue-hover">Connect Notion in Connected apps</Link>{' '}
+                then choose pages to preview and import.
+              </p>
+              {notionAccounts.length > 0 ? (
+                <div className="min-w-[200px] max-w-xs">
+                  <label htmlFor="notion-account" className="block font-mono text-[11px] text-mathua-secondary mb-1">
+                    Notion account
+                  </label>
+                  <select
+                    id="notion-account"
+                    value={notionAccount}
+                    onChange={(event) => handleNotionAccountChange(event.target.value)}
+                    className={inputClass}
+                  >
+                    {notionAccounts.map((account) => (
+                      <option key={account.id} value={account.id}>{account.label}</option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
+              {notionLocked ? (
+                <p className="font-mono text-[11px] text-mathua-secondary">
+                  Notion import uses the document library, which is part of Mathua Plus.{' '}
+                  <Link href="/upgrade" className="text-mathua-blue hover:text-mathua-blue-hover">See Plus</Link>
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-end gap-3">
+                    <div className="min-w-[220px] flex-1">
+                      <label htmlFor="notion-page-search" className="block font-mono text-[11px] text-mathua-secondary mb-1">
+                        Notion page search
+                      </label>
+                      <input
+                        id="notion-page-search"
+                        type="search"
+                        value={notionQuery}
+                        onChange={(event) => setNotionQuery(event.target.value)}
+                        placeholder="Search shared pages"
+                        className={inputClass}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleNotionSearch()}
+                      disabled={notionBusy}
+                      className={secondaryButtonClass}
+                    >
+                      Search Notion pages
+                    </button>
+                  </div>
+                  <div role="status" aria-live="polite" className="min-h-[20px]">
+                    {notionMessage ? (
+                      <p className="font-mono text-[11px] text-mathua-secondary break-words">{notionMessage}</p>
+                    ) : null}
+                  </div>
+                  {notionPages.length > 0 ? (
+                    <fieldset className="space-y-1 border-0 p-0">
+                      <legend className="font-mono text-[11px] text-mathua-secondary mb-1">Shared pages</legend>
+                      {notionPages.map((page) => (
+                        <label key={page.id} className="flex items-start gap-2 font-mono text-[11px] text-mathua-secondary">
+                          <input
+                            type="checkbox"
+                            checked={notionSelected.includes(page.id)}
+                            onChange={() => toggleNotionPage(page.id)}
+                            className="mt-0.5"
+                          />
+                          <span className="break-words">{page.title}</span>
+                        </label>
+                      ))}
+                    </fieldset>
+                  ) : null}
+                  {notionSelected.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="font-mono text-[11px] text-mathua-secondary">
+                        {notionSelected.length} page{notionSelected.length === 1 ? '' : 's'} selected
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void handleNotionPreview()}
+                        disabled={notionBusy}
+                        className={buttonClass}
+                      >
+                        {notionBusy && !notionPreview ? 'Previewing…' : 'Preview Notion pages'}
+                      </button>
+                    </div>
+                  ) : null}
+                  {notionPreview ? (
+                    <div className="space-y-2 border-t border-mathua-border pt-3">
+                      {notionPreview.issues.length > 0 ? (
+                        <ul className="space-y-1">
+                          {notionPreview.issues.map((issue, index) => (
+                            <li key={`${issue.code}:${index}`} className={`font-mono text-[11px] break-words ${issue.blocking ? 'text-mathua-red' : 'text-mathua-secondary'}`}>
+                              {issue.blocking ? 'Blocking: ' : 'Warning: '}{issue.message}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {notionPreview.notes && notionPreview.notes.length > 0 ? (
+                        <ul className="space-y-1 max-h-48 overflow-y-auto">
+                          {notionPreview.notes.map((note) => (
+                            <li key={note.page_id} className="font-mono text-[11px] text-mathua-secondary break-words">
+                              <span className="text-mathua-primary">{note.change === 'revision' ? 'changed' : note.change}</span> · {note.title}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {notionPreview.status === 'ready' ? (
+                        <button
+                          type="button"
+                          onClick={() => void handleNotionCommit()}
+                          disabled={notionBusy}
+                          className={buttonClass}
+                        >
+                          {notionBusy ? 'Importing…' : 'Import Notion pages'}
+                        </button>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {notionCommit ? (
+                    <p className="font-mono text-[11px] text-mathua-secondary">
+                      <Link href="/documents" className="text-mathua-blue hover:text-mathua-blue-hover">Open your documents</Link>
+                    </p>
+                  ) : null}
+                </div>
+              )}
+            </div>
+            <div className="space-y-3 border-t border-mathua-border pt-4">
+              <p className="font-mono text-xs text-mathua-primary">Publish to Notion</p>
+              <p className="font-mono text-[11px] text-mathua-secondary">
+                Publish an aggregate study report or course progress snapshot to a Notion page you choose. Only generated pages are updated.
+              </p>
+              {publishLocked ? (
+                <p className="font-mono text-[11px] text-mathua-secondary">
+                  Publishing to Notion uses Mathua Plus.{' '}
+                  <Link href="/upgrade" className="text-mathua-blue hover:text-mathua-blue-hover">See Plus</Link>
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-end gap-3">
+                    <div className="min-w-[180px]">
+                      <label htmlFor="publish-resource" className="block font-mono text-[11px] text-mathua-secondary mb-1">
+                        Publication
+                      </label>
+                      <select
+                        id="publish-resource"
+                        value={publishKind}
+                        onChange={(event) => {
+                          setPublishKind(event.target.value as 'study_report' | 'course')
+                          setPublishCourseId('')
+                          setPublishDestination('')
+                          setPublishMessage('')
+                        }}
+                        className={inputClass}
+                      >
+                        <option value="study_report">Study report</option>
+                        <option value="course">Course progress</option>
+                      </select>
+                    </div>
+                    {publishKind === 'course' ? (
+                      <div className="min-w-[180px]">
+                        <label htmlFor="publish-course" className="block font-mono text-[11px] text-mathua-secondary mb-1">
+                          Course
+                        </label>
+                        <select
+                          id="publish-course"
+                          value={publishCourseId}
+                          onChange={(event) => {
+                            setPublishCourseId(event.target.value)
+                            setPublishMessage('')
+                          }}
+                          className={inputClass}
+                        >
+                          <option value="">Choose a course</option>
+                          {publishCourses.map((course) => (
+                            <option key={course.id} value={course.id}>{course.name}</option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap items-end gap-3">
+                    <div className="min-w-[220px] flex-1">
+                      <label htmlFor="publish-destination-search" className="block font-mono text-[11px] text-mathua-secondary mb-1">
+                        Notion destination search
+                      </label>
+                      <input
+                        id="publish-destination-search"
+                        type="search"
+                        value={publishQuery}
+                        onChange={(event) => setPublishQuery(event.target.value)}
+                        placeholder="Search shared destination pages"
+                        className={inputClass}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handlePublishSearch()}
+                      disabled={publishBusy}
+                      className={secondaryButtonClass}
+                    >
+                      Find destination pages
+                    </button>
+                  </div>
+                  {publishPages.length > 0 ? (
+                    <div>
+                      <label htmlFor="publish-destination" className="block font-mono text-[11px] text-mathua-secondary mb-1">
+                        Destination page
+                      </label>
+                      <select
+                        id="publish-destination"
+                        value={publishDestination}
+                        onChange={(event) => {
+                          setPublishDestination(event.target.value)
+                          setPublishMessage('')
+                        }}
+                        className={inputClass}
+                      >
+                        <option value="">Choose a destination</option>
+                        {publishPages.map((page) => (
+                          <option key={page.id} value={page.id}>{page.title}</option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : null}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => void handlePublish()}
+                      disabled={publishBusy || !publishDestination || (publishKind === 'course' && !publishCourseId)}
+                      className={buttonClass}
+                    >
+                      Publish to Notion
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void loadPublishMappings()}
+                      disabled={publishBusy}
+                      className={secondaryButtonClass}
+                    >
+                      Refresh mappings
+                    </button>
+                  </div>
+                  <div role="status" aria-live="polite" className="min-h-[20px]">
+                    {publishMessage ? (
+                      <p className="font-mono text-[11px] text-mathua-secondary break-words">{publishMessage}</p>
+                    ) : null}
+                  </div>
+                  {publishMappings.length > 0 ? (
+                    <ul className="space-y-2">
+                      {publishMappings.map((mapping) => (
+                        <li key={mapping.id} className="border border-mathua-border p-2 space-y-1">
+                          <p className="font-mono text-[11px] text-mathua-primary">
+                            {[
+                              publishResourceLabel(mapping, publishCourses),
+                              mapping.external_account_id ? notionAccountLabel(mapping.external_account_id, notionAccounts) : null,
+                              mapping.status,
+                            ].filter(Boolean).join(' · ')}
+                          </p>
+                          {mapping.last_error ? (
+                            <p className="font-mono text-[11px] text-mathua-red break-words">{mapping.last_error}</p>
+                          ) : null}
+                          <div className="flex flex-wrap items-center gap-3">
+                            {mapping.remote_url ? (
+                              <a
+                                href={mapping.remote_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="font-mono text-[11px] text-mathua-blue hover:text-mathua-blue-hover"
+                              >
+                                Open in Notion
+                              </a>
+                            ) : null}
+                            <button
+                              type="button"
+                              onClick={() => void handleUnlinkMapping(mapping.id)}
+                              disabled={publishBusy}
+                              className={secondaryButtonClass}
+                            >
+                              Unlink
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="font-mono text-[11px] text-mathua-muted">No Notion publication mappings yet.</p>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </SettingsCard>
+
+      <SettingsCard
         id="setting-exports"
         title="Exports"
-        description="Download raw privacy data for free or request formatted Plus study reports and transcript CSV files. Formatted exports expire after 24 hours."
+        description="Download raw privacy data for free or request formatted Plus study reports, transcript CSV, Obsidian vault, Markdown vault, Logseq graph and Anki TSV exports. Formatted exports expire after 24 hours."
         highlighted={highlightedId === 'setting-exports'}
       >
         <div className="flex flex-wrap items-center gap-2">
@@ -757,9 +1589,28 @@ export default function StudyToolsSettings({ highlightedId }: StudyToolsSettings
 
         <div className="mt-4 border-t border-mathua-border pt-4">
           <p className="font-mono text-xs text-mathua-primary">Formatted exports</p>
+          {cloudAccounts.length > 0 ? (
+            <div className="mt-2 min-w-[200px] max-w-xs">
+              <label htmlFor="cloud-export-account" className="block font-mono text-[11px] text-mathua-secondary mb-1">
+                Cloud destination
+              </label>
+              <select
+                id="cloud-export-account"
+                value={cloudAccountKeyValue}
+                onChange={(event) => setCloudAccountKeyValue(event.target.value)}
+                className={inputClass}
+              >
+                {cloudAccounts.map((account) => (
+                  <option key={cloudAccountKey(account)} value={cloudAccountKey(account)}>
+                    {account.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           {exportsLocked ? (
             <p className="mt-2 text-xs text-mathua-muted">
-              Formatted study reports and transcript CSV exports are part of Mathua Plus.{' '}
+              Formatted study reports, transcript CSV, Obsidian vault, Markdown vault, Logseq graph and Anki TSV exports are part of Mathua Plus.{' '}
               <Link href="/upgrade" className="text-mathua-blue hover:text-mathua-blue-hover">
                 See Plus
               </Link>
@@ -783,6 +1634,38 @@ export default function StudyToolsSettings({ highlightedId }: StudyToolsSettings
               >
                 Request transcript CSV
               </button>
+              <button
+                type="button"
+                disabled={exportBusy}
+                onClick={() => void handleCreateExport('obsidian_vault')}
+                className={buttonClass}
+              >
+                Request Obsidian vault
+              </button>
+              <button
+                type="button"
+                disabled={exportBusy}
+                onClick={() => void handleCreateExport('markdown_vault')}
+                className={buttonClass}
+              >
+                Request Markdown vault
+              </button>
+              <button
+                type="button"
+                disabled={exportBusy}
+                onClick={() => void handleCreateExport('logseq_vault')}
+                className={buttonClass}
+              >
+                Request Logseq vault
+              </button>
+              <button
+                type="button"
+                disabled={exportBusy}
+                onClick={() => void handleCreateExport('anki_tsv')}
+                className={buttonClass}
+              >
+                Request Anki TSV
+              </button>
             </div>
           )}
           <div className="mt-4 space-y-2">
@@ -793,15 +1676,54 @@ export default function StudyToolsSettings({ highlightedId }: StudyToolsSettings
                 <div key={item.id} className="flex items-start justify-between gap-3 border border-mathua-border px-3 py-2">
                   <div className="min-w-0">
                     <p className="font-mono text-xs text-mathua-primary">
-                      {item.kind === 'transcript_csv' ? 'Transcript CSV' : 'Study report'} · {item.status}
+                      {item.kind === 'transcript_csv'
+                        ? 'Transcript CSV'
+                        : item.kind === 'obsidian_vault'
+                          ? 'Obsidian vault'
+                          : item.kind === 'markdown_vault'
+                            ? 'Markdown vault'
+                            : item.kind === 'logseq_vault'
+                              ? 'Logseq vault'
+                              : item.kind === 'anki_tsv'
+                                ? 'Anki TSV'
+                                : 'Study report'} · {item.status}
                     </p>
                     <p className="mt-1 text-[11px] text-mathua-muted">
                       {item.filename ? `${item.filename} · ` : ''}
                       {item.byte_size ? `${item.byte_size} bytes` : 'Pending'}
                       {item.last_error ? ` · ${item.last_error}` : ''}
                     </p>
+                    {item.cloud_provider || item.cloud_file_url ? (
+                      <p className="mt-1 text-[11px] text-mathua-muted">
+                        {cloudProviderLabel(item.cloud_provider ?? '')}
+                        {item.cloud_file_name ? ` · ${item.cloud_file_name}` : ''}
+                        {item.cloud_file_url ? (
+                          <>
+                            {' · '}
+                            <a
+                              href={item.cloud_file_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-mathua-blue hover:text-mathua-blue-hover"
+                            >
+                              Open cloud copy
+                            </a>
+                          </>
+                        ) : null}
+                      </p>
+                    ) : null}
                   </div>
                   <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                    {item.status === 'ready' && cloudAccounts.length > 0 ? (
+                      <button
+                        type="button"
+                        disabled={exportBusy}
+                        onClick={() => void handleUploadExport(item)}
+                        className={secondaryButtonClass}
+                      >
+                        Upload to {selectedCloudAccount ? cloudProviderLabel(selectedCloudAccount.provider) : 'cloud'}
+                      </button>
+                    ) : null}
                     {item.status === 'ready' ? (
                       <button
                         type="button"

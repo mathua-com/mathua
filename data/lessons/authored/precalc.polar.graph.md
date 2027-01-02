@@ -1,6 +1,6 @@
 # Graphing polar equations
 
-This lesson focuses on Graphing polar equations in the precalculus domain. It develops Radial–angular description of a point; Determining the angle \\(\theta\\); Non-uniqueness of polar representation and connects the key ideas through worked steps and checks. By the end you should be able to Mark the pole O and the polar axis on the plane; Resolve tan(theta) = y/x into the correct quadrant confidently.
+This lesson covers Graphing polar equations in precalculus, focusing on Radial–angular description of a point, Determining the angle \\(\theta\\) and Non-uniqueness of polar representation. Work through the definitions, worked examples and practice checks below.
 
 ## Radial–angular description of a point
 

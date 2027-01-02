@@ -1,6 +1,6 @@
 # Money: change from a purchase
 
-This lesson focuses on Money: change from a purchase in the prealgebra domain. It develops Subtract the price; Write the change problem; Answer in dollars and connects the key ideas through worked steps and checks. By the end you should be able to Line up the decimal points; Name the amount paid confidently.
+This lesson covers Money: change from a purchase in prealgebra, focusing on Subtract the price, Write the change problem and Answer in dollars. Work through the definitions, worked examples and practice checks below.
 
 Subtracting decimals requires the same column alignment as addition, with the points in one vertical line. Borrowing works exactly as with whole numbers, crossing the decimal point when necessary without special treatment.
 
@@ -19,16 +19,9 @@ Add: $3.7 + 12.4.$
 |  |  |
 |----|----|
 |  | $3.7 + 12.4$ |
-| Write the numbers vertically so the decimal points line up. | \$\begin{array}{r}
-3.7 \\
-\underset{\text{\_\_\_\_\_}}{+12.4}
-\end{array}\$ |
+| Write the numbers vertically so the decimal points line up. | $\begin{array}{r} 3.7 \\ \underset{\text{\_\_\_\_\_}}{+12.4} \end{array}$ |
 | Place holders are not needed since both numbers have the same number of decimal places. |  |
-| Add the numbers as if they were whole numbers. Then place the decimal in the answer under the decimal points in the given numbers. | \$\begin{array}{r}
-{\overset{1}{3}.7} \\
-\underset{\text{\_\_\_\_\_}}{+12.4} \\
-16.1
-\end{array}\$ |
+| Add the numbers as if they were whole numbers. Then place the decimal in the answer under the decimal points in the given numbers. | $\begin{array}{r} {\overset{1}{3}.7} \\ \underset{\text{\_\_\_\_\_}}{+12.4} \\ 16.1 \end{array}$ |
 
 ### Example 5.12
 
@@ -39,9 +32,9 @@ Add: $23.5 + 41.38.$
 |  |  |
 |----|----|
 |  | $23.5 + 41.38$ |
-| Write the numbers vertically so the decimal points line up. |  |
-| Place 0 as a place holder after the 5 in 23.5, so that both numbers have two decimal places. |  |
-| Add the numbers as if they were whole numbers. Then place the decimal in the answer under the decimal points in the given numbers. |  |
+| Write the numbers vertically so the decimal points line up. | $\begin{array}{r} 23.5 \\ +41.38 \end{array}$ |
+| Place 0 as a place holder after the 5 in 23.5, so that both numbers have two decimal places. | $\begin{array}{r} 23.50 \\ +41.38 \end{array}$ |
+| Add the numbers as if they were whole numbers. Then place the decimal in the answer under the decimal points in the given numbers. | $\begin{array}{r} 23.50 \\ +41.38 \\ \hline 64.88 \end{array}$ |
 
 ### Example 5.13
 
@@ -52,9 +45,9 @@ Subtract: $20 - 14.65.$
 |  |  |
 |----|----|
 |  | $20 - 14.65$ |
-| Write the numbers vertically so the decimal points line up. Remember 20 is a whole number, so place the decimal point after the 0. |  |
-| Place two zeros after the decimal point in 20, as place holders so that both numbers have two decimal places. |  |
-| Subtract the numbers as if they were whole numbers. Then place the decimal in the answer under the decimal points in the given numbers. |  |
+| Write the numbers vertically so the decimal points line up. Remember 20 is a whole number, so place the decimal point after the 0. | $\begin{array}{r} 20. \\ -14.65 \end{array}$ |
+| Place two zeros after the decimal point in 20, as place holders so that both numbers have two decimal places. | $\begin{array}{r} 20.00 \\ -14.65 \end{array}$ |
+| Subtract the numbers as if they were whole numbers. Then place the decimal in the answer under the decimal points in the given numbers. | $\begin{array}{r} 20.00 \\ -14.65 \\ \hline 5.35 \end{array}$ |
 
 ### Example 5.14
 
@@ -67,9 +60,9 @@ If we subtract 7.4 from 2.51, the answer will be negative since $7.4 > 2.51.$ To
 |  |  |
 |----|----|
 |  | $2.51 - 7.4$ |
-| Write the numbers vertically so the decimal points line up. |  |
-| Place zero after the 4 in 7.4 as a place holder, so that both numbers have two decimal places. |  |
-| Subtract and place the decimal in the answer. |  |
+| Write the numbers vertically so the decimal points line up. | $\begin{array}{r} 7.4 \\ -2.51 \end{array}$ |
+| Place zero after the 4 in 7.4 as a place holder, so that both numbers have two decimal places. | $\begin{array}{r} 7.40 \\ -2.51 \end{array}$ |
+| Subtract and place the decimal in the answer. | $\begin{array}{r} 7.40 \\ -2.51 \\ \hline 4.89 \end{array}$ |
 | Remember that we are really subtracting $2.51 - 7.4$ so the answer is negative. | $2.51 - 7.4 = - 4.89$ |
 
 ### Example 5.15
@@ -97,10 +90,7 @@ Multiply: $(-8.2)\text{(}5.19\text{).}$
 |----|----|
 |  | $(-8.2)(5.19)$ |
 | The signs are different. | The product will be negative. |
-| Write in vertical format, lining up the numbers on the right. | \$\begin{array}{r}
-5.19 \\
-\underset{\text{\_\_\_\_\_}}{\times 8.2}
-\end{array}\$ |
+| Write in vertical format, lining up the numbers on the right. | $\begin{array}{r} 5.19 \\ \underset{\text{\_\_\_\_\_}}{\times 8.2} \end{array}$ |
 | Multiply. | \$\begin{matrix}
 5.19 \\
 \underset{\text{\_\_\_\_\_}}{\times 8.2} \\

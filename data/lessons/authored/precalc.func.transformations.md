@@ -1,6 +1,6 @@
 # Function transformations: shifts, reflections, stretches
 
-This lesson focuses on Function transformations: shifts, reflections, stretches in the precalculus domain. It develops Introduction; Domain; Symmetry and connects the key ideas through worked steps and checks. By the end you should be able to Order the analysis: domain, symmetry, intercepts, sign, asymptotes; Scan x^3 - 2x for denominators, roots, and logs confidently.
+This lesson covers Function transformations: shifts, reflections, stretches in precalculus, focusing on Introduction, Domain and Symmetry. Work through the definitions, worked examples and practice checks below.
 
 ## Introduction
 

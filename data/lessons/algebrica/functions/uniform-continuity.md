@@ -12,6 +12,8 @@ A function \(f: X \to Y\) between metric spaces \((X,d_X)\) and \((Y,d_Y)\) is u
 
 The order of the quantifiers is the definition. Pointwise continuity allows \(\delta\) to depend on \(x\), and uniform continuity does not.
 
+![One tolerance delta applies across the entire domain A once epsilon is fixed.](/diagrams/algebrica/uniform-continuity-1.svg)
+
 **Sequential characterisation.** A map \(f:X\to Y\) between metric spaces is uniformly continuous if and only if every pair of sequences \((x_n)\) and \((y_n)\) in \(X\) satisfying \(d_X(x_n,y_n)\to 0\) also satisfies \(d_Y(f(x_n),f(y_n))\to 0\).
 
 *Proof.* If \(f\) is uniformly continuous, fix \(\varepsilon>0\) and choose its uniform \(\delta>0\). Since \(d_X(x_n,y_n)\to 0\), all sufficiently large \(n\) satisfy \(d_X(x_n,y_n)<\delta\). Hence \(d_Y(f(x_n),f(y_n))<\varepsilon\), which proves convergence to zero.

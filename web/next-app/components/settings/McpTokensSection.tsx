@@ -23,10 +23,12 @@ export default function McpTokensSection({ standalone = false }: { standalone?: 
   const [loaded, setLoaded] = useState(false)
   const [name, setName] = useState('')
   const [expiresDays, setExpiresDays] = useState('90')
+  const [tokenPurpose, setTokenPurpose] = useState('mcp')
   const [busy, setBusy] = useState(false)
   const [revokingId, setRevokingId] = useState('')
   const [error, setError] = useState('')
   const [newToken, setNewToken] = useState('')
+  const [newTokenForMcp, setNewTokenForMcp] = useState(true)
   const [copiedToken, setCopiedToken] = useState(false)
   const [copiedConfig, setCopiedConfig] = useState(false)
 
@@ -61,11 +63,16 @@ export default function McpTokensSection({ standalone = false }: { standalone?: 
     setError('')
     setNewToken('')
     try {
-      const res = await createPersonalToken({
+      const input: { name: string; expires_in_days: number; scopes?: string[] } = {
         name: cleanName,
         expires_in_days: Number(expiresDays) || 90,
-      })
+      }
+      if (tokenPurpose === 'obsidian-export') input.scopes = ['vault:export']
+      else if (tokenPurpose === 'obsidian-import') input.scopes = ['vault:import']
+      else if (tokenPurpose === 'obsidian-both') input.scopes = ['vault:export', 'vault:import']
+      const res = await createPersonalToken(input)
       setNewToken(res.token)
+      setNewTokenForMcp(tokenPurpose === 'mcp')
       setTokens((current) => [res.record, ...current])
       setName('')
     } catch (err) {
@@ -89,7 +96,7 @@ export default function McpTokensSection({ standalone = false }: { standalone?: 
   }
 
   const endpointUrl = typeof getMcpEndpointUrl === 'function' ? getMcpEndpointUrl() : 'https://mathua.com/api/mcp'
-  const mcpConfigSnippet = newToken
+  const mcpConfigSnippet = newToken && newTokenForMcp
     ? JSON.stringify(
         {
           mcpServers: {
@@ -127,10 +134,10 @@ export default function McpTokensSection({ standalone = false }: { standalone?: 
     <div className={standalone ? 'min-w-0' : 'border-t border-mathua-border pt-6 min-w-0'}>
       <span className="font-mono text-sm text-mathua-primary">Connect AI tools (MCP)</span>
       <p className="text-mathua-muted text-xs mt-1">
-        Connect any MCP-compatible AI tool (Gemini CLI, VS Code Copilot, Cursor, Windsurf, Claude, ChatGPT or another client) to read your course maps, study plans, missing prerequisites, practice hints, worked examples and due reviews. Remote web connectors can use OAuth 2.1 discovery automatically; alternatively, you can create a personal access token below. Access is strictly read-only and revocable anytime.
+        Connect any MCP-compatible AI tool (Gemini CLI, VS Code Copilot, Cursor, Windsurf, Claude, ChatGPT or another client) to read your course maps, study plans, missing prerequisites, practice hints, worked examples and due reviews. Remote web connectors can use OAuth 2.1 discovery automatically; alternatively, you can create a personal access token below. Access is strictly read-only and revocable anytime. For the Obsidian companion plugin, choose an Obsidian vault scope for the token.
       </p>
 
-      <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
         <input
           type="text"
           value={name}
@@ -146,6 +153,17 @@ export default function McpTokensSection({ standalone = false }: { standalone?: 
           maxLength={80}
           className="min-h-[44px] sm:min-h-[40px] w-full min-w-0 border border-mathua-border bg-mathua-bg px-3 font-mono text-sm sm:text-xs text-mathua-primary focus:border-mathua-blue"
         />
+        <select
+          value={tokenPurpose}
+          onChange={(event) => setTokenPurpose(event.target.value)}
+          aria-label="Token purpose"
+          className="min-h-[44px] sm:min-h-[40px] border border-mathua-border bg-mathua-bg px-2.5 font-mono text-sm sm:text-xs text-mathua-primary"
+        >
+          <option value="mcp">MCP read-only</option>
+          <option value="obsidian-export">Obsidian export</option>
+          <option value="obsidian-import">Obsidian import</option>
+          <option value="obsidian-both">Obsidian export and import</option>
+        </select>
         <select
           value={expiresDays}
           onChange={(event) => setExpiresDays(event.target.value)}
@@ -193,24 +211,32 @@ export default function McpTokensSection({ standalone = false }: { standalone?: 
               {copiedToken ? 'Copied token' : 'Copy token'}
             </button>
           </div>
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-wide text-mathua-muted">
-                MCP client configuration
-              </span>
-              <button
-                type="button"
-                onClick={() => void copyValue(mcpConfigSnippet, 'config')}
-                className="font-mono text-[11px] text-mathua-blue hover:underline"
-              >
-                {copiedConfig ? 'Copied config' : 'Copy config'}
-              </button>
-            </div>
-            <pre className="mt-1 overflow-x-auto border border-mathua-border bg-mathua-surface p-2 font-mono text-[11px] text-mathua-primary">
-              {mcpConfigSnippet}
-            </pre>
-          </div>
-          <McpClientSetupPicker endpointUrl={endpointUrl} token={newToken} />
+          {newTokenForMcp ? (
+            <>
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-wide text-mathua-muted">
+                    MCP client configuration
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void copyValue(mcpConfigSnippet, 'config')}
+                    className="font-mono text-[11px] text-mathua-blue hover:underline"
+                  >
+                    {copiedConfig ? 'Copied config' : 'Copy config'}
+                  </button>
+                </div>
+                <pre className="mt-1 overflow-x-auto border border-mathua-border bg-mathua-surface p-2 font-mono text-[11px] text-mathua-primary">
+                  {mcpConfigSnippet}
+                </pre>
+              </div>
+              <McpClientSetupPicker endpointUrl={endpointUrl} token={newToken} />
+            </>
+          ) : (
+            <p className="font-mono text-[11px] text-mathua-muted">
+              Paste this token into the Mathua Companion plugin settings in Obsidian. It cannot call MCP.
+            </p>
+          )}
         </div>
       ) : null}
 

@@ -32,7 +32,7 @@ $$
 
 We read this as *twelve divided by four* and the result is the quotient of 12 and 4. The quotient is 3 because we can subtract 4 from 12 exactly 3 times. We call the number being divided the dividend and the number dividing it the divisor. In this case, the dividend is 12 and the divisor is 4.
 
-In the past you may have used the notation 412, but this division also can be written as $12 \div 4,\ 12\text{/}4,\frac{12}{4}.$ In each case the 12 is the dividend and the 4 is the divisor.
+In the past you may have used the notation $4\overline{)12}$, but this division also can be written as $12 \div 4,\ 12\text{/}4,\frac{12}{4}.$ In each case the 12 is the dividend and the 4 is the divisor.
 
 ### Operation Symbols for Division
 
@@ -57,17 +57,17 @@ To represent and describe division, we can use symbols and words.
 </thead>
 <tbody>
 <tr data-valign="top">
-<td data-align="left" data-valign="top">$Division$</td>
+<td data-align="left" data-valign="top">Division</td>
 <td data-align="left" data-valign="top">$\div$<br />
 $$\frac{a}{b}$$<br />
-$ba$<br />
+$b\overline{)a}$<br />
 $a/b$</td>
 <td data-align="left" data-valign="top">$12 \div 4$<br />
 $$\frac{12}{4}$$<br />
-412<br />
+$4\overline{)12}$<br />
 $12/4$</td>
-<td data-align="left" data-valign="top">$Twelve divided by four$</td>
-<td data-align="left" data-valign="top">$the quotient of 12 and 4$</td>
+<td data-align="left" data-valign="top">Twelve divided by four</td>
+<td data-align="left" data-valign="top">the quotient of 12 and 4</td>
 </tr>
 </tbody>
 </table>
@@ -78,7 +78,7 @@ Division is performed on two numbers at a time. When translating from math notat
 
 Translate from math notation to words.
 
-(a) $64 \div 8$ (b) $\frac{42}{7}$ (c) 428
+(a) $64 \div 8$ (b) $\frac{42}{7}$ (c) $4\overline{)28}$
 
 #### Solution
 
@@ -444,7 +444,7 @@ Divide. Then check by multiplying:
 
 (a) $0 \div 6$ (b) $13/0$
 
-When the divisor or the dividend has more than one digit, it is usually easier to use the 412 notation. This process is called long division. Let’s work through the process by dividing 78 by 3.
+When the divisor or the dividend has more than one digit, it is usually easier to use the $4\overline{)12}$ notation. This process is called long division. Let’s work through the process by dividing 78 by 3.
 
 |  |  |
 |----|----|
@@ -908,11 +908,7 @@ Translate and simplify: the quotient of 51 and 17.
 
 The word *quotient* tells us to divide.
 
-\$\begin{array}{cccl}
- & & & \text{the quotient of 51 and 17} \\
-\text{Translate.} & & & {51 \div 17} \\
-\text{Divide.} & & & 3
-\end{array}\$
+$\begin{array}{cccl} & & & \text{the quotient of 51 and 17} \\ \text{Translate.} & & & {51 \div 17} \\ \text{Divide.} & & & 3 \end{array}$
 
 We could just as correctly have translated *the quotient of* 51 *and* 17 using the notation
 

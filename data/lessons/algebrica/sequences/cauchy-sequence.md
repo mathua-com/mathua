@@ -14,6 +14,8 @@ Let \((x_n)\) be a sequence in a metric space \((X,d)\). It is **Cauchy** when
 
 Equivalently, the diameter of every tail \(\{x_n : n\ge N\}\) tends to zero. No limit appears in the definition, and no point outside the sequence is mentioned, so the condition can be tested from the terms alone.
 
+![Terms of a Cauchy sequence clustering closer together as the index n grows.](/diagrams/algebrica/cauchy-sequence-1.svg)
+
 ::: example
 For \(x_n = 1/n\) in \(\mathbb{R}\), take \(N > 2/\varepsilon\). If \(m,n\ge N\), then
 

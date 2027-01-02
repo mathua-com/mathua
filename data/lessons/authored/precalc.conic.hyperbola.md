@@ -1,6 +1,6 @@
 # Hyperbolas: standard form and foci
 
-This lesson focuses on Hyperbolas: standard form and foci in the precalculus domain. It develops Introduction to conic sections; What is a hyperbola; Why is the difference of distances to the foci always constant in a hyperbola? and connects the key ideas through worked steps and checks. By the end you should be able to Expand the conic into the six-term quadratic f(x,y) = 0; Subtract PF1 - PF2 and fix the absolute value at 2a confidently.
+This lesson covers Hyperbolas: standard form and foci in precalculus, focusing on Introduction to conic sections, What is a hyperbola and Why is the difference of distances to the foci always constant in a hyperbola?. Work through the definitions, worked examples and practice checks below.
 
 ## Introduction to conic sections
 
@@ -16,14 +16,14 @@ Given two fixed points in the plane, \( F_1 \) and \( F_2 \), a hyperbola is def
 
 \[\left| PF_1 - PF_2 \right| = \text{constant} \]
 
-![Standard chart of a hyperbola.](/diagrams/algebrica/hyperbola-1.png)
+![Standard chart of a hyperbola.](/diagrams/algebrica/hyperbola-1.svg)
 
 \(F_1\) and \(F_2\) are the foci of the hyperbola. The midpoint of the segment \( \overline{F_1F_2} \) is called the center (which, in the figure, coincides with the origin of the Cartesian axes). The midpoint of the segment \( \overline{F_1F_2} \) is called the center.
 
 
 Only the x-axis (also called the focal or transverse axis) intersects the hyperbola at two real points: \( A(a, 0) \) and \( A'(-a, 0) \), known as the vertices. The y-axis does not intersect the hyperbola and is referred to as the non-transverse axis.
 
-![Asymptotes of a hyperbola.](/diagrams/algebrica/hyperbola-2.png)
+![Asymptotes of a hyperbola.](/diagrams/algebrica/hyperbola-2.svg)
 
 The [asymptotes](<../asymptotes/>) of a hyperbola are straight lines that the curve approaches but never intersects. They represent the directions along which the branches of the hyperbola extend infinitely. In the case of a standard hyperbola centered at the origin, the asymptotes are given by the equations:
 

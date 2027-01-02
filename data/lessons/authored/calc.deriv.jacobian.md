@@ -1,6 +1,6 @@
 # Jacobian matrix of a vector function
 
-This lesson focuses on Jacobian matrix of a vector function in the calc3 domain. It develops Jacobian definition; Computing Jacobians; Worked Jacobian examples and connects the key ideas through worked steps and checks. By the end you should be able to Stack all first-order partials; Differentiate each component function confidently.
+This lesson covers Jacobian matrix of a vector function in calc3, focusing on Jacobian definition, Computing Jacobians and Worked Jacobian examples. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

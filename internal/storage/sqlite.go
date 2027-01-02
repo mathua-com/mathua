@@ -657,6 +657,14 @@ func authMigrate(db *sql.DB) error {
 			`CREATE INDEX IF NOT EXISTS idx_wrapped_public_videos_year_status ON wrapped_public_videos(year, status)`,
 			`CREATE INDEX IF NOT EXISTS idx_wrapped_public_videos_student ON wrapped_public_videos(student_id)`,
 		},
+		18: {
+			`ALTER TABLE data_exports ADD COLUMN cloud_provider TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE data_exports ADD COLUMN cloud_account_id TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE data_exports ADD COLUMN cloud_file_id TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE data_exports ADD COLUMN cloud_file_name TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE data_exports ADD COLUMN cloud_file_url TEXT NOT NULL DEFAULT ''`,
+			`ALTER TABLE data_exports ADD COLUMN cloud_uploaded_at INTEGER NOT NULL DEFAULT 0`,
+		},
 	}
 	for v := 1; v <= len(dataMigrations); v++ {
 		if err := runOnceSQLite(db, v, dataMigrations[v]); err != nil {

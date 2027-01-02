@@ -70,7 +70,7 @@ The architecture is streamlined with a single UI delivery method through the RES
 
 ### Schema Overview
 
-The schema has 109 tables. The five that carry the learning loop are `students`, `concept_progress`,
+The schema has 110 tables. The five that carry the learning loop are `students`, `concept_progress`,
 `sessions`, `attempts` and `questions`. The rest support the product around them, including
 `active_sessions`, `student_topic_speed`, `quiz_completions`, `avatar_images`,
 `password_resets`, `identities`, `email_verifications`, `link_tokens`, `question_reports`,
@@ -453,7 +453,7 @@ The web server exposes a REST API through Go's standard `net/http` package. No e
 | GET | `/api/lessons/{id}/practice` | no | Generated/curated practice questions (`?count=5`), also writes the study anchor (expected answer + explanation) that `/api/study/answer` grades against, so a client cannot grade itself |
 | GET | `/api/lessons/{id}/kp` | no | KP shards (3 per concept) with worked example |
 | POST | `/api/study/answer` | write: writeLimiter, optional | Study seam `LessonQuiz→SubmitAnswer` (`CONTEXT.md` Seam), graded against the server-side anchor, never a client-supplied expected; 409 + re-serve when no anchor exists, `student_id` impersonation guard |
-| POST | `/api/quiz/session` | write: writeLimiter, optional | Quiz every 50 XP at 80% difficulty (`quiz.go:1`) |
+| POST | `/api/quiz/session` | write: writeLimiter, optional | Legacy untimed quiz endpoint (aligned to 150 XP gate; unified timed quiz lives at `/api/timed-quiz/*`) |
 | POST | `/api/quiz/answer` | write: writeLimiter, optional | Submit quiz answer; a correct answer earns 20 XP through `QuizXP` (`internal/engine/engine.go`) |
 | GET | `/api/admin/overview` | **admin** | Counts for the admin landing page: accounts, administrators, corpus size, stored questions, recent audit events |
 | GET | `/api/admin/users` | **admin** | Search accounts by email / id / username / name (`?q=&limit=&offset=`). Projects `storage.AdminUser`, which has no field for a credential or for learning state |
@@ -462,7 +462,8 @@ The web server exposes a REST API through Go's standard `net/http` package. No e
 | GET | `/api/activity` | auth | Daily activity heatmap (`?days=365`) |
 | GET | `/api/efficacy` | auth | First-pass/second-pass efficacy |
 | GET | `/api/efficacy/all` | no | Aggregate efficacy across students |
-| GET/POST/DELETE | `/api/tokens`, `/api/tokens/{id}` | auth (non-guest) | Create, list and revoke SHA-256 hashed Personal Access Tokens (`mth_pat_*`, `read:study` scope) |
+| GET/POST/DELETE | `/api/tokens`, `/api/tokens/{id}` | auth (non-guest) | Create, list and revoke SHA-256 hashed Personal Access Tokens (`mth_pat_*`, scoped to `read:study`, `vault:export` or `vault:import`) |
+| GET/POST | `/api/vault/export`, `/api/vault/import/{preview,commit}` | PAT (`vault:export` or `vault:import`), `export` or `course_mapper` capability | Obsidian companion plugin export, import preview and import commit (`obsidian-plugin/`, `docs/study-tools.md`) |
 | POST/DELETE | `/api/mcp` | PAT (`read:study`), `mcpPublicCORS`, `mcpLimiter` | Stateless read-only Streamable HTTP MCP JSON-RPC 2.0 server exposing 10 study tools (`docs/mcp-integrations.md`) |
 | GET | `/.well-known/oauth-protected-resource`, `/.well-known/oauth-protected-resource/api/mcp`, `/.well-known/oauth-authorization-server` | public, `mcpPublicCORS` | RFC 9728 and RFC 8414 OAuth 2.1 discovery metadata (proxied by Cloudflare Worker on `mathua.com`) |
 | POST/GET | `/api/mcp/oauth/{register,client,token,revoke}` | public, `mcpPublicCORS` | RFC 7591 DCR, PKCE S256 + RFC 8707 resource token exchange and RFC 7009 token revocation |
@@ -628,7 +629,7 @@ Trade-off: generation latency. Complex polynomial questions require a SymPy subp
 
 ### Why No ORM?
 
-The schema has 109 tables with straightforward relationships. Raw SQL with `database/sql` gives:
+The schema has 110 tables with straightforward relationships. Raw SQL with `database/sql` gives:
 - Full control over query optimization (especially the FSRS-6 review upsert and leaderboard queries)
 - No query generation overhead
 - Transparent SQL for debugging
@@ -703,7 +704,7 @@ The commercial tables are `entitlements`, `billing_subscriptions`, `billing_even
 owner-scoped tables, and MCP plus the global AI ecosystem add `personal_access_tokens`,
 `ai_connections`, `ai_routing_prefs` and `ai_usage_events`. Durable AI turns, private
 model history, preview imports, playbooks, persistent memory, formatted exports and
-learning pages add their own owner-scoped tables. All are included in the 109-table
+learning pages add their own owner-scoped tables. All are included in the 110-table
 count.
 
 ## 13. Production Operations and Backup

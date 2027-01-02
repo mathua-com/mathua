@@ -1,6 +1,6 @@
 # Vectors: magnitude and direction
 
-This lesson focuses on Vectors: magnitude and direction in the precalculus domain. It develops Geometric representation; Components and coordinate representation; Vector operations and connects the key ideas through worked steps and checks. By the end you should be able to Split a vector into magnitude plus direction; Write v as (v1, v2, v3) in R^3 confidently.
+This lesson covers Vectors: magnitude and direction in precalculus, focusing on Geometric representation, Components and coordinate representation and Vector operations. Work through the definitions, worked examples and practice checks below.
 
 ## Geometric representation
 

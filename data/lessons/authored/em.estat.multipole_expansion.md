@@ -4,6 +4,9 @@ Observed from distances much larger than its physical extent, the fine spatial s
 
 ## Electric dipole moment and axial far-field potential
 
+
+![Electric dipole field geometry produced by opposite charges +q and -q.](/diagrams/physics/coulomb-electric-field.svg)
+
 A physical dipole consists of charges $+q$ and $-q$ separated by displacement vector $\mathbf{d}$ pointing from $-q$ to $+q$, defining the electric dipole moment $\mathbf{p} = q\mathbf{d}$. For a general localized charge distribution, $\mathbf{p} = \sum_i q_i \mathbf{r}_i$ (independent of origin whenever total charge $Q = 0$). At distance $r \gg d$ and polar angle $\theta$ measured from $\mathbf{p}$, the dipole potential is
 $$V_{\text{dip}}(r, \theta) = \frac{1}{4\pi\varepsilon_0}\frac{\mathbf{p}\cdot\hat{\mathbf{r}}}{r^2} = \frac{k_e p \cos\theta}{r^2}.$$
 

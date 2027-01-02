@@ -5,6 +5,9 @@ Geometry begins with three undefined building blocks: the **point**, the **line*
 
 ## The Basic Objects
 
+
+![Point P, line AB, ray CD, segment EF and plane XYZ.](/diagrams/geometry/points-lines-planes.svg)
+
 A **point** names an exact location. It has no size and no shape, we draw it as a dot and label it with a capital letter, like point $A$.
 
 A **line** is a straight path of points that continues forever in both directions. A line through points $A$ and $B$ is written $\overleftrightarrow{AB}$. Any two points determine exactly one line.

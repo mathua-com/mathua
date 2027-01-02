@@ -20,6 +20,7 @@ type ImportStore interface {
 	GetImportPreview(studentID, id string) (*imports.Preview, error)
 	GetImportCommitByKey(studentID, kind, key string) (*imports.Commit, error)
 	CommitCourseImport(studentID, previewID, idempotencyKey string, now time.Time) (*imports.Commit, bool, error)
+	CommitImportReceipt(studentID, previewID, idempotencyKey, expectedKind, resultJSON string, now time.Time) (*imports.Commit, bool, error)
 	DeleteExpiredImportPreviews(now time.Time) (int64, error)
 }
 
@@ -426,6 +427,101 @@ func (a importAccess) CommitCourseImport(studentID, previewID, idempotencyKey st
 		Kind:           preview.Kind,
 		IdempotencyKey: key,
 		ResultJSON:     string(resultJSON),
+		CreatedAt:      now,
+	}, true, nil
+}
+
+// CommitImportReceipt records the commit receipt for a preview whose
+// non-receipt work has already completed. The preview must belong to the
+// caller and match expectedKind. Retrying the same idempotency key returns the
+// original receipt.
+func (a importAccess) CommitImportReceipt(studentID, previewID, idempotencyKey, expectedKind, resultJSON string, now time.Time) (*imports.Commit, bool, error) {
+	if studentID == "" || previewID == "" || expectedKind == "" {
+		return nil, false, fmt.Errorf("%w: student, preview and kind are required", imports.ErrInvalid)
+	}
+	key, err := imports.ValidateIdempotencyKey(idempotencyKey)
+	if err != nil {
+		return nil, false, err
+	}
+	if !json.Valid([]byte(resultJSON)) {
+		return nil, false, fmt.Errorf("%w: result must be valid JSON", imports.ErrInvalid)
+	}
+	if now.IsZero() {
+		now = time.Now().UTC()
+	}
+	now = now.UTC()
+
+	ctx := context.Background()
+	tx, err := a.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, false, err
+	}
+	defer tx.Rollback()
+
+	lock := ""
+	if a.postgres {
+		lock = " FOR UPDATE"
+	}
+	row := tx.QueryRowContext(ctx, a.rebind("SELECT "+importPreviewColumns+" FROM import_previews WHERE id = ? AND student_id = ?"+lock), previewID, studentID)
+	preview, err := scanImportPreview(row)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, false, imports.ErrNotFound
+	}
+	if err != nil {
+		return nil, false, fmt.Errorf("import preview: lock: %w", err)
+	}
+	if preview.Kind != expectedKind {
+		return nil, false, fmt.Errorf("%w: unsupported preview kind", imports.ErrInvalid)
+	}
+
+	existing, err := importCommitByKey(ctx, tx, a.rebind, studentID, preview.Kind, key)
+	if err != nil {
+		return nil, false, err
+	}
+	if existing != nil {
+		if existing.PreviewID != preview.ID {
+			return nil, false, imports.ErrConflict
+		}
+		if err := tx.Commit(); err != nil {
+			return nil, false, err
+		}
+		return existing, false, nil
+	}
+	if preview.Status == imports.StatusCommitted {
+		return nil, false, imports.ErrAlreadyCommit
+	}
+	if imports.IsExpired(preview, now) {
+		return nil, false, imports.ErrExpired
+	}
+	if preview.Status != imports.StatusReady {
+		return nil, false, imports.ErrNotReady
+	}
+
+	commitID, err := imports.NewID("imc_")
+	if err != nil {
+		return nil, false, err
+	}
+	_, err = tx.ExecContext(ctx, a.rebind("INSERT INTO import_commits (id, student_id, preview_id, kind, idempotency_key, result_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"), commitID, studentID, preview.ID, preview.Kind, key, resultJSON, now.UnixNano())
+	if err != nil {
+		if isUniqueViolation(err) {
+			return nil, false, imports.ErrConflict
+		}
+		return nil, false, fmt.Errorf("import commit: receipt: %w", err)
+	}
+	_, err = tx.ExecContext(ctx, a.rebind("UPDATE import_previews SET status = ?, updated_at = ? WHERE id = ? AND student_id = ?"), imports.StatusCommitted, now.UnixNano(), preview.ID, studentID)
+	if err != nil {
+		return nil, false, fmt.Errorf("import commit: preview: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, false, err
+	}
+	return &imports.Commit{
+		ID:             commitID,
+		StudentID:      studentID,
+		PreviewID:      preview.ID,
+		Kind:           preview.Kind,
+		IdempotencyKey: key,
+		ResultJSON:     resultJSON,
 		CreatedAt:      now,
 	}, true, nil
 }

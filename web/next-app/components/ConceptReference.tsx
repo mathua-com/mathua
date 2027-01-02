@@ -1,10 +1,14 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { memo, useEffect, useState, type ReactNode } from 'react'
+import dynamic from 'next/dynamic'
 import KatexContent from './KatexContent'
+import LessonAssets from './LessonAssets'
 import LessonCredits from './LessonCredits'
 import LessonDiagram from './LessonDiagram'
 import ReportMenu from './ReportMenu'
+
+const VisualFigure = dynamic(() => import('./visual/VisualFigure'), { ssr: false })
 import { getLessonBody, getLessonKPs, getLessons, type LessonKpsRes } from '../lib/api'
 import { getUserInfo } from '../lib/auth'
 import { buildExampleBlocks, type ExampleBlock } from '../lib/lessonBlocks'
@@ -63,17 +67,20 @@ async function fetchLessonTitle(conceptId: string): Promise<string | null> {
   return null
 }
 
-export default function ConceptReference({ conceptId, variant = 'panel', emptyActions }: Props) {
+const ConceptReference = memo(function ConceptReference({ conceptId, variant = 'panel', emptyActions }: Props) {
   const [shard, setShard] = useState<LessonKpsRes | null>(null)
   const [lessonTitle, setLessonTitle] = useState<string | null>(null)
   const [body, setBody] = useState<string>('')
+  const [articleSettled, setArticleSettled] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [panelOpen, setPanelOpen] = useState(false)
 
   useEffect(() => {
     let cancelled = false
     setShard(null)
     setLessonTitle(null)
     setBody('')
+    setArticleSettled(false)
     setFailed(false)
     getLessonKPs(conceptId)
       .then(res => { if (!cancelled) setShard(res) })
@@ -95,22 +102,34 @@ export default function ConceptReference({ conceptId, variant = 'panel', emptyAc
   useEffect(() => {
     if (!wantsArticle) return
     let cancelled = false
+    setArticleSettled(false)
     fetchLessonTitle(conceptId)
       .then(async (title) => {
-        if (cancelled || !title) return
-        const text = await getLessonBody(title)
+        if (cancelled) return
+        if (!title) {
+          setArticleSettled(true)
+          return
+        }
+        const text = await getLessonBody(title, conceptId)
         if (cancelled) return
         setLessonTitle(title)
         setBody(text)
+        setArticleSettled(true)
       })
-      .catch(() => { if (!cancelled) setFailed(true) })
+      .catch(() => {
+        if (!cancelled) {
+          setFailed(true)
+          setArticleSettled(true)
+        }
+      })
     return () => { cancelled = true }
   }, [wantsArticle, conceptId])
 
   const label = concepts.find(c => c.id === conceptId)?.label || conceptId
   // Nothing to render: no shard content, no article. Say so honestly rather than showing a
-  // titled empty panel, which reads as a finished lesson with nothing in it.
-  const unavailable = shard !== null && !failed && blocks.length === 0 && body === ''
+  // titled empty panel, which reads as a finished lesson with nothing in it. Wait until the
+  // article fetch settles so `/study` never flashes an empty-state notice before the lesson loads.
+  const unavailable = shard !== null && (!wantsArticle || articleSettled) && !failed && blocks.length === 0 && body === ''
 
   const content = (
     <div className={variant === 'page' ? 'px-0' : 'px-4 pb-4 min-w-0 overflow-hidden'}>
@@ -149,10 +168,18 @@ export default function ConceptReference({ conceptId, variant = 'panel', emptyAc
                             <span className="text-mathua-muted"> · also {b.also.map(stripMathDelimiters).join(', ')}</span>
                           )}
                         </summary>
-                        {b.diagram && (
+                        {b.visual && (variant === 'page' || panelOpen) && (
+                          <div className="mt-3">
+                            <VisualFigure visual={b.visual} />
+                          </div>
+                        )}
+                        {b.diagram && !b.body.includes(b.diagram) && !b.assets.some(a => a.src === b.diagram) && (
                           <div className="mt-3">
                             <LessonDiagram src={b.diagram} alt={`Worked diagram for ${label}`} />
                           </div>
+                        )}
+                        {b.assets.length > 0 && (
+                          <LessonAssets assets={b.assets} excludeInMarkdown={b.body} />
                         )}
                         {b.subgoals.length > 0 && (
                           <ul className="mt-2 space-y-1">
@@ -175,6 +202,19 @@ export default function ConceptReference({ conceptId, variant = 'panel', emptyAc
                             <span className="text-mathua-muted"> · also {b.also.map(stripMathDelimiters).join(', ')}</span>
                           )}
                         </p>
+                        {b.visual && (variant === 'page' || panelOpen) && (
+                          <div className="mt-3">
+                            <VisualFigure visual={b.visual} />
+                          </div>
+                        )}
+                        {b.diagram && !b.assets.some(a => a.src === b.diagram) && (
+                          <div className="mt-3">
+                            <LessonDiagram src={b.diagram} alt={`Worked diagram for ${label}`} />
+                          </div>
+                        )}
+                        {b.assets.length > 0 && (
+                          <LessonAssets assets={b.assets} />
+                        )}
                         {b.subgoals.length > 0 && (
                           <ul className="mt-2 space-y-1">
                             {b.subgoals.map((sg, j) => (
@@ -223,8 +263,9 @@ export default function ConceptReference({ conceptId, variant = 'panel', emptyAc
       )}
 
       <p className="mt-4 border-t border-mathua-border pt-3 font-mono text-[10px] text-mathua-muted">
-        Reference explains. It does not count as progress, only the questions below move this
-        concept.
+        {variant === 'page'
+          ? 'Reference explains. Reading does not count as progress — practice this concept in Learn to build mastery.'
+          : 'Reference explains. It does not count as progress, only the questions below move this concept.'}
       </p>
     </div>
   )
@@ -236,11 +277,16 @@ export default function ConceptReference({ conceptId, variant = 'panel', emptyAc
   }
 
   return (
-    <details className="mb-4 border border-mathua-border bg-mathua-surface">
+    <details
+      className="mb-4 border border-mathua-border bg-mathua-surface"
+      onToggle={e => setPanelOpen(e.currentTarget.open)}
+    >
       <summary className="font-mono text-[11px] uppercase tracking-wider text-mathua-muted px-4 py-3 cursor-pointer hover:text-mathua-blue">
         Reference, the full lesson
       </summary>
       {content}
     </details>
   )
-}
+})
+
+export default ConceptReference

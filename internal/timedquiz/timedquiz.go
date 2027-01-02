@@ -1,7 +1,7 @@
-// Package timedquiz holds the policy for the timed assessment. It is separate
-// from the 50 XP mastery check in internal/quiz: a mastery check verifies
-// whether a learner is due for a short review lesson, while a timed quiz
-// samples already learned concepts under a server-owned deadline.
+// Package timedquiz holds the policy for Mathua's unified timed quiz.
+// Every 150 earned XP unlocks an 8-question, 15-minute closed-book assessment
+// over recently learned and mastered concepts, updating FSRS scheduling and
+// queueing mandatory follow-up reviews (and an earned retake) for any misses.
 package timedquiz
 
 import (
@@ -10,24 +10,24 @@ import (
 )
 
 var (
-	ErrNotDue       = errors.New("timed quiz is not due")
-	ErrNoCandidates = errors.New("no studied concepts are available for a timed quiz")
-	ErrNotFound     = errors.New("timed quiz not found")
-	ErrExpired      = errors.New("timed quiz deadline has passed")
+	ErrNotDue            = errors.New("timed quiz is not due")
+	ErrNoCandidates      = errors.New("no studied concepts are available for a timed quiz")
+	ErrNotFound          = errors.New("timed quiz not found")
+	ErrExpired           = errors.New("timed quiz deadline has passed")
+	ErrRetakeUnavailable = errors.New("complete follow-up reviews before retaking the timed quiz")
 )
 
 const (
 	// GateXP is the amount of positive XP a learner must earn after their
-	// rollout baseline before a timed quiz becomes due.
+	// rollout baseline (or latest completed quiz) before a timed quiz becomes due.
 	GateXP = 150
 
 	// QuizSize is the number of concepts sampled in one timed quiz.
-	QuizSize = 5
+	QuizSize = 8
 
-	// Duration is the total server-authoritative run time. Five questions in
-	// ten minutes leaves room to read and reason without making speed the
-	// subject of the assessment.
-	Duration = 10 * time.Minute
+	// Duration is the total server-authoritative run time (15 minutes for 8
+	// closed-book questions).
+	Duration = 15 * time.Minute
 )
 
 const (

@@ -165,13 +165,10 @@ Solve: $\frac{x}{63} = \frac{4}{7}.$
 
 |  |  |  |
 |----|----|----|
-|  |  |  |
 | To isolate $x$, multiply both sides by the LCD, 63. |  |  |
 | Simplify. |  |  |
 | Divide the common factors. |  |  |
 | Check: To check our answer, we substitute into the original proportion. |  |  |
-|  |  |  |
-|  |  |  |
 | Show common factors. |  |  |
 | Simplify. |  |  |
 
@@ -197,14 +194,11 @@ Notice that the variable is in the denominator, so we will solve by finding the 
 
 |                                             |     |     |
 |---------------------------------------------|-----|-----|
-|                                             |     |     |
 | Find the cross products and set them equal. |     |     |
 | Simplify.                                   |     |     |
 | Divide both sides by 9.                     |     |     |
 | Simplify.                                   |     |     |
 | Check your answer.                          |     |     |
-|                                             |     |     |
-|                                             |     |     |
 | Show common factors..                       |     |     |
 | Simplify.                                   |     |     |
 
@@ -227,13 +221,10 @@ Solve: $\frac{52}{91} = \frac{-4}{y}.$
 |                                             |     |     |
 |---------------------------------------------|-----|-----|
 | Find the cross products and set them equal. |     |     |
-|                                             |     |     |
 | Simplify.                                   |     |     |
 | Divide both sides by 52.                    |     |     |
 | Simplify.                                   |     |     |
 | Check:                                      |     |     |
-|                                             |     |     |
-|                                             |     |     |
 | Show common factors.                        |     |     |
 | Simplify.                                   |     |     |
 

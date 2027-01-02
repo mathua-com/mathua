@@ -42,10 +42,11 @@ Mathua supports two authentication methods for `/api/mcp`, both issuing scoped `
    - Managed under `GET /api/tokens`, `POST /api/tokens` and `DELETE /api/tokens/{id}` behind normal learner JWT auth (guests are rejected).
    - Maximum 10 active tokens per learner; expiry configurable from 1 to 365 days (default 90 days).
    - Plaintext token is displayed once on creation and never stored or logged.
+   - `read:study` is the default scope for MCP clients. The Obsidian companion plugin uses `vault:export` and `vault:import` scopes. Each scope is isolated: an MCP token cannot call `/api/vault/*`, and an Obsidian token cannot call `/api/mcp`. OAuth clients remain limited to `read:study`.
 
 ### Security and CORS Isolation
 
-- **Read-only scope enforcement:** Every `/api/mcp` request verifies that `tok.Scopes` includes `read:study` (missing scope returns `403` with `error="insufficient_scope"`). Regular session JWTs and guest tokens are rejected on `/api/mcp`.
+- **Read-only scope enforcement:** Every `/api/mcp` request verifies that `tok.Scopes` includes `read:study` (missing scope returns `403` with `error="insufficient_scope"`). Regular session JWTs and guest tokens are rejected on `/api/mcp`. `/api/vault/export` requires `vault:export`, while `/api/vault/import/*` requires `vault:import`.
 - **Cross-tenant isolation:** Every MCP tool resolves data strictly for `tok.StudentID`. A learner's token can never list, inspect, query or revoke another learner's tokens, course maps, study plans, progress, weaknesses or history.
 - **CORS separation:** Public bearer/discovery routes (`/.well-known/oauth-*`, `/api/mcp`, `/api/mcp/oauth/register`, `/api/mcp/oauth/client`, `/api/mcp/oauth/token`, `/api/mcp/oauth/revoke`) use `mcpPublicCORS` (`Access-Control-Allow-Origin: *`, no credentials, exposing `WWW-Authenticate`, `MCP-Protocol-Version` and `Mcp-Session-Id`). The session-authenticated consent route `POST /api/mcp/oauth/authorize` stays strictly on the allowlisted `cors()` middleware.
 - **Per-learner rate limiting:** `/api/mcp` uses `mcpLimiter` keyed by authenticated learner ID (`mcp-student:<id>`) after token verification (with a separate unauthenticated IP bucket for abuse), preventing shared cloud egress IPs from cross-throttling learners.

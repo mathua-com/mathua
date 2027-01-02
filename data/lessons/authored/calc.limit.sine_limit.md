@@ -1,6 +1,6 @@
 # Fundamental trigonometric limit sin(x)/x
 
-This lesson focuses on Fundamental trigonometric limit sin(x)/x in the calc1 domain. It develops Sine fundamental limit; Cosine companion; Remarkable limits summary and connects the key ideas through worked steps and checks. By the end you should be able to State sin(x)/x → 1; State (1-cos x)/x → 0 confidently.
+This lesson covers Fundamental trigonometric limit sin(x)/x in calc1, focusing on Sine fundamental limit, Cosine companion and Remarkable limits summary. Work through the definitions, worked examples and practice checks below.
 
 ## The trigonometric fundamental limit
 

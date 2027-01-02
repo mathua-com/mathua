@@ -151,6 +151,14 @@ func (a documentAccess) Get(ctx context.Context, studentID, id string) (*documen
 	return a.getWhere(ctx, `student_id = ? AND id = ?`, studentID, id)
 }
 
+// FindBySource returns the current revision for one provider source.
+func (a documentAccess) FindBySource(ctx context.Context, studentID, provider, externalID string) (*documents.Document, error) {
+	if studentID == "" || provider == "" || externalID == "" {
+		return nil, documents.ErrInvalid
+	}
+	return a.getWhere(ctx, `student_id = ? AND provider = ? AND external_id = ? AND superseded_by = '' ORDER BY revision DESC LIMIT 1`, studentID, provider, externalID)
+}
+
 func (a documentAccess) getWhere(ctx context.Context, where string, args ...any) (*documents.Document, error) {
 	row := a.db.QueryRowContext(ctx, a.rebind(`
 		SELECT `+documentColumns+`

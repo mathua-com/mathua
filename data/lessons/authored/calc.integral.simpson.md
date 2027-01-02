@@ -1,6 +1,6 @@
 # Simpson's rule for numerical integration
 
-This lesson focuses on Simpson's rule for numerical integration in the calc2 domain. It develops Simpson's rule; Parabolas over pairs; Exactness on linears and connects the key ideas through worked steps and checks. By the end you should be able to Alternate 4/2 coefficients; Fit parabolas per subinterval pair confidently.
+This lesson covers Simpson's rule for numerical integration in calc2, focusing on Simpson's rule, Parabolas over pairs and Exactness on linears. Work through the definitions, worked examples and practice checks below.
 
 ## The trapezoidal rule
 

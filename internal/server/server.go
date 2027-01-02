@@ -1352,6 +1352,10 @@ func (s *Server) Register(mux *http.ServeMux) {
 	mux.HandleFunc("/api/me/export", s.logRequest(cors(s.authMiddleware(s.handleMeExport))))
 	mux.HandleFunc("/api/exports", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handleExports))))))
 	mux.HandleFunc("/api/exports/", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handleExportItem))))))
+	mux.HandleFunc("/api/vault/", s.logRequest(cors(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handleVaultPlugin)))))
+	mux.HandleFunc("/api/external-notes/publish", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handleExternalNotePublish))))))
+	mux.HandleFunc("/api/external-notes/mappings", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handleExternalNoteMappings))))))
+	mux.HandleFunc("/api/external-notes/mappings/", s.logRequest(cors(s.authMiddleware(s.writeLimiter.writeMiddleware(s.slowConcurrency.middleware(s.ipHeader, s.handleExternalNoteMappingItem))))))
 	mux.HandleFunc("/api/efficacy", s.logRequest(cors(s.authMiddleware(s.handleEfficacy))))
 	mux.HandleFunc("/api/efficacy/all", s.logRequest(cors(s.shareLimiter.middleware(s.handleEfficacyAll))))
 	mux.HandleFunc("/api/efficacy/trend", s.logRequest(cors(s.shareLimiter.middleware(s.handleEfficacyTrend))))
@@ -2934,12 +2938,19 @@ func (s *Server) handleLessonBody(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":"lessons unavailable"}`, 503)
 		return
 	}
+	conceptID := strings.TrimSpace(r.URL.Query().Get("concept"))
 	title := strings.TrimSpace(r.URL.Query().Get("title"))
-	if title == "" {
-		http.Error(w, `{"error":"title required"}`, 400)
+	if conceptID == "" && title == "" {
+		http.Error(w, `{"error":"concept or title required"}`, 400)
 		return
 	}
-	l := ll.LessonByTitle(title)
+	var l *lessons.Lesson
+	if conceptID != "" {
+		l = ll.Lesson(conceptID)
+	}
+	if l == nil && title != "" {
+		l = ll.LessonByTitle(title)
+	}
 	if l == nil {
 		http.Error(w, `{"error":"lesson not found"}`, 404)
 		return
@@ -4835,6 +4846,10 @@ func (s *Server) timedQuizQuestion(item storage.TimedQuizItem) map[string]interf
 		"served_at":    item.ServedAt.UnixMilli(),
 		"status":       item.Status,
 	}
+	// Closed-book boundary: do not attach concept-level teaching reference
+	// diagrams (which often display formulas or worked examples) to active
+	// timed-quiz prompts. Reference diagrams appear in timedQuizResultPayload
+	// once the quiz is complete.
 	if p := engine.PublicProofPayload(item.ExpectedAnswer); p != nil {
 		payload["proof"] = p
 	}
@@ -4891,6 +4906,9 @@ func (s *Server) timedQuizResultPayload(run *storage.TimedQuizRun, items []stora
 			"xp_source":       item.XPSource,
 			"elapsed_seconds": item.ElapsedSeconds,
 		}
+		if d := s.eng.DiagramFor(item.ConceptID); d != "" {
+			row["diagram"] = d
+		}
 		if item.Status == timedquiz.ItemAnswered && (item.GradingType == string(grader.GradingProof) || engine.IsProofEnvelope(item.ExpectedAnswer)) {
 			// The durable row has no score column. Recompute the pure grade
 			// from the stored submission and envelope so the result list can
@@ -4903,7 +4921,7 @@ func (s *Server) timedQuizResultPayload(run *storage.TimedQuizRun, items []stora
 			}
 		}
 		rows = append(rows, row)
-		if item.Status == timedquiz.ItemAnswered && !item.Correct && !seenRemediation[item.ConceptID] {
+		if !(item.Status == timedquiz.ItemAnswered && item.Correct) && !seenRemediation[item.ConceptID] {
 			seenRemediation[item.ConceptID] = true
 			remediation = append(remediation, map[string]interface{}{
 				"concept_id":   item.ConceptID,
@@ -4916,7 +4934,41 @@ func (s *Server) timedQuizResultPayload(run *storage.TimedQuizRun, items []stora
 	out["score_percent"] = scorePercent
 	out["items"] = rows
 	out["remediation"] = remediation
+	if rs, err := s.eng.TimedQuizRetakeStatus(run.StudentID); err == nil && rs != nil {
+		out["retake_available"] = rs.Available
+		out["retake_pending"] = s.timedQuizRemediationEntries(rs.PendingConceptIDs)
+	}
 	return out
+}
+
+func (s *Server) timedQuizRemediationEntries(conceptIDs []string) []map[string]interface{} {
+	entries := make([]map[string]interface{}, 0, len(conceptIDs))
+	for _, cid := range conceptIDs {
+		entries = append(entries, map[string]interface{}{
+			"concept_id":   cid,
+			"concept_name": s.timedQuizConceptName(cid),
+			"href":         "/learn?concept=" + url.QueryEscape(cid),
+		})
+	}
+	return entries
+}
+
+// finalizeTimedQuizRun atomically closes an active run and applies follow-up
+// remediation and FSRS lapses for any missed, skipped or unanswered items.
+func (s *Server) finalizeTimedQuizRun(store storage.TimedQuizStore, run *storage.TimedQuizRun, studentID string, now time.Time) (*storage.TimedQuizRun, []storage.TimedQuizItem, error) {
+	wasActive := run != nil && run.Status == timedquiz.StatusActive
+	finalized, err := store.FinalizeTimedQuizRun(run.ID, studentID, now)
+	if err != nil {
+		return nil, nil, err
+	}
+	items, err := store.GetTimedQuizItems(finalized.ID)
+	if err != nil {
+		return finalized, nil, err
+	}
+	if wasActive {
+		s.eng.FinalizeTimedQuizEffects(studentID, items)
+	}
+	return finalized, items, nil
 }
 
 func (s *Server) writeTimedQuizResult(w http.ResponseWriter, run *storage.TimedQuizRun, items []storage.TimedQuizItem) {
@@ -4963,11 +5015,27 @@ func (s *Server) handleTimedQuizSummary(w http.ResponseWriter, r *http.Request) 
 		writeError(w, "failed to load timed quiz result", http.StatusInternalServerError)
 		return
 	}
+	retakeStatus, _ := s.eng.TimedQuizRetakeStatus(studentID)
 	out := map[string]interface{}{
-		"eligible_xp": eligible,
-		"gate_xp":     timedquiz.GateXP,
-		"due":         eligible >= timedquiz.GateXP,
-		"server_now":  time.Now().UTC().UnixMilli(),
+		"eligible_xp":      eligible,
+		"gate_xp":          timedquiz.GateXP,
+		"quiz_size":        timedquiz.QuizSize,
+		"duration_seconds": int(timedquiz.Duration.Seconds()),
+		"due":              eligible >= timedquiz.GateXP,
+		"server_now":       time.Now().UTC().UnixMilli(),
+		"retake_available": retakeStatus != nil && retakeStatus.Available,
+		"retake_missed_count": func() int {
+			if retakeStatus == nil {
+				return 0
+			}
+			return len(retakeStatus.MissedConceptIDs)
+		}(),
+		"retake_pending": func() []map[string]interface{} {
+			if retakeStatus == nil {
+				return []map[string]interface{}{}
+			}
+			return s.timedQuizRemediationEntries(retakeStatus.PendingConceptIDs)
+		}(),
 	}
 	if active != nil {
 		out["active"] = timedQuizRunSummary(active)
@@ -4996,11 +5064,19 @@ func (s *Server) handleTimedQuizSession(w http.ResponseWriter, r *http.Request) 
 		writeError(w, "timed quiz storage is not available", http.StatusInternalServerError)
 		return
 	}
-	run, items, err := s.eng.StartTimedQuiz(studentID)
+	var req struct {
+		Retake bool `json:"retake"`
+	}
+	if r.Body != nil {
+		_ = decodeJSON(w, r, &req)
+	}
+	run, items, err := s.eng.StartTimedQuizWithOptions(studentID, req.Retake)
 	if err != nil {
 		switch {
 		case errors.Is(err, timedquiz.ErrNotDue):
 			writeError(w, "timed quiz is not due yet", http.StatusConflict)
+		case errors.Is(err, timedquiz.ErrRetakeUnavailable):
+			writeError(w, "complete follow-up reviews before retaking the timed quiz", http.StatusConflict)
 		case errors.Is(err, timedquiz.ErrNoCandidates):
 			writeError(w, "no studied concepts are available for a timed quiz", http.StatusUnprocessableEntity)
 		default:
@@ -5010,13 +5086,12 @@ func (s *Server) handleTimedQuizSession(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if run.Status == timedquiz.StatusActive && time.Now().UTC().After(run.DeadlineAt) {
-		finalized, ferr := store.FinalizeTimedQuizRun(run.ID, studentID, time.Now().UTC())
+		finalized, finalItems, ferr := s.finalizeTimedQuizRun(store, run, studentID, time.Now().UTC())
 		if ferr != nil {
 			writeError(w, "failed to finalize timed quiz", http.StatusInternalServerError)
 			return
 		}
-		items, _ = store.GetTimedQuizItems(finalized.ID)
-		writeJSON(w, map[string]interface{}{"expired": true, "result": s.timedQuizResultPayload(finalized, items)})
+		writeJSON(w, map[string]interface{}{"expired": true, "result": s.timedQuizResultPayload(finalized, finalItems)})
 		return
 	}
 	writeJSON(w, s.timedQuizSessionPayload(run, items))
@@ -5104,6 +5179,7 @@ func (s *Server) handleTimedQuizAnswer(w http.ResponseWriter, r *http.Request) {
 	}
 	if item.SubmissionID == req.SubmissionID && (item.Status == timedquiz.ItemAnswered || item.Status == timedquiz.ItemSkipped) {
 		replayScore, replayFeedback := replayExtras(item)
+		replayCompleted := run.Status == timedquiz.StatusCompleted
 		replay := map[string]interface{}{
 			"run_id":         run.ID,
 			"item_id":        item.ID,
@@ -5111,17 +5187,20 @@ func (s *Server) handleTimedQuizAnswer(w http.ResponseWriter, r *http.Request) {
 			"concept_name":   s.timedQuizConceptName(item.ConceptID),
 			"correct":        item.Correct,
 			"feedback":       timedQuizFeedback(item.Correct),
-			"explanation":    item.Explanation,
 			"xp":             item.XPEarned,
 			"xp_adjustment":  item.XPAdjustment,
 			"xp_note":        item.XPNote,
 			"xp_reason_code": item.XPReasonCode,
 			"xp_source":      item.XPSource,
-			"completed":      run.Status == timedquiz.StatusCompleted,
+			"completed":      replayCompleted,
 			"score":          replayScore,
 		}
-		if replayFeedback != "" {
-			replay["grading_feedback"] = replayFeedback
+		if replayCompleted {
+			replay["explanation"] = item.Explanation
+			if replayFeedback != "" {
+				replay["grading_feedback"] = replayFeedback
+			}
+			replay["result"] = s.timedQuizResultPayload(run, items)
 		}
 		writeJSON(w, replay)
 		return
@@ -5135,13 +5214,12 @@ func (s *Server) handleTimedQuizAnswer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if time.Now().UTC().After(run.DeadlineAt) {
-		finalized, ferr := store.FinalizeTimedQuizRun(run.ID, studentID, time.Now().UTC())
+		finalized, finalItems, ferr := s.finalizeTimedQuizRun(store, run, studentID, time.Now().UTC())
 		if ferr != nil {
 			writeError(w, "failed to finalize timed quiz", http.StatusInternalServerError)
 			return
 		}
-		items, _ = store.GetTimedQuizItems(finalized.ID)
-		writeJSON(w, map[string]interface{}{"expired": true, "result": s.timedQuizResultPayload(finalized, items)})
+		writeJSON(w, map[string]interface{}{"expired": true, "result": s.timedQuizResultPayload(finalized, finalItems)})
 		return
 	}
 	claimed, err := store.ClaimTimedQuizItem(item.ID, run.ID, req.SubmissionID)
@@ -5246,9 +5324,14 @@ func (s *Server) handleTimedQuizAnswer(w http.ResponseWriter, r *http.Request) {
 		for i := range fresh {
 			if fresh[i].ID == item.ID && fresh[i].SubmissionID == req.SubmissionID {
 				score, feedback := replayExtras(&fresh[i])
-				out := map[string]interface{}{"run_id": run.ID, "item_id": item.ID, "concept_id": item.ConceptID, "concept_name": s.timedQuizConceptName(item.ConceptID), "correct": fresh[i].Correct, "feedback": timedQuizFeedback(fresh[i].Correct), "explanation": fresh[i].Explanation, "xp": fresh[i].XPEarned, "xp_adjustment": fresh[i].XPAdjustment, "xp_note": fresh[i].XPNote, "xp_reason_code": fresh[i].XPReasonCode, "xp_source": fresh[i].XPSource, "completed": run.Status == timedquiz.StatusCompleted, "score": score}
-				if feedback != "" {
-					out["grading_feedback"] = feedback
+				replayCompleted := run.Status == timedquiz.StatusCompleted
+				out := map[string]interface{}{"run_id": run.ID, "item_id": item.ID, "concept_id": item.ConceptID, "concept_name": s.timedQuizConceptName(item.ConceptID), "correct": fresh[i].Correct, "feedback": timedQuizFeedback(fresh[i].Correct), "xp": fresh[i].XPEarned, "xp_adjustment": fresh[i].XPAdjustment, "xp_note": fresh[i].XPNote, "xp_reason_code": fresh[i].XPReasonCode, "xp_source": fresh[i].XPSource, "completed": replayCompleted, "score": score}
+				if replayCompleted {
+					out["explanation"] = fresh[i].Explanation
+					if feedback != "" {
+						out["grading_feedback"] = feedback
+					}
+					out["result"] = s.timedQuizResultPayload(run, fresh)
 				}
 				writeJSON(w, out)
 				return
@@ -5258,14 +5341,16 @@ func (s *Server) handleTimedQuizAnswer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	items, _ = store.GetTimedQuizItems(run.ID)
+	// Closed-book assessment: withhold worked explanations and proof statement
+	// breakdowns until the entire quiz finishes (or expires), when the complete
+	// review screen is returned in `result`.
 	out := map[string]interface{}{
 		"run_id":         run.ID,
 		"item_id":        item.ID,
 		"concept_id":     item.ConceptID,
 		"concept_name":   s.timedQuizConceptName(item.ConceptID),
 		"correct":        res.Correct,
-		"feedback":       res.Feedback,
-		"explanation":    res.Explanation,
+		"feedback":       timedQuizFeedback(res.Correct),
 		"xp":             res.XP,
 		"xp_adjustment":  res.XPAdjustment,
 		"xp_note":        res.XPNote,
@@ -5274,20 +5359,14 @@ func (s *Server) handleTimedQuizAnswer(w http.ResponseWriter, r *http.Request) {
 		"new_status":     res.NewStatus,
 		"score":          res.Score,
 	}
-	// A proof item's grader feedback names the statements that were missing or
-	// reversed. It travels only beside the public payload it describes.
-	if engine.PublicProofPayload(item.ExpectedAnswer) != nil && res.Feedback != "" {
-		out["grading_feedback"] = res.Feedback
-	}
 	if timedQuizAllDone(items) {
-		finalized, ferr := store.FinalizeTimedQuizRun(run.ID, studentID, time.Now().UTC())
+		finalized, finalItems, ferr := s.finalizeTimedQuizRun(store, run, studentID, time.Now().UTC())
 		if ferr != nil {
 			writeError(w, "failed to finalize timed quiz", http.StatusInternalServerError)
 			return
 		}
-		items, _ = store.GetTimedQuizItems(finalized.ID)
 		out["completed"] = true
-		out["result"] = s.timedQuizResultPayload(finalized, items)
+		out["result"] = s.timedQuizResultPayload(finalized, finalItems)
 	}
 	writeJSON(w, out)
 }
@@ -5357,13 +5436,12 @@ func (s *Server) handleTimedQuizSkip(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if time.Now().UTC().After(run.DeadlineAt) {
-		finalized, ferr := store.FinalizeTimedQuizRun(run.ID, studentID, time.Now().UTC())
+		finalized, finalItems, ferr := s.finalizeTimedQuizRun(store, run, studentID, time.Now().UTC())
 		if ferr != nil {
 			writeError(w, "failed to finalize timed quiz", http.StatusInternalServerError)
 			return
 		}
-		items, _ = store.GetTimedQuizItems(finalized.ID)
-		writeJSON(w, map[string]interface{}{"expired": true, "result": s.timedQuizResultPayload(finalized, items)})
+		writeJSON(w, map[string]interface{}{"expired": true, "result": s.timedQuizResultPayload(finalized, finalItems)})
 		return
 	}
 	claimed, err := store.ClaimTimedQuizItem(item.ID, run.ID, skipID)
@@ -5392,14 +5470,13 @@ func (s *Server) handleTimedQuizSkip(w http.ResponseWriter, r *http.Request) {
 	items, _ = store.GetTimedQuizItems(run.ID)
 	out := map[string]interface{}{"run_id": run.ID, "item_id": item.ID, "skipped": true, "xp": 0}
 	if timedQuizAllDone(items) {
-		finalized, ferr := store.FinalizeTimedQuizRun(run.ID, studentID, time.Now().UTC())
+		finalized, finalItems, ferr := s.finalizeTimedQuizRun(store, run, studentID, time.Now().UTC())
 		if ferr != nil {
 			writeError(w, "failed to finalize timed quiz", http.StatusInternalServerError)
 			return
 		}
-		items, _ = store.GetTimedQuizItems(finalized.ID)
 		out["completed"] = true
-		out["result"] = s.timedQuizResultPayload(finalized, items)
+		out["result"] = s.timedQuizResultPayload(finalized, finalItems)
 	}
 	writeJSON(w, out)
 }
@@ -5437,17 +5514,19 @@ func (s *Server) handleTimedQuizFinalize(w http.ResponseWriter, r *http.Request)
 		writeError(w, "timed quiz not found", http.StatusNotFound)
 		return
 	}
+	var items []storage.TimedQuizItem
 	if run.Status == timedquiz.StatusActive {
-		run, err = store.FinalizeTimedQuizRun(run.ID, studentID, time.Now().UTC())
+		run, items, err = s.finalizeTimedQuizRun(store, run, studentID, time.Now().UTC())
 		if err != nil {
 			writeError(w, "failed to finalize timed quiz", http.StatusInternalServerError)
 			return
 		}
-	}
-	items, err := store.GetTimedQuizItems(run.ID)
-	if err != nil {
-		writeError(w, "failed to load timed quiz result", http.StatusInternalServerError)
-		return
+	} else {
+		items, err = store.GetTimedQuizItems(run.ID)
+		if err != nil {
+			writeError(w, "failed to load timed quiz result", http.StatusInternalServerError)
+			return
+		}
 	}
 	s.writeTimedQuizResult(w, run, items)
 }
@@ -5480,21 +5559,23 @@ func (s *Server) handleTimedQuizResult(w http.ResponseWriter, r *http.Request) {
 		writeError(w, "timed quiz not found", http.StatusNotFound)
 		return
 	}
+	var items []storage.TimedQuizItem
 	if run.Status == timedquiz.StatusActive {
 		if !time.Now().UTC().After(run.DeadlineAt) {
 			writeError(w, "timed quiz is still in progress", http.StatusConflict)
 			return
 		}
-		run, err = store.FinalizeTimedQuizRun(run.ID, studentID, time.Now().UTC())
+		run, items, err = s.finalizeTimedQuizRun(store, run, studentID, time.Now().UTC())
 		if err != nil {
 			writeError(w, "failed to finalize timed quiz", http.StatusInternalServerError)
 			return
 		}
-	}
-	items, err := store.GetTimedQuizItems(run.ID)
-	if err != nil {
-		writeError(w, "failed to load timed quiz result", http.StatusInternalServerError)
-		return
+	} else {
+		items, err = store.GetTimedQuizItems(run.ID)
+		if err != nil {
+			writeError(w, "failed to load timed quiz result", http.StatusInternalServerError)
+			return
+		}
 	}
 	s.writeTimedQuizResult(w, run, items)
 }

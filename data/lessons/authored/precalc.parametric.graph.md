@@ -1,6 +1,6 @@
 # Graphing parametric equations
 
-This lesson focuses on Graphing parametric equations in the precalculus domain. It develops From Cartesian to vector form; Parametric form; Example and connects the key ideas through worked steps and checks. By the end you should be able to Plot y = mx + q point by point from a table; Step t through values to plot (x0+kt, y0+ht) confidently.
+This lesson covers Graphing parametric equations in precalculus, focusing on From Cartesian to vector form, Parametric form and Example. Work through the definitions, worked examples and practice checks below.
 
 ## From Cartesian to vector form
 

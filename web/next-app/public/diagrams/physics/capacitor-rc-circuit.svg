@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="198" viewBox="0 0 460 198">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+
+    <!-- Left: RC Circuit -->
+    <polyline points="45,145 45,55 100,55" fill="none" stroke="#111827" stroke-width="2"/>
+    <!-- Resistor zigzag -->
+    <polyline points="100,55 108,45 118,65 128,45 138,65 148,45 156,55 190,55" fill="none" stroke="#2563eb" stroke-width="2"/>
+    <text x="128" y="38" text-anchor="middle" font-weight="600" fill="#2563eb">R</text>
+    <!-- Capacitor plates -->
+    <line x1="190" y1="55" x2="190" y2="92" stroke="#111827" stroke-width="2"/>
+    <line x1="172" y1="92" x2="208" y2="92" stroke="#059669" stroke-width="2.6"/>
+    <line x1="172" y1="106" x2="208" y2="106" stroke="#059669" stroke-width="2.6"/>
+    <text x="216" y="104" font-weight="600" fill="#059669">C</text>
+    <polyline points="190,106 190,145 45,145" fill="none" stroke="#111827" stroke-width="2"/>
+    <!-- Battery -->
+    <line x1="33" y1="94" x2="57" y2="94" stroke="#dc2626" stroke-width="2.4"/>
+    <line x1="39" y1="104" x2="51" y2="104" stroke="#dc2626" stroke-width="2.4"/>
+    <text x="22" y="104" text-anchor="end" font-weight="600" fill="#dc2626">V₀</text>
+    <text x="118" y="176" text-anchor="middle" font-size="12" fill="#4b5563">τ = RC</text>
+
+    <!-- Right: Charging curve -->
+    <line x1="270" y1="145" x2="435" y2="145" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="270" y1="145" x2="270" y2="38" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="270" y1="55" x2="425" y2="55" stroke="#4b5563" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <text x="262" y="59" text-anchor="end" font-size="11" fill="#4b5563">V₀</text>
+    <path d="M 270 145 Q 305 68 425 58" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+    <text x="438" y="149" font-style="italic" font-size="12" fill="#4b5563">t</text>
+    <text x="276" y="42" font-size="11" fill="#4b5563">V_C(t)</text>
+    <text x="352" y="176" text-anchor="middle" font-size="12" fill="#2563eb">V_C(t) = V₀(1 − e^(−t/RC))</text>
+
+  </g>
+</svg>

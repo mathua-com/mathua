@@ -29,20 +29,20 @@ export const DIAGNOSTIC_BRIEFING: BriefingItem[] = [
 
 export const QUIZ_BRIEFING: BriefingItem[] = [
   {
-    title: 'Up to 5 questions · closed book',
-    detail: 'No countdown is shown. A slow answer is still graded. Keep books and notes shut.',
+    title: '8 questions · 15 minutes · closed book',
+    detail: 'The server tracks the 15-minute clock. Keep books and notes shut until the quiz finishes.',
   },
   {
-    title: 'Covers what you are still learning',
-    detail: 'Questions come from concepts you have learned but not yet mastered.',
+    title: 'Covers what you have learned and mastered',
+    detail: 'Questions sample recently learned concepts alongside mastered material for retention.',
   },
   {
-    title: 'A wrong answer points to the concept',
-    detail: 'The verdict stays short during the check. Concepts worth revisiting are listed at the end and open in Learn for the full explanation.',
+    title: 'Solutions appear after you finish',
+    detail: 'Verdicts stay closed-book during the quiz. Full worked explanations and follow-up reviews appear once you submit.',
   },
   {
-    title: 'XP for each correct answer · retake when due',
-    detail: 'A retake opens again once you have earned enough XP for the next check.',
+    title: 'XP for each correct answer · earn a retake via review',
+    detail: 'Complete follow-up reviews on any missed concepts to unlock a retake, or earn XP toward your next check.',
   },
 ]
 

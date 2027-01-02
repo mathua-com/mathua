@@ -4,6 +4,9 @@ An eigenvalue tells us that some nonzero vector is only stretched by a matrix. T
 
 ## The Eigenspace of an Eigenvalue
 
+
+![One-dimensional eigenspace line invariant under matrix multiplication.](/diagrams/linalg/eigenvector-scaling.svg)
+
 For an eigenvalue $\lambda$ of $A$, the eigenspace is
 
 $$E_\lambda = \ker(A - \lambda I).$$

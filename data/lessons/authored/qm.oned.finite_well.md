@@ -4,6 +4,9 @@ Real confining potentials—semiconductor quantum wells, nuclear potentials and 
 
 ## Symmetric well parity and evanescent tails
 
+
+![Bound-state quantum wavefunctions and quantized energy levels in a one-dimensional potential well.](/diagrams/physics/particle-in-box-levels.svg)
+
 Centering the well of width $2a$ on $[-a, a]$ with $V(x) = -V_0$ inside and 0 outside preserves inversion symmetry $V(-x) = V(x)$. Nondegenerate bound states alternate between even parity ($\cos(kx)$ inside) and odd parity ($\sin(kx)$ inside), matched smoothly to $e^{-\kappa|x|}$ tails outside.
 
 ## Transcendental quantization conditions

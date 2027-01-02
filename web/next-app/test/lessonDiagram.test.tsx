@@ -33,7 +33,7 @@ function mockFetch(svgDoc: string, ok = true) {
 type LessonDiagramProps = { src: string; alt: string; maxHeight?: number }
 
 describe('LessonDiagram', () => {
-  let LessonDiagram: (props: LessonDiagramProps) => React.JSX.Element
+  let LessonDiagram: React.ComponentType<LessonDiagramProps>
 
   beforeEach(async () => {
     fetchMock.mockReset()

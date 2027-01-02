@@ -699,7 +699,6 @@ Round 18.379 to the nearest hundredth.
 
 |  |  |
 |----|----|
-|  |  |
 | Locate the hundredths place and mark it with an arrow. |  |
 | Underline the digit to the right of the 7. |  |
 | Because 9 is greater than or equal to 5, add 1 to the 7. |  |
@@ -723,7 +722,6 @@ Round 18.379 to the nearest (a) tenth (b) whole number.
 |  |  |
 |----|----|
 | (a) Round 18.379 to the nearest tenth. |  |
-|  |  |
 | Locate the tenths place and mark it with an arrow. |  |
 | Underline the digit to the right of the tenths digit. |  |
 | Because 7 is greater than or equal to 5, add 1 to the 3. |  |
@@ -733,7 +731,6 @@ Round 18.379 to the nearest (a) tenth (b) whole number.
 |  |  |
 |----|----|
 | (b) Round 18.379 to the nearest whole number. |  |
-|  |  |
 | Locate the ones place and mark it with an arrow. |  |
 | Underline the digit to the right of the ones place. |  |
 | Since 3 is not greater than or equal to 5, do not add 1 to the 8. |  |

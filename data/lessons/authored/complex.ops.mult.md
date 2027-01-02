@@ -1,6 +1,6 @@
 # Multiply complex numbers
 
-This lesson focuses on Multiply complex numbers in the complex numbers domain. It develops Introduction; Sum and difference of complex numbers; Product of complex numbers and connects the key ideas through worked steps and checks. By the end you should be able to Split each factor into a + bi; Add real parts and imaginary parts separately confidently.
+This lesson covers Multiply complex numbers in complex numbers, focusing on Introduction, Sum and difference of complex numbers and Product of complex numbers. Work through the definitions, worked examples and practice checks below.
 
 ## Introduction
 

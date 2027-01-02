@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="234" viewBox="0 0 450 234">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+
+    <line x1="25" y1="115" x2="425" y2="115" stroke="#6b7280" stroke-width="1.4"/>
+    <!-- Converging lens -->
+    <path d="M 225 40 Q 240 115 225 190 Q 210 115 225 40 Z" fill="rgba(37, 99, 235, 0.10)" stroke="#2563eb" stroke-width="2"/>
+    <circle cx="155" cy="115" r="3.5" fill="#111827"/><text x="155" y="133" text-anchor="middle" font-size="12">F</text>
+    <circle cx="295" cy="115" r="3.5" fill="#111827"/><text x="295" y="133" text-anchor="middle" font-size="12">F′</text>
+    <!-- Object at x=95, height 55 -> d_o = 130, f = 70 => d_i = 151.7 -> x=376.7, h_i = -64.2 -->
+    <line x1="95" y1="115" x2="95" y2="62" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-g)"/>
+    <text x="95" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="#059669">Object</text>
+    <!-- Principal rays -->
+    <polyline points="95,62 225,62 377,177" fill="none" stroke="#dc2626" stroke-width="1.6"/>
+    <line x1="95" y1="62" x2="377" y2="177" stroke="#d97706" stroke-width="1.6"/>
+    <!-- Real inverted image -->
+    <line x1="377" y1="115" x2="377" y2="174" stroke="#2563eb" stroke-width="2.6" marker-end="url(#arr-b)"/>
+    <text x="377" y="196" text-anchor="middle" font-size="12" font-weight="600" fill="#2563eb">Image</text>
+    <text x="225" y="218" text-anchor="middle" font-size="12" fill="#4b5563">Thin-lens equation: 1/d_o + 1/d_i = 1/f</text>
+
+  </g>
+</svg>

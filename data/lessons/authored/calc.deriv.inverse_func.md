@@ -1,6 +1,6 @@
 # Derivatives of inverse functions
 
-This lesson focuses on Derivatives of inverse functions in the calc1 domain. It develops Inverse function rule; Worked inverse examples; Fundamental derivative table and connects the key ideas through worked steps and checks. By the end you should be able to State (f^-1)'(y) = 1/f'(x); Evaluate f'(2) = 12 for x^3 at the preimage confidently.
+This lesson covers Derivatives of inverse functions in calc1, focusing on Inverse function rule, Worked inverse examples and Fundamental derivative table. Work through the definitions, worked examples and practice checks below.
 
 ## Example 1
 

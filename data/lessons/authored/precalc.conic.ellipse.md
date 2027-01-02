@@ -1,6 +1,6 @@
 # Ellipses: standard form, vertices, and foci
 
-This lesson focuses on Ellipses: standard form, vertices, and foci in the precalculus domain. It develops Introduction to conic sections; What is an ellipse; Why is the sum of distances to the foci always constant in an ellipse? and connects the key ideas through worked steps and checks. By the end you should be able to Collect the six terms into f(x,y) = 0; Add PF1 + PF2 and set the sum to 2a confidently.
+This lesson covers Ellipses: standard form, vertices, and foci in precalculus, focusing on Introduction to conic sections, What is an ellipse and Why is the sum of distances to the foci always constant in an ellipse?. Work through the definitions, worked examples and practice checks below.
 
 ## Introduction to conic sections
 
@@ -16,7 +16,7 @@ Given two fixed points in the plane, \( F_1 \) and \( F_2 \), an ellipse is defi
 
 \[\overline{PF_1} + \overline{PF_2} = \text{constant} \]
 
-![](/diagrams/algebrica/ellipse-1.png)
+![Equation and graph of an ellipse](/diagrams/algebrica/ellipse-1.svg)
 
 \( F_1 \) and \( F_2 \) are the foci of the ellipse. Assuming that the focus \( F_1 \) has coordinates \( (-c, 0) \) and the focus \( F_2 \) has coordinates \( (c, 0) \), the distance between \( F_1 \) and \( F_2 \) is called the focal distance and is equal to \( 2c \). The midpoint of the segment \( \overline{F_1F_2} \) is the center of the ellipse.
 
@@ -26,7 +26,7 @@ We define the major axis and minor axis of the ellipse, respectively, as the lon
 
 By choosing a point \( P = (a, 0) \), located at the right endpoint of the major axis, we consider the case where the ellipse intersects the \( x \)-axis at its farthest horizontal extent. In this configuration, the distance from the left focus \( F_1 = (-c, 0) \) to the point \( P \) is \(\overline{F_1P} = a + c\). Similarly, we have \(\overline{F_2P} = a + c\).
 
-![](/diagrams/algebrica/ellipse-2.png)
+![Ellipses: standard form, vertices, and foci](/diagrams/algebrica/ellipse-2.svg)
 
 From this, we conclude that the constant sum of the distances from any point on the ellipse to the two foci is:
 

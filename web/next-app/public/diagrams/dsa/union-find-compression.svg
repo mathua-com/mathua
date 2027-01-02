@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="215" viewBox="0 0 440 215">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+
+    <!-- Before compression -->
+    <text x="95" y="24" text-anchor="middle" font-size="12" font-weight="600">Before Find(4)</text>
+    <circle cx="95" cy="48" r="13" fill="rgba(37, 99, 235, 0.10)" stroke="#2563eb" stroke-width="2"/><text x="95" y="53" text-anchor="middle" font-weight="600">1</text>
+    <line x1="95" y1="84" x2="95" y2="63" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr)"/>
+    <circle cx="95" cy="96" r="13" fill="#ffffff" stroke="#111827" stroke-width="1.6"/><text x="95" y="101" text-anchor="middle">2</text>
+    <line x1="95" y1="132" x2="95" y2="111" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr)"/>
+    <circle cx="95" cy="144" r="13" fill="#ffffff" stroke="#111827" stroke-width="1.6"/><text x="95" y="149" text-anchor="middle">3</text>
+    <line x1="95" y1="180" x2="95" y2="159" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr)"/>
+    <circle cx="95" cy="192" r="13" fill="rgba(220, 38, 38, 0.10)" stroke="#dc2626" stroke-width="1.8"/><text x="95" y="197" text-anchor="middle" font-weight="600">4</text>
+
+    <line x1="145" y1="115" x2="215" y2="115" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-b)"/>
+    <text x="180" y="105" text-anchor="middle" font-size="11" fill="#2563eb">compress</text>
+
+    <!-- After compression -->
+    <text x="320" y="24" text-anchor="middle" font-size="12" font-weight="600">After Path Compression</text>
+    <circle cx="320" cy="65" r="14" fill="rgba(37, 99, 235, 0.10)" stroke="#2563eb" stroke-width="2"/><text x="320" y="70" text-anchor="middle" font-weight="600">1</text>
+    <line x1="255" y1="135" x2="309" y2="79" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-g)"/>
+    <line x1="320" y1="135" x2="320" y2="82" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-g)"/>
+    <line x1="385" y1="135" x2="331" y2="79" stroke="#059669" stroke-width="1.8" marker-end="url(#arr-g)"/>
+    <circle cx="255" cy="148" r="13" fill="#ffffff" stroke="#111827" stroke-width="1.6"/><text x="255" y="153" text-anchor="middle">2</text>
+    <circle cx="320" cy="148" r="13" fill="#ffffff" stroke="#111827" stroke-width="1.6"/><text x="320" y="153" text-anchor="middle">3</text>
+    <circle cx="385" cy="148" r="13" fill="rgba(5, 150, 105, 0.10)" stroke="#059669" stroke-width="1.8"/><text x="385" y="153" text-anchor="middle" font-weight="600">4</text>
+    <text x="320" y="192" text-anchor="middle" font-size="12" fill="#4b5563">Amortized O(α(n)) per operation</text>
+
+  </g>
+</svg>

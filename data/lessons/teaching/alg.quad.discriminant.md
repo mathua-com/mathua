@@ -12,7 +12,7 @@ $$
 
 where $a$ is some nonzero number.
 
-When $b=0$ and the equation's form is $ax^2+c=0$, then we can simply use the square root property to solve it as we did with equations like this in  the section . But can we solve equations where $b\neq0$? A general method for doing this is to use the *quadratic formula*.
+When $b=0$ and the equation's form is $ax^2+c=0$, then we can simply use the square root property to solve it as we did with equations like this in an earlier section . But can we solve equations where $b\neq0$? A general method for doing this is to use the *quadratic formula*.
 
 **Fact**
 
@@ -24,7 +24,7 @@ $$
  x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}
 $$
 
-As we have seen from solving quadratic equations in  the section , there can be two solutions to a quadratic equation. Both solutions are represented in the quadratic formula because of the $\pm$ symbol. We could write the two solutions separately:
+As we have seen from solving quadratic equations in an earlier section , there can be two solutions to a quadratic equation. Both solutions are represented in the quadratic formula because of the $\pm$ symbol. We could write the two solutions separately:
 
 $$
 \begin{aligned}x=\frac{-b-\sqrt{b^2-4ac}}{2a}&&\text{ or }&& x=\frac{-b+\sqrt{b^2-4ac}}{2a}\end{aligned}
@@ -231,6 +231,12 @@ Given a quadratic equation, will the quadratic formula always lead you to two so
 ## Theorem (the discriminant classifies the roots)
 
 For $ax^2+bx+c=0$ the discriminant is $\Delta=b^2-4ac$: two distinct real roots when $\Delta>0$, one repeated real root when $\Delta=0$, and a conjugate pair of non-real roots when $\Delta<0$.
+
+![Parabola intersecting the x-axis at two real roots when the discriminant is positive.](/diagrams/algebrica/geometric-interpretation-quadratic-equations-1.svg)
+
+![Parabola tangent to the x-axis at one repeated root when the discriminant is zero.](/diagrams/algebrica/geometric-interpretation-quadratic-equations-2.svg)
+
+![Parabola remaining above the x-axis with no real roots when the discriminant is negative.](/diagrams/algebrica/geometric-interpretation-quadratic-equations-3.svg)
 
 ## Proof
 

@@ -4,6 +4,9 @@ This lesson develops Matrix addition and scalar multiplication in linear algebra
 
 ## Introduction
 
+
+![Matrix row and column indexing used for entrywise addition and scalar multiplication.](/diagrams/linalg/matrix-rows-cols.svg)
+
 A matrix is a rectangular array of real numbers arranged in rows and columns. A matrix with \( m \) rows and \( n \) columns is said to have dimensions \( m \\times n \), and is called an \( m \\times n \) matrix. For example, a \( 3 \\times 2 \) matrix has 3 rows and 2 columns. Each number appearing in a matrix is called an element. Elements are identified by two subscript indices: the first indicates the row and the second the column. Thus \( a_{2,3} \) denotes the element in the second row and third column. A matrix \( A \) of dimensions \( m \\times n \) is written as follows:
 
 \[

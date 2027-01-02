@@ -62,7 +62,7 @@ Treating \(dy\) as the exact change can give a wrong answer even for a polynomia
 
 At the point \((x,f(x))\), the tangent line has slope \(f'(x)\). Its height at the input \(x+dx\) is \(f(x)+f'(x)dx\). Thus \(dy\) is its signed vertical change, including negative changes when the slope and increment have opposite signs.
 
-![](/diagrams/algebrica/differential.png)
+![Diagram illustrating differential](/diagrams/algebrica/differential.png)
 
 For \(dx\ne0\), the ratio \(dy/dx\) equals \(f'(x)\). When \(dx=0\), the ratio is undefined even though the derivative exists. If \(f'(x)=0\), the tangent is horizontal and \(dy=0\) for every admissible increment.
 

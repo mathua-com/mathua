@@ -677,3 +677,44 @@ func TestGraphBasicsLessonKeepsItsFigures(t *testing.T) {
 		}
 	}
 }
+
+func TestKPAssetsIncludesSubsectionFigures(t *testing.T) {
+	body := strings.Join([]string{
+		"# Topic",
+		"",
+		"## First section",
+		"Opening prose.",
+		"![Direct figure](/diagrams/algebrica/a.svg)",
+		"",
+		"### Worked example",
+		"Nested explanation.",
+		"![Subsection figure](/diagrams/algebrica/b.svg)",
+		"",
+		"#### Note",
+		"![Deep subsection figure](/diagrams/algebrica/c.svg)",
+		"",
+		"## Second section",
+		"![Sibling figure](/diagrams/algebrica/d.svg)",
+	}, "\n")
+
+	l := &Loader{
+		concepts: map[string]*Lesson{
+			"test.concept": {
+				Title:  "Topic",
+				Body:   body,
+				Assets: ExtractAssets(body, []string{"test.concept"}),
+			},
+		},
+	}
+
+	got := l.KPAssets("test.concept", KP{Label: "First", Section: "First section"})
+	if len(got) != 3 {
+		t.Fatalf("KPAssets returned %d assets, want 3 (direct + nested subsections): %+v", len(got), got)
+	}
+	wantIDs := []string{"a.svg", "b.svg", "c.svg"}
+	for i, want := range wantIDs {
+		if got[i].ID != want {
+			t.Errorf("asset[%d].ID = %q, want %q", i, got[i].ID, want)
+		}
+	}
+}

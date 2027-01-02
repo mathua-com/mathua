@@ -63,7 +63,7 @@ const PLUS_FEATURES = [
   },
   {
     title: 'Cited Document Q&A',
-    body: 'Ask questions across files imported into your Document Library and get answers grounded in exact page and section citations, with optional syllabus change proposals sent to Approvals.',
+    body: 'Ask questions across files and notes imported into your Document Library, including Obsidian vaults and Notion pages. Answers are grounded in exact page and section citations, with optional syllabus change proposals sent to Approvals.',
     href: '/agent',
   },
   {
@@ -72,8 +72,8 @@ const PLUS_FEATURES = [
     href: '/settings',
   },
   {
-    title: 'Study reports & transcript exports',
-    body: 'Create a formatted JSON study report or a course and progress transcript CSV asynchronously. Downloads are authenticated, expire after 24 hours and never include credentials or private model history. The raw privacy export stays free.',
+    title: 'Study reports, transcripts & study exports',
+    body: 'Create a formatted JSON study report, a course and progress transcript CSV, an Obsidian vault ZIP, a Markdown vault ZIP, a Logseq graph ZIP or a static Anki TSV file asynchronously. Upload formatted exports to a connected Google Drive or OneDrive account. Use the Obsidian companion plugin with a scoped token. Downloads are authenticated, expire after 24 hours and never include credentials, private model history, lesson prose or answer keys. The raw privacy export stays free.',
     href: '/docs/study-tools',
   },
 ]
@@ -238,7 +238,7 @@ export default function UpgradePage() {
         <p className="max-w-3xl font-mono text-[12px] leading-6 text-mathua-secondary">
           Extra learning tools built on top of the free Mathua curriculum: Course Mapper for syllabi
           and textbooks, Socratic Tutor and Reasoning Lab, exam readiness, cited Document Q&amp;A,
-          formatted study reports and CSV exports and Bring Your Own AI / MCP integrations. One base
+          formatted study exports including Obsidian vaults and Bring Your Own AI / MCP integrations. One base
           price in US dollars (Paddle converts to your local currency and handles tax at checkout).
         </p>
 
@@ -261,8 +261,8 @@ export default function UpgradePage() {
                   : isContributor
                     ? 'Your approved contributor record grants every Mathua Plus capability. There is no subscription and no charge.'
                     : isAdminGrant
-                      ? 'Your account has complimentary Mathua Plus access across Course Mapper, Reasoning Lab, Socratic Tutor, Document Q&A, formatted study exports and AI integrations. There is no subscription and no charge.'
-                      : 'Your Mathua Plus access is active across Course Mapper, Reasoning Lab, Socratic Tutor, Document Q&A, formatted study exports and AI integrations.'}
+                      ? 'Your account has complimentary Mathua Plus access across Course Mapper, Reasoning Lab, Socratic Tutor, Document Q&A, Notion page import, formatted study exports including Obsidian vaults and AI integrations. There is no subscription and no charge.'
+                      : 'Your Mathua Plus access is active across Course Mapper, Reasoning Lab, Socratic Tutor, Document Q&A, Notion page import, formatted study exports including Obsidian vaults and AI integrations.'}
             </p>
             <dl className="mt-4 grid gap-3 font-mono text-[11px] text-mathua-secondary sm:grid-cols-2">
               <div>

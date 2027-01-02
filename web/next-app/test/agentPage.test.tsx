@@ -1,18 +1,27 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import AgentPage from '../app/agent/page'
 
-const getConfigMock = vi.fn()
-const askAgentMock = vi.fn()
-const listPlaybooksMock = vi.fn()
-const listAIConnectionsMock = vi.fn()
-const listByokKeysMock = vi.fn()
+const mocks = vi.hoisted(() => ({
+  getConfig: vi.fn(),
+  listPlaybooks: vi.fn(),
+  listAIConnections: vi.fn(),
+  listByokKeys: vi.fn(),
+  createAITurn: vi.fn(),
+  getAITurn: vi.fn(),
+  listAITurnEvents: vi.fn(),
+  cancelAITurn: vi.fn(),
+}))
 
 vi.mock('../lib/api', () => ({
-  getConfig: (...a: unknown[]) => getConfigMock(...a),
-  askAgent: (...a: unknown[]) => askAgentMock(...a),
-  listPlaybooks: (...a: unknown[]) => listPlaybooksMock(...a),
-  listAIConnections: (...a: unknown[]) => listAIConnectionsMock(...a),
-  listByokKeys: (...a: unknown[]) => listByokKeysMock(...a),
+  getConfig: mocks.getConfig,
+  listPlaybooks: mocks.listPlaybooks,
+  listAIConnections: mocks.listAIConnections,
+  listByokKeys: mocks.listByokKeys,
+  createAITurn: mocks.createAITurn,
+  getAITurn: mocks.getAITurn,
+  listAITurnEvents: mocks.listAITurnEvents,
+  cancelAITurn: mocks.cancelAITurn,
 }))
 
 vi.mock('../lib/auth', () => ({
@@ -22,16 +31,121 @@ vi.mock('../lib/auth', () => ({
 vi.mock('../components/app-shell', () => ({
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }))
-vi.mock('../components/Footer', () => ({ default: () => <div data-testid="footer-stub" /> }))
 
-import AgentPage from '../app/agent/page'
+vi.mock('../components/Footer', () => ({
+  default: () => <div data-testid="footer-stub" />,
+}))
 
-describe('Assistant page', () => {
-  beforeEach(() => {
-    getConfigMock.mockReset().mockResolvedValue({ agent_enabled: true })
-    askAgentMock.mockReset()
-    listPlaybooksMock.mockReset().mockResolvedValue([])
-    listAIConnectionsMock.mockReset().mockResolvedValue({
+function makeTurn(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'turn_1',
+    capability: 'document_assistant',
+    status: 'running',
+    attempts: 1,
+    cancel_requested: false,
+    created_at: '2027-01-01T00:00:00Z',
+    updated_at: '2027-01-01T00:00:01Z',
+    ...overrides,
+  }
+}
+
+function makeAnswer(overrides: Record<string, unknown> = {}) {
+  return {
+    answer: 'Week 1 covers limits.',
+    citations: [],
+    truncated: false,
+    tool_calls: 0,
+    ...overrides,
+  }
+}
+
+function resultEvent(payload: unknown, seq = 1) {
+  return {
+    turn_id: 'turn_1',
+    seq,
+    kind: 'result',
+    payload,
+    created_at: '2027-01-01T00:00:02Z',
+  }
+}
+
+function enableCompletedAnswer(payload: unknown) {
+  mocks.createAITurn.mockResolvedValue({ turn: makeTurn({ status: 'running' }), created: true })
+  mocks.getAITurn.mockResolvedValue({ turn: makeTurn({ status: 'completed' }) })
+  mocks.listAITurnEvents.mockResolvedValue({ events: [resultEvent(payload)] })
+}
+
+async function askQuestion(question: string) {
+  const input = await screen.findByLabelText('Your question')
+  fireEvent.change(input, { target: { value: question } })
+  fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
+}
+
+beforeEach(() => {
+  mocks.getConfig.mockReset().mockResolvedValue({ agent_enabled: true })
+  mocks.listPlaybooks.mockReset().mockResolvedValue([])
+  mocks.listAIConnections.mockReset().mockResolvedValue({
+    enabled: true,
+    connections: [],
+    routing: {
+      default_connection_id: '',
+      default_model: '',
+      task_routes: {},
+      explicit_fallback_enabled: false,
+      fallback_connection_ids: [],
+    },
+    usage: [],
+  })
+  mocks.listByokKeys.mockReset().mockResolvedValue({ enabled: true, providers: [], keys: [] })
+  mocks.createAITurn.mockReset().mockResolvedValue({ turn: makeTurn(), created: true })
+  mocks.getAITurn.mockReset().mockResolvedValue({ turn: makeTurn({ status: 'completed' }) })
+  mocks.listAITurnEvents.mockReset().mockResolvedValue({ events: [] })
+  mocks.cancelAITurn.mockReset().mockResolvedValue({ turn: makeTurn({ status: 'cancelled', cancel_requested: true }) })
+})
+
+afterEach(() => {
+  cleanup()
+})
+
+describe('AgentPage', () => {
+  it('explains when the deployment has no assistant', async () => {
+    mocks.getConfig.mockResolvedValue({ agent_enabled: false })
+    render(<AgentPage />)
+    expect(await screen.findByText('The assistant is not enabled here.')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Your question')).not.toBeInTheDocument()
+  })
+
+  it('enables the assistant when a modern AI connection is configured', async () => {
+    mocks.getConfig.mockResolvedValue({
+      agent_enabled: false,
+      byok_enabled: true,
+      documents_enabled: true,
+      extractions_enabled: true,
+    })
+    mocks.listAIConnections.mockResolvedValue({
+      enabled: true,
+      connections: [{ id: 'conn_1' }],
+      routing: {
+        default_connection_id: '',
+        default_model: '',
+        task_routes: {},
+        explicit_fallback_enabled: false,
+        fallback_connection_ids: [],
+      },
+      usage: [],
+    })
+    render(<AgentPage />)
+    expect(await screen.findByLabelText('Your question')).toBeInTheDocument()
+  })
+
+  it('falls back to a legacy BYOK key when no modern connection exists', async () => {
+    mocks.getConfig.mockResolvedValue({
+      agent_enabled: false,
+      byok_enabled: true,
+      documents_enabled: true,
+      extractions_enabled: true,
+    })
+    mocks.listAIConnections.mockResolvedValue({
       enabled: true,
       connections: [],
       routing: {
@@ -43,159 +157,159 @@ describe('Assistant page', () => {
       },
       usage: [],
     })
-    listByokKeysMock.mockReset().mockResolvedValue({ enabled: true, providers: [], keys: [] })
-  })
-
-  it('explains when the deployment has no assistant', async () => {
-    getConfigMock.mockResolvedValue({ agent_enabled: false })
-    render(<AgentPage />)
-    expect(await screen.findByText('The assistant is not enabled here.')).toBeInTheDocument()
-    expect(screen.queryByLabelText('Your question')).toBeNull()
-  })
-
-  it('enables the assistant when a modern AI connection is configured', async () => {
-    getConfigMock.mockResolvedValue({
-      agent_enabled: false,
-      byok_enabled: true,
-      documents_enabled: true,
-      extractions_enabled: true,
-    })
-    listAIConnectionsMock.mockResolvedValue({
-      enabled: true,
-      connections: [{ id: 'conn_aimlapi', provider_id: 'aimlapi' }],
-      routing: {
-        default_connection_id: 'conn_aimlapi',
-        default_model: 'google/gemini-2.5-flash',
-        task_routes: {},
-        explicit_fallback_enabled: false,
-        fallback_connection_ids: [],
-      },
-      usage: [],
-    })
+    mocks.listByokKeys.mockResolvedValue({ enabled: true, providers: [], keys: [{ id: 'key_1' }] })
     render(<AgentPage />)
     expect(await screen.findByLabelText('Your question')).toBeInTheDocument()
-    expect(listByokKeysMock).not.toHaveBeenCalled()
   })
 
-  it('falls back to legacy BYOK keys for older AI setups', async () => {
-    getConfigMock.mockResolvedValue({
-      agent_enabled: false,
-      byok_enabled: true,
-      documents_enabled: true,
-      extractions_enabled: true,
-    })
-    listByokKeysMock.mockResolvedValue({
-      enabled: true,
-      providers: [],
-      keys: [{ provider: 'openai', label: 'OpenAI', key_hint: 'sk-...1234', model: 'gpt-4o-mini' }],
-    })
+  it('creates a durable turn and renders the answer with a page citation', async () => {
+    enableCompletedAnswer(
+      makeAnswer({
+        citations: [
+          {
+            document_id: 'doc_1',
+            document_name: 'syllabus.pdf',
+            extraction_version: 1,
+            page: 2,
+            ordinal: 1,
+            heading: 'Week 1',
+            sha256: 'abc',
+          },
+        ],
+      }),
+    )
     render(<AgentPage />)
-    expect(await screen.findByLabelText('Your question')).toBeInTheDocument()
-    expect(listAIConnectionsMock).toHaveBeenCalled()
-  })
-
-  it('answers with the passages the server collected', async () => {
-    askAgentMock.mockResolvedValue({
-      answer: 'Week 1 covers limits.',
-      citations: [
-        {
-          document_id: 'doc-1',
-          document_name: 'syllabus.pdf',
-          extraction_version: 1,
-          page: 2,
-          ordinal: 2,
-          heading: 'Week 1',
-          sha256: 'a'.repeat(64),
-        },
-      ],
-      truncated: false,
-      tool_calls: 1,
-    })
-    render(<AgentPage />)
-    fireEvent.change(await screen.findByLabelText('Your question'), {
-      target: { value: 'Which week covers limits?' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
+    await askQuestion('Which week covers limits?')
 
     expect(await screen.findByText('Week 1 covers limits.')).toBeInTheDocument()
-    expect(askAgentMock).toHaveBeenCalledWith('Which week covers limits?')
+    expect(mocks.createAITurn).toHaveBeenCalledTimes(1)
+    const [capability, request, key] = mocks.createAITurn.mock.calls[0]
+    expect(capability).toBe('document_assistant')
+    expect(request).toEqual({ question: 'Which week covers limits?' })
+    expect(typeof key).toBe('string')
+    expect(key.length).toBeGreaterThan(0)
     expect(screen.getByText('syllabus.pdf')).toBeInTheDocument()
     expect(screen.getByText(/page 2 · Week 1 · text v1/)).toBeInTheDocument()
   })
 
-  it('names a section when the file does not paginate', async () => {
-    askAgentMock.mockResolvedValue({
-      answer: 'Derivatives are in week 2.',
-      citations: [
-        {
-          document_id: 'doc-2',
-          document_name: 'notes.md',
-          extraction_version: 2,
-          page: 0,
-          ordinal: 3,
-          sha256: 'b'.repeat(64),
-        },
-      ],
-      truncated: false,
-      tool_calls: 1,
-    })
+  it('renders a section citation for unpaginated text', async () => {
+    enableCompletedAnswer(
+      makeAnswer({
+        citations: [
+          {
+            document_id: 'doc_2',
+            document_name: 'notes.md',
+            extraction_version: 2,
+            page: 0,
+            ordinal: 3,
+            heading: '',
+            sha256: 'def',
+          },
+        ],
+      }),
+    )
     render(<AgentPage />)
-    fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'Where are derivatives?' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
+    await askQuestion('What is a limit?')
 
     expect(await screen.findByText(/section 3 · text v2/)).toBeInTheDocument()
   })
 
-  it('reports a refusal without inventing an answer', async () => {
-    askAgentMock.mockRejectedValue(new Error('integrations are paused'))
+  it('shows a failed turn error without an answer', async () => {
+    mocks.createAITurn.mockResolvedValue({ turn: makeTurn(), created: true })
+    mocks.getAITurn.mockResolvedValue({
+      turn: makeTurn({ status: 'failed', error: 'integrations are paused' }),
+    })
     render(<AgentPage />)
-    fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'anything' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
+    await askQuestion('Which week covers limits?')
 
-    await waitFor(() => expect(screen.getByText('integrations are paused')).toBeInTheDocument())
-    expect(screen.queryByText('Answer')).toBeNull()
+    expect(await screen.findByText('integrations are paused')).toBeInTheDocument()
+    expect(screen.queryByText('Answer')).not.toBeInTheDocument()
   })
 
-  it('says so plainly when no passage was used', async () => {
-    askAgentMock.mockResolvedValue({ answer: 'I could not find that in your documents.', citations: [], truncated: false, tool_calls: 0 })
+  it('explains when no passage was used', async () => {
+    enableCompletedAnswer(makeAnswer({ citations: [] }))
     render(<AgentPage />)
-    fireEvent.change(await screen.findByLabelText('Your question'), { target: { value: 'anything' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
+    await askQuestion('What is a limit?')
 
     expect(await screen.findByText('No passage was used for this answer.')).toBeInTheDocument()
   })
 
-  it('sends a selected reference playbook with the question', async () => {
-    listPlaybooksMock.mockResolvedValue([
-      {
-        id: 'pbk_1',
-        slug: 'proof-guide',
-        name: 'Proof Guide',
-        checksum: 'checksum',
-        created_at: '2026-12-31T00:00:00Z',
-        updated_at: '2026-12-31T00:00:00Z',
-      },
+  it('sends the selected playbook with the question', async () => {
+    mocks.listPlaybooks.mockResolvedValue([
+      { id: 'pbk_1', name: 'Proof coach', slug: 'proof-coach', checksum: 'abc', created_at: '', updated_at: '' },
     ])
-    askAgentMock.mockResolvedValue({
-      answer: 'Use the triangle inequality.',
-      citations: [],
-      truncated: false,
-      tool_calls: 0,
-    })
+    enableCompletedAnswer(makeAnswer())
     render(<AgentPage />)
-    fireEvent.change(await screen.findByLabelText('Reference playbook'), { target: { value: 'pbk_1' } })
-    fireEvent.change(screen.getByLabelText('Your question'), { target: { value: 'How do I prove this?' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
 
-    expect(await screen.findByText('Use the triangle inequality.')).toBeInTheDocument()
-    expect(askAgentMock).toHaveBeenCalledWith('How do I prove this?', 'pbk_1')
+    const select = await screen.findByLabelText('Reference playbook')
+    fireEvent.change(select, { target: { value: 'pbk_1' } })
+    await askQuestion('How do I prove this?')
+
+    expect(await screen.findByText('Week 1 covers limits.')).toBeInTheDocument()
+    expect(mocks.createAITurn.mock.calls[0][1]).toEqual({
+      question: 'How do I prove this?',
+      playbook_id: 'pbk_1',
+    })
   })
 
-  it('names the plan when the assistant is refused on a Free account', async () => {
-    askAgentMock.mockRejectedValue(new Error('capability not available on this plan'))
+  it('maps a plan refusal to the upgrade guidance', async () => {
+    mocks.createAITurn.mockRejectedValue(new Error('capability not available on this plan'))
     render(<AgentPage />)
-    fireEvent.change(await screen.findByLabelText(/Your question/i), { target: { value: 'Which week covers limits?' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
+    await askQuestion('Which week covers limits?')
+
     expect(await screen.findByText(/The assistant needs Mathua Plus/)).toBeInTheDocument()
+    expect(screen.queryByText('Answer')).not.toBeInTheDocument()
+  })
+
+  it('shows a running turn with cancel and polls until the answer arrives', async () => {
+    mocks.createAITurn.mockResolvedValue({ turn: makeTurn({ status: 'queued' }), created: true })
+    let turnPolls = 0
+    let eventPolls = 0
+    mocks.getAITurn.mockImplementation(async () => {
+      turnPolls += 1
+      return { turn: makeTurn({ status: turnPolls === 1 ? 'running' : 'completed' }) }
+    })
+    mocks.listAITurnEvents.mockImplementation(async () => {
+      eventPolls += 1
+      return { events: eventPolls === 1 ? [] : [resultEvent(makeAnswer())] }
+    })
+    render(<AgentPage />)
+    await askQuestion('Which week covers limits?')
+
+    expect(await screen.findByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+    expect(await screen.findByText('Week 1 covers limits.', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.getByText('Answer')).toBeInTheDocument()
+  })
+
+  it('cancels a running turn and shows the cancelled state', async () => {
+    mocks.createAITurn.mockResolvedValue({ turn: makeTurn({ status: 'running' }), created: true })
+    let cancelled = false
+    mocks.getAITurn.mockImplementation(async () => ({
+      turn: makeTurn(cancelled ? { status: 'cancelled', cancel_requested: true } : { status: 'running' }),
+    }))
+    mocks.cancelAITurn.mockImplementation(async () => {
+      cancelled = true
+      return { turn: makeTurn({ status: 'cancelled', cancel_requested: true }) }
+    })
+    render(<AgentPage />)
+    await askQuestion('Which week covers limits?')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+    expect(mocks.cancelAITurn).toHaveBeenCalledWith('turn_1')
+    expect(await screen.findByText('This answer was cancelled.', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.queryByText('Answer')).not.toBeInTheDocument()
+  })
+
+  it('reuses the submission idempotency key after a failed create request', async () => {
+    mocks.createAITurn.mockRejectedValueOnce(new Error('network down'))
+    mocks.getAITurn.mockResolvedValue({ turn: makeTurn({ status: 'completed' }) })
+    mocks.listAITurnEvents.mockResolvedValue({ events: [resultEvent(makeAnswer())] })
+    render(<AgentPage />)
+    await askQuestion('Which week covers limits?')
+
+    expect(await screen.findByText('network down')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }))
+    expect(await screen.findByText('Week 1 covers limits.')).toBeInTheDocument()
+    expect(mocks.createAITurn.mock.calls[1][2]).toBe(mocks.createAITurn.mock.calls[0][2])
   })
 })

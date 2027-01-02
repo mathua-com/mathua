@@ -5,6 +5,9 @@ The **circumference** is the perimeter of a circle, the distance around it. What
 
 ## The Number Pi
 
+
+![Circle with radius r and diameter d illustrating circumference C = 2 pi r = pi d.](/diagrams/geometry/circle-parts.svg)
+
 Measure any circle's circumference and divide by its diameter: you get approximately $3.14159\ldots$, the famous constant $\pi$ (pi). Since $\pi = \frac{C}{d}$ for every circle:
 
 \[C = \pi d\]

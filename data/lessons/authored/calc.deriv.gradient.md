@@ -1,6 +1,6 @@
 # Gradient of a multivariable function
 
-This lesson focuses on Gradient of a multivariable function in the calc3 domain. It develops Gradient definition; Computing gradients; Worked gradient examples and connects the key ideas through worked steps and checks. By the end you should be able to Assemble grad f = (fx, fy); Differentiate once per variable confidently.
+This lesson covers Gradient of a multivariable function in calc3, focusing on Gradient definition, Computing gradients and Worked gradient examples. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

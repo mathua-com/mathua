@@ -4,6 +4,9 @@ Replacing path compression with union by size plus an undo stack allows O(log n)
 
 ## Rollback union-find and dynamic connectivity offline: definitions and notation
 
+
+![Disjoint-set tree structure showing parent pointers before and after compression.](/diagrams/dsa/union-find-compression.svg)
+
 Replacing path compression with union by size plus an undo stack allows O(log n) state rollback for offline dynamic graph connectivity. The notation fixes the variables, objects and conditions under discussion so that each claim can be checked against a concrete finite instance. Here $x$ denotes a typical state or variable and $n$ denotes a finite count or parameter.
 
 ## Rollback union-find and dynamic connectivity offline: core result

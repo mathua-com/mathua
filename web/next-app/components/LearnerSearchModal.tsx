@@ -16,7 +16,9 @@ import {
   type LearnerSettingResult,
 } from '../lib/learnerSearch'
 
-export const LEARNER_SEARCH_EVENT = 'mathua-open-learner-search'
+import { LEARNER_SEARCH_EVENT } from '../lib/learnerSearchEvent'
+
+export { LEARNER_SEARCH_EVENT }
 
 interface LearnerSearchModalProps extends LearnerSearchOptions {
   open: boolean

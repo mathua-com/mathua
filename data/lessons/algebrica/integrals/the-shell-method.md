@@ -2,6 +2,9 @@ This lesson develops Shell method for volumes of revolution in calc2. It brings 
 
 ## There is always a way
 
+
+![Solid of revolution with an inner cylindrical hole suited to the shell method.](/diagrams/calculus/paraboloid-hole-solid.svg)
+
 Andrew Wiles is a British mathematician known for having proved Fermat's last theorem. In very simple terms, the theorem concerns the solutions of the following equation:
 
 \[x^n + y^n = z^n \tag{1}\]

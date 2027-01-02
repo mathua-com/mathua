@@ -1,6 +1,6 @@
 # Technical Definition of a Function
 
-In  Section , we discussed a conceptual understanding of functions and  Definition . In this section we'll start with a more technical definition of what is a function, consistent with the ideas from  Section .
+In an earlier section, we discussed a conceptual understanding of functions and their informal definition. In this section we'll start with a more technical definition of what is a function, consistent with the ideas from  Section .
 
 ## Formally Defining a Function
 
@@ -10,11 +10,11 @@ Function (Technical Definition)
 
 A *function* is a collection of ordered pairs $(x,y)$ such that any particular value of $x$ is paired with at most one value for $y$.
 
-How is this definition consistent with the informal  Definition , which describes a function as a *process*? Well, if you have a collection of ordered pairs $(x,y)$, you can choose to view the left number as an input, and the right value as the output. If the function's name is $f$ and you want to find $f(x)$ for a particular number $x$, look in the collection of ordered pairs to see if $x$ appears among the first coordinates. If it does, then $f(x)$ is the (unique) $y$-value it was paired with. If it does not, then that $x$ is just not in the domain of $f$, because you have no way to determine what $f(x)$ would be.
+How is this definition consistent with the informal definition, which describes a function as a *process*? Well, if you have a collection of ordered pairs $(x,y)$, you can choose to view the left number as an input, and the right value as the output. If the function's name is $f$ and you want to find $f(x)$ for a particular number $x$, look in the collection of ordered pairs to see if $x$ appears among the first coordinates. If it does, then $f(x)$ is the (unique) $y$-value it was paired with. If it does not, then that $x$ is just not in the domain of $f$, because you have no way to determine what $f(x)$ would be.
 
 **Example**
 
-Using  Definition , a function $f$ could be given by $\{(1,4), (2,3), (5,3), (6,1)\}$.
+Using this definition, a function $f$ could be given by $\{(1,4), (2,3), (5,3), (6,1)\}$.
 
 1. What is $f(1)?$ Since the ordered pair $(1,4)$ appears in the collection of ordered pairs, $f(1)=4$.
 2. What is $f(2)?$ Since the ordered pair $(2,3)$ appears in the collection of ordered pairs, $f(2)=3$.
@@ -24,7 +24,9 @@ Using  Definition , a function $f$ could be given by $\{(1,4), (2,3), (5,3), (6,
 
 A Function Given as a Table
 
-Consider the function $g$ expressed by  Figure . How is this "a collection of ordered pairs?" With tables the connection is most easily apparent. Pair off each $x$-value with its $y$-value.
+Consider the function $g$ expressed by the table below. How is this "a collection of ordered pairs?" With tables the connection is most easily apparent. Pair off each $x$-value with its $y$-value.
+
+![Table pairing inputs 12, 15, 18, 21 and 24 with outputs 0.16, 3.2, 3.2, 1.4 and 0.98.](/diagrams/algebra/func-table-ordered-pairs.svg)
 
 In this case, we can view this function as:
 
@@ -44,15 +46,17 @@ This time, the collection is *really big*. Imagine an $x$-value, like $x=2$. We 
 
 You could move on to *any*$x$-value, like say $x=2.1$. We can calculate that $f(2.1)=2.1^2=4.41$. So the input 2.1 pairs with the output 4.41 and the ordered pair $(2.1,4.41)$ is part of the collection.
 
-The collection is so large that we cannot literally list all the ordered pairs as was done in  Example  and  Example . We just have to imagine this giant collection of ordered pairs. And if it helps to conceptualize it, we know that the ordered pairs $(2,4)$ and $(2.1,4.41)$ are included.
+The collection is so large that we cannot literally list all the ordered pairs as was done in the earlier examples. We just have to imagine this giant collection of ordered pairs. And if it helps to conceptualize it, we know that the ordered pairs $(2,4)$ and $(2.1,4.41)$ are included.
 
 **Example**
 
 A Function Given as a Graph
 
-Consider the functions $p$ and $q$ expressed in  Figure  and  Figure . How is each of these "a collection of ordered pairs?"
+Consider the functions $p$ and $q$ expressed in the two graphs below. How is each of these "a collection of ordered pairs?"
 
-In  Figure , we see that $p(1)=4$, $p(2)=3$, $p(5)=3$, and $p(6)=1$. The graph *literally is* the collection
+![Discrete graph of p plotting the four points (1, 4), (2, 3), (5, 3) and (6, 1).](/diagrams/algebra/func-graph-discrete-p.svg)
+
+In the first graph, we see that $p(1)=4$, $p(2)=3$, $p(5)=3$, and $p(6)=1$. The graph *literally is* the collection
 
 $$
  \left\{(1,4), (2,3), (5,3), (6,1)\right\}
@@ -60,7 +64,9 @@ $$
 
 .
 
-In  Figure , we can see a few whole number function values, like $q(0)=0$ and $q(1)=2$. But the entire curve has infinitely many points on it and we'd never be able to list them all. We just have to imagine the giant collection of ordered pairs. And if it helps to conceptualize it, we know that the ordered pairs $(0,0)$ and $(1,2)$ are included.
+![Continuous graph of q passing through (0, 0), (1, 2) and (4, 4).](/diagrams/algebra/func-graph-curve-q.svg)
+
+In the second graph, we can see a few whole number function values, like $q(0)=0$ and $q(1)=2$. But the entire curve has infinitely many points on it and we'd never be able to list them all. We just have to imagine the giant collection of ordered pairs. And if it helps to conceptualize it, we know that the ordered pairs $(0,0)$ and $(1,2)$ are included.
 
 ## Identifying What is *Not* a Function
 
@@ -92,19 +98,21 @@ Does This Graph Make a Function?
 
 Which of these graphs make $y$ a function of $x$?
 
-The graph in  Figure  does *not* make $y$ a function of $x$. Two ordered pairs on that graph are $(-3,1)$ and $(-3,-2)$, so an input value is used twice with different output values.
+![Six coordinate graphs illustrating which curves pass or fail the vertical line test.](/diagrams/algebra/func-vlt-six-panel.svg)
 
-The graph in  Figure  does *not* make $y$ a function of $x$. There are many ordered pairs with the same input value but different output values. For example, $(2,-2)$ and $(2,4)$.
+Graph 1 does *not* make $y$ a function of $x$. Two ordered pairs on that graph are $(-3,1)$ and $(-3,-2)$, so an input value is used twice with different output values.
 
-The graph in  Figure *does* make $y$ a function of $x$. It appears that no matter what $x$-value you choose on the $x$-axis, there is exactly one $y$-value paired up with it on the graph.
+Graph 2 does *not* make $y$ a function of $x$. There are many ordered pairs with the same input value but different output values. For example, $(2,-2)$ and $(2,4)$.
 
-The graph in  Figure *does* make $y$ a function of $x$, but we should discuss. The hollow dots on the line indicate that the line goes right up to that point, but never reaches it. We say there is a "hole" in the graph at these places. For two of these holes, there is a separate ordered pair immediately above or below the hole. The graph has the ordered pair $(-4,4)$. It *also* has ordered pairs like $(\text{very close to }{-4},\text{very close to }0)$, but it does not have $(-4,0)$. Overall, there is no $x$-value that is used twice with different $y$-values, so this graph does make $y$ a function of $x$
+Graph 3 *does* make $y$ a function of $x$. It appears that no matter what $x$-value you choose on the $x$-axis, there is exactly one $y$-value paired up with it on the graph.
 
-The graph in  Figure  does *not* make $y$ a function of $x$. There are many ordered pairs with the same input value but different output values. For example, $(0,1)$, $(0,3)$, $(0,-1)$, $(0,5)$, and $(0,-6)$ all use $x=0$.
+Graph 4 *does* make $y$ a function of $x$, but we should discuss. The hollow dots on the line indicate that the line goes right up to that point, but never reaches it. We say there is a "hole" in the graph at these places. For two of these holes, there is a separate ordered pair immediately above or below the hole. The graph has the ordered pair $(-4,4)$. It *also* has ordered pairs like $(\text{very close to }{-4},\text{very close to }0)$, but it does not have $(-4,0)$. Overall, there is no $x$-value that is used twice with different $y$-values, so this graph does make $y$ a function of $x$.
 
-The graph in  Figure  does *not* make $y$ a function of $x$. There are many ordered pairs with the same input value but different output values. For example at $x=2$, there is both a positive and a negative associated $y$-value. It's hard to say exactly what these $y$-values are, but we don't have to.
+Graph 5 does *not* make $y$ a function of $x$. There are many ordered pairs with the same input value but different output values. For example, $(0,1)$, $(0,3)$, $(0,-1)$, $(0,5)$ and $(0,-6)$ all use $x=0$.
 
-This last set of examples might reveal something to you. For instance in  Figure , the issue is that there are places on the graph with the same $x$-value, but different $y$-values. Visually, what that means is there are places on the graph that are directly above/below each other. Thinking about this leads to a quick visual "test" to determine if a graph gives $y$ as a function of $x$.
+Graph 6 does *not* make $y$ a function of $x$. There are many ordered pairs with the same input value but different output values. For example at $x=2$, there is both a positive and a negative associated $y$-value. It's hard to say exactly what these $y$-values are, but we don't have to.
+
+This last set of examples might reveal something to you. For instance in Graph 1, the issue is that there are places on the graph with the same $x$-value, but different $y$-values. Visually, what that means is there are places on the graph that are directly above/below each other. Thinking about this leads to a quick visual "test" to determine if a graph gives $y$ as a function of $x$.
 
 **Fact**
 
@@ -114,19 +122,14 @@ Given a graph in the $xy$-plane, if a vertical line ever touches it in more than
 
 **Example**
 
-In each graph from  Example , we can apply the   .
+In each of the six graphs above, we can apply the Vertical Line Test:
 
-*A vertical line touching the graph twice makes this graph not give $y$ as a function of $x$.*
-
-*A vertical line touching the graph twice makes this graph not give $y$ as a function of $x$.*
-
-*All vertical lines only touch the graph once, so this graph does give $y$ as a function of $x$.*
-
-*All vertical lines only touch the graph once, or not at all, so this graph does give $y$ as a function of $x$.*
-
-*A vertical line touching the graph more than once makes this graph not give $y$ as a function of $x$.*
-
-*A vertical line touching the graph more than once makes this graph not give $y$ as a function of $x$.*
+- Graph 1: a vertical line touching the graph twice shows $y$ is not a function of $x$.
+- Graph 2: a vertical line touching the graph twice shows $y$ is not a function of $x$.
+- Graph 3: every vertical line touches the graph once, so $y$ is a function of $x$.
+- Graph 4: every vertical line touches the graph at most once, so $y$ is a function of $x$.
+- Graph 5: a vertical line touching the graph more than once shows $y$ is not a function of $x$.
+- Graph 6: a vertical line touching the graph more than once shows $y$ is not a function of $x$.
 
 Lastly, we come to equations. Certain equations with variables $x$ and $y$ clearly make $y$ a function of $x$. For example, $y=x^2+1$ says that if you have an $x$-value, all you have to do is substitute it into that equation and you will have determined an output $y$-value. You could then name the function $f$ and give a formula for it: $f(x)=x^2+1$.
 

@@ -1,6 +1,6 @@
 # Properties of logarithms
 
-This lesson focuses on Properties of logarithms in the algebra domain. It develops Definition; Basic identities; Properties of logarithms and connects the key ideas through worked steps and checks. By the end you should be able to Recall the log definition; Apply the zero and one logs confidently.
+This lesson covers Properties of logarithms in algebra, focusing on Definition, Basic identities and Properties of logarithms. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

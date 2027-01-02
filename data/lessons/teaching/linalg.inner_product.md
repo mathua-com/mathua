@@ -4,6 +4,9 @@
 
 ## Worked: (1,2)·(3,4) = 11
 
+
+![Orthogonal projection of vector v onto u with perpendicular residual v - proj_u(v).](/diagrams/linalg/inner-product-projection.svg)
+
 Compute the dot product:
 1. Multiply componentwise: $1 \cdot 3 = 3$ and $2 \cdot 4 = 8$.
 2. Add: $3 + 8 = 11$.

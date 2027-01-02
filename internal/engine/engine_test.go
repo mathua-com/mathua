@@ -1775,38 +1775,39 @@ func TestEngine_QuizMiss_EnqueuesRemedial(t *testing.T) {
 	}
 }
 
-// Quiz gate, due at 50 XP since last completion, reset on record.
+// Quiz gate, due at QuizGateXP since last completion, reset on record.
 
 func TestEngine_QuizGate_DueAndReset(t *testing.T) {
 	e := testEngine(t)
 	st, _ := e.CreateStudent("gate")
+	gate := xppolicy.QuizGateXP
 	due, err := e.QuizDue(st.ID)
 	if err != nil || due {
 		t.Fatalf("expected not due at 0 XP, due=%v err=%v", due, err)
 	}
-	if err := e.repo.AwardXP(st.ID, 49, "test", "seed-49"); err != nil {
+	if err := e.repo.AwardXP(st.ID, gate-1, "test", "seed-below-gate"); err != nil {
 		t.Fatalf("add xp: %v", err)
 	}
 	if due, _ := e.QuizDue(st.ID); due {
-		t.Error("expected not due at 49 XP since quiz")
+		t.Errorf("expected not due at %d XP since quiz", gate-1)
 	}
-	if err := e.repo.AwardXP(st.ID, 1, "test", "seed-1"); err != nil {
+	if err := e.repo.AwardXP(st.ID, 1, "test", "seed-at-gate"); err != nil {
 		t.Fatalf("add xp: %v", err)
 	}
-	if since, _ := e.QuizXPSince(st.ID); since != 50 {
-		t.Errorf("expected 50 since, got %d", since)
+	if since, _ := e.QuizXPSince(st.ID); since != gate {
+		t.Errorf("expected %d since, got %d", gate, since)
 	}
 	if due, _ := e.QuizDue(st.ID); !due {
-		t.Error("expected due at 50 XP since quiz")
+		t.Errorf("expected due at %d XP since quiz", gate)
 	}
-	if err := e.repo.AwardXP(st.ID, 1, "test", "seed-51"); err != nil {
+	if err := e.repo.AwardXP(st.ID, 1, "test", "seed-above-gate"); err != nil {
 		t.Fatalf("add xp: %v", err)
 	}
-	if since, _ := e.QuizXPSince(st.ID); since != 51 {
-		t.Errorf("expected 51 since, got %d", since)
+	if since, _ := e.QuizXPSince(st.ID); since != gate+1 {
+		t.Errorf("expected %d since, got %d", gate+1, since)
 	}
 	if due, _ := e.QuizDue(st.ID); !due {
-		t.Error("expected due above 50 XP since quiz")
+		t.Errorf("expected due above %d XP since quiz", gate)
 	}
 	if err := e.RecordQuizCompletion(st.ID); err != nil {
 		t.Fatalf("record completion: %v", err)

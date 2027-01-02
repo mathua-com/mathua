@@ -18,6 +18,10 @@ U(f, P) = \sum_{i=1}^{n} M_i \Delta x_i, \qquad L(f, P) = \sum_{i=1}^{n} m_i \De
 \]
 Because \(m_i \le M_i\), every partition satisfies \(L(f, P) \le U(f, P)\). The **mesh** of \(P\) is \(\|P\| = \max_i \Delta x_i\).
 
+![Lower Darboux sum approximating the area under y = f(x) on six subintervals of [a, b].](/diagrams/algebrica/riemann-integrability-criteria-1.svg)
+
+![Upper Darboux sum approximating the area under y = f(x) from above on six subintervals of [a, b].](/diagrams/algebrica/riemann-integrability-criteria-2.svg)
+
 Boundedness is part of the hypothesis. An unbounded function has \(M_i = \infty\) or \(m_i = -\infty\) on some interval, so neither sum is a real number; the Riemann integral is defined only for bounded functions.
 
 **Lemma.** If \(Q\) refines \(P\), meaning \(P \subseteq Q\), then
@@ -90,6 +94,10 @@ Conversely, suppose that for every \(\varepsilon > 0\) there is a partition with
 The left-hand difference is a fixed non-negative number, independent of \(\varepsilon\). A non-negative number smaller than every positive number is zero, so the upper and lower integrals coincide and \(f\) is integrable. \(\square\)
 
 The oscillation of \(f\) on an interval is \(\omega_i = M_i - m_i\), and the gap is \(\sum_i \omega_i \Delta x_i\). The criterion therefore says that integrability is the possibility of making a weighted sum of oscillations small by choosing the partition, not the possibility of making the partition fine.
+
+![Upper and lower Darboux sums with four subintervals showing a wide gap around the curve.](/diagrams/algebrica/riemann-integrability-criteria-3.svg)
+
+![Refined partition with eight subintervals where the upper and lower Darboux sums close in on the curve.](/diagrams/algebrica/riemann-integrability-criteria-4.svg)
 
 ## Sufficient conditions and non-examples
 

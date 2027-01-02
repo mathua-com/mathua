@@ -14,7 +14,7 @@ const PAGE_SIZE = 50
 const SOURCES = ['all', 'diagnostic', 'quiz', 'practice', 'review'] as const
 
 export default function HistoryPage() {
-  const [incorrectOnly, setIncorrectOnly] = useState(true)
+  const [incorrectOnly, setIncorrectOnly] = useState(false)
   const [source, setSource] = useState<(typeof SOURCES)[number]>('all')
   const [attempts, setAttempts] = useState<AttemptRecord[]>([])
   const [total, setTotal] = useState(0)
@@ -63,7 +63,7 @@ export default function HistoryPage() {
 
           <div className="max-w-2xl mx-auto min-w-0">
             <div className="flex gap-2 flex-wrap mb-2">
-              {(['incorrect', 'all'] as const).map(m => {
+              {(['all', 'incorrect'] as const).map(m => {
                 const active = (m === 'incorrect') === incorrectOnly
                 return (
                   <button
@@ -115,7 +115,10 @@ export default function HistoryPage() {
                 <p className="font-mono text-[11px] text-mathua-muted mb-3">
                   Showing {attempts.length} of {total}
                 </p>
-                <AttemptList attempts={attempts} />
+                <AttemptList
+                  attempts={attempts}
+                  emptyMessage={incorrectOnly ? 'No missed questions yet.' : 'No answered questions yet.'}
+                />
                 {attempts.length < total && (
                   <div className="text-center mt-6">
                     <button

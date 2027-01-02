@@ -4,6 +4,9 @@ When light propagates through apertures much larger than its wavelength, diffrac
 
 ## Fermat's principle and Snell's law
 
+
+![Converging thin lens ray diagram showing focal points F and F prime, object and inverted real image.](/diagrams/physics/thin-lens-ray-diagram.svg)
+
 The optical path length along a curve is $\mathrm{OPL} = \int n(s)\,\mathrm{d}s = c\,t_{\text{travel}}$. Setting $\delta(\mathrm{OPL}) = 0$ across a planar interface between indices $n_1$ and $n_2$ gives Snell's law $n_1\sin\theta_1 = n_2\sin\theta_2$. When $n_1 > n_2$, no real refracted ray exists above the critical angle $\theta_c = \arcsin(n_2/n_1)$, producing total internal reflection.
 
 ## Paraxial thin-lens and mirror equations

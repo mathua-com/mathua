@@ -231,13 +231,16 @@ test('a locked prerequisite is openable for study, and Back returns to the targe
   await expect(page).toHaveURL(/\/learn\?concept=b/, { timeout: 30_000 })
 })
 
-test('mastery-check banner appears when due on profile and links to quiz host', async ({ page }) => {
+test('mastery-check banner appears when due on profile and links to timed quiz', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('mathua_token', 'fake-token')
     localStorage.setItem('mathua_user', JSON.stringify({ student_id: 's1', name: 'Tester', username: 'tester', concepts_mastered: 15, current_streak: 5, level: 'Student', diagnostic_completed: true }))
   })
   await page.route('**/api/scores/**', route =>
-    route.fulfill({ json: { lifetime_points: 1500, weekly_score: 100, speed_bonus: 0, concepts_mastered: 15, current_streak: 5, level: 'Student', xp_total: 50, xp_today: 10, daily_xp_goal: 10, quiz_due: true, xp_since_quiz: 50, quiz_gate_xp: 50, spaced_reps: {}, avg_learning_speed: 1.1 } }),
+    route.fulfill({ json: { lifetime_points: 1500, weekly_score: 100, speed_bonus: 0, concepts_mastered: 15, current_streak: 5, level: 'Student', xp_total: 150, xp_today: 10, daily_xp_goal: 10, quiz_due: true, xp_since_quiz: 150, quiz_gate_xp: 150, spaced_reps: {}, avg_learning_speed: 1.1 } }),
+  )
+  await page.route('**/api/timed-quiz', route =>
+    route.fulfill({ json: { eligible_xp: 150, gate_xp: 150, quiz_size: 8, duration_seconds: 900, due: true, server_now: Math.floor(Date.now() / 1000) } }),
   )
   await page.route('**/api/progress/**', route => route.fulfill({ json: {} }))
   await page.route('**/api/activity**', route => route.fulfill({ json: [] }))
@@ -251,66 +254,164 @@ test('mastery-check banner appears when due on profile and links to quiz host', 
   await page.route('**/api/settings**', route => route.fulfill({ json: {} }))
 
   await page.goto('/profile')
-  await expect(page.getByText('Quiz due').first()).toBeVisible({ timeout: 30_000 })
-  await expect(page.getByText('Mastery check recommended').first()).toBeVisible()
-  const start = page.getByRole('link', { name: 'Start mastery check' }).first()
+  await expect(page.getByText('Timed quiz due').first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByText('8 questions · 15 min · closed-book').first()).toBeVisible()
+  const start = page.getByRole('link', { name: 'Start timed quiz →' }).first()
   await expect(start).toBeVisible()
 
-  // A client-side Link can render the destination from its prefetched payload
-  // before the address bar changes. Reading window.location once in the
-  // destination then cached "not quiz mode" and sent this click to /onboard,
-  // which is exactly what two reports described. Follow the click through.
   await start.click()
-  await expect(page).toHaveURL(/\/goals\?quiz=1/, { timeout: 30_000 })
-  await expect(page.getByText('Mastery check', { exact: true }).first()).toBeVisible()
-  await expect(page.getByRole('button', { name: /start quiz/i })).toBeVisible()
+  await expect(page).toHaveURL(/\/timed-quiz/, { timeout: 30_000 })
+  await expect(page.getByText('Closed-book mastery check').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start timed quiz' })).toBeVisible()
 })
 
-test('quiz reuse host at /goals?quiz=1 starts the anonymous demo check', async ({ page }) => {
+test('legacy /goals?quiz=1 redirects to /timed-quiz and runs a closed-book quiz', async ({ page }) => {
+  const now = Date.now()
   await page.route('**/api/scores/**', route =>
     route.fulfill({ json: { lifetime_points: 100, weekly_score: 10, speed_bonus: 0, concepts_mastered: 1, current_streak: 1, level: 'Novice', xp_total: 150, xp_today: 10, daily_xp_goal: 30 } }),
   )
   await page.route('**/api/weaknesses**', route => route.fulfill({ json: { by_domain: {} } }))
-  // time_limit_seconds is deliberately present. The quiz used to render a live countdown from
-  // it, "30s", ticking down, then "Time up (counts as slow)" and the field is still sent by
-  // the server because TimeLimitFor/accommodatedThreshold scale it for grading. Supplying it here
-  // is what makes this test able to catch the countdown coming back: with the field absent the
-  // old UI rendered nothing either, so the assertion below would pass either way.
-  await page.route('**/api/quiz/session', route =>
-    route.fulfill({ json: { session_id: 'q1', concept_id: 'arith.add.single', concept_name: 'Single-digit addition', question: '5 + 3 = ?', grading_type: 'numeric', time_limit_seconds: 30, done: false } }),
+  await page.route('**/api/timed-quiz', route =>
+    route.fulfill({ json: { eligible_xp: 150, gate_xp: 150, quiz_size: 2, duration_seconds: 900, due: true, server_now: now } }),
+  )
+  await page.route('**/api/timed-quiz/session', route =>
+    route.fulfill({
+      json: {
+        run_id: 'tq1',
+        status: 'active',
+        started_at: now,
+        deadline_at: now + 900_000,
+        server_now: now,
+        duration_seconds: 900,
+        questions_total: 2,
+        closed_book: true,
+        items: [
+          {
+            id: 'tq1:0',
+            item_id: 'tq1:0',
+            concept_id: 'arith.add.single',
+            concept_name: 'Single-digit addition',
+            position: 0,
+            question: '5 + 3 = ?',
+            grading_type: 'numeric',
+            answer_hint: 'Answer with a number',
+            answer_input_mode: 'numeric',
+            served_at: now,
+            status: 'served',
+          },
+          {
+            id: 'tq1:1',
+            item_id: 'tq1:1',
+            concept_id: 'arith.sub.single',
+            concept_name: 'Single-digit subtraction',
+            position: 1,
+            question: '8 - 3 = ?',
+            grading_type: 'numeric',
+            answer_hint: 'Answer with a number',
+            answer_input_mode: 'numeric',
+            served_at: now,
+            status: 'served',
+          },
+        ],
+      },
+    }),
   )
   let sawDontKnow = false
-  await page.route('**/api/quiz/answer', route => {
+  let answerCalls = 0
+  await page.route('**/api/timed-quiz/answer', route => {
+    answerCalls += 1
     if (route.request().postDataJSON()?.dont_know === true) sawDontKnow = true
-    return route.fulfill({ json: { done: false, correct: true, feedback: 'Correct!', xp: 3, concept_id: 'arith.sub.single', concept_name: 'Single-digit subtraction', question: '8 - 3 = ?', grading_type: 'numeric' } })
+    if (answerCalls === 1) {
+      return route.fulfill({
+        json: {
+          run_id: 'tq1',
+          item_id: 'tq1:0',
+          correct: true,
+          feedback: 'Correct',
+          explanation: '5 plus 3 equals 8.',
+          xp: 15,
+          completed: false,
+        },
+      })
+    }
+    return route.fulfill({
+      json: {
+        run_id: 'tq1',
+        item_id: 'tq1:1',
+        correct: false,
+        feedback: 'Marked as unknown',
+        explanation: '8 minus 3 equals 5.',
+        xp: 0,
+        completed: true,
+        result: {
+          run_id: 'tq1',
+          status: 'completed',
+          started_at: now,
+          deadline_at: now + 900_000,
+          completed_at: now + 10_000,
+          question_count: 2,
+          correct_count: 1,
+          unanswered_count: 0,
+          xp_earned: 15,
+          score_percent: 50,
+          items: [
+            {
+              item_id: 'tq1:0',
+              concept_id: 'arith.add.single',
+              concept_name: 'Single-digit addition',
+              position: 0,
+              question: '5 + 3 = ?',
+              expected_answer: '8',
+              answer: '8',
+              correct: true,
+              explanation: '5 plus 3 equals 8.',
+              xp_earned: 15,
+              elapsed_seconds: 5,
+              status: 'answered',
+            },
+            {
+              item_id: 'tq1:1',
+              concept_id: 'arith.sub.single',
+              concept_name: 'Single-digit subtraction',
+              position: 1,
+              question: '8 - 3 = ?',
+              expected_answer: '5',
+              answer: '',
+              correct: false,
+              explanation: '8 minus 3 equals 5.',
+              xp_earned: 0,
+              elapsed_seconds: 5,
+              status: 'answered',
+            },
+          ],
+          remediation: [
+            {
+              concept_id: 'arith.sub.single',
+              concept_name: 'Single-digit subtraction',
+              action: 'review',
+              href: '/review?concept=arith.sub.single',
+            },
+          ],
+        },
+      },
+    })
   })
 
   await page.goto('/goals?quiz=1')
-  await expect(page.getByText('Before you start').first()).toBeVisible({ timeout: 30_000 })
-  await page.getByRole('button', { name: 'Start quiz →' }).click()
-  await expect(page.getByText('Quiz question 1').first()).toBeVisible({ timeout: 30_000 })
-  await expect(page.getByText('5 + 3 = ?').first()).toBeVisible()
+  await expect(page).toHaveURL(/\/timed-quiz/, { timeout: 30_000 })
+  await page.getByRole('button', { name: 'Start timed quiz' }).click()
+  await expect(page.getByText('5 + 3 = ?').first()).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText('Answer with a number').first()).toBeVisible()
-
-  // Time is measured, not shown. A countdown and a "Time up" warning made the clock the task:
-  // it rewarded speed over reasoning and put a learner who thinks for 30 seconds into a visibly
-  // failing state. elapsed_seconds still goes to the server, so slow classification, XP and
-  // analytics are unaffected, the learner is simply not told about any of it while answering.
-  const quizChrome = await page.locator('body').innerText()
-  expect(quizChrome).not.toMatch(/Time up/)
-  expect(quizChrome).not.toMatch(/\b\d+s\b/)
+  await expect(page.getByRole('button', { name: /skip/i })).toHaveCount(0)
 
   await typeAnswer(page, '8')
-  await page.getByRole('button', { name: 'Check Answer' }).first().click()
-  await expect(page.getByText('Correct').first()).toBeVisible({ timeout: 20_000 })
-  await expect(page.getByText('+3 XP').first()).toBeVisible()
-  // Manual advance: feedback holds until Next reveals the staged question.
-  await page.getByRole('button', { name: 'Next →' }).click()
+  await page.getByRole('button', { name: 'Submit answer' }).first().click()
   await expect(page.getByText('8 - 3 = ?').first()).toBeVisible({ timeout: 20_000 })
-  // I don't know: empty input still submits, flagged for the engine.
+
+  // I don't know submits flagged for the engine and finishes into worked solutions.
   await page.getByRole('button', { name: "I don't know" }).click()
-  await expect(page.getByText('Correct').first()).toBeVisible({ timeout: 20_000 })
   await expect.poll(async () => sawDontKnow, { timeout: 20_000 }).toBe(true)
+  await expect(page.getByText('5 plus 3 equals 8.').first()).toBeVisible({ timeout: 20_000 })
 })
 
 test('share link: settings enable → copyable URL → public share page', async ({ page }) => {
@@ -382,11 +483,14 @@ test('history: rows with corrections, missed filter, source filter', async ({ pa
   })
   await page.goto('/history')
   await expect(page.getByText("Every question you've answered").first()).toBeVisible({ timeout: 30_000 })
-  // Default: missed only.
-  await expect(page.getByText('Showing 1 of 1').first()).toBeVisible()
+  // Default: all answered questions.
+  await expect(page.getByText('Showing 2 of 2').first()).toBeVisible()
   await expect(page.getByText('2 + 3 = ?').first()).toBeVisible()
+  // Filter to missed only.
+  await page.getByRole('button', { name: 'Missed', exact: true }).click()
+  await expect(page.getByText('Showing 1 of 1').first()).toBeVisible()
   await expect(page.getByText(/Correct: 4/).first()).toBeVisible()
-  // Switch to all + filter by quiz source.
+  // Switch back to all + filter by quiz source.
   await page.getByRole('button', { name: 'All', exact: true }).click()
   await expect(page.getByText('Showing 2 of 2').first()).toBeVisible()
   await page.getByRole('button', { name: 'quiz' }).click()

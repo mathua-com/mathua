@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import AppShell from '../../components/app-shell'
+import Footer from '../../components/Footer'
 import Loading from '../../components/Loading'
 import SettingsShell from '../../components/settings/SettingsShell'
 import LearningSettings from '../../components/settings/LearningSettings'
@@ -261,25 +263,37 @@ export default function SettingsPage() {
 
   if (restricted) {
     return (
-      <div className="min-h-screen bg-mathua-bg text-mathua-primary flex flex-col items-center justify-center px-4 text-center">
-        <p className="font-mono text-xs text-mathua-secondary mb-4">
-          Settings needs an account: your preferences are stored per account.
-        </p>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/login"
-            className="border border-mathua-blue text-mathua-blue hover:bg-mathua-blue-faint px-6 py-2 font-mono text-xs min-h-[36px] inline-flex items-center justify-center"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/"
-            className="font-mono text-xs text-mathua-muted hover:text-mathua-primary"
-          >
-            ← Back to Mathua
-          </Link>
+      <AppShell>
+        <div className="mx-auto w-full max-w-[600px] min-w-0 px-4 sm:px-6 py-16 text-center">
+          <div className="border border-mathua-border bg-mathua-surface p-6">
+            <h1 className="font-serif text-[1.25rem] text-mathua-primary mb-2">Settings</h1>
+            <p className="font-mono text-xs text-mathua-secondary mb-5">
+              Settings needs an account: your preferences are stored per account.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/login"
+                className="border border-mathua-blue text-mathua-blue hover:bg-mathua-blue-faint px-6 py-2 font-mono text-xs min-h-[36px] inline-flex items-center justify-center"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/learn"
+                className="border border-mathua-border text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue px-5 py-2 font-mono text-xs min-h-[36px] inline-flex items-center justify-center"
+              >
+                Back to Learn →
+              </Link>
+              <Link
+                href="/profile"
+                className="font-mono text-xs text-mathua-muted hover:text-mathua-primary px-2 py-2"
+              >
+                Profile →
+              </Link>
+            </div>
+          </div>
         </div>
-      </div>
+        <Footer />
+      </AppShell>
     )
   }
 

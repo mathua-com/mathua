@@ -5,6 +5,9 @@ Angles are measured with a unit called the **degree**, written $^\circ$. One deg
 
 ## Using a Protractor
 
+
+![Angle types and degree measures from acute to straight.](/diagrams/geometry/angle-types.svg)
+
 A **protractor** is the tool for measuring angles. To measure $\angle ABC$:
 
 1. Place the protractor's center point on the vertex $B$.

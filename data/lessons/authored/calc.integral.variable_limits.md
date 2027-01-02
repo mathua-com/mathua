@@ -1,6 +1,6 @@
 # Differentiation of integrals with variable limits
 
-This lesson focuses on Differentiation of integrals with variable limits in the calc2 domain. It develops Variable limits of integration; First theorem refresher; Worked variable-limit examples and connects the key ideas through worked steps and checks. By the end you should be able to Apply FTC1 to d/dx ∫_0^x; Recall accumulation differentiates back confidently.
+This lesson covers Differentiation of integrals with variable limits in calc2, focusing on Variable limits of integration, First theorem refresher and Worked variable-limit examples. Work through the definitions, worked examples and practice checks below.
 
 ## The First Fundamental Theorem of Calculus
 

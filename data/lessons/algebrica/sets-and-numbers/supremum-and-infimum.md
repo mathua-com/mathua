@@ -22,6 +22,8 @@ Inside \(\mathbb{R}\) the same set has the least upper bound \(\sqrt{2}\), becau
 
 For a non-empty \(A \subseteq \mathbb{R}\), the **supremum** \(\sup A\) is the least upper bound, and the **infimum** \(\inf A\) is the greatest lower bound. When \(A\) is unbounded above, write \(\sup A = +\infty\); when unbounded below, \(\inf A = -\infty\).
 
+![A lower bound m and an upper bound M enclosing a subset A on the real line.](/diagrams/algebrica/supremum-and-infimum-1.svg)
+
 The useful form of the definition is local. A number \(s\) is \(\sup A\) exactly when
 
 \[
@@ -32,6 +34,8 @@ The useful form of the definition is local. A number \(s\) is \(\sup A\) exactly
 Condition (i) says \(s\) bounds \(A\); condition (ii) says no smaller number does. The pair determines \(s\) uniquely: if \(s\) and \(s'\) both satisfy it, then \(s \le s'\) and \(s' \le s\), so \(s = s'\). Dually, \(i = \inf A\) exactly when \(i \le a\) for all \(a \in A\) and every \(\varepsilon > 0\) admits \(a \in A\) with \(a < i + \varepsilon\).
 
 **Example.** Two examples show the edge need not belong to the set. For \(A = (0,1)\), the number 1 satisfies both conditions: it bounds the interval, and for any \(\varepsilon > 0\) the point \(\max(1/2, 1-\varepsilon/2)\) lies in \(A\) and exceeds \(1-\varepsilon\). Hence \(\sup(0,1) = 1\), while \(1 \notin (0,1)\). For \(A = \{\, 1 - 1/n : n \ge 1 \,\}\), again \(\sup A = 1\): every element is below 1, and \(1 - 1/n > 1 - \varepsilon\) once \(n > 1/\varepsilon\). The infimum is 0, also not in the set.
+
+![Open interval (0, 1) where infimum and supremum are not attained compared with closed interval [0, 1] where they equal minimum and maximum.](/diagrams/algebrica/supremum-and-infimum-2.svg)
 
 ## Supremum
 

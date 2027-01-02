@@ -516,6 +516,29 @@ describe('ConceptGraphFlow goal and focus', () => {
     })
   })
 
+  it('isolates Legend and List overlay toggles on large full maps so they stay responsive', () => {
+    const big = Array.from({ length: 240 }, (_, idx) => ({
+      id: `n-${idx}`,
+      label: `Node ${idx}`,
+      domain: idx % 2 === 0 ? 'arithmetic' : 'algebra',
+      prerequisites: idx > 0 ? [`n-${idx - 1}`] : [],
+    }))
+    const { container } = render(
+      <ConceptGraphFlow
+        concepts={big}
+        conceptStatuses={{ 'n-5': 'learning' }}
+        hideSearch
+      />,
+    )
+
+    expect(container.querySelectorAll('.concept-node').length).toBeGreaterThan(0)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show mastery legend' }))
+    expect(screen.getByRole('region', { name: 'Mastery status legend' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Hide mastery legend' }))
+    expect(screen.queryByRole('region', { name: 'Mastery status legend' })).not.toBeInTheDocument()
+  })
+
   it('closes Legend and List overlays when tapping outside via pointerdown', () => {
     render(<ConceptGraphFlow concepts={concepts} />)
 

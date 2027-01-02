@@ -1,6 +1,6 @@
 # p-integral test for improper integrals
 
-This lesson focuses on p-integral test for improper integrals in the calc2 domain. It develops p-integral test; Unbounded intervals; Worked p-test and connects the key ideas through worked steps and checks. By the end you should be able to Test integral of dx/x^p over [1,inf): converge iff p > 1; Set up the limit at infinity confidently.
+This lesson covers p-integral test for improper integrals in calc2, focusing on p-integral test, Unbounded intervals and Worked p-test. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

@@ -1,6 +1,6 @@
 # Clairaut-Schwarz theorem on mixed partials
 
-This lesson focuses on Clairaut-Schwarz theorem on mixed partials in the calc3 domain. It develops Clairaut-Schwarz statement; Mixed partials equality; Worked Clairaut check and connects the key ideas through worked steps and checks. By the end you should be able to Equate fxy with fyx under continuity; Compute fxy directly confidently.
+This lesson covers Clairaut-Schwarz theorem on mixed partials in calc3, focusing on Clairaut-Schwarz statement, Mixed partials equality and Worked Clairaut check. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

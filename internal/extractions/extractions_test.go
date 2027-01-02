@@ -44,6 +44,23 @@ func (m *memoryDocuments) Get(_ context.Context, studentID, id string) (*documen
 	return &copied, nil
 }
 
+func (m *memoryDocuments) FindBySource(_ context.Context, studentID, provider, externalID string) (*documents.Document, error) {
+	if strings.TrimSpace(studentID) == "" || strings.TrimSpace(provider) == "" || strings.TrimSpace(externalID) == "" {
+		return nil, documents.ErrInvalid
+	}
+	var found *documents.Document
+	for _, document := range m.rows {
+		if document.StudentID != studentID || document.Provider != provider || document.ExternalID != externalID {
+			continue
+		}
+		if found == nil || document.Revision > found.Revision {
+			copied := document
+			found = &copied
+		}
+	}
+	return found, nil
+}
+
 func (m *memoryDocuments) List(_ context.Context, studentID string, limit int) ([]documents.Document, error) {
 	var out []documents.Document
 	for _, document := range m.rows {

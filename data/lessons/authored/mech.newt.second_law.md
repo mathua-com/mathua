@@ -4,6 +4,9 @@ Newton's second law is the central dynamical engine of classical mechanics: it c
 
 ## Definition
 
+
+![Force decomposition on an inclined plane showing normal force N = mg cos theta and down-slope weight.](/diagrams/physics/free-body-inclined-plane.svg)
+
 In an inertial reference frame, let a particle have constant inertial mass $m > 0$ ($\text{kg}$, dimension $[M]$), velocity $\mathbf{v}(t)$ ($\text{m/s}$), linear momentum $\mathbf{p} = m\mathbf{v}$ ($\text{kg}\cdot\text{m/s}$, dimension $[M][L][T]^{-1}$) and net external force $\mathbf{F}_{\text{net}} = \sum_i \mathbf{F}_i$ ($\text{N} = \text{kg}\cdot\text{m/s}^2$, dimension $[M][L][T]^{-2}$). Newton's second law states
 $$\mathbf{F}_{\text{net}} = \frac{d\mathbf{p}}{dt} = m\frac{d^2\mathbf{r}}{dt^2} = m\mathbf{a}.$$
 In Cartesian coordinates this splits into three scalar equations: $F_x = m\ddot{x}$, $F_y = m\ddot{y}$ and $F_z = m\ddot{z}$, with positive force producing positive acceleration along each axis.

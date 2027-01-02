@@ -26,11 +26,6 @@ We have, therefore, three intervals: \(x > -2\), \(x \geq 3\), \(x<9\). As menti
 
 | \[-2\]| \[3\]| \[9\]|
 ---|---|---|---|---
-| | | |
-| | | |
-| | | |
-| | | |
-| | | |
 
 The solution to the system is: \[x \in [3, 9)\]
 
@@ -70,10 +65,6 @@ Now, by intersecting this solution with the domain of the logarithm, we obtain \
 
 | \[0\]| \[2\]|
 ---|---|---|---
-| | |
-| | |
-| | |
-| | |
 
 The solution to the system is: \[x> 2\]
 

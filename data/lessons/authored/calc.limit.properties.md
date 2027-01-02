@@ -1,6 +1,6 @@
 # Limit laws and properties
 
-This lesson focuses on Limit laws and properties in the calc1 domain. It develops Understanding limits in calculus; Definition; Asymptotes and infinite limits and connects the key ideas through worked steps and checks. By the end you should be able to Split limits across +, -, x, /; Write the eps-d implication confidently.
+This lesson covers Limit laws and properties in calc1, focusing on Understanding limits in calculus, Definition and Asymptotes and infinite limits. Work through the definitions, worked examples and practice checks below.
 
 ## Understanding limits in calculus
 
@@ -8,7 +8,7 @@ The concept of a **limit** is fundamental in mathematics. Intuitively, the limit
 
 A neighbourhood of \( x \) refers to an interval consisting of all points sufficiently close to \( x \). More formally, a neighbourhood of \( x \) is any open interval \( (x - \delta, x + \delta) \) where \( \delta > 0 \). This concept is essential for defining limits and understanding the behaviour of functions as they approach a given point.
 
-![](/diagrams/algebrica/limits-1.png)
+![Epsilon-delta definition of a limit](/diagrams/algebrica/limits-1.svg)
 
 The smaller the neighbourhood, the closer the points are to \( x \). In other words, as the interval \( (x - \delta, x + \delta) \) becomes narrower (with \( \delta \) approaching zero), the distance between the points within the neighbourhood and \( x \) decreases.
 
@@ -46,7 +46,7 @@ Additionally, the value of the limit itself can be either a finite number or \( 
 
 When the limit of \( f(x) \) exists and tends to \(\pm \infty\) as \( x \) approaches a finite real number, the behaviour of the function can resemble the simplified pattern shown in the figure. The line \( x = k \) is called a **vertical asymptote** :
 
-![](/diagrams/algebrica/limits-2.png)
+![Infinite limits and vertical asymptotes](/diagrams/algebrica/limits-2.svg)
 
 In the example, we have the case where the right-hand and left-hand limits of \( f(x) \) are, respectively:
 
@@ -55,7 +55,7 @@ In the example, we have the case where the right-hand and left-hand limits of \(
 
 When the limit of \( f(x) \) exists and approaches a finite value \( L \) as \( x \) tends to \( \pm \infty \), the behaviour of the function can resemble the simplified pattern shown in the figure. The line \( y = L \) is called a **horizontal asymptote** :
 
-![](/diagrams/algebrica/limits-3.png)
+![Limits at infinity](/diagrams/algebrica/limits-3.svg)
 
 In the example, we have the case where the right-hand and left-hand limits of \( f(x) \) are, respectively:
 

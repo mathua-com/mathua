@@ -55,9 +55,6 @@ The first step is to determine the domain of valid solutions, ensuring that the 
 
 | \[-\frac{1}{2}\]| \[0\]|
 ---|---|---|---
-| | |
-| | |
-| | |
 
 Therefore, the domain \(D\) is given by the following intervals:
 

@@ -6,6 +6,9 @@ A cost model fixes what counts as one step. Counting comparisons is the usual ch
 
 ## Counting operations
 
+
+![Comparison of O(log n), O(n), O(n log n) and O(n squared) asymptotic growth curves.](/diagrams/dsa/asymptotic-growth-curves.svg)
+
 For a loop that runs once for every pair \(1 \le i < j \le n\), the number of iterations is \(n(n-1)/2\). A single loop over \(n\) items performs \(n\) iterations. A loop whose counter doubles starts at 1 and stops after \(\lfloor \log_2 n \rfloor + 1\) iterations. These counts are exact for the stated model, so they can be checked against a trace before any asymptotic notation is used.
 
 ## Asymptotic classes

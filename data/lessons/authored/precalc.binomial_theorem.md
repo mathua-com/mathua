@@ -1,6 +1,6 @@
 # Binomial theorem and Pascal's triangle
 
-This lesson focuses on Binomial theorem and Pascal's triangle in the precalculus domain. It develops Binomial Theorem; Statement; Binomial coefficient and connects the key ideas through worked steps and checks. By the end you should be able to Read row n of Pascal's triangle as expansion coefficients; Expand (a+b)^n into n+1 coefficient-weighted terms confidently.
+This lesson covers Binomial theorem and Pascal's triangle in precalculus, focusing on Binomial Theorem, Statement and Binomial coefficient. Work through the definitions, worked examples and practice checks below.
 
 ## Binomial Theorem
 

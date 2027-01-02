@@ -88,6 +88,13 @@ async function loadStaticGraphFallback(): Promise<GraphConcept[]> {
 const oncePerSession = createSessionCache()
 const dedupeInFlight = createInflightCache()
 
+// Kick off the lean static graph payload as soon as the route module evaluates
+// in the browser so it downloads in parallel with React hydration instead of
+// waiting for a post-hydration effect.
+if (typeof window !== 'undefined') {
+  void oncePerSession('staticGraph', loadStaticGraphFallback).catch(() => {})
+}
+
 const GOAL_STORAGE_KEY = 'mathua_graph_goal'
 
 function readLocalGoal(): string | null {
@@ -193,16 +200,25 @@ function GraphContent() {
     return () => window.removeEventListener('auth-changed', bump)
   }, [])
 
+  const staticCountRef = useRef(0)
+
   const loadGraph = useCallback(() => {
     setGraphError(false)
     oncePerSession('staticGraph', loadStaticGraphFallback)
-      .then(list => setStaticConcepts(list))
+      .then(list => {
+        staticCountRef.current = list.length
+        setStaticConcepts(list)
+      })
       .catch(() => {})
     oncePerSession('health', healthCheck).then(setConnected).catch(() => setConnected(false))
     oncePerSession('graph', getGraph)
       .then(data => {
-        setGraphData(data)
         setGraphError(false)
+        // Skip re-rendering the entire 4,035-concept tree if the live API
+        // matches the already-rendered build-time payload.
+        if (staticCountRef.current === 0 || data.nodes.length !== staticCountRef.current) {
+          setGraphData(data)
+        }
       })
       .catch(() => setGraphError(true))
   }, [])
@@ -451,26 +467,34 @@ function GraphContent() {
   // goalPathOnly only decides how much of a goal is mounted. It must not keep
   // the overview alive: with no goal it is the initial true value, and including
   // it here hid the overview and mounted the whole 3030-node map instead.
-  const domainCards = useMemo<GraphDomainStat[]>(() => domains.map(d => {
-    let total = 0
-    let learned = 0
-    let due = 0
-    let inProgress = 0
+  const domainCards = useMemo<GraphDomainStat[]>(() => {
+    const counts = new Map<string, { total: number; learned: number; due: number; inProgress: number }>()
     for (const c of statusSource) {
-      if (c.domain !== d) continue
-      total++
+      let bucket = counts.get(c.domain)
+      if (!bucket) {
+        bucket = { total: 0, learned: 0, due: 0, inProgress: 0 }
+        counts.set(c.domain, bucket)
+      }
+      bucket.total++
       const status = conceptStatuses[c.id]
-      if (status === 'mastered') learned++
+      if (status === 'mastered') bucket.learned++
       else if (status === 'decaying') {
-        learned++
-        due++
+        bucket.learned++
+        bucket.due++
       } else if (status === 'learning' || status === 'practicing') {
-        inProgress++
+        bucket.inProgress++
       }
     }
-    const pct = total === 0 ? 0 : Math.round((learned / total) * 100)
-    return { id: d, total, learned, due, inProgress, pct }
-  }), [domains, statusSource, conceptStatuses])
+    return domains.map(d => {
+      const b = counts.get(d)
+      const total = b?.total ?? 0
+      const learned = b?.learned ?? 0
+      const due = b?.due ?? 0
+      const inProgress = b?.inProgress ?? 0
+      const pct = total === 0 ? 0 : Math.round((learned / total) * 100)
+      return { id: d, total, learned, due, inProgress, pct }
+    })
+  }, [domains, statusSource, conceptStatuses])
 
   const domainCardById = useMemo(
     () => new Map(domainCards.map(d => [d.id, d] as const)),
@@ -558,14 +582,7 @@ function GraphContent() {
     }
   }, [concepts.length, goalId, goalConcept, focusId, focusConcept, replaceGraphQuery])
 
-  if (!mounted) {
-    return (
-      <AppShell>
-        <div style={{ background: 'var(--bg)', minHeight: '100vh' }} />
-        <Footer />
-      </AppShell>
-    )
-  }
+  const activeTheme = mounted ? theme : 'dark'
 
   return (
     <AppShell>
@@ -633,7 +650,7 @@ function GraphContent() {
               setDomainFilter(d)
               setStatsOpen(false)
             }}
-            theme={theme}
+            theme={activeTheme}
             compact
           />
         </div>
@@ -647,7 +664,7 @@ function GraphContent() {
         goalId={goalId}
         goalLabel={goalConcept?.label ?? null}
         hasProgress={hasAnyProgress}
-        theme={theme}
+        theme={activeTheme}
         onSelectDomain={setDomainFilter}
         onSelectConcept={handleJumpToConcept}
         onOpenGoalPicker={() => setGoalPickerOpen(true)}
@@ -770,7 +787,7 @@ function GraphContent() {
               <span className="text-mathua-border" aria-hidden="true">/</span>
               <span
                 className="w-[3px] h-4 shrink-0"
-                style={{ background: domainColor(activeDomain, theme) }}
+                style={{ background: domainColor(activeDomain, activeTheme) }}
                 aria-hidden="true"
               />
               <span className="text-xs sm:text-sm text-mathua-primary truncate">
@@ -826,7 +843,7 @@ function GraphContent() {
             concepts={statusSource}
             conceptStatuses={conceptStatuses}
             conceptProgress={conceptProgress}
-            theme={theme}
+            theme={activeTheme}
             onPathNodes={onPathNodes}
             selectedId={selectedId}
             onSelectionChange={handleSelectionChange}
@@ -851,7 +868,7 @@ function GraphContent() {
       <GoalPicker
         concepts={goalSource}
         currentGoalId={goalId}
-        theme={theme}
+        theme={activeTheme}
         onSelect={id => {
           setGoalPickerOpen(false)
           void handleSetGoal(id)

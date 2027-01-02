@@ -4,6 +4,9 @@ Forces in nature never exist in isolation; every physical push or pull is a mutu
 
 ## Definition
 
+
+![Contact forces between a block and inclined ramp showing normal force and friction.](/diagrams/physics/free-body-inclined-plane.svg)
+
 For any two bodies $A$ and $B$ interacting mutually, let $\mathbf{F}_{A \text{ on } B}$ denote the force exerted by $A$ on $B$ ($\text{N} = \text{kg}\cdot\text{m/s}^2$, dimension $[M][L][T]^{-2}$). Newton's third law states:
 $$\mathbf{F}_{A \text{ on } B} = -\mathbf{F}_{B \text{ on } A}.$$
 The two forces have identical magnitude ($\|\mathbf{F}_{A \text{ on } B}\| = \|\mathbf{F}_{B \text{ on } A}\|$), opposite directions, identical physical interaction type (both normal, both gravitational, both electrostatic) and act on two different bodies. The strong form adds that both forces lie along the line connecting the two particles.

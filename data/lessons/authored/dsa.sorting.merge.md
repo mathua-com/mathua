@@ -4,6 +4,9 @@ Objective: prove that merge sort sorts, derive its \(\Theta(n \log n)\) worst-ca
 
 ## The merge step
 
+
+![Merge sort recursion tree splitting an array in half and merging sorted halves in O(n log n).](/diagrams/dsa/merge-sort-tree.svg)
+
 Given two sorted runs, compare their front elements repeatedly and append the smaller one to the output. When one run is exhausted, append the rest of the other. The merge invariant is that the output produced so far is sorted and is a permutation of the elements removed from the two runs. Each comparison removes exactly one element, so merging runs of total length \(n\) uses at most \(n-1\) comparisons and \(\Theta(n)\) writes.
 
 ## The recurrence

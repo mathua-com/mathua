@@ -1,6 +1,6 @@
 # Global maxima and minima on closed intervals
 
-This lesson focuses on Global maxima and minima on closed intervals in the calc1 domain. It develops Global extrema on intervals; Local vs global comparison; Worked global extrema and connects the key ideas through worked steps and checks. By the end you should be able to Contrast global vs local extrema; Evaluate f at every candidate confidently.
+This lesson covers Global maxima and minima on closed intervals in calc1, focusing on Global extrema on intervals, Local vs global comparison and Worked global extrema. Work through the definitions, worked examples and practice checks below.
 
 ## Global maximum and minimum points
 

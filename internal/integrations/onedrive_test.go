@@ -49,17 +49,22 @@ func TestOneDriveProviderConfigIsNarrow(t *testing.T) {
 	if !cfg.UsePKCE || cfg.ClientAuth != oauth.ClientAuthPost {
 		t.Fatalf("onedrive must use PKCE and client_secret_post: %+v", cfg)
 	}
-	var read, all bool
+	var read, write, all bool
 	for _, scope := range cfg.Scopes {
 		switch scope {
 		case OneDriveFilesRead:
 			read = true
+		case OneDriveFilesWrite:
+			write = true
 		case "Files.Read.All", "Files.ReadWrite.All", "Sites.Read.All":
 			all = true
 		}
 	}
 	if !read {
 		t.Fatalf("onedrive is missing Files.Read: %v", cfg.Scopes)
+	}
+	if !write {
+		t.Fatalf("onedrive is missing Files.ReadWrite.AppFolder: %v", cfg.Scopes)
 	}
 	if all {
 		t.Fatalf("onedrive requested a whole-tenant scope: %v", cfg.Scopes)
@@ -246,5 +251,53 @@ func TestOneDriveMapsStatuses(t *testing.T) {
 		if _, err := provider.Drive().List(context.Background(), "access-token", DriveQuery{}); !errors.Is(err, tc.want) {
 			t.Errorf("status %d mapped to %v, want %v", tc.status, err, tc.want)
 		}
+	}
+}
+
+func TestOneDriveUploadsToAppFolder(t *testing.T) {
+	var approotGET, uploadPUT bool
+	provider := oneDriveTestProvider(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/v1.0/me/drive/special/approot":
+			approotGET = true
+			if r.Header.Get("Authorization") != "Bearer access-token" {
+				t.Fatalf("approot authorization = %q", r.Header.Get("Authorization"))
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = io.WriteString(w, `{"id":"approot-id","name":"Mathua","webUrl":"https://onedrive.example/approot"}`)
+		case r.Method == http.MethodPut && r.URL.Path == "/v1.0/me/drive/items/approot-id:/study-report.json:/content":
+			uploadPUT = true
+			if r.URL.Query().Get("@microsoft.graph.conflictBehavior") != "rename" {
+				t.Fatalf("conflict query = %q", r.URL.RawQuery)
+			}
+			if r.Header.Get("Authorization") != "Bearer access-token" || r.Header.Get("Content-Type") != "application/json" {
+				t.Fatalf("upload headers = %q %q", r.Header.Get("Authorization"), r.Header.Get("Content-Type"))
+			}
+			body, _ := io.ReadAll(r.Body)
+			if string(body) != `{"ok":true}` {
+				t.Fatalf("upload body = %q", body)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = io.WriteString(w, `{"id":"item-1","name":"study-report.json","size":11,"webUrl":"https://onedrive.example/item-1"}`)
+		default:
+			t.Fatalf("unexpected request %s %s", r.Method, r.URL.String())
+		}
+	}))
+	result, err := provider.Drive().(DriveUploader).Upload(context.Background(), "access-token", DriveUploadRequest{
+		Name: "study-report.json", MimeType: "application/json", Data: []byte(`{"ok":true}`),
+	})
+	if err != nil {
+		t.Fatalf("Upload: %v", err)
+	}
+	if !approotGET || !uploadPUT {
+		t.Fatalf("requests approot=%v upload=%v", approotGET, uploadPUT)
+	}
+	if result.ID != encodeGraphID("item-1") || result.Name != "study-report.json" || result.WebViewLink != "https://onedrive.example/item-1" || result.Size != 11 {
+		t.Fatalf("result = %+v", result)
+	}
+	if _, err := provider.Drive().(DriveUploader).Upload(context.Background(), "access-token", DriveUploadRequest{
+		Name: "study-report.json", MimeType: "application/json", FolderID: "folder", Data: []byte(`{}`),
+	}); !errors.Is(err, ErrDriveQuery) {
+		t.Fatalf("folder upload error = %v", err)
 	}
 }

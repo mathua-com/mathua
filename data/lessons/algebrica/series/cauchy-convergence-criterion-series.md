@@ -103,7 +103,7 @@ Since the right-hand side tends to zero as \( n \to \infty \), for any \( \varep
 
 This behavior is illustrated in the following plot, which shows how the partial sums \( s_n \) rapidly approach the exact value of the series, which is 2 when \( x = 0.5 \).
 
-![](/diagrams/algebrica/series-cauchy-1.png)
+![Cauchy's convergence criterion for series](/diagrams/algebrica/series-cauchy-1.png)
 
 This satisfies Cauchy’s convergence criterion. So the series converges for \( x = 0.5 \).
 

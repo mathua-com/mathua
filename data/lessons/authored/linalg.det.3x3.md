@@ -1,8 +1,11 @@
 # Determinant of a 3x3 matrix
 
-This lesson focuses on Determinant of a 3x3 matrix in the linear algebra domain. It develops Definition; Diagonal and triangular matrices; Laplace expansion and connects the key ideas through worked steps and checks. By the end you should be able to Copy the first two columns beside the matrix for Sarrus; Spot zeros in every off-diagonal entry confidently.
+This lesson covers Determinant of a 3x3 matrix in linear algebra, focusing on Definition, Diagonal and triangular matrices and Laplace expansion. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
+
+
+![Geometric interpretation of the determinant as signed area or volume scaling.](/diagrams/linalg/det-2x2-area.svg)
 
 To every square matrix of order \( n \) one can associate a real number called the determinant of the matrix, denoted \( \\det(A) \) or \( |A| \). The determinant is a scalar-valued function that encodes both algebraic and geometric properties of the associated linear transformation:
 

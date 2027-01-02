@@ -4,6 +4,9 @@ Solving realistic Newtonian dynamics problems hinges on one disciplined habit: i
 
 ## Definition
 
+
+![Free-body diagram of a block on an inclined ramp with gravity, normal force and friction.](/diagrams/physics/free-body-inclined-plane.svg)
+
 A free-body diagram (FBD) represents one chosen body of mass $m$ ($\text{kg}$) as a point or schematic outline together with all external forces acting on it: weight $\mathbf{W} = m\mathbf{g}$, normal contact force $\mathbf{N}$, rope tension $\mathbf{T}$, friction $\mathbf{f}$ and applied pushes $\mathbf{F}_{\text{app}}$ (all in newtons $\text{N}$). For a rigid incline tilted at angle $\theta$ above horizontal ($0 \le \theta < \pi/2$), we choose $+x$ down (or up) the ramp parallel to the surface and $+y$ perpendicular and outward from the ramp, so the constraint of staying on the ramp sets $a_y = 0$.
 
 ## Weight decomposition on an inclined plane

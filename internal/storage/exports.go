@@ -23,6 +23,7 @@ type DataExportStore interface {
 	MarkExportFailed(ctx context.Context, studentID, id, message string, at time.Time) (*exports.Export, error)
 	DeleteExport(ctx context.Context, studentID, id string) (bool, error)
 	ExpireExports(ctx context.Context, now time.Time) (int, error)
+	MarkExportUploaded(ctx context.Context, studentID, id string, upload exports.ExportUpload, at time.Time) (*exports.Export, error)
 }
 
 type exportAccess struct {
@@ -39,7 +40,7 @@ func (s *PostgresStore) DataExports() DataExportStore {
 	return exportAccess{db: s.db, rebind: rebindDollars, postgres: true}
 }
 
-const exportColumns = "id, student_id, kind, format, status, idempotency_key, job_id, filename, content_type, payload, byte_size, sha256, last_error, expires_at, created_at, updated_at, completed_at"
+const exportColumns = "id, student_id, kind, format, status, idempotency_key, job_id, filename, content_type, payload, byte_size, sha256, last_error, expires_at, created_at, updated_at, completed_at, cloud_provider, cloud_account_id, cloud_file_id, cloud_file_name, cloud_file_url, cloud_uploaded_at"
 
 type exportRowScanner interface {
 	Scan(dest ...any) error
@@ -50,9 +51,11 @@ func scanExport(row exportRowScanner, includePayload bool) (*exports.Export, err
 	var payload []byte
 	var expires, completed int64
 	var created, updated int64
+	var cloudProvider, cloudAccountID, cloudFileID, cloudFileName, cloudFileURL string
+	var cloudUploadedAt int64
 	err := row.Scan(&e.ID, &e.StudentID, &e.Kind, &e.Format, &e.Status, &e.IdempotencyKey, &e.JobID,
 		&e.Filename, &e.ContentType, &payload, &e.ByteSize, &e.SHA256, &e.LastError,
-		&expires, &created, &updated, &completed)
+		&expires, &created, &updated, &completed, &cloudProvider, &cloudAccountID, &cloudFileID, &cloudFileName, &cloudFileURL, &cloudUploadedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -63,6 +66,14 @@ func scanExport(row exportRowScanner, includePayload bool) (*exports.Export, err
 	e.CreatedAt = timeFromNano(created)
 	e.UpdatedAt = timeFromNano(updated)
 	e.CompletedAt = timeFromNano(completed)
+	e.CloudProvider = cloudProvider
+	e.CloudAccountID = cloudAccountID
+	e.CloudFileID = cloudFileID
+	e.CloudFileName = cloudFileName
+	e.CloudFileURL = cloudFileURL
+	if cloudUploadedAt > 0 {
+		e.CloudUploadedAt = time.Unix(0, cloudUploadedAt).UTC()
+	}
 	return &e, nil
 }
 
@@ -191,6 +202,32 @@ func (a exportAccess) MarkExportReady(ctx context.Context, studentID, id string,
 		return nil, fmt.Errorf("export: ready: %w", err)
 	}
 	if n, _ := res.RowsAffected(); n == 0 {
+		return nil, exports.ErrNotFound
+	}
+	return a.GetExport(ctx, studentID, id, false)
+}
+
+func (a exportAccess) MarkExportUploaded(ctx context.Context, studentID, id string, upload exports.ExportUpload, at time.Time) (*exports.Export, error) {
+	if strings.TrimSpace(studentID) == "" || strings.TrimSpace(id) == "" {
+		return nil, exports.ErrInvalid
+	}
+	if at.IsZero() {
+		at = time.Now().UTC()
+	}
+	at = at.UTC()
+	query := a.rebind(`UPDATE data_exports
+		SET cloud_provider = ?, cloud_account_id = ?, cloud_file_id = ?, cloud_file_name = ?, cloud_file_url = ?,
+			cloud_uploaded_at = ?, updated_at = ?
+		WHERE id = ? AND student_id = ?`)
+	res, err := a.db.ExecContext(ctx, query, upload.Provider, upload.AccountID, upload.FileID, upload.FileName, upload.FileURL, at.UnixNano(), at.UnixNano(), id, studentID)
+	if err != nil {
+		return nil, fmt.Errorf("storage: mark export uploaded: %w", err)
+	}
+	rows, err := res.RowsAffected()
+	if err != nil {
+		return nil, fmt.Errorf("storage: mark export uploaded rows: %w", err)
+	}
+	if rows == 0 {
 		return nil, exports.ErrNotFound
 	}
 	return a.GetExport(ctx, studentID, id, false)
