@@ -850,7 +850,7 @@ export default function LearnStepper({ conceptId, returnStack = [], autoPractice
                 ) : (
                   <>
                     <LessonAssets assets={ikp?.assets} excludeInMarkdown={ikp?.worked_example} />
-                    {diagram && !(ikp?.worked_example && ikp.worked_example.includes(diagram)) && (
+                    {diagram && !(ikp?.assets?.some(a => a.src === diagram)) && !(ikp?.worked_example && ikp.worked_example.includes(diagram)) && (
                       <figure className="mt-4">
                         <LessonDiagram src={diagram} alt={`Diagram for ${ikp?.label || 'this topic'}`} />
                       </figure>

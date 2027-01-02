@@ -1266,7 +1266,7 @@ func (e *Engine) NextQuestion(sessionID, studentID string) (*Question, error) {
 			IsReview:       false,
 			AttemptID:      as.attemptID,
 			Lesson:         lesson,
-			Diagram:        diagramForConcept(as.conceptID),
+			Diagram:        e.DiagramFor(as.conceptID),
 			ScaffoldActive: true,
 			ScaffoldStep:   step.Ordinal,
 			ScaffoldTotal:  len(as.activeScaffold.Steps),
@@ -1420,7 +1420,7 @@ func (e *Engine) NextQuestion(sessionID, studentID string) (*Question, error) {
 		lesson = e.ll.Lesson(next.Concept.ID)
 	}
 
-	diagram := diagramForConcept(next.Concept.ID)
+	diagram := e.DiagramFor(next.Concept.ID)
 
 	return &Question{
 		ConceptID:      next.Concept.ID,
@@ -1496,7 +1496,7 @@ func (e *Engine) NextReviewQuestion(sessionID, studentID string) (*Question, err
 	if e.ll != nil {
 		lesson = e.ll.Lesson(next.Concept.ID)
 	}
-	diagram := diagramForConcept(next.Concept.ID)
+	diagram := e.DiagramFor(next.Concept.ID)
 
 	return &Question{
 		ConceptID:   next.Concept.ID,
@@ -1744,8 +1744,26 @@ var conceptDiagrams = map[string]string{
 }
 
 // DiagramFor exposes the dual-coding diagram for a concept (exported for API).
+// Curated entries in conceptDiagrams always win; otherwise, dedicated
+// single-concept lessons fall back to their first /diagrams/ figure so /learn,
+// /review and /timed-quiz never drop an existing lesson diagram.
 func (e *Engine) DiagramFor(conceptID string) string {
-	return diagramForConcept(conceptID)
+	if d := diagramForConcept(conceptID); d != "" {
+		return d
+	}
+	if e == nil || e.ll == nil {
+		return ""
+	}
+	lesson := e.ll.Lesson(conceptID)
+	if lesson == nil || len(lesson.Concepts) > 1 {
+		return ""
+	}
+	for _, a := range lesson.Assets {
+		if a.Kind == lessons.AssetImage && strings.HasPrefix(a.Src, "/diagrams/") {
+			return a.Src
+		}
+	}
+	return ""
 }
 
 func diagramForConcept(id string) string {
@@ -4802,7 +4820,7 @@ func (e *Engine) persistActiveSession(sessionID, studentID string, as *activeSes
 		AttemptID:       as.attemptID,
 		Question:        questionText,
 		Explanation:     as.explanation,
-		Diagram:         diagramForConcept(as.conceptID),
+		Diagram:         e.DiagramFor(as.conceptID),
 		IsReview:        as.isReview,
 		Answered:        as.answered,
 		LastConceptID:   as.lastConceptID,
