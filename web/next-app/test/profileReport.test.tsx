@@ -13,6 +13,16 @@ vi.mock('../lib/api', async (importOriginal) => {
     getActivity: vi.fn(async () => []),
     getWeaknesses: vi.fn(async () => ({ by_domain: {} })),
     getDueReviews: vi.fn(async () => ({ count: 0 })),
+    getTimedQuiz: vi.fn(async () => ({
+      eligible_xp: 0,
+      gate_xp: 150,
+      quiz_size: 8,
+      duration_seconds: 900,
+      due: false,
+      server_now: Date.now(),
+      retake_available: false,
+      retake_pending: [],
+    })),
     getSettings: vi.fn(async () => ({})),
     getEfficacy: vi.fn(async () => ({
       concepts_touched: 3, first_pass_rate: 0.5, second_pass_rate: 1,
@@ -151,42 +161,84 @@ describe('/profile shows the report', () => {
     expect(screen.queryByRole('region', { name: 'How you are doing' })).toBeNull()
   })
 
-  it('offers the due mastery check as the primary action', async () => {
-    vi.mocked(api.getScores).mockResolvedValue({
-      ...(scores as Record<string, unknown>),
-      quiz_due: true,
-      quiz_active: false,
-    } as never)
+  it('offers the due timed quiz as the primary action', async () => {
+    vi.mocked(api.getTimedQuiz).mockResolvedValue({
+      eligible_xp: 150,
+      gate_xp: 150,
+      quiz_size: 8,
+      duration_seconds: 900,
+      due: true,
+      server_now: Date.now(),
+      retake_available: false,
+      retake_pending: [],
+    })
     render(<ProfilePage />)
-    const link = await screen.findByRole('link', { name: /Start mastery check/ })
-    expect(link.getAttribute('href')).toBe('/goals?quiz=1')
-    expect(screen.getByText('Mastery check recommended')).toBeTruthy()
+    const link = await screen.findByRole('link', { name: /Start timed quiz/ })
+    expect(link.getAttribute('href')).toBe('/timed-quiz')
+    expect(screen.getByText('Timed quiz due')).toBeTruthy()
   })
 
-  it('resumes an active mastery check instead of starting another', async () => {
-    vi.mocked(api.getScores).mockResolvedValue({
-      ...(scores as Record<string, unknown>),
-      quiz_due: true,
-      quiz_active: true,
-    } as never)
+  it('resumes an active timed quiz instead of starting another', async () => {
+    vi.mocked(api.getTimedQuiz).mockResolvedValue({
+      eligible_xp: 150,
+      gate_xp: 150,
+      quiz_size: 8,
+      duration_seconds: 900,
+      due: true,
+      server_now: Date.now(),
+      active: {
+        run_id: 'run-1',
+        status: 'active',
+        started_at: Date.now(),
+        deadline_at: Date.now() + 900_000,
+        question_count: 8,
+        correct_count: 0,
+        unanswered_count: 8,
+        xp_earned: 0,
+      },
+      retake_available: false,
+      retake_pending: [],
+    })
     render(<ProfilePage />)
-    const link = await screen.findByRole('link', { name: /Resume mastery check/ })
-    expect(link.getAttribute('href')).toBe('/goals?quiz=1')
-    expect(screen.getByText('Mastery check in progress')).toBeTruthy()
-    expect(screen.queryByRole('link', { name: /Start mastery check/ })).toBeNull()
+    const link = await screen.findByRole('link', { name: /Resume timed quiz/ })
+    expect(link.getAttribute('href')).toBe('/timed-quiz')
+    expect(screen.getByText('Quiz in progress')).toBeTruthy()
+    expect(screen.queryByRole('link', { name: /Start timed quiz/ })).toBeNull()
   })
 
-  it('does not advertise a mastery check the server says is not due', async () => {
-    vi.mocked(api.getScores).mockResolvedValue({
-      ...(scores as Record<string, unknown>),
-      quiz_due: false,
-      quiz_active: false,
-    } as never)
+  it('offers an unlocked retake quiz once follow-up reviews are done', async () => {
+    vi.mocked(api.getTimedQuiz).mockResolvedValue({
+      eligible_xp: 20,
+      gate_xp: 150,
+      quiz_size: 8,
+      duration_seconds: 900,
+      due: false,
+      server_now: Date.now(),
+      retake_available: true,
+      retake_pending: [],
+    })
+    render(<ProfilePage />)
+    const link = await screen.findByRole('link', { name: /Retake quiz/ })
+    expect(link.getAttribute('href')).toBe('/timed-quiz')
+    expect(screen.getByText('Retake unlocked')).toBeTruthy()
+  })
+
+  it('does not advertise a timed quiz the server says is not due', async () => {
+    vi.mocked(api.getTimedQuiz).mockResolvedValue({
+      eligible_xp: 40,
+      gate_xp: 150,
+      quiz_size: 8,
+      duration_seconds: 900,
+      due: false,
+      server_now: Date.now(),
+      retake_available: false,
+      retake_pending: [],
+    })
     render(<ProfilePage />)
     await screen.findByRole('region', { name: 'Activity' })
-    expect(screen.queryByText('Mastery check recommended')).toBeNull()
-    expect(screen.queryByText('Mastery check in progress')).toBeNull()
-    expect(screen.queryByRole('link', { name: /Start mastery check/ })).toBeNull()
-    expect(screen.queryByRole('link', { name: /Resume mastery check/ })).toBeNull()
+    expect(screen.queryByText('Timed quiz due')).toBeNull()
+    expect(screen.queryByText('Quiz in progress')).toBeNull()
+    expect(screen.queryByRole('link', { name: /Start timed quiz/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /Resume timed quiz/ })).toBeNull()
   })
 })

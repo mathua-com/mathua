@@ -65,13 +65,12 @@ const (
 	MaxDailyGoal = 100
 )
 
-// QuizGateXP is how much learning XP earns a mastery check. It is deliberately NOT derived
-// from DefaultDailyGoal: the gate is an interval between assessments, and tying it to the
-// daily target would mean a learner who raised their goal started being tested more often.
-// ADR-020 set it to 50 alongside a 10 XP/day default; the daily default is now 30, so the
-// gate now arrives every ~1.7 days rather than ~10. That is a live product consequence, not
-// an oversight, see TestDailyGoalImpliedCadence, which reports it.
-const QuizGateXP = 50
+// QuizGateXP is how much learning XP earns a closed-book mastery-check quiz. It is
+// deliberately NOT derived from DefaultDailyGoal: the gate is an interval between
+// assessments, and tying it to the daily target would mean a learner who raised their goal
+// started being tested more often. Aligned with Math Academy's classic 150 XP cadence
+// (8 questions, 15 minutes; matching timedquiz.GateXP).
+const QuizGateXP = 150
 
 // RushPenalty is the negative XP assigned for rushing/guessing. It must stay
 // large enough to register against an award of 1-5 XP and small enough that a

@@ -696,7 +696,7 @@ export interface IntegrationProvider {
   name: string
   label: string
   scopes: string[]
-  /** `files` for a document source, `courses` for a class list, absent otherwise. */
+  /** `files` for a document source, `courses` for a class list, `notes` for a note source, absent otherwise. */
   kind?: string
   configured: boolean
 }
@@ -1912,8 +1912,11 @@ export interface LessonDocument {
 // fetched on selection. No client-side memoization: a stale body surviving a
 // backend restart is worse than an extra request. no-store also bypasses the
 // Next.js data cache in dev.
-export async function getLessonDocument(title: string): Promise<LessonDocument> {
-	const res = await authedFetch(`${API_BASE}/api/lessons/body?title=${encodeURIComponent(title)}`, {
+export async function getLessonDocument(title: string, conceptId?: string): Promise<LessonDocument> {
+	const params = new URLSearchParams()
+	if (conceptId) params.set('concept', conceptId)
+	if (title) params.set('title', title)
+	const res = await authedFetch(`${API_BASE}/api/lessons/body?${params.toString()}`, {
 		cache: 'no-store',
 	})
 	if (!res.ok) throw new Error(`Lesson body fetch failed: ${res.status}`)
@@ -1928,8 +1931,8 @@ export async function getLessonDocument(title: string): Promise<LessonDocument> 
 	}
 }
 
-export async function getLessonBody(title: string): Promise<string> {
-	return (await getLessonDocument(title)).body
+export async function getLessonBody(title: string, conceptId?: string): Promise<string> {
+	return (await getLessonDocument(title, conceptId)).body
 }
 
 export interface LessonsRes {
@@ -2961,8 +2964,13 @@ export interface TimedQuizRunSummary {
 export interface TimedQuizSummaryRes {
 	eligible_xp: number
 	gate_xp: number
+	quiz_size?: number
+	duration_seconds?: number
 	due: boolean
 	server_now: number
+	retake_available?: boolean
+	retake_missed_count?: number
+	retake_pending?: TimedQuizRemediation[]
 	active?: TimedQuizRunSummary
 	latest?: TimedQuizRunSummary
 }
@@ -2974,6 +2982,7 @@ export interface TimedQuizQuestion {
 	concept_name: string
 	position: number
 	question: string
+	diagram?: string
 	grading_type?: string
 	proof?: ProofItem
 	answer_hint?: string
@@ -3000,6 +3009,7 @@ export interface TimedQuizResultItem {
 	concept_name: string
 	position: number
 	question: string
+	diagram?: string
 	expected_answer: string
 	answer: string
 	correct: boolean
@@ -3029,6 +3039,8 @@ export interface TimedQuizResultRes extends TimedQuizRunSummary {
 	score_percent: number
 	items: TimedQuizResultItem[]
 	remediation: TimedQuizRemediation[]
+	retake_available?: boolean
+	retake_pending?: TimedQuizRemediation[]
 }
 
 export interface TimedQuizAnswerRes {
@@ -3063,9 +3075,13 @@ export async function getTimedQuiz(): Promise<TimedQuizSummaryRes> {
 	return res.json()
 }
 
-export async function startTimedQuizSession(): Promise<TimedQuizSessionRes | { expired: true; result: TimedQuizResultRes }> {
+export async function startTimedQuizSession(options?: { retake?: boolean }): Promise<TimedQuizSessionRes | { expired: true; result: TimedQuizResultRes }> {
 	const headers = { 'Content-Type': 'application/json', ...getAuthHeaders() } satisfies Record<string, string>
-	const res = await authedFetch(`${API_BASE}/api/timed-quiz/session`, { method: 'POST', headers })
+	const res = await authedFetch(`${API_BASE}/api/timed-quiz/session`, {
+		method: 'POST',
+		headers,
+		body: options?.retake ? JSON.stringify({ retake: true }) : undefined,
+	})
 	if (!res.ok) await throwWithResponse(res, `Timed quiz session start failed: ${res.status}`)
 	return res.json()
 }
@@ -5944,6 +5960,7 @@ export async function listPersonalTokens(): Promise<PersonalAccessToken[]> {
 export async function createPersonalToken(input: {
   name: string
   expires_in_days?: number
+  scopes?: string[]
 }): Promise<{ token: string; record: PersonalAccessToken }> {
   const res = await authedFetch(`${API_BASE}/api/tokens`, {
     method: 'POST',

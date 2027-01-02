@@ -289,7 +289,8 @@ func TestCompute_TopicSpeedsAndQuizGate(t *testing.T) {
 	_ = store.SetDailyXPGoal(st.ID, 40)
 	_ = store.AwardXP(st.ID, 50, "practice", "seed-xp-1")
 	_ = store.RecordQuizCompletion(st.ID, 50)
-	_ = store.AwardXP(st.ID, 70, "practice", "seed-xp-2")
+	earnedSince := xp.QuizGateXP + 20
+	_ = store.AwardXP(st.ID, earnedSince, "practice", "seed-xp-2")
 
 	// Topic speed 1: high repetitions/speed causing darkness clamping to 1.0
 	_ = store.UpsertTopicSpeed(&storage.TopicSpeed{
@@ -306,8 +307,8 @@ func TestCompute_TopicSpeedsAndQuizGate(t *testing.T) {
 		Repetitions:   2,
 	})
 
-	// Completion happened at 50 XP, then 70 XP was earned. Current is 120.
-	// XPSinceQuiz = 70 >= xp.QuizGateXP (50) -> QuizDue is true.
+	// Completion happened at 50 XP, then earnedSince XP was earned.
+	// XPSinceQuiz = earnedSince >= xp.QuizGateXP -> QuizDue is true.
 	u := NewUpdater(nil, store)
 	scores, err := u.Compute(st.ID)
 	if err != nil {
@@ -317,14 +318,14 @@ func TestCompute_TopicSpeedsAndQuizGate(t *testing.T) {
 	if scores.DailyXPGoal != 40 {
 		t.Errorf("DailyXPGoal = %d, want 40", scores.DailyXPGoal)
 	}
-	if scores.XPTotal != 120 {
-		t.Errorf("XPTotal = %d, want 120", scores.XPTotal)
+	if scores.XPTotal != 50+earnedSince {
+		t.Errorf("XPTotal = %d, want %d", scores.XPTotal, 50+earnedSince)
 	}
-	if scores.XPSinceQuiz != 70 {
-		t.Errorf("XPSinceQuiz = %d, want 70", scores.XPSinceQuiz)
+	if scores.XPSinceQuiz != earnedSince {
+		t.Errorf("XPSinceQuiz = %d, want %d", scores.XPSinceQuiz, earnedSince)
 	}
 	if !scores.QuizDue {
-		t.Errorf("QuizDue expected true (70 >= %d)", xp.QuizGateXP)
+		t.Errorf("QuizDue expected true (%d >= %d)", earnedSince, xp.QuizGateXP)
 	}
 	if scores.SpacedReps["c1"] != 1.0 {
 		t.Errorf("SpacedReps[c1] = %f, want clamped 1.0", scores.SpacedReps["c1"])
@@ -335,7 +336,7 @@ func TestCompute_TopicSpeedsAndQuizGate(t *testing.T) {
 	}
 
 	// Test negative xpSinceQuiz clamping (e.g. if last quiz recorded higher xp total than current)
-	_ = store.RecordQuizCompletion(st.ID, 200)
+	_ = store.RecordQuizCompletion(st.ID, 50+earnedSince+80)
 	scores2, err := u.Compute(st.ID)
 	if err != nil {
 		t.Fatalf("compute: %v", err)

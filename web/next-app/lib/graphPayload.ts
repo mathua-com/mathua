@@ -26,7 +26,7 @@ export type GraphPayload = z.infer<typeof GraphPayloadSchema>
 // xp.QuizGateXP. No learner surface prints it. It is the one number build-graph.mjs cannot
 // derive from the corpus, so it is the one that can drift. internal/xp's
 // TestLandingQuizGateMatchesEngine reads the artifact and fails when the two disagree.
-export const QUIZ_GATE_XP = 50
+export const QUIZ_GATE_XP = 150
 
 export interface GraphMeta {
   quizGateXP: number

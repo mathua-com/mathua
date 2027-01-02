@@ -276,12 +276,31 @@ func (e *Engine) RecommendNext(studentID string, exclude []string) (scheduler.Re
 	if err != nil {
 		return scheduler.RecommendationResponse{Alternatives: []scheduler.Recommendation{}}, err
 	}
-	quizDue, _ := e.QuizDue(studentID)
-	if quizDue && len(e.quizCandidateWeakness(studentID, progress)) == 0 {
-		// The XP gate is earned, but there is nothing a routine check could
-		// assess. Recommending one would only lead to the 422 no-candidate
-		// response (report 291).
+	quizDue, _ := e.TimedQuizDue(studentID)
+	hasTimedCandidates := len(e.timedQuizCandidateWeakness(studentID, progress)) > 0
+	if quizDue && !hasTimedCandidates {
 		quizDue = false
+	}
+	timedQuizActive := false
+	timedQuizRetake := false
+	var timedQuizPending map[string]bool
+	if store, ok := e.repo.(storage.TimedQuizStore); ok {
+		if active, err := store.GetActiveTimedQuizRun(studentID); err == nil && active != nil {
+			timedQuizActive = true
+		}
+	}
+	if !timedQuizActive {
+		if rs, err := e.TimedQuizRetakeStatus(studentID); err == nil && rs != nil {
+			if hasTimedCandidates && rs.Available {
+				timedQuizRetake = true
+			}
+			if len(rs.PendingConceptIDs) > 0 {
+				timedQuizPending = make(map[string]bool, len(rs.PendingConceptIDs))
+				for _, cid := range rs.PendingConceptIDs {
+					timedQuizPending[cid] = true
+				}
+			}
+		}
 	}
 
 	// How far along the learner is, in the two terms the recommender needs. Mastered is
@@ -406,6 +425,9 @@ func (e *Engine) RecommendNext(studentID string, exclude []string) (scheduler.Re
 		Weakness:            weakness,
 		DueReviews:          due,
 		QuizDue:             quizDue,
+		TimedQuizActive:     timedQuizActive,
+		TimedQuizRetake:     timedQuizRetake,
+		TimedQuizPending:    timedQuizPending,
 		ConceptsMastered:    mastered,
 		AttemptedDays:       len(attemptedDays),
 		ExcludeConceptIds:   exclude,

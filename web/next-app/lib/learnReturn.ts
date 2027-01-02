@@ -79,5 +79,5 @@ export function backTarget(stack: ReturnEntry[]): { href: string; remaining: Ret
 export function withReturnStack(path: string, stack: ReturnEntry[]): string {
   if (stack.length === 0) return path
   const sep = path.includes('?') ? '&' : '?'
-  return path + stack.map((entry) => `${sep}return=${encodeURIComponent(entry)}`).join('')
+  return path + stack.map((entry, i) => `${i === 0 ? sep : '&'}return=${encodeURIComponent(entry)}`).join('')
 }

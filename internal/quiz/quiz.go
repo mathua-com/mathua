@@ -56,11 +56,19 @@ func NewEngine(dag *concepts.DAG, reg *generator.Registry) *Engine {
 // the anonymous demo path; identified learners are refused before they get
 // here when there are no eligible concepts.
 func (e *Engine) Start(concepts []*concepts.Concept) *Session {
+	return e.StartWithLimit(concepts, QuizSize)
+}
+
+// StartWithLimit accepts the concepts chosen for one quiz, capped at limit.
+func (e *Engine) StartWithLimit(concepts []*concepts.Concept, limit int) *Session {
+	if limit <= 0 {
+		limit = QuizSize
+	}
 	if len(concepts) == 0 {
 		concepts = e.dag.Order()
 	}
-	if len(concepts) > QuizSize {
-		concepts = concepts[:QuizSize]
+	if len(concepts) > limit {
+		concepts = concepts[:limit]
 	}
 	return &Session{
 		Order:        concepts,
@@ -231,7 +239,7 @@ func (e *Engine) SkipQuestion(s *Session) {
 // pool. It falls back to the start of the DAG only when the map is empty, which
 // is the demo path with no learner identity.
 func PickQuizConcepts(dag *concepts.DAG, weakness map[string]float64) []*concepts.Concept {
-	return pickQuizConcepts(dag, weakness, nil, true)
+	return pickQuizConcepts(dag, weakness, nil, true, QuizSize)
 }
 
 // PickQuizConceptsFromCandidates selects from an identified learner's eligible
@@ -246,7 +254,15 @@ func PickQuizConcepts(dag *concepts.DAG, weakness map[string]float64) []*concept
 // pool still returns every candidate; recency is a preference, not a filter
 // that can empty an otherwise valid quiz.
 func PickQuizConceptsFromCandidates(dag *concepts.DAG, weakness map[string]float64, recent map[string]bool) []*concepts.Concept {
-	return pickQuizConcepts(dag, weakness, recent, false)
+	return pickQuizConcepts(dag, weakness, recent, false, QuizSize)
+}
+
+// PickQuizConceptsFromCandidatesLimit selects up to limit eligible concepts.
+func PickQuizConceptsFromCandidatesLimit(dag *concepts.DAG, weakness map[string]float64, recent map[string]bool, limit int) []*concepts.Concept {
+	if limit <= 0 {
+		limit = QuizSize
+	}
+	return pickQuizConcepts(dag, weakness, recent, false, limit)
 }
 
 type quizCandidate struct {
@@ -254,7 +270,7 @@ type quizCandidate struct {
 	w float64
 }
 
-func pickQuizConcepts(dag *concepts.DAG, weakness map[string]float64, recent map[string]bool, fallback bool) []*concepts.Concept {
+func pickQuizConcepts(dag *concepts.DAG, weakness map[string]float64, recent map[string]bool, fallback bool, limit int) []*concepts.Concept {
 	var list []quizCandidate
 	if len(weakness) > 0 {
 		list = make([]quizCandidate, 0, len(weakness))
@@ -269,8 +285,8 @@ func pickQuizConcepts(dag *concepts.DAG, weakness map[string]float64, recent map
 			return nil
 		}
 		order := dag.Order()
-		if len(order) > QuizSize {
-			order = order[:QuizSize]
+		if len(order) > limit {
+			order = order[:limit]
 		}
 		return order
 	}
@@ -293,9 +309,9 @@ func pickQuizConcepts(dag *concepts.DAG, weakness map[string]float64, recent map
 		fresh = append(fresh, s)
 	}
 
-	out := appendDiverse(nil, fresh, QuizSize)
-	if len(out) < QuizSize {
-		out = appendDiverse(out, seenRecently, QuizSize)
+	out := appendDiverse(nil, fresh, limit)
+	if len(out) < limit {
+		out = appendDiverse(out, seenRecently, limit)
 	}
 	return out
 }
