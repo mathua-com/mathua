@@ -12,7 +12,6 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { createRef } from 'react'
 import { DiagnosticStep, WelcomeStep } from '../app/onboard/steps'
 import OnboardPage from '../app/onboard/page'
-import QuizHost from '../app/goals/QuizHost'
 import {
   startGoalDiagnostic,
   submitGoalAnswer,
@@ -20,8 +19,6 @@ import {
   retryGoalQuestion,
   resumeGoalDiagnostic,
   getGoalPlan,
-  submitQuizAnswer,
-  skipQuizQuestion,
 } from '../lib/api'
 import { formatForGradingType } from '../lib/answerFormat'
 import { answerValue, findAnswerField, findMathField, isMathField, typeAnswer } from './helpers/answerInput'
@@ -77,26 +74,6 @@ vi.mock('../lib/api', async (importOriginal) => {
   })),
   resumeGoalDiagnostic: vi.fn(),
   getGoalPlan: vi.fn(),
-  startQuizSession: vi.fn(async () => ({
-    session_id: 'q1',
-    concept_id: 'c1',
-    concept_name: 'Q1 quiz',
-    question: 'Quiz Q1 text',
-    done: false,
-    grading_type: 'numeric',
-    time_limit_seconds: 30,
-  })),
-  submitQuizAnswer: vi.fn(async () => ({
-    done: false,
-    correct: true,
-    feedback: 'Good!',
-    xp: 20,
-    concept_id: 'c2',
-    concept_name: 'Q2 quiz',
-    question: 'Quiz Q2 text',
-    grading_type: 'numeric',
-    time_limit_seconds: 30,
-  })),
   skipGoalQuestion: vi.fn(async () => ({
     done: false,
     correct: false,
@@ -106,16 +83,6 @@ vi.mock('../lib/api', async (importOriginal) => {
     question: 'Q3 text',
     grading_type: 'numeric',
     progress: { ...PROG0, answered: 1 },
-  })),
-  skipQuizQuestion: vi.fn(async () => ({
-    done: false,
-    correct: false,
-    feedback: 'Skipped, no XP awarded.',
-    xp: 0,
-    concept_id: 'c3',
-    concept_name: 'Q3 quiz',
-    question: 'Quiz Q3 text',
-    time_limit_seconds: 30,
   })),
   retryGoalQuestion: vi.fn(async () => ({
     done: false,
@@ -700,203 +667,5 @@ describe('onboard diagnostic flow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }))
     await screen.findByText('Recovered!')
     expect(vi.mocked(submitGoalAnswer)).toHaveBeenLastCalledWith('s1', 'c2', '8', expect.any(Number), false, 'q3')
-  })
-})
-
-describe('QuizHost manual advance', () => {
-  it('holds feedback until Next reveals the staged question and focuses input', async () => {
-    render(<QuizHost />)
-    // Intro briefing gates the start, timing begins at Start, not mount.
-    expect(screen.getByText('Before you start')).toBeInTheDocument()
-    expect(screen.getByText('Up to 5 questions · closed book')).toBeInTheDocument()
-    expect(screen.queryByText('Quiz Q1 text')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Start quiz →' }))
-    await screen.findByText('Quiz Q1 text')
-
-    typeAnswer(await findAnswerField(), '8')
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }))
-
-    await screen.findByText('Good!')
-    expect(screen.queryByText('Quiz Q2 text')).toBeNull()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Next →' }))
-    await screen.findByText('Quiz Q2 text')
-    expect(screen.queryByRole('button', { name: 'Next →' })).toBeNull()
-    expect(await findAnswerField()).toBe(document.activeElement)
-  })
-
-  // A test verifies knowledge and does not teach. These two used to assert the opposite, that
-  // the served solution was shown on both verdicts, which meant a learner could read the answer
-  // to a question they had just been measured on, and the questions after it measured whether
-  // they had read rather than what they knew.
-  it('shows no solution on a wrong quiz answer, and keeps teaching out of the quiz', async () => {
-    vi.mocked(submitQuizAnswer).mockResolvedValueOnce({
-      done: false,
-      correct: false,
-      // A grader token is the only feedback the server sends now. Modelled here so the assertion
-      // covers what the client does with it.
-      feedback: 'Incorrect',
-      xp: 0,
-      concept_id: 'c2',
-      concept_name: 'Q2 quiz',
-      question: 'Quiz Q2 text',
-      grading_type: 'numeric',
-      time_limit_seconds: 30,
-    })
-    render(<QuizHost />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Start quiz →' }))
-    await screen.findByText('Quiz Q1 text')
-    typeAnswer(await findAnswerField(), '9')
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }))
-
-    expect(await screen.findByText('✗ Not quite')).toBeInTheDocument()
-    // The verdict, and no worked solution anywhere on the page.
-    expect(screen.queryByText(/start at 3 and count on 5/)).toBeNull()
-    // Remediation waits for the completion screen's "Focus next in Learn" list.
-    expect(screen.queryByRole('link', { name: /Learn this concept/ })).toBeNull()
-  })
-
-  it('shows no solution on a correct quiz answer either', async () => {
-    vi.mocked(submitQuizAnswer).mockResolvedValueOnce({
-      done: false,
-      correct: true,
-      feedback: '',
-      xp: 2,
-      concept_id: 'c2',
-      concept_name: 'Q2 quiz',
-      question: 'Quiz Q2 text',
-      grading_type: 'numeric',
-      time_limit_seconds: 30,
-    })
-    render(<QuizHost />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Start quiz →' }))
-    await screen.findByText('Quiz Q1 text')
-    typeAnswer(await findAnswerField(), '8')
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }))
-
-    expect(await screen.findByText('✓ Correct!')).toBeInTheDocument()
-    // Correct offers no "Learn this concept" hand-off: there is nothing to remediate, and the
-    // hand-off's absence on a hit is what keeps it a signal of a miss rather than decoration.
-    expect(screen.queryByText(/checked by counting on from 3/)).toBeNull()
-    expect(screen.queryByRole('link', { name: /Learn this concept/ })).toBeNull()
-  })
-
-  // Belt as well as braces. The server is the boundary, it is what strips the solution, and
-  // the Go tests measure that, but the client holds its own copy of the contract, so a server
-  // that regressed to sending `explanation` and `diagnosis` would still not put the answer on
-  // screen. The response is cast past the type on purpose: the type no longer has these fields,
-  // and the point is that the rendering does not depend on the type being honest.
-  it('does not render a solution even if one arrives, and defers the lesson to the end', async () => {
-    vi.mocked(submitQuizAnswer).mockResolvedValueOnce({
-      done: false,
-      correct: false,
-      feedback: 'Incorrect',
-      xp: 0,
-      concept_id: 'c2',
-      concept_name: 'Q2 quiz',
-      question: 'Quiz Q2 text',
-      grading_type: 'numeric',
-      time_limit_seconds: 30,
-      // A regressed server. Both fields are solution-bearing: the worked answer outright, and
-      // "you are one away" which reconstructs it from the learner's own wrong answer.
-      explanation: '3 and 5 make 8: start at 3 and count on 5.',
-      diagnosis: 'You are exactly one away, so a count or a boundary is off by one.',
-    } as never)
-    render(<QuizHost />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Start quiz →' }))
-    await screen.findByText('Quiz Q1 text')
-    typeAnswer(await findAnswerField(), '9')
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }))
-
-    expect(await screen.findByText('✗ Not quite')).toBeInTheDocument()
-    expect(screen.queryByText(/start at 3 and count on 5/)).toBeNull()
-    expect(screen.queryByText(/one away/)).toBeNull()
-    expect(screen.queryByRole('link', { name: /Learn this concept/ })).toBeNull()
-  })
-
-  it('QuizHost shows the error block and Skip advances without XP', async () => {
-    vi.mocked(submitQuizAnswer).mockRejectedValueOnce(
-      Object.assign(new Error('Quiz answer failed: 500'), {
-        status: 503,
-        serverMessage: 'failed to get next quiz question',
-      }),
-    )
-    render(<QuizHost />)
-    fireEvent.click(screen.getByRole('button', { name: 'Start quiz →' }))
-    await screen.findByText('Quiz Q1 text')
-
-    typeAnswer(await findAnswerField(), '8')
-    fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }))
-
-    await screen.findByRole('alert')
-    expect(screen.getByText('(503) failed to get next quiz question')).toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('button', { name: 'Skip →' }))
-    await screen.findByText('Quiz Q3 text')
-    expect(vi.mocked(skipQuizQuestion)).toHaveBeenCalledTimes(1)
-  })
-
-  it("QuizHost I don't know submits empty with the flag and is labelled No answer", async () => {
-    vi.mocked(submitQuizAnswer).mockResolvedValueOnce({
-      done: false,
-      correct: false,
-      xp: 0,
-      concept_id: 'c2',
-      concept_name: 'Q2 quiz',
-      question: 'Quiz Q2 text',
-      grading_type: 'numeric',
-      time_limit_seconds: 30,
-    })
-    render(<QuizHost />)
-    fireEvent.click(screen.getByRole('button', { name: 'Start quiz →' }))
-    await screen.findByText('Quiz Q1 text')
-
-    expect(screen.getByRole('button', { name: 'Check Answer' })).toBeDisabled()
-    fireEvent.click(screen.getByRole('button', { name: "I don't know" }))
-
-    expect(await screen.findByText('No answer')).toBeInTheDocument()
-    expect(screen.queryByText(/Not quite/)).toBeNull()
-    expect(vi.mocked(submitQuizAnswer)).toHaveBeenCalledWith(
-      'q1',
-      'c1',
-      '',
-      expect.any(Number),
-      true,
-    )
-  })
-
-  it("QuizHost Retry after a failed I don't know re-submits as I don't know", async () => {
-    vi.mocked(submitQuizAnswer).mockClear()
-    vi.mocked(submitQuizAnswer)
-      .mockRejectedValueOnce(
-        Object.assign(new Error('Quiz answer failed: 503'), {
-          status: 503,
-          serverMessage: 'server busy',
-        }),
-      )
-      .mockResolvedValueOnce({
-        done: false,
-        correct: false,
-        xp: 0,
-        concept_id: 'c2',
-        concept_name: 'Q2 quiz',
-        question: 'Quiz Q2 text',
-        grading_type: 'numeric',
-        time_limit_seconds: 30,
-      })
-    render(<QuizHost />)
-    fireEvent.click(screen.getByRole('button', { name: 'Start quiz →' }))
-    await screen.findByText('Quiz Q1 text')
-
-    // Even if a partial draft sits in the input box, clicking Retry after a failed
-    // admission must retry the admission instead of grading the draft.
-    typeAnswer(await findAnswerField(), '42')
-    fireEvent.click(screen.getByRole('button', { name: "I don't know" }))
-    await screen.findByRole('alert')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
-    expect(await screen.findByText('No answer')).toBeInTheDocument()
-    expect(vi.mocked(submitQuizAnswer)).toHaveBeenNthCalledWith(1, 'q1', 'c1', '', expect.any(Number), true)
-    expect(vi.mocked(submitQuizAnswer)).toHaveBeenNthCalledWith(2, 'q1', 'c1', '', expect.any(Number), true)
   })
 })

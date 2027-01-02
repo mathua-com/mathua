@@ -4,6 +4,9 @@ Objective: maintain a partition of a set under union and find, then prove the ne
 
 ## Parent pointers and forests
 
+
+![Disjoint-set parent chain flattened directly to the root by path compression.](/diagrams/dsa/union-find-compression.svg)
+
 Represent each set as a rooted tree. Every element stores a parent pointer, and the root is the representative of its set. find follows parent pointers to the root. union links one root under the other. The partition invariant is that two elements are in the same set exactly when find returns the same root. The structure is a forest, not a single tree, and the parent array is enough to represent it.
 
 ## Union by rank

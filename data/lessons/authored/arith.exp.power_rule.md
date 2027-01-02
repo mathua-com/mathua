@@ -1,6 +1,6 @@
 # Power of a power rule: (x^a)^b
 
-This lesson focuses on Power of a power rule: (x^a)^b in the arithmetic domain. It develops Introduction to powers; Fundamental rules of powers; Powers with real exponents and connects the key ideas through worked steps and checks. By the end you should be able to Recognize a power raised to a power; Multiply the exponents confidently.
+This lesson covers Power of a power rule: (x^a)^b in arithmetic, focusing on Introduction to powers, Fundamental rules of powers and Powers with real exponents. Work through the definitions, worked examples and practice checks below.
 
 An exponent records how many copies of a base are multiplied together. Powers let very large and very small numbers be written compactly, and their rules follow from counting factors rather than from a new arithmetic.
 

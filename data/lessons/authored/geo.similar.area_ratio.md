@@ -4,6 +4,9 @@ This lesson develops Areas of similar figures in geometry. It brings together Ar
 
 ## Areas scale by the square
 
+
+![Similar triangles illustrating how scaling sides by k scales area by k squared.](/diagrams/geometry/similar-triangles-dilation.svg)
+
 When two figures are similar with a length ratio of \(k\), their areas are in the ratio \(k^2\). A triangle similar to another with sides three times as long has nine times the area.
 
 The reason is that area is built from two lengths multiplied, so the ratio is applied once per dimension.

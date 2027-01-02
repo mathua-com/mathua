@@ -86,6 +86,137 @@ export interface DataExport {
   created_at: string
   updated_at: string
   completed_at?: string
+  cloud_provider?: string
+  cloud_account_id?: string
+  cloud_file_id?: string
+  cloud_file_name?: string
+  cloud_file_url?: string
+  cloud_uploaded_at?: string
+}
+
+export interface DataExportUploadInput {
+  provider: string
+  account?: string
+  folder_id?: string
+}
+
+export interface ObsidianImportIssue {
+  row?: number
+  page?: number
+  field?: string
+  code: string
+  message: string
+  blocking?: boolean
+}
+
+export interface ObsidianImportNote {
+  path: string
+  sha256: string
+  size: number
+  change: string
+  existing_document_id?: string
+}
+
+export interface ObsidianImportCounts {
+  new: number
+  unchanged: number
+  revision: number
+}
+
+export interface ObsidianImportPreview {
+  id: string
+  kind: string
+  scope: string
+  status: string
+  checksum?: string
+  idempotency_key?: string
+  expires_at?: string
+  created_at?: string
+  issues: ObsidianImportIssue[]
+  archive_sha256?: string
+  profile?: 'obsidian' | 'markdown' | 'logseq'
+  notes?: ObsidianImportNote[]
+  counts?: ObsidianImportCounts
+}
+
+export interface ObsidianImportResultDocument {
+  id: string
+  path: string
+  revision: number
+  sha256: string
+  change: string
+}
+
+export interface ObsidianImportCommitResult {
+  receipt_id: string
+  preview_id: string
+  idempotency_key: string
+  committed_at: string
+  archive_sha256?: string
+  documents: ObsidianImportResultDocument[]
+  counts?: ObsidianImportCounts
+}
+
+export interface NotionPage {
+  id: string
+  title: string
+  url?: string
+  last_edited_time?: string
+}
+
+export interface NotionPageList {
+  pages: NotionPage[]
+  next_cursor?: string
+  has_more: boolean
+}
+
+export interface NotionAccount {
+  id: string
+  label: string
+}
+
+export interface NotionImportNote {
+  page_id: string
+  title: string
+  url?: string
+  sha256: string
+  size: number
+  change: string
+  existing_document_id?: string
+}
+
+export interface NotionImportPreview {
+  id: string
+  kind: string
+  scope: string
+  status: string
+  checksum?: string
+  idempotency_key?: string
+  expires_at?: string
+  created_at?: string
+  issues: ObsidianImportIssue[]
+  bundle_sha256?: string
+  notes?: NotionImportNote[]
+  counts?: ObsidianImportCounts
+}
+
+export interface NotionImportResultDocument {
+  id: string
+  page_id: string
+  title: string
+  revision: number
+  sha256: string
+  change: string
+}
+
+export interface NotionImportCommitResult {
+  receipt_id: string
+  preview_id: string
+  idempotency_key: string
+  committed_at: string
+  bundle_sha256?: string
+  documents: NotionImportResultDocument[]
+  counts?: ObsidianImportCounts
 }
 
 async function readFeatureJSON<T>(res: Response, fallback: string): Promise<T> {
@@ -281,4 +412,216 @@ export async function downloadExport(id: string): Promise<Blob> {
   const res = await authedFetch(`${API_BASE}/api/exports/${encodeURIComponent(id)}/download`)
   if (!res.ok) await readFeatureJSON(res, `Export download failed: ${res.status}`)
   return res.blob()
+}
+
+export async function uploadExport(id: string, input: DataExportUploadInput): Promise<DataExport> {
+  const res = await authedFetch(`${API_BASE}/api/exports/${encodeURIComponent(id)}/upload`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  const data = await readFeatureJSON<{ export?: DataExport }>(res, `Export upload failed: ${res.status}`)
+  if (!data.export) throw new Error('Export upload did not return an export.')
+  return data.export
+}
+
+export async function previewObsidianVault(
+  file: File,
+  idempotencyKey: string,
+  profile?: 'obsidian' | 'markdown' | 'logseq',
+): Promise<ObsidianImportPreview> {
+  const form = new FormData()
+  form.set('vault', file)
+  if (profile) form.set('profile', profile)
+  const res = await authedFetch(`${API_BASE}/api/documents/import/preview`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey },
+    body: form,
+  })
+  const data = await readFeatureJSON<{ preview?: ObsidianImportPreview }>(
+    res,
+    `Vault preview failed: ${res.status}`,
+  )
+  if (!data.preview) throw new Error('Vault preview did not return a preview.')
+  return data.preview
+}
+
+export async function commitObsidianVault(
+  previewId: string,
+  idempotencyKey: string,
+): Promise<ObsidianImportCommitResult> {
+  const res = await authedFetch(`${API_BASE}/api/documents/import/commit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    body: JSON.stringify({ preview_id: previewId, idempotency_key: idempotencyKey }),
+  })
+  return readFeatureJSON(res, `Vault import failed: ${res.status}`)
+}
+
+export async function listNotionPages(
+  input: { q?: string; cursor?: string; account?: string } = {},
+): Promise<NotionPageList> {
+  const params = new URLSearchParams()
+  if (input.q) params.set('q', input.q)
+  if (input.cursor) params.set('cursor', input.cursor)
+  if (input.account) params.set('account', input.account)
+  const query = params.toString()
+  const res = await authedFetch(
+    `${API_BASE}/api/integrations/notion/notes${query ? `?${query}` : ''}`,
+    { cache: 'no-store' },
+  )
+  const data = await readFeatureJSON<Partial<NotionPageList>>(
+    res,
+    `Notion page search failed: ${res.status}`,
+  )
+  return {
+    pages: Array.isArray(data.pages) ? data.pages : [],
+    next_cursor: data.next_cursor,
+    has_more: data.has_more === true,
+  }
+}
+
+export async function previewNotionPages(
+  pageIds: string[],
+  idempotencyKey: string,
+  account?: string,
+): Promise<NotionImportPreview> {
+  const res = await authedFetch(`${API_BASE}/api/documents/import/preview`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    body: JSON.stringify({ provider: 'notion', page_ids: pageIds, account: account || undefined }),
+  })
+  const data = await readFeatureJSON<{ preview?: NotionImportPreview }>(
+    res,
+    `Notion preview failed: ${res.status}`,
+  )
+  if (!data.preview) throw new Error('Notion preview did not return a preview.')
+  return data.preview
+}
+
+export async function commitNotionPages(
+  previewId: string,
+  idempotencyKey: string,
+): Promise<NotionImportCommitResult> {
+  const res = await authedFetch(`${API_BASE}/api/documents/import/commit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    body: JSON.stringify({ preview_id: previewId, idempotency_key: idempotencyKey }),
+  })
+  return readFeatureJSON(res, `Notion import failed: ${res.status}`)
+}
+
+export interface PublishCourse {
+  id: string
+  name: string
+}
+
+export interface ExternalNoteMapping {
+  id: string
+  provider: string
+  external_account_id?: string
+  destination_id: string
+  resource_kind: string
+  resource_id: string
+  remote_page_id?: string
+  remote_url?: string
+  checksum?: string
+  status: string
+  last_error?: string
+  created_at: string
+  updated_at: string
+}
+
+export interface ExternalNotePublishResult {
+  mapping: ExternalNoteMapping
+  job_id: string
+}
+
+export async function listPublishCourses(): Promise<PublishCourse[]> {
+  const res = await authedFetch(`${API_BASE}/api/transcript`, { cache: 'no-store' })
+  if (!res.ok) return []
+  const data = (await res.json().catch(() => null)) as { courses?: { id?: string; name?: string }[] } | null
+  if (!data || !Array.isArray(data.courses)) return []
+  return data.courses
+    .filter((course) => typeof course.id === 'string' && course.id.trim() !== '')
+    .map((course) => ({ id: String(course.id), name: String(course.name || course.id) }))
+}
+
+export async function listExternalNoteMappings(): Promise<ExternalNoteMapping[]> {
+  const res = await authedFetch(`${API_BASE}/api/external-notes/mappings`, { cache: 'no-store' })
+  const data = await readFeatureJSON<{ mappings?: ExternalNoteMapping[] }>(
+    res,
+    `Could not load publication mappings: ${res.status}`,
+  )
+  return Array.isArray(data.mappings) ? data.mappings : []
+}
+
+export async function publishExternalNote(input: {
+  resource_kind: 'study_report' | 'course'
+  resource_id: string
+  destination_id: string
+  account?: string
+}): Promise<ExternalNotePublishResult> {
+  const res = await authedFetch(`${API_BASE}/api/external-notes/publish`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  return readFeatureJSON(res, `Could not publish to Notion: ${res.status}`)
+}
+
+export async function deleteExternalNoteMapping(id: string): Promise<void> {
+  const res = await authedFetch(`${API_BASE}/api/external-notes/mappings/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  })
+  if (!res.ok) await readFeatureJSON(res, `Could not unlink publication mapping: ${res.status}`)
+}
+
+
+export async function listNotionAccounts(): Promise<NotionAccount[]> {
+  const res = await authedFetch(`${API_BASE}/api/integrations`, { cache: 'no-store' })
+  if (!res.ok) return []
+  const data = (await res.json().catch(() => null)) as {
+    connections?: { provider?: string; external_account_id?: string }[]
+  } | null
+  const seen = new Set<string>()
+  const accounts: NotionAccount[] = []
+  for (const connection of data?.connections ?? []) {
+    if (connection.provider !== 'notion') continue
+    const id = typeof connection.external_account_id === 'string' ? connection.external_account_id.trim() : ''
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    const suffix = id.length > 8 ? id.slice(-8) : id
+    accounts.push({ id, label: `Notion account ${suffix}` })
+  }
+  accounts.sort((a, b) => a.id.localeCompare(b.id))
+  return accounts
+}
+
+export interface CloudDriveAccount {
+  id: string
+  provider: string
+  label: string
+}
+
+export async function listCloudDriveAccounts(): Promise<CloudDriveAccount[]> {
+  const res = await authedFetch(`${API_BASE}/api/integrations`, { cache: 'no-store' })
+  if (!res.ok) return []
+  const data = (await res.json().catch(() => null)) as {
+    connections?: { provider?: string; external_account_id?: string }[]
+  } | null
+  const seen = new Set<string>()
+  const accounts: CloudDriveAccount[] = []
+  for (const connection of data?.connections ?? []) {
+    const provider = typeof connection.provider === 'string' ? connection.provider : ''
+    if (provider !== 'google' && provider !== 'onedrive') continue
+    const id = typeof connection.external_account_id === 'string' ? connection.external_account_id.trim() : ''
+    if (!id || seen.has(`${provider}:${id}`)) continue
+    seen.add(`${provider}:${id}`)
+    const suffix = id.length > 8 ? id.slice(-8) : id
+    const label = provider === 'google' ? `Google Drive account ${suffix}` : `OneDrive account ${suffix}`
+    accounts.push({ id, provider, label })
+  }
+  accounts.sort((a, b) => `${a.provider}:${a.id}`.localeCompare(`${b.provider}:${b.id}`))
+  return accounts
 }

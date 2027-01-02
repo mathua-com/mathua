@@ -18,6 +18,10 @@ Piecewise definitions describe anything that changes behaviour at a threshold: a
 
 A piecewise function applies the branch whose condition holds; it is continuous at a join when the one-sided limits from the two branches agree there.
 
+![Two branches y = x squared and y = 2 - x meeting continuously at (1, 1) with no jump.](/diagrams/algebrica/piecewise-functions-2.svg)
+
+![Piecewise function jumping at interior boundary points c1 and c2 while staying continuous on each branch.](/diagrams/algebrica/piecewise-functions-3.svg)
+
 ## Worked example
 
 **Step 1.** For $x<1$ the branch is $x^2$, whose limit as $x\to1^-$ is 1.

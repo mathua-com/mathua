@@ -1,6 +1,6 @@
 # Derivatives of inverse trigonometric functions
 
-This lesson focuses on Derivatives of inverse trigonometric functions in the calc1 domain. It develops Arcsine and arccosine derivatives; Arctangent derivative; Inverse trig with chain rule and connects the key ideas through worked steps and checks. By the end you should be able to Recall arcsin and arccos as inverse trig; Recall arctan as the inverse of tan confidently.
+This lesson covers Derivatives of inverse trigonometric functions in calc1, focusing on Arcsine and arccosine derivatives, Arctangent derivative and Inverse trig with chain rule. Work through the definitions, worked examples and practice checks below.
 
 ## Example 1
 

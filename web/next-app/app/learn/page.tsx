@@ -12,7 +12,7 @@ import GoalContinueCard from '../../components/GoalContinueCard'
 import type { Shelf } from '../../lib/nextUp'
 import { fetchShelf } from '../../lib/recommendations'
 import { parseReturnStack } from '../../lib/learnReturn'
-import { ensureGuestToken } from '../../lib/auth'
+import { ensureGuestToken, getToken } from '../../lib/auth'
 import { Skeleton } from '@/components/ui/skeleton'
 
 /**
@@ -129,6 +129,10 @@ function LearnContent() {
   // as it was before, so an outage costs a wait and never a blank lesson.
   const [identityReady, setIdentityReady] = useState(false)
   useEffect(() => {
+    if (getToken()) {
+      setIdentityReady(true)
+      return
+    }
     let cancelled = false
     ensureGuestToken().finally(() => { if (!cancelled) setIdentityReady(true) })
     return () => { cancelled = true }

@@ -1,6 +1,6 @@
 # Telescoping series
 
-This lesson focuses on Telescoping series in the calc2 domain. It develops Telescoping mechanism; Partial fractions setup; Series glossary and connects the key ideas through worked steps and checks. By the end you should be able to Split terms into differences; Decompose 1/(n(n+1)) confidently.
+This lesson covers Telescoping series in calc2, focusing on Telescoping mechanism, Partial fractions setup and Series glossary. Work through the definitions, worked examples and practice checks below.
 
 ## Well-known series
 

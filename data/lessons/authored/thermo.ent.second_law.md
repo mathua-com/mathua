@@ -4,6 +4,9 @@ The first law permits energy to move in any direction as long as the total is co
 
 ## Heat engine energy balance and thermal efficiency
 
+
+![Reversible Carnot heat engine cycle between hot reservoir T_H and cold reservoir T_C.](/diagrams/physics/carnot-cycle-pv.svg)
+
 A cyclic heat engine absorbs heat $Q_H > 0$ from a hot reservoir at temperature $T_H$, performs net work $W > 0$ and rejects heat $Q_C > 0$ to a cold reservoir at $T_C$. Because $\Delta U_{\text{cycle}} = 0$, energy conservation gives $W = Q_H - Q_C$ and the **thermal efficiency** is
 $$\eta = \frac{W}{Q_H} = 1 - \frac{Q_C}{Q_H}.$$
 

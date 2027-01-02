@@ -14,6 +14,10 @@ At the boundary the two pieces may meet, or they may leave a gap. A solid dot ma
 
 Continuity at the boundary requires both one-sided pieces to arrive at the same height. If they arrive at different heights, the graph jumps. The function is still defined, but it is not continuous there.
 
+![Piecewise graph with a jump discontinuity at x = -1 where the left and right limits differ.](/diagrams/algebrica/piecewise-functions-1.svg)
+
+![Piecewise graph joining y = x squared and y = 2 - x continuously at x = 1 with shared value 1.](/diagrams/algebrica/piecewise-functions-2.svg)
+
 ## The graph tells the story
 
 A piecewise graph can model a parking fee that changes after the first hour, a tax bracket, or a shipping rate that drops above a weight. The break is part of the model, not an error in the drawing.

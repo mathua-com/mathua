@@ -1,6 +1,6 @@
 # Mathematical induction
 
-This lesson focuses on Mathematical induction in the precalculus domain. It develops Inductive set; Mathematical induction; Applications: divisibility and connects the key ideas through worked steps and checks. By the end you should be able to Seed the set with 0; Prove the base case p(0) confidently.
+This lesson covers Mathematical induction in precalculus, focusing on Inductive set, Mathematical induction and Applications: divisibility. Work through the definitions, worked examples and practice checks below.
 
 ## Inductive set
 

@@ -4,6 +4,9 @@ This lesson develops Tangent lines from a point in geometry. It brings together 
 
 ## The tangent is perpendicular to the radius
 
+
+![Two equal tangent segments PA and PB from external point P perpendicular to radii OA and OB.](/diagrams/geometry/circle-tangent-length.svg)
+
 A tangent meets a circle at exactly one point, and the radius drawn to that point is perpendicular to the tangent. That right angle is the fact that makes every tangent problem a right-triangle problem.
 
 A line through a point inside the circle cannot be tangent to it, which is why the point in these problems is always outside.

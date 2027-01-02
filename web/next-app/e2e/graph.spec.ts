@@ -51,3 +51,16 @@ test('ambient flow toggle persists across reloads', async ({ page }) => {
   await page.reload()
   await expect(page.evaluate(() => localStorage.getItem('mathua_graph_flow'))).resolves.toBe('1')
 })
+
+test('all-domains graph renders all concepts and keeps Legend responsive', async ({ page }) => {
+  await page.route('**/api/**', route => route.fulfill({ status: 404, body: 'not found' }))
+  await page.goto('/graph')
+  await expect(page.locator('[data-testid="graph-wrapper"]')).toBeVisible({ timeout: 45_000 })
+  await expect(page.locator('.concept-node').first()).toBeVisible({ timeout: 45_000 })
+
+  const legendBtn = page.getByRole('button', { name: 'Show mastery legend' })
+  await legendBtn.click()
+  await expect(page.getByRole('region', { name: 'Mastery status legend' })).toBeVisible({ timeout: 5_000 })
+  await page.getByRole('button', { name: 'Hide mastery legend' }).click()
+  await expect(page.getByRole('region', { name: 'Mastery status legend' })).toHaveCount(0)
+})

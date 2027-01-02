@@ -111,15 +111,15 @@ The rate of change between two data points is related to the steepness of the li
 2. If one rate of change between two data points equals another rate of change between two different data points, then the corresponding line segments will have the same steepness.
 3. We always measure rate of change from left to right. When a line segment between two data points slants up from left to right, the rate of change between those points will be positive. When a line segment between two data points slants down from left to right, the rate of change between those points will be negative.
 
-In the solution to  the exercise , the key observation was that the rate of change from one row to the next was constant: 3 units of increase in $y$ for every 1 unit of increase in $x$. Graphing this pattern in  the figure , we see that every line segment here has the same steepness, so the whole picture is a straight line.
+In the solution to the earlier exercise, the key observation was that the rate of change from one row to the next was constant: 3 units of increase in $y$ for every 1 unit of increase in $x$. Graphing this pattern in  the figure , we see that every line segment here has the same steepness, so the whole picture is a straight line.
 
 Whenever the rate of change is constant no matter which two $(x,y)$-pairs (or data pairs) are chosen from a data set, then you can conclude the graph will be a straight line *even without making the graph*. We call this kind of relationship a *linear* relationship. We'll study linear relationships in more detail throughout this chapter. Right  now in this section, we feel it is important to simply identify if data has a linear relationship or not.
 
 **Exercise**
 
-Let's return to the data that we opened the section with, in  the figure . Is that data linear? Well, yes and no. To be completely honest, it's not linear. It's easy to pick out pairs of points where the steepness changes from one pair to the next. In other words, the points do not line up into a single straight line.
+Let's return to the data that we opened the section with in the figure above. Is that data linear? Well, yes and no. To be completely honest, it's not linear. It's easy to pick out pairs of points where the steepness changes from one pair to the next. In other words, the points do not line up into a single straight line.
 
-However if we step back, there does seem to be an overall upward trend that is captured by the line overlaying the data in  the figure . Points on the overlaid line *do* have a linear pattern. Let's estimate the rate of change between some pair of points on this line. We are free to use any pair of points to do this, so let's make this calculation easier by choosing points we can clearly identify on the graph: $(2005,27.7)$ and $(2018,31)$.
+However if we step back, there does seem to be an overall upward trend that is captured by the line overlaying the data in the figure. Points on the overlaid line *do* have a linear pattern. Let's estimate the rate of change between some pair of points on this line. We are free to use any pair of points to do this, so let's make this calculation easier by choosing points we can clearly identify on the graph: $(2005,27.7)$ and $(2018,31)$.
 
 ![A scatter plot of the percentage of United States wealth held by the wealthiest 1% from 2000 to 2021, with a straight trend line overlaid and the points (2005, 27.7) and (2018, 31) labelled.](/diagrams/statistics/top-one-percent-wealth-trend.svg)
 *Share of all income held by the top 1%, United States, 2000–2021*

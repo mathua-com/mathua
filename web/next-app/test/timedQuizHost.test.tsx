@@ -112,8 +112,10 @@ describe('TimedQuizHost', () => {
     const start = await screen.findByRole('button', { name: 'Start timed quiz' })
     fireEvent.click(start)
 
-    typeAnswer(await findAnswerField(), '4')
-    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }))
+    typeAnswer(await findAnswerField('math'), '4')
+    const submitBtn = screen.getByRole('button', { name: 'Submit & finish' })
+    await waitFor(() => expect(submitBtn).toHaveProperty('disabled', false))
+    fireEvent.click(submitBtn)
 
     await waitFor(() => expect(screen.getByText('100% correct')).toBeDefined())
     expect(submitTimedQuizAnswer).toHaveBeenCalledWith(
@@ -162,7 +164,7 @@ describe('TimedQuizHost', () => {
     })
   })
 
-  it('renders a proof arrangement, submits ordered ids and shows the grader feedback', async () => {
+  it('renders a proof arrangement, submits ordered ids and shows full grader feedback on the result screen', async () => {
     vi.mocked(startTimedQuizSession).mockResolvedValue({
       ...session,
       items: [
@@ -188,22 +190,36 @@ describe('TimedQuizHost', () => {
       item_id: 'run-1:0',
       correct: false,
       score: 0.86,
-      feedback: 'You placed 1 of 2 required steps.',
-      grading_feedback: 'You placed "Reach the contradiction." before "Assume the contrary.", but the reverse dependency is required.',
-      explanation: 'The contradiction proves the theorem.',
+      feedback: 'Incorrect',
       xp: 0,
-      completed: false,
+      completed: true,
+      result: {
+        ...result,
+        correct_count: 0,
+        score_percent: 0,
+        xp_earned: 0,
+        items: [
+          {
+            ...result.items[0],
+            question: 'Arrange the steps into a proof.',
+            correct: false,
+            proof: true,
+            score: 0.86,
+            grading_feedback: 'You placed "Reach the contradiction." before "Assume the contrary.", but the reverse dependency is required.',
+            explanation: 'The contradiction proves the theorem.',
+          },
+        ],
+        remediation: [{ concept_id: 'a', concept_name: 'Concept A', href: '/learn?concept=a' }],
+      },
     })
 
     render(<TimedQuizHost />)
     fireEvent.click(await screen.findByRole('button', { name: 'Start timed quiz' }))
     expect(await screen.findByText('Assume the contrary.')).toBeDefined()
-    // The arrangement seeds its submission in an effect, so the button is
-    // disabled for the first render. Wait for it rather than racing the effect.
-    const check = screen.getByRole('button', { name: 'Check answer' })
-    await waitFor(() => expect(check).toHaveProperty('disabled', false))
+    const submitBtn = screen.getByRole('button', { name: 'Submit & finish' })
+    await waitFor(() => expect(submitBtn).toHaveProperty('disabled', false))
     const before = vi.mocked(submitTimedQuizAnswer).mock.calls.length
-    fireEvent.click(check)
+    fireEvent.click(submitBtn)
 
     await waitFor(() => expect(vi.mocked(submitTimedQuizAnswer).mock.calls.length).toBe(before + 1))
     await waitFor(() => expect(document.body.textContent).toContain('Score: 86 / 100'), { timeout: 3000 })
@@ -214,6 +230,56 @@ describe('TimedQuizHost', () => {
       kind: 'proof_order',
       order: ['s1', 's2'],
     })
+  })
+
+  it('keeps closed-book runs free of mid-quiz explanations and unlocks earned retakes', async () => {
+    vi.mocked(getTimedQuiz).mockResolvedValue({
+      ...summary,
+      eligible_xp: 20,
+      due: false,
+      retake_available: true,
+      retake_missed_count: 1,
+      retake_pending: [],
+    })
+    vi.mocked(startTimedQuizSession).mockResolvedValue({
+      ...session,
+      questions_total: 2,
+      items: [
+        session.items[0],
+        {
+          ...session.items[0],
+          id: 'run-1:1',
+          item_id: 'run-1:1',
+          concept_id: 'b',
+          concept_name: 'Concept B',
+          position: 1,
+          question: '3 + 3',
+        },
+      ],
+    })
+    vi.mocked(submitTimedQuizAnswer).mockResolvedValueOnce({
+      run_id: 'run-1',
+      item_id: 'run-1:0',
+      correct: true,
+      feedback: 'Correct',
+      xp: 20,
+      completed: false,
+    })
+
+    render(<TimedQuizHost />)
+    const retakeBtn = await screen.findByRole('button', { name: /Retake quiz/ })
+    fireEvent.click(retakeBtn)
+    expect(startTimedQuizSession).toHaveBeenCalledWith({ retake: true })
+
+    typeAnswer(await findAnswerField('math'), '4')
+    expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull()
+    const submitBtn = screen.getByRole('button', { name: 'Submit answer' })
+    await waitFor(() => expect(submitBtn).toHaveProperty('disabled', false))
+    fireEvent.click(submitBtn)
+
+    // Immediately advances to question 2 without leaking any worked solution mid-quiz.
+    await screen.findByText('3 + 3')
+    expect(screen.queryByText('Worked solution')).toBeNull()
   })
 
   it('does not offer a start button when the gate is not due', async () => {

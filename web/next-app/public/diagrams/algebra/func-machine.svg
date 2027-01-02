@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="170" viewBox="0 0 540 170" role="img" aria-labelledby="t d">
+  <title id="t">Function input-output machine diagram</title>
+  <desc id="d">An input x enters the function box f and exits as the unique output f(x).</desc>
+  <text x="80" y="68" fill="#333333" font-size="13" font-weight="bold" text-anchor="middle" font-family="sans-serif">Input x</text>
+  <line x1="80" y1="80" x2="178" y2="80" stroke="#333333" stroke-width="2"/>
+  <path d="M170 75 L180 80 L170 85" fill="none" stroke="#333333" stroke-width="2"/>
+  <rect x="184" y="34" width="172" height="92" fill="#E6E6E6" stroke="#333333" stroke-width="1.8"/>
+  <text x="270" y="74" fill="#333333" font-size="15" font-weight="bold" text-anchor="middle" font-family="sans-serif">Function f</text>
+  <text x="270" y="98" fill="#636363" font-size="12" text-anchor="middle" font-family="sans-serif">applies rule to x</text>
+  <line x1="358" y1="80" x2="454" y2="80" stroke="#333333" stroke-width="2"/>
+  <path d="M446 75 L456 80 L446 85" fill="none" stroke="#333333" stroke-width="2"/>
+  <text x="462" y="68" fill="#333333" font-size="13" font-weight="bold" text-anchor="middle" font-family="sans-serif">Output f(x)</text>
+  <text x="270" y="152" fill="#636363" font-size="11.5" text-anchor="middle" font-family="sans-serif">Each valid input produces exactly one output</text>
+</svg>

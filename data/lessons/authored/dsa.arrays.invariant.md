@@ -6,6 +6,9 @@ An array is a fixed-size block of indexed cells. An algorithm that scans an arra
 
 ## The loop invariant
 
+
+![Sorted array illustrating loop invariant bounds narrowed by binary search.](/diagrams/dsa/binary-search-halving.svg)
+
 For insertion sort, after the first \(k\) iterations the prefix \(A[1..k+1]\) is sorted and contains exactly the original first \(k+1\) keys. Initialisation holds for \(k=0\), because a one-element prefix is sorted. Maintenance holds because the next key is inserted into its correct position in the sorted prefix. Termination gives a fully sorted array when \(k=n-1\). Each of the three obligations is separate, and a proof that checks only maintenance is incomplete.
 
 A statement that merely describes the code, such as "the loop has run \(k\) times", is not an invariant. A useful invariant constrains the data in a way that implies the postcondition at exit.

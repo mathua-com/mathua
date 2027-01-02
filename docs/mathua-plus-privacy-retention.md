@@ -28,7 +28,9 @@ counsel and tax advice.
 | Import previews and receipts | `import_previews`, `import_commits` | validate uploads before visible records exist and replay commit receipts | preview expiry sweep, account delete |
 | Playbooks | `playbooks` | learner-imported reference playbooks and provenance | delete, account delete |
 | Persistent AI memory | `learner_memory_preferences`, `learner_memories`, `learner_memory_revisions` | opt-in learner context and revisions | forget clears content, purge or account delete |
-| Formatted exports | `data_exports` | short-lived formatted downloads | expiry sweep clears payload, delete, account delete |
+| Formatted exports | `data_exports` | short-lived formatted downloads plus optional cloud upload metadata | expiry sweep clears payload, delete, account delete; remote provider copy remains with the learner |
+| Notion publication mappings | `external_note_mappings` | remote page link and publication status for chosen Notion pages | unlink, account delete; the Notion page is kept |
+| Personal access tokens | `personal_access_tokens` | SHA-256 token hash, scopes and last-used metadata | revoke, expiry, account delete |
 | Interactive pages | `learning_pages` | learner-authored sandboxed HTML | delete, account delete |
 
 ## Implemented controls
@@ -84,8 +86,16 @@ counsel and tax advice.
   in `data_exports` for 24 hours. Downloads are owner-scoped, no-store,
   attachment-only and rejected with 410 after expiry. Expiry clears the payload,
   filename, content type, byte size and digest. Deleting an export or account
-  removes the row. Exports exclude credentials, access tokens and private model
-  history. The raw privacy export at `GET /api/me/export` stays free.
+  removes the row. Optional cloud upload metadata stores the provider, account
+  id, remote file id, file name, URL and upload time on the same row; deleting
+  an export or account removes that metadata, while the learner-owned copy at
+  the provider remains. Exports exclude credentials, access tokens and private
+  model history. The raw privacy export at `GET /api/me/export` stays free.
+- Personal access tokens are stored as SHA-256 hashes with a declared scope set
+  (`read:study`, `vault:export` or `vault:import`), expiry and revocation.
+  Tokens are shown once, cannot be recovered and are deleted on account delete.
+  Obsidian plugin export and import reuse the same export, document and import
+  preview controls as the web app.
 - Interactive learning pages are owner-scoped HTML validated before storage.
   Validation rejects external URLs, network APIs, forms, cookies, storage access
   and parent or top-window access. Pages render inside an iframe with

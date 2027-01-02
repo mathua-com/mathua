@@ -1,0 +1,10 @@
+{
+  "name": "obsidian-mathua-companion",
+  "version": "0.1.2",
+  "private": true,
+  "description": "Export a Mathua study vault to a folder and import Markdown notes into Mathua.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --check src/main.js && node --check main.js"
+  }
+}

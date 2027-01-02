@@ -41,7 +41,7 @@ without any additional domain conditions, since the function is monotone on all 
 
 When the index is even, the situation is more delicate. The function \(\sqrt[n]{x}\) is defined only for non-negative arguments, and its range is restricted to non-negative values. This means that any inequality of the form \(\sqrt[n]{f(x)} \leq g(x)\) with \(n\) even carries implicit constraints.
 
-![](/diagrams/algebrica/irr-ineq-1.png)
+![Irrational inequalities](/diagrams/algebrica/irr-ineq-1.png)
 
 The radicand must be non-negative, and, depending on the sign of \(g(x)\), the inequality may be satisfied trivially or may need to be squared. The even-index case therefore splits naturally into sub-cases depending on the sign of the right-hand side.
 
@@ -111,11 +111,6 @@ Intersecting all three conditions: the first two require \(x \geq 2\), and the t
 
 | \[\dfrac{1}{2}\]| \[1\]| \[2\]| \[5\]|
 ---|---|---|---|---|---
-| | | | |
-| | | | |
-| | | | |
-| | | | |
-| | | | |
 
 The highlighted row represents the intersection of the conditions: the solution is the set of values of \(x\) for which both inequalities are simultaneously satisfied.
 
@@ -137,11 +132,6 @@ Collecting the two sub-cases, the complete solution is \((-\infty, 0]\). Represe
 
 | \[0\]| \[1\]| \[3\]|
 ---|---|---|---|---
-| | | |
-| | | |
-| | | |
-| | | |
-| | | |
 
 The highlighted row represents the intersection of the conditions: the solution is the set of values of \(x\) for which both inequalities are simultaneously satisfied.
 
@@ -167,12 +157,6 @@ Representing the conditions on the real line gives the following picture.
 
 | \[-2\]| \[\frac{3-\sqrt{41}}{2}\]| \[-1\]| \[3\]| \[\frac{3+\sqrt{41}}{2}\]|
 ---|---|---|---|---|---|---
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
 
 The highlighted row represents the intersection of the conditions: the solution is the set of values of \(x\) for which both inequalities are simultaneously satisfied.
 
@@ -200,9 +184,6 @@ This interval is non-empty whenever \(k^2 - 4 \geq -4\), that is whenever \(k^2 
 
 | \[-4\]| \[k^2-4\]|
 ---|---|---|---
-| | |
-| | |
-| | |
 
 Note that as \(k \to 0^+\) the right endpoint \(k^2 - 4\) approaches \(-4\) from the right, and the interval shrinks to the single point \({-4}\), consistently with the case \(k = 0\).
 

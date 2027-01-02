@@ -17,7 +17,7 @@ export default function TimedQuizPage() {
           </span>
           <TimedQuizHost />
           <p className="text-mathua-muted text-xs font-mono text-center mt-6">
-            A timed quiz measures fluency across concepts you have already studied. It is separate from the mastery check.
+            Closed-book fluency check across your recently learned and mastered concepts. Solutions and follow-up reviews appear after submission.
           </p>
         </section>
       </div>

@@ -289,6 +289,14 @@ func (s *Server) handleDocumentRoute(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rest := strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/documents"), "/")
+	if rest == "import/preview" {
+		s.handleObsidianImportPreview(w, r, studentID)
+		return
+	}
+	if rest == "import/commit" {
+		s.handleObsidianImportCommit(w, r, studentID)
+		return
+	}
 	parts := strings.Split(rest, "/")
 	if rest == "" || parts[0] == "" || len(parts) > 2 {
 		writeError(w, "not found", http.StatusNotFound)

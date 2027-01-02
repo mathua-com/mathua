@@ -1,6 +1,6 @@
 # Inequality word problems: at most
 
-This lesson focuses on Inequality word problems: at most in the algebra domain. It develops Write the budget as an inequality; Solve the inequality; Take the greatest whole number and connects the key ideas through worked steps and checks. By the end you should be able to Find the phrase that sets the limit; Take the flat fee off both sides confidently.
+This lesson covers Inequality word problems: at most in algebra, focusing on Write the budget as an inequality, Solve the inequality and Take the greatest whole number. Work through the definitions, worked examples and practice checks below.
 
 ## Introduction to inequalities
 
@@ -13,7 +13,7 @@ Solving an inequality involves determining the solution set, that is, all the va
 
 Given two real numbers \( a \) and \( b \) with \( a < b \), a bounded interval is defined as the set of real numbers between \( a \) and \( b \), where \( a \) and \( b \) are the lower and upper bounds, respectively. An unbounded interval is the set of numbers that either precede \( a \) or follow \( a \). If the endpoints of a bounded interval are included, the interval is called closed, otherwise, it is called open.
 
-![](/diagrams/algebrica/inequalities-1.png)
+![Compound inequalities](/diagrams/algebrica/inequalities-1.png)
 
 The inequality sign determines whether the solution interval is open or closed at its boundary. A strict inequality, expressed with \( > \) or \( < \), excludes the boundary value, yielding an open interval. A non-strict inequality, expressed with \( \geq \) or \( \leq \), includes it, yielding a closed or half-open interval.
 
@@ -125,10 +125,6 @@ Substituting the first branch into the inequality and solving yields the followi
 
 | \[-5\]| \[1\]|
 ---|---|---|---
-| | |
-| | |
-| | |
-| | |
 
 The second inequality reduces to \( x > -5 \). The solution of the system is the intersection of \( x \geq 1 \) and \( x > -5 \), which is \( x \geq 1 \).
 
@@ -139,9 +135,6 @@ Substituting the second branch into the inequality and solving yields the follow
 
 | \( -1 \)| 1|
 ---|---|---|---
-| | |
-| | |
-| | |
 
 The second inequality reduces to \( x > -1 \). The solution of the system is the intersection of \( x < 1 \) and \( x > -1 \), which is the open interval \( (-1, 1) \).
 

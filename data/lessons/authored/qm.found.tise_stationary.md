@@ -4,6 +4,9 @@ Whenever a potential $V(x)$ is independent of time, the time-dependent Schroding
 
 ## Separation of variables and stationary states
 
+
+![Stationary energy eigenstates for n = 1, 2 and 3 inside an infinite potential well.](/diagrams/physics/particle-in-box-levels.svg)
+
 Setting $\Psi(x,t) = \psi(x)\phi(t)$ splits the TDSE into $\phi(t) = e^{-iEt/\hbar}$ and $-\frac{\hbar^2}{2m}\psi''(x) + V(x)\psi(x) = E\psi(x)$. Because $|\Psi(x,t)|^2 = |\psi(x)|^2$ is static, every measurement of energy in $\Psi_n$ yields $E_n$ with zero variance ($\sigma_E = 0$).
 
 ## Curvature, turning points and nodes

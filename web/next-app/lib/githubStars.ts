@@ -3,6 +3,8 @@
 // reader from asking on every navigation. A failure simply leaves the label as
 // "Star", never an error in the chrome.
 
+import { API_BASE } from './apiBase'
+
 const CACHE_KEY = 'mathua:github-stars:v1'
 const MAX_AGE_MS = 6 * 60 * 60 * 1000
 
@@ -50,7 +52,7 @@ export async function loadGitHubStars(): Promise<number | null> {
 	const cached = readCached(now)
 	if (cached !== null) return cached
 	try {
-		const res = await fetch('/api/github-stars')
+		const res = await fetch(`${API_BASE}/api/github-stars`)
 		if (!res.ok) return null
 		const body = (await res.json()) as { count?: unknown }
 		const count = body.count

@@ -1,6 +1,7 @@
 package integrations
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -21,8 +22,9 @@ const (
 	graphAPIBase      = "https://graph.microsoft.com/v1.0"
 	// OneDriveFilesRead is the delegated read scope. It is not Files.Read.All:
 	// Mathua lists what the signed-in learner can already see and nothing else.
-	OneDriveFilesRead = "Files.Read"
-	maxGraphBody      = 1 << 20
+	OneDriveFilesRead  = "Files.Read"
+	OneDriveFilesWrite = "Files.ReadWrite.AppFolder"
+	maxGraphBody       = 1 << 20
 	// graphFolderType mirrors the Drive folder marker so the browse view has one
 	// vocabulary for "this row opens a folder".
 	graphFolderType = "application/vnd.google-apps.folder"
@@ -57,7 +59,7 @@ func NewOneDriveProvider(cfg OneDriveConfig) (*OneDriveProvider, error) {
 	}
 	scopes := append([]string(nil), cfg.Scopes...)
 	if len(scopes) == 0 {
-		scopes = []string{OneDriveFilesRead, "User.Read", "openid", "email", "profile", "offline_access"}
+		scopes = []string{OneDriveFilesRead, OneDriveFilesWrite, "User.Read", "openid", "email", "profile", "offline_access"}
 	}
 	client := cfg.HTTPClient
 	if client == nil {
@@ -263,6 +265,73 @@ func (g *graphDrive) List(ctx context.Context, accessToken string, query DriveQu
 
 // Download implements DriveAPI. The id is decoded back to a Graph id first, so
 // a caller cannot address an item by a raw Graph path.
+func (g *graphDrive) Upload(ctx context.Context, accessToken string, req DriveUploadRequest) (DriveUploadResult, error) {
+	if strings.TrimSpace(accessToken) == "" {
+		return DriveUploadResult{}, ErrDriveForbidden
+	}
+	req.Name = strings.TrimSpace(req.Name)
+	if req.Name == "" || strings.ContainsAny(req.Name, "\r\n/\\") || len(req.Name) > 200 || !validMimeType(req.MimeType) {
+		return DriveUploadResult{}, ErrDriveQuery
+	}
+	if strings.TrimSpace(req.FolderID) != "" {
+		return DriveUploadResult{}, ErrDriveQuery
+	}
+	if len(req.Data) > maxDriveUpload {
+		return DriveUploadResult{}, ErrDriveTooLarge
+	}
+	rootRaw, err := g.get(ctx, accessToken, g.pathURL("/me/drive/special/approot?$select=id,name,webUrl").String())
+	if err != nil {
+		return DriveUploadResult{}, err
+	}
+	var root graphItem
+	if err := json.Unmarshal(rootRaw, &root); err != nil {
+		return DriveUploadResult{}, fmt.Errorf("integrations: onedrive approot decode: %w", err)
+	}
+	if strings.TrimSpace(root.ID) == "" {
+		return DriveUploadResult{}, errors.New("integrations: onedrive approot is missing an id")
+	}
+	uploadURL := g.pathURL("/me/drive/items/" + url.PathEscape(root.ID) + ":/" + url.PathEscape(req.Name) + ":/content")
+	uploadURL.RawQuery = "@microsoft.graph.conflictBehavior=rename"
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPut, uploadURL.String(), bytes.NewReader(req.Data))
+	if err != nil {
+		return DriveUploadResult{}, err
+	}
+	httpReq.Header.Set("Authorization", "Bearer "+accessToken)
+	httpReq.Header.Set("Content-Type", req.MimeType)
+	httpReq.Header.Set("Accept", "application/json")
+	res, err := g.client.Do(httpReq)
+	if err != nil {
+		return DriveUploadResult{}, fmt.Errorf("integrations: onedrive upload: %w", err)
+	}
+	defer res.Body.Close()
+	switch res.StatusCode {
+	case http.StatusOK, http.StatusCreated:
+	case http.StatusBadRequest:
+		return DriveUploadResult{}, ErrDriveQuery
+	case http.StatusUnauthorized, http.StatusForbidden:
+		return DriveUploadResult{}, ErrDriveForbidden
+	case http.StatusNotFound:
+		return DriveUploadResult{}, ErrDriveNotFound
+	default:
+		return DriveUploadResult{}, fmt.Errorf("integrations: onedrive upload status %d", res.StatusCode)
+	}
+	raw, err := io.ReadAll(io.LimitReader(res.Body, maxGraphBody+1))
+	if err != nil {
+		return DriveUploadResult{}, fmt.Errorf("integrations: onedrive upload read: %w", err)
+	}
+	if len(raw) > maxGraphBody {
+		return DriveUploadResult{}, ErrDriveTooLarge
+	}
+	var item graphItem
+	if err := json.Unmarshal(raw, &item); err != nil {
+		return DriveUploadResult{}, fmt.Errorf("integrations: onedrive upload decode: %w", err)
+	}
+	if strings.TrimSpace(item.ID) == "" || strings.TrimSpace(item.Name) == "" {
+		return DriveUploadResult{}, errors.New("integrations: onedrive upload returned an invalid item")
+	}
+	return DriveUploadResult{ID: encodeGraphID(item.ID), Name: item.Name, WebViewLink: item.WebURL, Size: item.Size}, nil
+}
+
 func (g *graphDrive) Download(ctx context.Context, accessToken, fileID string) (io.ReadCloser, string, error) {
 	if strings.TrimSpace(accessToken) == "" {
 		return nil, "", ErrDriveForbidden

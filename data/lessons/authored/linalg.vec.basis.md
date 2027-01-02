@@ -1,6 +1,6 @@
 # Basis and dimension
 
-This lesson focuses on Basis and dimension in the linear algebra domain. It develops Definition; Coordinate representation; Matrix–Vector interpretation and connects the key ideas through worked steps and checks. By the end you should be able to Test independence via c1v1 + ... + ckvk = 0; Express v as a unique combination of basis vectors confidently.
+This lesson covers Basis and dimension in linear algebra, focusing on Definition, Coordinate representation and Matrix–Vector interpretation. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

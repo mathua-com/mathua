@@ -1,6 +1,6 @@
 # Differentiability and the total differential
 
-This lesson focuses on Differentiability and the total differential in the calc3 domain. It develops Total differential formula; Worked total differentials; Partial derivatives refresher and connects the key ideas through worked steps and checks. By the end you should be able to Write dz = fx dx + fy dy; Assemble dz = y dx + x dy for z = xy confidently.
+This lesson covers Differentiability and the total differential in calc3, focusing on Total differential formula, Worked total differentials and Partial derivatives refresher. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

@@ -1,6 +1,6 @@
 # Parametric equations: converting between parametric and rectangular
 
-This lesson focuses on Parametric equations: converting between parametric and rectangular in the precalculus domain. It develops From Cartesian to vector form; Parametric form; Example and connects the key ideas through worked steps and checks. By the end you should be able to Rewrite y = mx + q as P - P0 = t*v; Split v into k*i + h*j components confidently.
+This lesson covers Parametric equations: converting between parametric and rectangular in precalculus, focusing on From Cartesian to vector form, Parametric form and Example. Work through the definitions, worked examples and practice checks below.
 
 ## From Cartesian to vector form
 

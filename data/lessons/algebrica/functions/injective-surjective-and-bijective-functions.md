@@ -28,7 +28,7 @@ $$
 \forall x_1, x_2 \in A, \quad x_1 \neq x_2 \ \Rightarrow \ f(x_1) \neq f(x_2)
 $$
 
-![](/diagrams/algebrica/injective-surjective-and-bijective-functions-1.svg)
+![Injective, surjective, bijective maps](/diagrams/algebrica/injective-surjective-and-bijective-functions-1.svg)
 
 An injective function is an injection. The value $f(x)$ determines the argument $x,$ so an injection can be reversed on the set of values it attains.
 
@@ -46,7 +46,7 @@ $$
 f(A) = B
 $$
 
-![](/diagrams/algebrica/injective-surjective-and-bijective-functions-2.svg)
+![Diagram illustrating injective surjective and bijective functions](/diagrams/algebrica/injective-surjective-and-bijective-functions-2.svg)
 
 A surjective function is a surjection. The property depends on the declared codomain. Replacing $B$ by $f(A)$ produces a surjective function with the same values.
 
@@ -60,7 +60,7 @@ $$
 
 The symbol $\exists!$ abbreviates the phrase "there exists exactly one". Existence for every $y$ is surjectivity, while uniqueness is injectivity. Thus a function is bijective exactly when it is injective and surjective.
 
-![](/diagrams/algebrica/injective-surjective-and-bijective-functions-3.svg)
+![Diagram illustrating injective surjective and bijective functions](/diagrams/algebrica/injective-surjective-and-bijective-functions-3.svg)
 
 A bijective function is a bijection. Each element of $A$ has one image in $B,$ and each element of $B$ is the image of exactly one element of $A.$
 
@@ -68,7 +68,7 @@ A bijective function is a bijection. Each element of $A$ has one image in $B,$ a
 
 A function can fail either condition or both.
 
-![](/diagrams/algebrica/injective-surjective-and-bijective-functions-4.svg)
+![Diagram illustrating injective surjective and bijective functions](/diagrams/algebrica/injective-surjective-and-bijective-functions-4.svg)
 
 To prove that either property fails, give an explicit witness. To show that $f$ is not injective, exhibit two arguments $x_1 \neq x_2$ with $f(x_1) = f(x_2).$ To show that $f$ is not surjective, exhibit an element $y \in B$ and prove that $f(x) = y$ has no solution.
 
@@ -119,7 +119,7 @@ This criterion is the horizontal line test. It differs from the vertical line te
 
 The graph of a strictly increasing function meets each horizontal line at most once.
 
-![](/diagrams/algebrica/injective-surjective-and-bijective-functions-5.svg)
+![Diagram illustrating injective surjective and bijective functions](/diagrams/algebrica/injective-surjective-and-bijective-functions-5.svg)
 
 If a horizontal line met the graph at two points $(x_1, c)$ and $(x_2, c)$ with $x_1 < x_2,$ strict increase would give $f(x_1) < f(x_2),$ a contradiction. Thus every fibre has at most one element and $f$ is injective. Injectivity requires this conclusion for every $c \in B,$ rather than for the height shown alone.
 
@@ -127,7 +127,7 @@ If a horizontal line met the graph at two points $(x_1, c)$ and $(x_2, c)$ with 
 
 A single horizontal line that meets the graph more than once proves that the function is not injective.
 
-![](/diagrams/algebrica/injective-surjective-and-bijective-functions-6.svg)
+![Diagram illustrating injective surjective and bijective functions](/diagrams/algebrica/injective-surjective-and-bijective-functions-6.svg)
 
 The line $y = c$ crosses this graph at three points, so the equation $g(x) = c$ has three solutions and the fibre over $c$ has three elements. Hence $g$ is not injective. Every horizontal line meets the graph, so $g$ is surjective.
 

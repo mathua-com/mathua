@@ -4,6 +4,9 @@ This lesson develops Rank of a matrix in linear algebra. It brings together Defi
 
 ## Definition
 
+
+![Rank-nullity geometry relating dim(V), dim(ker T) and dim(im T).](/diagrams/linalg/kernel-image-map.svg)
+
 The rank of a matrix \( A \), denoted \( r(A) \) or \( \\mathrm{rank}(A) \), is the maximum number of linearly independent rows (or equivalently, columns) of \( A \). For an \( m \\times n \) matrix \( A \), the rank satisfies:
 
 \[

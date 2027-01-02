@@ -31,7 +31,7 @@ If the parabola is expressed in the standard form \( f(y) = ay^2 + by + c \), th
 
 Graphically, a generic \(y = ax^2 + bx + c\) parabola with its axis parallel to the y-axis looks like the following:
 
-![](/diagrams/algebrica/parabola-5-1.png)
+![Parabolas as conic sections: focus and directrix](/diagrams/algebrica/parabola-5-1.png)
 
   * When \( b = 0 \) and \( c \neq 0 \) the equation becomes \(y = ax^2 + c\). The parabola has its vertex at \( V(0, c) \), and its axis of symmetry is the y-axis.
 

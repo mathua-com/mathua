@@ -1,6 +1,6 @@
 # Geometric sequences: common ratio and nth term
 
-This lesson focuses on Geometric sequences: common ratio and nth term in the precalculus domain. It develops What is a geometric sequence; Sum of \\( n \\) terms of a geometric progression; Limit behavior of a geometric sequence and connects the key ideas through worked steps and checks. By the end you should be able to Divide consecutive terms to read r; Plug n=5, r=2 into S_n = a1*(1-r^n)/(1-r) confidently.
+This lesson covers Geometric sequences: common ratio and nth term in precalculus, focusing on What is a geometric sequence, Sum of \\( n \\) terms of a geometric progression and Limit behavior of a geometric sequence. Work through the definitions, worked examples and practice checks below.
 
 ## What is a geometric sequence
 
@@ -22,7 +22,7 @@ Let us consider, for example, the sequence with general term:
 
 This sequence is a geometric progression starting at 3, where each term is obtained by multiplying the previous one by \( r = 2 \).
 
-![](/diagrams/algebrica/geometri-sequence-1.png)
+![Geometric sequences](/diagrams/algebrica/geometri-sequence-1.png)
 
 
 A geometric progression can also be defined recursively, meaning that each term is determined from the previous one. The recursive definition is given by:
@@ -34,7 +34,7 @@ A geometric progression can also be defined recursively, meaning that each term 
   * \( a_n \) is the general term of the sequence.
 
 
-![](/diagrams/algebrica/geometri-sequence-2-1.png)
+![Geometric sequences: common ratio and nth term](/diagrams/algebrica/geometri-sequence-2-1.png)
 
 A geometric progression exhibits a characteristic exponential growth pattern, where the ratio between consecutive terms remains constant, leading to rapid increases (or decreases) in magnitude.
 
@@ -113,7 +113,7 @@ Let us consider, for example, the geometric progression shown in the figure:
 
 Expanding the sequence, we observe that the common ratio is \( r = -2 \), which satisfies \( r \leq -1 \). As a result, the sequence displays an irregular oscillatory behavior, alternating the sign of each term while the absolute values grow exponentially.
 
-![](/diagrams/algebrica/geometri-sequence-3-2.png)
+![Diagram illustrating geometri sequence 3](/diagrams/algebrica/geometri-sequence-3-2.png)
 
 ## Theorem (sum of a finite geometric sequence)
 

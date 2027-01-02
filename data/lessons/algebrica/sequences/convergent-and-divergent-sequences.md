@@ -106,7 +106,7 @@ It exhibits the following behavior:
   * It is oscillatory (irregular) if \( q \leq -1 \), due to alternating signs and unbounded growth.
 
 
-![](/diagrams/algebrica/sequences-conv-3.png)
+![Diagram illustrating sequences conv](/diagrams/algebrica/sequences-conv-3.png)
 
 As shown in the graph, when \( q = 2 \), the values of the geometric sequence \( a_n = q^n \) grow [exponentially](<../exponential-function>). As \( n \) increases, each term doubles the previous one, leading to a rapid escalation in magnitude.
 

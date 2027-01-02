@@ -984,8 +984,11 @@ footer .link-underline:hover {
 .dark .lesson-diagram--adaptive .lesson-diagram-img {
   filter: invert(0.915) hue-rotate(180deg);
 }
-.lesson-diagram text {
+.lesson-diagram--themed text {
   font-family: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
+}
+.lesson-diagram--adaptive svg {
+  font-family: 'Helvetica Neue', 'Liberation Sans', Arial, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 /* ==========================================================================

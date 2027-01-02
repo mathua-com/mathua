@@ -13,6 +13,7 @@ import (
 
 	"github.com/chuma-beep/mathua/internal/audit"
 	"github.com/chuma-beep/mathua/internal/credentials"
+	"github.com/chuma-beep/mathua/internal/entitlements"
 	"github.com/chuma-beep/mathua/internal/integrations"
 )
 
@@ -86,6 +87,12 @@ func (s *Server) handleIntegrationsRoute(w http.ResponseWriter, r *http.Request)
 	}
 	switch action {
 	case "start":
+		if provider == "notion" {
+			s.requireCapability(entitlements.CapabilityIntegrations, func(w http.ResponseWriter, r *http.Request) {
+				s.handleIntegrationStart(w, r, provider)
+			})(w, r)
+			return
+		}
 		s.handleIntegrationStart(w, r, provider)
 	case "callback":
 		s.handleIntegrationCallback(w, r, provider)
@@ -101,6 +108,10 @@ func (s *Server) handleIntegrationsRoute(w http.ResponseWriter, r *http.Request)
 		s.handleIntegrationImport(w, r, provider)
 	case "import-batch":
 		s.handleIntegrationImportBatch(w, r, provider)
+	case "notes":
+		s.requireCapability(entitlements.CapabilityIntegrations, func(w http.ResponseWriter, r *http.Request) {
+			s.handleIntegrationNotes(w, r, provider)
+		})(w, r)
 	default:
 		writeError(w, "not found", http.StatusNotFound)
 	}
@@ -342,6 +353,11 @@ func (s *Server) handleIntegrationDisconnect(w http.ResponseWriter, r *http.Requ
 			writeError(w, "could not disconnect", http.StatusInternalServerError)
 		}
 		return
+	}
+	if store := s.externalNotesStore(); store != nil {
+		if _, cleanupErr := store.DeleteExternalNoteMappingsForAccount(r.Context(), studentID, provider, req.ExternalAccountID); cleanupErr != nil {
+			log.Printf("integrations: disconnect %s: remove publication mappings: %v", provider, cleanupErr)
+		}
 	}
 	s.recordIntegrationAudit(r, studentID, "integration.disconnect", provider, "ok", nil)
 	w.WriteHeader(http.StatusNoContent)

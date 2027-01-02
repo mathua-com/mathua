@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="228" viewBox="0 0 390 228">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+
+    <polygon points="65,165 325,165 165,42" fill="rgba(37, 99, 235, 0.10)" stroke="#111827" stroke-width="2.2"/>
+    <line x1="165" y1="42" x2="165" y2="165" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
+    <polyline points="165,151 179,151 179,165" fill="none" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="176" y="110" font-weight="600" font-style="italic" fill="#dc2626">h (height)</text>
+    <text x="195" y="186" text-anchor="middle" font-weight="600" font-style="italic" fill="#2563eb">b (base)</text>
+    <text x="195" y="212" text-anchor="middle" font-weight="600">Area = ½ · b · h</text>
+
+  </g>
+</svg>

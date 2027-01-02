@@ -13,9 +13,11 @@ import (
 	"time"
 
 	"github.com/chuma-beep/mathua/internal/audit"
+	"github.com/chuma-beep/mathua/internal/credentials"
 	"github.com/chuma-beep/mathua/internal/engine"
 	"github.com/chuma-beep/mathua/internal/entitlements"
 	"github.com/chuma-beep/mathua/internal/exports"
+	"github.com/chuma-beep/mathua/internal/integrations"
 	"github.com/chuma-beep/mathua/internal/jobs"
 	"github.com/chuma-beep/mathua/internal/metering"
 	"github.com/chuma-beep/mathua/internal/storage"
@@ -161,7 +163,44 @@ func (s *Server) buildExportPayload(studentID, kind string) ([]byte, string, str
 		}
 		data := exports.RenderTranscriptCSV(transcriptRows(catalog))
 		return data, exports.DefaultFilename(kind), exports.ContentType(kind), nil
-	default:
+	case exports.KindObsidianVault, exports.KindMarkdownVault, exports.KindLogseqVault:
+		report, err := s.buildStudyReport(studentID, now)
+		if err != nil {
+			return nil, "", "", err
+		}
+		catalog, err := s.eng.CourseCatalog(studentID)
+		if err != nil {
+			return nil, "", "", err
+		}
+		ids := make([]string, 0, len(report.Progress))
+		for _, progress := range report.Progress {
+			ids = append(ids, progress.ConceptID)
+		}
+		var data []byte
+		switch kind {
+		case exports.KindMarkdownVault:
+			data, err = buildMarkdownVault(report, catalog, s.eng.ConceptInfos(ids))
+		case exports.KindLogseqVault:
+			data, err = buildLogseqVault(report, catalog, s.eng.ConceptInfos(ids))
+		default:
+			data, err = buildObsidianVault(report, catalog, s.eng.ConceptInfos(ids))
+		}
+		if err != nil {
+			return nil, "", "", err
+		}
+		return data, exports.DefaultFilename(kind), exports.ContentType(kind), nil
+	case exports.KindAnkiTSV:
+		report, err := s.buildStudyReport(studentID, now)
+		if err != nil {
+			return nil, "", "", err
+		}
+		ids := make([]string, 0, len(report.Progress))
+		for _, progress := range report.Progress {
+			ids = append(ids, progress.ConceptID)
+		}
+		data := buildAnkiExport(report, s.eng.ConceptInfos(ids))
+		return data, exports.DefaultFilename(kind), exports.ContentType(kind), nil
+	case exports.KindStudyReport:
 		report, err := s.buildStudyReport(studentID, now)
 		if err != nil {
 			return nil, "", "", err
@@ -170,7 +209,9 @@ func (s *Server) buildExportPayload(studentID, kind string) ([]byte, string, str
 		if err != nil {
 			return nil, "", "", err
 		}
-		return data, exports.DefaultFilename(exports.KindStudyReport), exports.ContentType(exports.KindStudyReport), nil
+		return data, exports.DefaultFilename(kind), exports.ContentType(kind), nil
+	default:
+		return nil, "", "", fmt.Errorf("unsupported export kind %q", kind)
 	}
 }
 
@@ -470,6 +511,25 @@ func (s *Server) handleExportItem(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write(export.Payload)
 		return
 	}
+	if len(parts) == 2 && parts[1] == "upload" {
+		if r.Method != http.MethodPost {
+			writeError(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		if !s.entitlementForStudent(studentID).Allows(entitlements.CapabilityIntegrations) {
+			writeError(w, "capability not available on this plan", http.StatusForbidden)
+			return
+		}
+		if !s.integrationsEnabled || s.integrations == nil {
+			writeError(w, "integrations are not enabled", http.StatusServiceUnavailable)
+			return
+		}
+		if s.integrationsPaused(w, r, studentID) {
+			return
+		}
+		s.handleExportUpload(w, r, studentID, store, parts[0])
+		return
+	}
 	if len(parts) != 1 || parts[0] == "" {
 		writeError(w, "not found", http.StatusNotFound)
 		return
@@ -501,4 +561,130 @@ func (s *Server) handleExportItem(w http.ResponseWriter, r *http.Request) {
 	default:
 		writeError(w, "method not allowed", http.StatusMethodNotAllowed)
 	}
+}
+
+type exportUploadRequest struct {
+	Provider string `json:"provider"`
+	Account  string `json:"account,omitempty"`
+	FolderID string `json:"folder_id,omitempty"`
+}
+
+func (s *Server) handleExportUpload(w http.ResponseWriter, r *http.Request, studentID string, store storage.DataExportStore, exportID string) {
+	if strings.TrimSpace(exportID) == "" {
+		writeError(w, "not found", http.StatusNotFound)
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 4<<10)
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	var req exportUploadRequest
+	if err := dec.Decode(&req); err != nil {
+		writeError(w, "invalid request", http.StatusBadRequest)
+		return
+	}
+	if err := dec.Decode(&struct{}{}); err != io.EOF {
+		writeError(w, "invalid request", http.StatusBadRequest)
+		return
+	}
+	provider := strings.TrimSpace(req.Provider)
+	if provider == "" {
+		writeError(w, "provider is required", http.StatusBadRequest)
+		return
+	}
+	account := strings.TrimSpace(req.Account)
+	folderID := strings.TrimSpace(req.FolderID)
+
+	accountID, status, message := s.resolveIntegrationAccount(r, studentID, provider, account)
+	if status != 0 {
+		writeError(w, message, status)
+		return
+	}
+	if provider == "onedrive" {
+		connections, err := s.integrations.List(r.Context(), studentID)
+		if err != nil {
+			writeError(w, "could not read connections", http.StatusInternalServerError)
+			return
+		}
+		writeScope := false
+		for _, connection := range connections {
+			if connection.Provider != provider || connection.ExternalAccountID != accountID {
+				continue
+			}
+			for _, scope := range connection.Scopes {
+				if scope == integrations.OneDriveFilesWrite {
+					writeScope = true
+				}
+			}
+		}
+		if !writeScope {
+			writeError(w, "reconnect Microsoft OneDrive to allow export uploads", http.StatusConflict)
+			return
+		}
+		if folderID != "" {
+			writeError(w, "OneDrive exports go to the Mathua app folder", http.StatusBadRequest)
+			return
+		}
+	}
+
+	now := time.Now().UTC()
+	export, err := store.GetExport(r.Context(), studentID, exportID, true)
+	if err != nil {
+		exportStoreError(w, err, "upload")
+		return
+	}
+	if export == nil {
+		writeError(w, "export not found", http.StatusNotFound)
+		return
+	}
+	if export.Status == exports.StatusExpired || (export.Status == exports.StatusReady && exports.Expired(export, now)) {
+		_, _ = store.ExpireExports(r.Context(), now)
+		writeError(w, "export has expired", http.StatusGone)
+		return
+	}
+	if export.Status != exports.StatusReady {
+		writeError(w, "export is not ready", http.StatusConflict)
+		return
+	}
+	filename := strings.TrimSpace(export.Filename)
+	if filename == "" {
+		filename = exports.DefaultFilename(export.Kind)
+	}
+	filename = strings.NewReplacer("\"", "", "\r", "", "\n", "").Replace(filename)
+	contentType := strings.TrimSpace(export.ContentType)
+	if contentType == "" {
+		contentType = exports.ContentType(export.Kind)
+	}
+	binding := credentials.Binding{StudentID: studentID, Provider: provider, ExternalAccountID: accountID}
+	result, err := s.integrations.UploadDriveFile(r.Context(), binding, integrations.DriveUploadRequest{
+		Name:     filename,
+		MimeType: contentType,
+		FolderID: folderID,
+		Data:     export.Payload,
+	})
+	if err != nil {
+		s.recordExportAudit(r.Context(), studentID, exportID, "failed", map[string]string{
+			"kind":     export.Kind,
+			"provider": provider,
+			"reason":   driveAuditReason(err),
+		})
+		writeError(w, driveClientMessage(err), driveClientStatus(err))
+		return
+	}
+	updated, err := store.MarkExportUploaded(r.Context(), studentID, exportID, exports.ExportUpload{
+		Provider:  provider,
+		AccountID: accountID,
+		FileID:    result.ID,
+		FileName:  result.Name,
+		FileURL:   result.WebViewLink,
+	}, now)
+	if err != nil {
+		exportStoreError(w, err, "upload")
+		return
+	}
+	s.recordExportAudit(r.Context(), studentID, exportID, "ok", map[string]string{
+		"kind":     export.Kind,
+		"provider": provider,
+		"bytes":    fmt.Sprintf("%d", len(export.Payload)),
+	})
+	writeJSON(w, map[string]any{"export": exports.Public(updated)})
 }

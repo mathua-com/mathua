@@ -1,6 +1,6 @@
 # Arithmetic combinations of functions
 
-This lesson focuses on Arithmetic combinations of functions in the precalculus domain. It develops What is a function; What is not a function; Difference between codomain and range and connects the key ideas through worked steps and checks. By the end you should be able to Assign each x in A exactly one f(x) in B; Flag x = -3 mapping to both 7 and 10 confidently.
+This lesson covers Arithmetic combinations of functions in precalculus, focusing on What is a function, What is not a function and Difference between codomain and range. Work through the definitions, worked examples and practice checks below.
 
 ## What is a function
 
@@ -12,7 +12,7 @@ A function is a mathematical rule that connects two non-empty [subsets](<../sets
   * The variable \( x \) is called the independent variable, while \( y \) is the dependent variable.
 
 
-![](/diagrams/algebrica/functions-5.png)
+![What is a function: domain and range](/diagrams/algebrica/functions-5.png)
 
 > If such a rule holds, we say that the function is well-defined. Otherwise, the relation is not a function, since it either assigns no value or more than one value to an element of the domain.
 
@@ -53,7 +53,7 @@ A practical graphical criterion for deciding whether a curve in the plane repres
   * If some vertical line crosses the curve in two or more points, the curve does not represent a function, because that value of \( x \) would be associated with multiple outputs.
 
 
-![](/diagrams/algebrica/functions-10-1.png)
+![Diagram illustrating functions 10](/diagrams/algebrica/functions-10-1.png)
 
 The figure shows that the curve on the left (a [parabola](<../parabola/>)) is a function, since each \( x\ \) corresponds to exactly one \( y \), whereas the curve on the right is not, since for \( x_2 \) there are multiple possible values of \( y \).
 

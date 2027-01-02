@@ -4,6 +4,9 @@ This lesson develops Midsegments in geometry. It brings together Half of the thi
 
 ## Half of the third side
 
+
+![Triangle midsegment MN parallel to base BC and half its length.](/diagrams/geometry/triangle-midsegment.svg)
+
 A midsegment joins the midpoints of two sides of a triangle. It is parallel to the third side and half its length, so a third side of 14 gives a midsegment of 7.
 
 Those two properties together are the whole theorem, and the parallelism is what makes the midsegment useful for bisecting a field or finding a distance that cannot be measured directly.

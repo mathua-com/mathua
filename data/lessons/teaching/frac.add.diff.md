@@ -741,7 +741,6 @@ Evaluate $x + \frac{1}{3}$ when
 |           |                     |
 |-----------|---------------------|
 |           | $x + \frac{1}{3}$ |
-|           |                     |
 | Simplify. | 0               |
 
 (b) To evaluate $x + \frac{1}{3}$ when $x = - \frac{3}{4},$ we substitute $- \frac{3}{4}$ for $x$ in the expression.
@@ -749,7 +748,6 @@ Evaluate $x + \frac{1}{3}$ when
 |  |  |
 |----|----|
 |  | $x + \frac{1}{3}$ |
-|  |  |
 | Rewrite as equivalent fractions with the LCD, 12. | $- \frac{3 \cdot 3}{4 \cdot 3} + \frac{1 \cdot 4}{3 \cdot 4}$ |
 | Simplify the numerators and denominators. | $- \frac{9}{12} + \frac{4}{12}$ |
 | Add. | $- \frac{5}{12}$ |
@@ -779,7 +777,6 @@ We substitute $- \frac{2}{3}$ for $y$ in the expression.
 |  |  |
 |----|----|
 |  | $y - \frac{5}{6}$ |
-|  |  |
 | Rewrite as equivalent fractions with the LCD, 6. | $- \frac{4}{6} - \frac{5}{6}$ |
 | Subtract. | $- \frac{9}{6}$ |
 | Simplify. | $- \frac{3}{2}$ |
@@ -802,8 +799,6 @@ Substitute the values into the expression. In $2x^{2}y,$ the exponent applies on
 
 |                                         |     |
 |-----------------------------------------|-----|
-|                                         |     |
-|                                         |     |
 | Simplify exponents first.               |     |
 | Multiply. The product will be negative. |     |
 | Simplify.                               |     |
@@ -829,7 +824,6 @@ We substitute the values into the expression and simplify.
 |                             |                     |
 |-----------------------------|---------------------|
 |                             | $\frac{p + q}{r}$ |
-|                             |                     |
 | Add in the numerator first. | $- \frac{6}{8}$   |
 | Simplify.                   | $- \frac{3}{4}$   |
 

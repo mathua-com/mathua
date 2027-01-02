@@ -38,10 +38,9 @@ function useSidebar() {
 
 function useSidebarIsMobile(breakpoint = 768): boolean {
   const query = `(max-width: ${breakpoint - 1}px)`
-  const [isMobile, setIsMobile] = React.useState<boolean>(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
-    return window.matchMedia(query).matches
-  })
+  // Start false to match SSR deterministically; the effect below syncs
+  // matchMedia immediately after mount so mobile hydration never diverges.
+  const [isMobile, setIsMobile] = React.useState<boolean>(false)
   React.useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
     const mql = window.matchMedia(query)
@@ -76,14 +75,23 @@ const SidebarProvider = React.forwardRef<
     const isMobile = useSidebarIsMobile()
     const [openMobile, setOpenMobile] = React.useState(false)
 
+    // Match SSR initial state deterministically to avoid React hydration
+    // attribute mismatches on data-state/data-collapsible; sync any saved
+    // localStorage preference after mount.
     const [_open, _setOpen] = React.useState(() => {
       if (typeof defaultOpen !== 'undefined') return defaultOpen
-      try {
-        return localStorage.getItem(SIDEBAR_COOKIE_NAME) !== 'collapsed'
-      } catch {
-        return true
-      }
+      return true
     })
+    React.useEffect(() => {
+      if (typeof defaultOpen !== 'undefined') return
+      try {
+        const stored = localStorage.getItem(SIDEBAR_COOKIE_NAME)
+        if (stored === 'collapsed') _setOpen(false)
+        else if (stored === 'expanded') _setOpen(true)
+      } catch {
+        /* private mode, persistence skipped */
+      }
+    }, [defaultOpen])
     const open = openProp ?? _open
     const setOpen = React.useCallback(
       (value: boolean | ((value: boolean) => boolean)) => {
@@ -195,7 +203,10 @@ const Sidebar = React.forwardRef<
             data-mobile="true"
             side={side}
             className="w-[var(--sidebar-width-mobile)] bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
-            style={{ '--sidebar-width': SIDEBAR_WIDTH_MOBILE } as React.CSSProperties}
+            style={{
+              '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
+              '--sidebar-width-mobile': SIDEBAR_WIDTH_MOBILE,
+            } as React.CSSProperties}
           >
             <div className="flex h-full w-full flex-col">{children}</div>
           </SheetContent>

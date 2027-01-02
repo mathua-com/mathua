@@ -68,10 +68,6 @@ Representing the values obtained on the real line gives the following picture:
 
 | \[-2\]| \[8\]|
 ---|---|---|---
-| | |
-| | |
-| | |
-| | |
 
 The highlighted row represents the intersection of the two conditions: the solution is the set of values of \(x\) for which both inequalities are simultaneously satisfied. The solution is therefore the closed interval \([-2,\, 8]\).
 
@@ -95,10 +91,6 @@ Representing the values obtained on the real line gives the following picture:
 
 | \[-2\]| \[1\]|
 ---|---|---|---
-| | |
-| | |
-| | |
-| | |
 
 As in the case seen previously, the highlighted row represents the union of the two conditions: the solution is the set of values of \(x\) for which at least one of the two inequalities is satisfied.
 
@@ -156,10 +148,6 @@ Collecting the contributions from all three cases, the partial solutions obtaine
 
 | \[-\frac{3}{2}\]| \[\frac{5}{2}\]|
 ---|---|---|---
-| | |
-| | |
-| | |
-| | |
 
 The union of the two open half-lines gives the complete solution set.
 
@@ -195,10 +183,6 @@ Representing the solution on the real line gives the following picture:
 
 | \[1-k\]| \[1+k\]|
 ---|---|---|---
-| | |
-| | |
-| | |
-| | |
 
 Note that as \(k \to 0^+\) the two boundary points \(1 - k\) and \(1 + k\) approach 1 from opposite sides, and the solution set approaches \(\mathbb{R} \setminus \\{1\\}\), consistently with case \(k = 0\).
 
@@ -226,11 +210,6 @@ The left inequality \(-(2x - 3) \leq x - 1\) simplifies to \(-2x + 3 \leq x - 1\
 
 | \[\frac{4}{3}\]| \[\frac{3}{2}\]| \[2\]|
 ---|---|---|---|---
-| | | |
-| | | |
-| | | |
-| | | |
-| | | |
 
 The three critical values appearing in the graph reflect the three independent conditions derived during the solution: the threshold \(\frac{4}{3}\) from the left inequality, the threshold \(\frac{3}{2}\) from the positivity requirement on \(g(x)\), and the threshold 2 from the right inequality. Since each condition is more restrictive than the previous one, the effective solution is determined entirely by the rightmost bound.
 

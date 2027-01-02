@@ -6,6 +6,7 @@ import AppShell from '@/components/app-shell'
 import Footer from '@/components/Footer'
 import SectionHeader from '@/components/SectionHeader'
 import { getLearnerReport, getLearnerReportHistory } from '@/lib/api'
+import { domainLabel } from '@/lib/graphDomains'
 import type {
   LearnerAssessment,
   LearnerDomainSummary,
@@ -144,7 +145,7 @@ export default function ReportsPage() {
 
   return (
     <AppShell>
-      <main className="max-w-container mx-auto px-4 sm:px-6 pb-[calc(80px+env(safe-area-inset-bottom))] lg:pb-0 overflow-x-hidden min-w-0">
+      <div className="max-w-container mx-auto px-4 sm:px-6 pb-[calc(80px+env(safe-area-inset-bottom))] lg:pb-16 overflow-x-hidden min-w-0">
         <div className="print-report">
           <section className="pt-8 min-w-0 overflow-hidden">
             <div className="flex flex-wrap items-start justify-between gap-4 report-no-print">
@@ -199,7 +200,7 @@ export default function ReportsPage() {
                 <option value="">All domains</option>
                 {domainOptions.map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.id}
+                    {domainLabel(d.id)}
                   </option>
                 ))}
               </select>
@@ -318,7 +319,7 @@ export default function ReportsPage() {
                         <tbody>
                           {(report.domains ?? []).map((d) => (
                             <tr key={d.id} className="border-b border-[var(--border)] last:border-0">
-                              <td className="px-3 py-2">{d.id}</td>
+                              <td className="px-3 py-2">{domainLabel(d.id)}</td>
                               <td className="px-3 py-2 text-right tabular-nums">{d.masteredCount}</td>
                               <td className="px-3 py-2 text-right tabular-nums">{d.inProgressCount}</td>
                               <td className="px-3 py-2 text-right tabular-nums">{d.unlockedCount}</td>
@@ -409,7 +410,7 @@ export default function ReportsPage() {
                                   <Link href={row.href} className="hover:underline underline-offset-4">{row.label}</Link>
                                   <div className="text-[11px] text-mathua-muted font-mono">{row.concept_id}</div>
                                 </td>
-                                <td className="px-3 py-2 text-mathua-secondary">{row.domain}</td>
+                                <td className="px-3 py-2 text-mathua-secondary">{domainLabel(row.domain)}</td>
                                 <td className="px-3 py-2">
                                   <span className={`inline-block px-2 py-0.5 rounded-none border text-[11px] ${stateTone(row)}`}>
                                     {stateLabel(row)}
@@ -441,7 +442,7 @@ export default function ReportsPage() {
                               <Link href={row.href} className="font-medium hover:underline underline-offset-4">{row.label}</Link>
                               <span className={`shrink-0 px-2 py-0.5 rounded-none border text-[11px] ${stateTone(row)}`}>{stateLabel(row)}</span>
                             </div>
-                            <div className="text-[11px] text-mathua-muted font-mono mt-0.5">{row.domain} · {row.concept_id}</div>
+                            <div className="text-[11px] text-mathua-muted font-mono mt-0.5">{domainLabel(row.domain)} · {row.concept_id}</div>
                             <div className="text-xs text-mathua-secondary mt-2">
                               <div>{Math.round(row.mastery_pct * 100)}% mastery · {row.attempts} attempts · streak {row.streak}</div>
                               <div>{row.mastered_at ? `Mastered ${fmtDate(row.mastered_at)}` : 'No mastery date stored'}</div>
@@ -561,7 +562,7 @@ export default function ReportsPage() {
             )}
           </section>
         </div>
-      </main>
+      </div>
       <Footer />
     </AppShell>
   )

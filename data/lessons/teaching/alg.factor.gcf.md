@@ -79,7 +79,7 @@ To check that this is correct, multiplying through $3(x^3+x^2-3)$ should give th
 
 ## Visualizing With Rectangles
 
-In  Section , we learned one way to multiply polynomials using rectangle diagrams. Similarly, we can factor a polynomial with a rectangle diagram.
+In an earlier section, we learned one way to multiply polynomials using rectangle diagrams. Similarly, we can factor a polynomial with a rectangle diagram.
 
 Factoring Out the Greatest Common Factor Using Rectangles
 

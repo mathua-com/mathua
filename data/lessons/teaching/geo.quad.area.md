@@ -5,6 +5,9 @@ Both the rectangle and the parallelogram measure area as "base times height", a 
 
 ## Rectangle
 
+
+![Parallelogram and trapezoid area diagrams showing bases and perpendicular height h.](/diagrams/geometry/parallelogram-trapezoid-area.svg)
+
 A rectangle with length $l$ and width $w$ is covered by $l$ rows of $w$ squares, so:
 
 \[A = l \cdot w\]

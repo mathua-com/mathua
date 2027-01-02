@@ -27,13 +27,12 @@ function appSources(dir: string): string[] {
 describe('learner-facing copy tells the truth', () => {
   const files = [...appSources(join(APP, 'app')), ...appSources(join(APP, 'components')), ...appSources(join(APP, 'lib'))]
 
-  // XP is effort-derived and scaled by speed and streak (internal/xp), and the
-  // quiz gate is 50 (engine.QuizGateXP). Any of these numbers appearing in UI
-  // copy means the economy was rescaled and the copy was not.
+  // XP is effort-derived (internal/xp), and the unified timed-quiz gate is
+  // 150 (xp.QuizGateXP / timedquiz.GateXP). Hardcoding stale numbers in UI copy
+  // means the economy changed and the copy drifted.
   const stale = [
     { re: /\b20 XP\b/, what: 'a flat per-answer XP award the economy does not use' },
-    { re: /\b50 XP\b/, what: 'the raw quiz gate; the interface says when a check is ready, not how it is scheduled' },
-    { re: /\b150 XP\b/, what: 'the pre-rescale quiz gate; QuizGateXP is 50' },
+    { re: /\b50 XP\b/, what: 'the retired 50 XP quiz gate; QuizGateXP is 150' },
     { re: /retake anytime/i, what: 'an unlimited retake the XP gate does not offer' },
     { re: /\b641\b/, what: 'a superseded concept count; the graph holds 1250' },
     { re: /2 in a row to advance before you practice/, what: 'an advance gate the Learn loop does not have' },

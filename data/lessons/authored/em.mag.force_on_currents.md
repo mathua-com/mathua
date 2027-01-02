@@ -4,6 +4,9 @@ Electric current in a metallic wire consists of countless mobile charge carriers
 
 ## Magnetic force on a straight current-carrying wire
 
+
+![Magnetic Lorentz force F = q v x B perpendicular to both velocity and magnetic field.](/diagrams/physics/magnetic-lorentz-force.svg)
+
 A straight rigid wire segment of displacement vector $\mathbf{L}$ (directed along the conventional current $I$) immersed in a uniform magnetic field $\mathbf{B}$ experiences the Laplace magnetic force
 $$\mathbf{F} = I (\mathbf{L} \times \mathbf{B}), \qquad F = I L B \sin\theta,$$
 where $\theta$ is the angle between $\mathbf{L}$ and $\mathbf{B}$. For a curved wire in a nonuniform field, integrate $d\mathbf{F} = I\,d\mathbf{l} \times \mathbf{B}$ along the path.

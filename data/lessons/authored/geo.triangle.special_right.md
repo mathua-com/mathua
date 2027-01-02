@@ -4,6 +4,9 @@ This lesson develops The 30-60-90 triangle in geometry. It brings together The r
 
 ## The ratio
 
+
+![Special 30-60-90 right triangle with side ratio 1 : sqrt(3) : 2.](/diagrams/geometry/triangle-special-30-60-90.svg)
+
 A right triangle with a 30 degree angle has its shortest leg opposite that angle, and the ratio of the sides is fixed:
 
 \[

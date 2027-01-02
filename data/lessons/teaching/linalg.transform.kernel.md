@@ -4,6 +4,9 @@
 
 ## What maps to zero
 
+
+![Linear map T from V to W showing kernel ker(T) mapped to 0 and image im(T) inside W.](/diagrams/linalg/kernel-image-map.svg)
+
 The kernel collects the directions the map collapses. A nonzero kernel vector means two different inputs share an output, so the map is not injective. The image collects the outputs that are actually reached, so its dimension is the rank of the map.
 
 ## Worked: kernel dimension by rank

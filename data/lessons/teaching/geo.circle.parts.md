@@ -5,6 +5,9 @@ A **circle** is the set of all points exactly the same distance from a fixed poi
 
 ## The Vocabulary
 
+
+![Circle labeled with center O, radius r, diameter d, chord and tangent line.](/diagrams/geometry/circle-parts.svg)
+
 | Part | Meaning |
 | --- | --- |
 | Center | the point every edge point is equidistant from |

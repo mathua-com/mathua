@@ -1,6 +1,6 @@
 # Finite geometric series sum
 
-This lesson focuses on Finite geometric series sum in the precalculus domain. It develops What is a geometric series; Example; Determine the nature of the following series and compute their sum. and connects the key ideas through worked steps and checks. By the end you should be able to Stack 1 + r + ... + r^n into S_n; Split (3^n+4^n)/5^n into (3/5)^n + (4/5)^n confidently.
+This lesson covers Finite geometric series sum in precalculus, focusing on What is a geometric series, Example and Determine the nature of the following series and compute their sum.. Work through the definitions, worked examples and practice checks below.
 
 ## What is a geometric series
 

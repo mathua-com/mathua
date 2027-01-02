@@ -1,6 +1,6 @@
 # Fundamental exponential limit
 
-This lesson focuses on Fundamental exponential limit in the calc1 domain. It develops Exponential fundamental limit; Exponential-defining limits; Logarithmic companion and connects the key ideas through worked steps and checks. By the end you should be able to State (e^x-1)/x → 1; Take (1+1/n)^n to e confidently.
+This lesson covers Fundamental exponential limit in calc1, focusing on Exponential fundamental limit, Exponential-defining limits and Logarithmic companion. Work through the definitions, worked examples and practice checks below.
 
 ## The exponential fundamental limit
 

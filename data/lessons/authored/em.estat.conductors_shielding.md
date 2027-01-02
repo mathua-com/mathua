@@ -4,6 +4,9 @@ An ideal conductor contains an unlimited reservoir of mobile charge carriers fre
 
 ## Surface electric field just outside a conductor
 
+
+![Gaussian surface enclosing charge +Q illustrating electric flux proportional to enclosed charge.](/diagrams/physics/gauss-law-flux.svg)
+
 Because $\mathbf{E} = \mathbf{0}$ inside the metal and any tangential component would drive surface currents, the electric field immediately outside a conductor with local surface charge density $\sigma$ is strictly normal to the surface with magnitude
 $$E_{\perp} = \frac{\sigma}{\varepsilon_0}\hat{\mathbf{n}},$$
 where $\hat{\mathbf{n}}$ is the outward unit normal from the conductor into vacuum. Notice the factor of two compared with a standalone insulating sheet ($\sigma/(2\varepsilon_0)$), arising because field lines emerge only on the exterior side.

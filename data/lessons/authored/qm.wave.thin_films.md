@@ -4,6 +4,9 @@ Iridescent soap bubbles, oil slicks on wet roads and antireflection lens coating
 
 ## Boundary reflection phase shifts
 
+
+![Constructive interference condition when optical path difference equals an integer multiple of wavelength.](/diagrams/physics/double-slit-interference.svg)
+
 At near-normal incidence, reflection from medium $n_a$ against medium $n_b$ adds a $\pi$ phase shift ($\lambda/2$ equivalent path) if $n_b > n_a$ and 0 if $n_b < n_a$. For a stack $n_1 | n_2 | n_3$, count flips at each interface: zero or two flips give net $\Delta\phi_{\text{refl}} = 0$ while exactly one flip gives net $\Delta\phi_{\text{refl}} = \pi$.
 
 ## Normal-incidence constructive and destructive conditions

@@ -4,6 +4,9 @@ Thomas Young's 1801 double-slit experiment confirmed the wave nature of light by
 
 ## Double-slit fringe positions and spacing
 
+
+![Young double-slit geometry with slit separation d, screen distance L and constructive path difference.](/diagrams/physics/double-slit-interference.svg)
+
 Two narrow slits separated by $d$ illuminate a screen at distance $L \gg d$ with wavelength $\lambda$. Extra path length $\Delta r = d\sin\theta$ produces bright fringes at $d\sin\theta = m\lambda$ ($m \in \mathbb{Z}$) and dark fringes at $d\sin\theta = (m + \frac{1}{2})\lambda$. For small angles ($\sin\theta \approx y/L$), bright fringes have uniform spacing $\Delta y = \lambda L/d$.
 
 ## Double-slit intensity distribution

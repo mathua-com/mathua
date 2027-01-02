@@ -59,15 +59,15 @@ To describe multiplication, we can use symbols and words.
 </thead>
 <tbody>
 <tr data-valign="top">
-<td data-align="left" data-valign="top">$Multiplication$</td>
+<td data-align="left" data-valign="top">Multiplication</td>
 <td data-align="left" data-valign="top">$\times$<br />
 $⋅$<br />
 $( )$</td>
 <td data-align="left" data-valign="top">$3 \times 8$<br />
 $3 ⋅ 8$<br />
 $3(8)$</td>
-<td data-align="left" data-valign="top">$three times eight$</td>
-<td data-align="left" data-valign="top">$the product of 3 and 8$</td>
+<td data-align="left" data-valign="top">three times eight</td>
+<td data-align="left" data-valign="top">the product of 3 and 8</td>
 </tr>
 </tbody>
 </table>

@@ -4,6 +4,9 @@ The infinite square well—a particle trapped between two impenetrable walls sep
 
 ## Quantized energies and transition spectra
 
+
+![Infinite square well wavefunctions for n = 1, 2 and 3 with quantized energies E_n proportional to n squared.](/diagrams/physics/particle-in-box-levels.svg)
+
 Inside $0 < x < L$ ($V = 0$), standing-wave quantization $k_n L = n\pi$ ($n = 1, 2, 3, \dots$) gives $E_n = n^2 E_1$ with $E_1 = \pi^2\hbar^2/(2mL^2) = h^2/(8mL^2) > 0$. Adjacent spacing grows linearly as $E_{n+1} - E_n = (2n + 1)E_1$ while a transition $n_i \to n_f$ emits photon energy $\Delta E = (n_i^2 - n_f^2)E_1$.
 
 ## Normalized eigenfunctions, nodes and parity

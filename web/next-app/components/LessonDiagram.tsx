@@ -1,7 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import Image from 'next/image'
+import { memo, useState, useEffect } from 'react'
 import DOMPurify from 'isomorphic-dompurify'
 
 interface LessonDiagramProps {
@@ -23,13 +22,15 @@ const SVG_PROFILE: Parameters<typeof DOMPurify.sanitize>[1] = {
 }
 
 // Inline strictly local `#id` <use> references (e.g. TeX/dvisvgm font glyph paths
-// stored in <defs>) before DOMPurify strips <use>. External URLs are never resolved,
-// so XSS / SSRF surface stays zero while vertex labels and arrows survive intact.
+// or Sketch `<circle id="path-1"></circle>` defs) before DOMPurify strips <use>.
+// External URLs are never resolved, so XSS / SSRF surface stays zero while
+// vertex labels, circles and arrows survive intact.
 export function inlineLocalSvgUses(raw: string): string {
   if (!/<use\b/i.test(raw)) return raw
   const defs = new Map<string, string>()
 
-  // Collect self-closing geometric primitives with an id (e.g. <path id="font_1_1" d="..."/>)
+  // Collect both self-closing (`<path id="a" d="..."/>`) and paired
+  // (`<circle id="path-1" ...></circle>`) geometric primitives with an id.
   const selfClosingRe = /<(path|circle|rect|ellipse|line|polygon|polyline)\b([^>]*?)\/>/gi
   let m: RegExpExecArray | null
   while ((m = selfClosingRe.exec(raw)) !== null) {
@@ -37,6 +38,14 @@ export function inlineLocalSvgUses(raw: string): string {
     if (idMatch) {
       const attrsWithoutId = m[2].replace(/\s*\bid=["'][^"']*["']/gi, '')
       defs.set(idMatch[1], `<${m[1]}${attrsWithoutId}/>`)
+    }
+  }
+  const pairedRe = /<(path|circle|rect|ellipse|line|polygon|polyline)\b([^>]*?[^/])>([\s\S]*?)<\/\1>/gi
+  while ((m = pairedRe.exec(raw)) !== null) {
+    const idMatch = m[2].match(/\bid=["']([^"']+)["']/i)
+    if (idMatch && !defs.has(idMatch[1])) {
+      const attrsWithoutId = m[2].replace(/\s*\bid=["'][^"']*["']/gi, '')
+      defs.set(idMatch[1], `<${m[1]}${attrsWithoutId}>${m[3]}</${m[1]}>`)
     }
   }
 
@@ -93,13 +102,44 @@ interface DiagramMeta {
 // CC BY-NC attribution for vendored Algebrica assets. Module-cached,
 // one fetch per session at most.
 let metaCache: Promise<Record<string, DiagramMeta>> | null = null
+let metaResolved: Record<string, DiagramMeta> | null = null
 function loadMeta(): Promise<Record<string, DiagramMeta>> {
   if (!metaCache) {
     metaCache = fetch('/diagrams/meta.json')
       .then((res) => (res.ok ? res.json() : {}))
+      .then((data: Record<string, DiagramMeta>) => {
+        metaResolved = data
+        return data
+      })
       .catch(() => ({}))
   }
   return metaCache
+}
+
+// Module-level cache of fetched SVG markup so remounts or sibling cards never
+// flash back to a placeholder or re-fetch the same diagram over the network.
+const svgRawCache = new Map<string, string>()
+const svgInflight = new Map<string, Promise<string>>()
+
+function fetchSvgRaw(src: string): Promise<string> {
+  const cached = svgRawCache.get(src)
+  if (cached !== undefined) return Promise.resolve(cached)
+  const pending = svgInflight.get(src)
+  if (pending) return pending
+  const req = fetch(src)
+    .then((res) => {
+      if (!res.ok) throw new Error(`diagram fetch failed: ${res.status}`)
+      return res.text()
+    })
+    .then((raw) => {
+      svgRawCache.set(src, raw)
+      return raw
+    })
+    .finally(() => {
+      svgInflight.delete(src)
+    })
+  svgInflight.set(src, req)
+  return req
 }
 
 // Lesson diagram with adaptive light/dark rendering:
@@ -107,16 +147,30 @@ function loadMeta(): Promise<Record<string, DiagramMeta>> {
 // - Legacy light-paper SVGs and line-art PNGs use adaptive ink inversion in Dark Mode so
 //   black curves and labels never vanish into dark surfaces and white boxes never glare.
 // - Full-color photographs keep natural tones without inversion.
-export default function LessonDiagram({ src, alt, maxHeight = 180 }: LessonDiagramProps) {
+const LessonDiagram = memo(function LessonDiagram({ src, alt, maxHeight = 180 }: LessonDiagramProps) {
   const cleanPath = src.toLowerCase().split('?')[0]
   const isSvg = cleanPath.endsWith('.svg')
   const isPhoto = PHOTO_DIAGRAM_PATTERN.test(cleanPath)
-  const [label, setLabel] = useState(alt)
-  const [inline, setInline] = useState<string | null>(null)
-  const [themed, setThemed] = useState(false)
+
+  const initialLabel = metaResolved?.[src]?.title || alt
+  const cachedRaw = isSvg ? svgRawCache.get(src) : undefined
+  const initialInline = cachedRaw !== undefined ? sanitizeSvg(cachedRaw, initialLabel) : null
+
+  const [label, setLabel] = useState(initialLabel)
+  const [inline, setInline] = useState<string | null>(initialInline)
+  const [themed, setThemed] = useState(() => (initialInline ? isThemeAwareSvg(initialInline) : false))
 
   useEffect(() => {
-    setLabel(alt)
+    const knownLabel = metaResolved?.[src]?.title || alt
+    const knownRaw = isSvg ? svgRawCache.get(src) : undefined
+    if (knownRaw !== undefined) {
+      const sanitized = sanitizeSvg(knownRaw, knownLabel)
+      setLabel(knownLabel)
+      setThemed(isThemeAwareSvg(sanitized))
+      setInline(sanitized)
+      return
+    }
+    setLabel(knownLabel)
     setInline(null)
     setThemed(false)
     let cancelled = false
@@ -128,18 +182,13 @@ export default function LessonDiagram({ src, alt, maxHeight = 180 }: LessonDiagr
         const name = title || alt
         if (title) setLabel(title)
         if (!isSvg) return
-        return fetch(src)
-          .then((res) => {
-            if (!res.ok) throw new Error(`diagram fetch failed: ${res.status}`)
-            return res.text()
-          })
-          .then((raw) => {
-            if (!cancelled) {
-              const sanitized = sanitizeSvg(raw, name)
-              setThemed(isThemeAwareSvg(sanitized))
-              setInline(sanitized)
-            }
-          })
+        return fetchSvgRaw(src).then((raw) => {
+          if (!cancelled) {
+            const sanitized = sanitizeSvg(raw, name)
+            setThemed(isThemeAwareSvg(sanitized))
+            setInline(sanitized)
+          }
+        })
       })
       .catch(() => {})
     return () => {
@@ -155,14 +204,13 @@ export default function LessonDiagram({ src, alt, maxHeight = 180 }: LessonDiagr
         data-diagram-src={src}
         style={{ '--lesson-diagram-max-height': `${maxHeight}px` } as React.CSSProperties}
       >
-        <Image
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           src={src}
           alt={label}
-          width={220}
-          height={180}
+          decoding="async"
           className="lesson-diagram-img max-w-full h-auto"
           style={{ maxHeight: `${maxHeight}px` }}
-          unoptimized
         />
       </span>
     )
@@ -179,4 +227,6 @@ export default function LessonDiagram({ src, alt, maxHeight = 180 }: LessonDiagr
       dangerouslySetInnerHTML={{ __html: inline }} // aislop-ignore-line security/dangerously-set-innerhtml -- inline is DOMPurify-sanitized upstream SVG set via sanitizeSvg(); raw fetch output never reaches the DOM
     />
   )
-}
+})
+
+export default LessonDiagram

@@ -371,6 +371,23 @@ func integrationOption(repo storage.Repository) (server.Option, bool, error) {
 		}
 		providers = append(providers, classroom)
 	}
+	notionID := strings.TrimSpace(os.Getenv("INTEGRATIONS_NOTION_CLIENT_ID"))
+	notionSecret := strings.TrimSpace(os.Getenv("INTEGRATIONS_NOTION_CLIENT_SECRET"))
+	notionRedirect := strings.TrimSpace(os.Getenv("INTEGRATIONS_NOTION_REDIRECT_URL"))
+	if notionID != "" || notionSecret != "" || notionRedirect != "" {
+		if notionID == "" || notionSecret == "" || notionRedirect == "" {
+			return nil, false, errors.New("Notion integration needs INTEGRATIONS_NOTION_CLIENT_ID, INTEGRATIONS_NOTION_CLIENT_SECRET and INTEGRATIONS_NOTION_REDIRECT_URL")
+		}
+		notion, err := integrations.NewNotionProvider(integrations.NotionConfig{
+			ClientID:     notionID,
+			ClientSecret: notionSecret,
+			RedirectURL:  notionRedirect,
+		})
+		if err != nil {
+			return nil, false, fmt.Errorf("Notion integration: %w", err)
+		}
+		providers = append(providers, notion)
+	}
 	canvasBase := strings.TrimSpace(os.Getenv("INTEGRATIONS_CANVAS_BASE_URL"))
 	canvasID := strings.TrimSpace(os.Getenv("INTEGRATIONS_CANVAS_CLIENT_ID"))
 	canvasSecret := strings.TrimSpace(os.Getenv("INTEGRATIONS_CANVAS_CLIENT_SECRET"))

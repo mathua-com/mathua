@@ -100,6 +100,9 @@ describe('every API route has a caller', () => {
       // the client never spells out the route path.
       ['/api/wrapped/video', 'authenticated media URL returned by /api/wrapped; fetched as a blob'],
       ['/api/admin/wrapped/videos/artifact', 'operator QA artifact download with bearer auth; URL built by admin tooling'],
+      // The Obsidian companion plugin runs outside the web app and calls the
+      // scoped PAT vault endpoints from obsidian-plugin/main.js.
+      ['/api/vault/', 'Obsidian companion plugin reaches it from obsidian-plugin/main.js'],
     ])
 
     const orphans = routes.filter(r => {

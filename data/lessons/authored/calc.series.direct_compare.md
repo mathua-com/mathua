@@ -1,6 +1,6 @@
 # Direct comparison test for series
 
-This lesson focuses on Direct comparison test for series in the calc2 domain. It develops Direct comparison test; Positive-term setup; Worked comparison and connects the key ideas through worked steps and checks. By the end you should be able to Bound 0 <= a(n) <= b(n); Confirm all terms positive confidently.
+This lesson covers Direct comparison test for series in calc2, focusing on Direct comparison test, Positive-term setup and Worked comparison. Work through the definitions, worked examples and practice checks below.
 
 ## What is a series with positive terms?
 

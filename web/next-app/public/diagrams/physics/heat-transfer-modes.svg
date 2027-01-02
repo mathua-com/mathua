@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="178" viewBox="0 0 460 178">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+
+    <rect x="20" y="38" width="128" height="118" fill="rgba(220, 38, 38, 0.10)" stroke="#dc2626" stroke-width="1.6"/>
+    <text x="84" y="62" text-anchor="middle" font-weight="600" fill="#dc2626">Conduction</text>
+    <line x1="40" y1="96" x2="124" y2="96" stroke="#dc2626" stroke-width="2.4" marker-end="url(#arr-r)"/>
+    <text x="84" y="122" text-anchor="middle" font-size="11" fill="#4b5563">q = −k dT/dx</text>
+    <text x="84" y="140" text-anchor="middle" font-size="11" fill="#4b5563">solid contact</text>
+
+    <rect x="166" y="38" width="128" height="118" fill="rgba(37, 99, 235, 0.10)" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="230" y="62" text-anchor="middle" font-weight="600" fill="#2563eb">Convection</text>
+    <path d="M 205 112 A 25 18 0 1 1 255 112 A 25 18 0 1 1 205 112" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-b)"/>
+    <text x="230" y="144" text-anchor="middle" font-size="11" fill="#4b5563">fluid circulation</text>
+
+    <rect x="312" y="38" width="128" height="118" fill="rgba(217, 119, 6, 0.10)" stroke="#d97706" stroke-width="1.6"/>
+    <text x="376" y="62" text-anchor="middle" font-weight="600" fill="#d97706">Radiation</text>
+    <path d="M 332 96 Q 344 82 356 96 T 380 96 T 404 96 T 420 96" fill="none" stroke="#d97706" stroke-width="2.2"/>
+    <text x="376" y="124" text-anchor="middle" font-size="11" fill="#4b5563">P = εσAT⁴</text>
+    <text x="376" y="142" text-anchor="middle" font-size="11" fill="#4b5563">EM waves</text>
+
+  </g>
+</svg>

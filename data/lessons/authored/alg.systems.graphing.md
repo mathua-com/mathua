@@ -8,6 +8,8 @@ Most pairs of lines cross exactly once. The coordinates of that crossing satisfy
 
 A graph gives an approximate answer unless the crossing sits exactly on grid lines. Use the picture to locate the point, then substitute both coordinates into both equations to confirm. Substitution is the proof; the picture is the search.
 
+![Two lines y = 2x - 2 and y = -x + 4 intersecting at the unique solution (2, 2).](/diagrams/algebrica/systems-of-linear-equations-in-two-variables-1.svg)
+
 ## Reading a graph accurately
 
 Draw each line from two points, not from one point and a guessed slope. The intercepts are often convenient. If a line is written in slope-intercept form \(y=mx+b\), start at \(b\) on the vertical axis and move according to the slope.

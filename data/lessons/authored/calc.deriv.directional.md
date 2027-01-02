@@ -1,6 +1,6 @@
 # Directional derivatives
 
-This lesson focuses on Directional derivatives in the calc3 domain. It develops Directional derivative formula; Unit directions; Worked directional examples and connects the key ideas through worked steps and checks. By the end you should be able to Dot grad f with unit vector u; Normalize direction vectors first confidently.
+This lesson covers Directional derivatives in calc3, focusing on Directional derivative formula, Unit directions and Worked directional examples. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

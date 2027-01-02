@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="168" viewBox="0 0 450 168">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+    <rect x="35" y="55" width="44" height="36" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.8"/>
+    <text x="57" y="78" text-anchor="middle" font-weight="600">2</text>
+    <text x="57" y="48" text-anchor="middle" font-size="10" fill="#4b5563">0</text>
+    <rect x="83" y="55" width="44" height="36" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.8"/>
+    <text x="105" y="78" text-anchor="middle" font-weight="600">5</text>
+    <text x="105" y="48" text-anchor="middle" font-size="10" fill="#4b5563">1</text>
+    <rect x="131" y="55" width="44" height="36" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.8"/>
+    <text x="153" y="78" text-anchor="middle" font-weight="600">9</text>
+    <text x="153" y="48" text-anchor="middle" font-size="10" fill="#4b5563">2</text>
+    <rect x="179" y="55" width="44" height="36" fill="rgba(37, 99, 235, 0.10)" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="201" y="78" text-anchor="middle" font-weight="600">14</text>
+    <text x="201" y="48" text-anchor="middle" font-size="10" fill="#4b5563">3</text>
+    <rect x="227" y="55" width="44" height="36" fill="rgba(5, 150, 105, 0.10)" stroke="#059669" stroke-width="1.8"/>
+    <text x="249" y="78" text-anchor="middle" font-weight="600">19</text>
+    <text x="249" y="48" text-anchor="middle" font-size="10" fill="#4b5563">4</text>
+    <rect x="275" y="55" width="44" height="36" fill="rgba(5, 150, 105, 0.10)" stroke="#059669" stroke-width="1.8"/>
+    <text x="297" y="78" text-anchor="middle" font-weight="600">24</text>
+    <text x="297" y="48" text-anchor="middle" font-size="10" fill="#4b5563">5</text>
+    <rect x="323" y="55" width="44" height="36" fill="rgba(5, 150, 105, 0.10)" stroke="#059669" stroke-width="1.8"/>
+    <text x="345" y="78" text-anchor="middle" font-weight="600">31</text>
+    <text x="345" y="48" text-anchor="middle" font-size="10" fill="#4b5563">6</text>
+    <rect x="371" y="55" width="44" height="36" fill="rgba(5, 150, 105, 0.10)" stroke="#059669" stroke-width="1.8"/>
+    <text x="393" y="78" text-anchor="middle" font-weight="600">38</text>
+    <text x="393" y="48" text-anchor="middle" font-size="10" fill="#4b5563">7</text>
+    <text x="201" y="114" text-anchor="middle" font-size="12" font-weight="600" fill="#2563eb">mid = 3 (14 &lt; 24)</text>
+    <text x="322" y="114" text-anchor="middle" font-size="12" font-weight="600" fill="#059669">keep right half [4..7]</text>
+    <text x="225" y="148" text-anchor="middle" font-size="12" fill="#4b5563">Target 24: each comparison eliminates half the sorted range → O(log n)</text>
+
+  </g>
+</svg>

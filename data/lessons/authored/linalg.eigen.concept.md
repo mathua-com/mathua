@@ -1,6 +1,6 @@
 # Eigenvalues and eigenvectors concept
 
-This lesson focuses on Eigenvalues and eigenvectors concept in the linear algebra domain. It develops Definition; The characteristic equation; Eigenspaces and connects the key ideas through worked steps and checks. By the end you should be able to Test whether A maps v onto its own line; Subtract lambda down the diagonal of A confidently.
+This lesson covers Eigenvalues and eigenvectors concept in linear algebra, focusing on Definition, The characteristic equation and Eigenspaces. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

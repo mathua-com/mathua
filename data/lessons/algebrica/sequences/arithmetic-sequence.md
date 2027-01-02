@@ -15,14 +15,14 @@ A [sequence](<../sequences>) \( a_n \) is called an **arithmetic sequence** (or 
 
 Let’s consider, for example, the sequence of non-negative even numbers:
 
-![](/diagrams/algebrica/arithmetic-sequence.png)
+![Arithmetic sequences](/diagrams/algebrica/arithmetic-sequence.png)
 
 
 An arithmetic sequence can also be defined using a recursive formula:
 
 \[a_n = a_1 + n \cdot d \quad \text{where } a_1, d \in \mathbb{R} \]
 
-![](/diagrams/algebrica/arithmetic-sequence-2.png)
+![Diagram illustrating arithmetic sequence](/diagrams/algebrica/arithmetic-sequence-2.png)
 
 An arithmetic progression exhibits a characteristic stepwise pattern, where the height of each step corresponds to the common difference between consecutive terms in the sequence.
 

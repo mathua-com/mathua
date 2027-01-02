@@ -135,6 +135,8 @@ go run scripts/validate_graph.go
 python3 scripts/audit_lessons.py
 go test ./internal/generator/... -run TestFuzz -count 1000  # local full; CI runs -count 100
 make e2e                                                     # browsers; CI runs it sharded
+node --check obsidian-plugin/main.js
+python3 -m json.tool obsidian-plugin/manifest.json >/dev/null
 ```
 
 `make e2e` is not optional if you touched a route, a button label or where a

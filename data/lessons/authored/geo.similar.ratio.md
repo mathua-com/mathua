@@ -4,6 +4,9 @@ This lesson develops Similar figures and scale factors in geometry. It brings to
 
 ## Same shape, different size
 
+
+![Two similar triangles scaled by factor k showing side ratio k and area ratio k squared.](/diagrams/geometry/similar-triangles-dilation.svg)
+
 Two figures are similar when one is a scaled copy of the other: every angle matches and every length is multiplied by the same factor. The factor is the ratio of a side in one figure to its corresponding side in the other.
 
 Similarity is what lets a map, a model and a photograph stand for the thing they depict, because shape is preserved even when size is not.

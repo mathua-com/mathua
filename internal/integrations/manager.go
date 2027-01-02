@@ -57,8 +57,9 @@ type ProviderInfo struct {
 	Label  string   `json:"label"`
 	Scopes []string `json:"scopes"`
 	// Kind tells the settings surface which browse action applies: "files" for a
-	// document source, "courses" for a class list, empty when neither exists.
-	// The client uses it instead of guessing from the provider name.
+	// document source, "courses" for a class list and "notes" for a note source.
+	// It is empty when none applies. The client uses it instead of guessing from
+	// the provider name.
 	Kind       string `json:"kind,omitempty"`
 	Configured bool   `json:"configured"`
 }
@@ -76,6 +77,11 @@ type CourseProvider interface {
 // one, and a type assertion failure is a clean "not supported" answer.
 type DriveProvider interface {
 	Drive() DriveAPI
+}
+
+// NotesProvider is implemented by providers that expose a searchable note API.
+type NotesProvider interface {
+	Notes() NotesAPI
 }
 
 // Connection is what a settings screen may show. It deliberately has no
@@ -169,6 +175,8 @@ func (m *Manager) Providers() []ProviderInfo {
 			kind = "files"
 		} else if _, ok := provider.(CourseProvider); ok {
 			kind = "courses"
+		} else if _, ok := provider.(NotesProvider); ok {
+			kind = "notes"
 		}
 		out = append(out, ProviderInfo{
 			Name:       provider.Name(),
@@ -404,6 +412,23 @@ func (m *Manager) DownloadDriveFile(ctx context.Context, binding credentials.Bin
 	return drive.Download(ctx, token, fileID)
 }
 
+// UploadDriveFile writes one export into the provider's app-owned folder.
+func (m *Manager) UploadDriveFile(ctx context.Context, binding credentials.Binding, req DriveUploadRequest) (DriveUploadResult, error) {
+	drive, err := m.driveFor(binding)
+	if err != nil {
+		return DriveUploadResult{}, err
+	}
+	uploader, ok := drive.(DriveUploader)
+	if !ok {
+		return DriveUploadResult{}, fmt.Errorf("%w: %s cannot upload files", ErrProviderNotFound, binding.Provider)
+	}
+	token, err := m.AccessToken(ctx, binding)
+	if err != nil {
+		return DriveUploadResult{}, err
+	}
+	return uploader.Upload(ctx, token, req)
+}
+
 // ListClassroomCourses lists the active classes this grant can see.
 func (m *Manager) ListClassroomCourses(ctx context.Context, binding credentials.Binding, pageToken string) (ClassroomCoursePage, error) {
 	classroom, err := m.classroomFor(binding)
@@ -448,6 +473,64 @@ func (m *Manager) GetCourseSyllabus(ctx context.Context, binding credentials.Bin
 		return "", err
 	}
 	return syllabusAPI.GetCourseSyllabus(ctx, token, courseID)
+}
+
+// SearchNotes lists or searches pages from a notes provider for one connected
+// account.
+func (m *Manager) SearchNotes(ctx context.Context, binding credentials.Binding, query, cursor string) (NotePageList, error) {
+	notes, err := m.notesFor(binding)
+	if err != nil {
+		return NotePageList{}, err
+	}
+	token, err := m.AccessToken(ctx, binding)
+	if err != nil {
+		return NotePageList{}, err
+	}
+	return notes.SearchPages(ctx, token, query, cursor)
+}
+
+// ExportNote reads one page from a notes provider for one connected account.
+func (m *Manager) ExportNote(ctx context.Context, binding credentials.Binding, pageID string) (NoteDocument, error) {
+	notes, err := m.notesFor(binding)
+	if err != nil {
+		return NoteDocument{}, err
+	}
+	token, err := m.AccessToken(ctx, binding)
+	if err != nil {
+		return NoteDocument{}, err
+	}
+	return notes.ExportPage(ctx, token, pageID)
+}
+
+func (m *Manager) PublishNote(ctx context.Context, binding credentials.Binding, request PublishNoteRequest) (PublishNoteResult, error) {
+	notes, err := m.notesFor(binding)
+	if err != nil {
+		return PublishNoteResult{}, err
+	}
+	token, err := m.AccessToken(ctx, binding)
+	if err != nil {
+		return PublishNoteResult{}, err
+	}
+	return notes.PublishNote(ctx, token, request)
+}
+
+func (m *Manager) notesFor(binding credentials.Binding) (NotesAPI, error) {
+	if strings.TrimSpace(binding.Provider) == "" {
+		return nil, fmt.Errorf("%w: provider is required", ErrProviderNotFound)
+	}
+	provider, ok := m.providers[binding.Provider]
+	if !ok {
+		return nil, ErrProviderNotFound
+	}
+	notesProvider, ok := provider.(NotesProvider)
+	if !ok {
+		return nil, fmt.Errorf("%w: %s has no notes surface", ErrProviderNotFound, binding.Provider)
+	}
+	notes := notesProvider.Notes()
+	if notes == nil {
+		return nil, fmt.Errorf("%w: %s has no notes surface", ErrProviderNotFound, binding.Provider)
+	}
+	return notes, nil
 }
 
 func (m *Manager) driveFor(binding credentials.Binding) (DriveAPI, error) {

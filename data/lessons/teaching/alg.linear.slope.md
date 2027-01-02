@@ -1,6 +1,6 @@
 # Slope
 
-In  Section , we saw that a steady, constant rate of change between points means there is a linear relationship between $x$ and $y$. A steady, constant rate of change has a special name, *slope*, and we'll explore slope more in this section.
+In an earlier section, we saw that a steady, constant rate of change between points means there is a linear relationship between $x$ and $y$. A steady, constant rate of change has a special name, *slope*, and we'll explore slope more in this section.
 
 ## What is slope?
 

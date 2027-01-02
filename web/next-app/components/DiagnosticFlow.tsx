@@ -130,6 +130,7 @@ export default function DiagnosticFlow() {
   const styledEdges = useMemo(() => {
     const edgeStyle = (color: string) => ({ stroke: color, strokeWidth: 1.5 })
     const labelStyle = (color: string) => ({ fontFamily: monoFont, fontSize: '10px', fill: color, fontWeight: 500 })
+    const labelBgStyle = { fill: c.surface, fillOpacity: 0.96, stroke: c.border, strokeWidth: 0.5 }
 
     return [
       { id: 'e-start-cover', source: 'start', target: 'cover', style: edgeStyle(c.borderStrong) },
@@ -141,12 +142,18 @@ export default function DiagnosticFlow() {
         id: 'e-stop-frontier', source: 'stop', target: 'frontier',
         label: 'Yes', animated: true,
         labelStyle: labelStyle(c.accentGreen),
+        labelBgStyle,
+        labelBgPadding: [6, 3] as [number, number],
+        labelBgBorderRadius: 2,
         style: edgeStyle(c.accentGreen),
       },
       {
         id: 'e-stop-pick', source: 'stop', target: 'pick',
         label: 'No',
         labelStyle: labelStyle(c.accentBlue),
+        labelBgStyle,
+        labelBgPadding: [6, 3] as [number, number],
+        labelBgBorderRadius: 2,
         style: { ...edgeStyle(c.accentBlue), strokeDasharray: '5 5' },
         type: 'smoothstep',
       },

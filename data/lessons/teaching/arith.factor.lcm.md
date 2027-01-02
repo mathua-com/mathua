@@ -306,10 +306,7 @@ Find the LCM of 15 and 20 by listing multiples.
 
 List the first several multiples of 15 and of 20. Identify the first common multiple.
 
-\$\begin{array}{l}
-{\text{15:}\ 15,30,45,\ 60,75,90,105,\text{120}} \\
-{\text{20:}\ 20,40,\ 60,80,100,120,140,160}
-\end{array}\$
+$\begin{array}{l} {\text{15:}\ 15,30,45,\ 60,75,90,105,\text{120}} \\ {\text{20:}\ 20,40,\ 60,80,100,120,140,160} \end{array}$
 
 The smallest number to appear on both lists is 60, so 60 is the least common multiple of 15 and 20.
 

@@ -40,9 +40,15 @@ In general we have:
 
 + If \(\Delta \gt 0\), the graph of the parabola intersects the x-axis at two distinct points.
 
+![Upward parabola crossing the x-axis at two distinct real roots when the discriminant is positive.](/diagrams/algebrica/geometric-interpretation-quadratic-equations-1.svg)
+
 + if \(\Delta = 0\), the graph of the parabola is tangent to the x-axis at a single point (the vertex).
 
+![Upward parabola tangent to the x-axis at a single repeated root when the discriminant is zero.](/diagrams/algebrica/geometric-interpretation-quadratic-equations-2.svg)
+
 + if \(\Delta \lt 0\), the graph of the parabola does not intersect the \(x\)-axis at all.
+
+![Upward parabola lying strictly above the x-axis with no real roots when the discriminant is negative.](/diagrams/algebrica/geometric-interpretation-quadratic-equations-3.svg)
 ## Vieta's formulas
 
 For a quadratic equation \( ax^2 + bx + c = 0 \) with roots \( x_1 \) and \( x_2 \), the sum and product of the roots are given by:

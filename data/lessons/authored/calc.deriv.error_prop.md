@@ -1,6 +1,6 @@
 # Error propagation with differentials
 
-This lesson focuses on Error propagation with differentials in the calc1 domain. It develops Differential error formula; Root-function errors; Reciprocal errors and connects the key ideas through worked steps and checks. By the end you should be able to State the first-order rule Δy ≈ f'(x) Δx; Differentiate y = √x to get f'(x) = 1/(2√x) confidently.
+This lesson covers Error propagation with differentials in calc1, focusing on Differential error formula, Root-function errors and Reciprocal errors. Work through the definitions, worked examples and practice checks below.
 
 This lesson covers two applications of tangent-line linearization. Newton's method uses a tangent line to locate a root, and differential error propagation uses a tangent line to estimate how an input measurement error changes an output.
 

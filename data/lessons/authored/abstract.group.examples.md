@@ -1,6 +1,6 @@
 # Examples of groups
 
-This lesson focuses on Examples of groups in the abstract algebra domain. It develops Definition; Properties; Algebraic hierarchy and connects the key ideas through worked steps and checks. By the end you should be able to Test integers under addition for closure; Compute a.a^-1 to reach e confidently.
+This lesson covers Examples of groups in abstract algebra, focusing on Definition, Properties and Algebraic hierarchy. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

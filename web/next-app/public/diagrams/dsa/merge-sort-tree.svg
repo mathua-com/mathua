@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="198" viewBox="0 0 430 198">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+
+    <rect x="145" y="18" width="140" height="28" fill="rgba(37, 99, 235, 0.10)" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="215" y="37" text-anchor="middle" font-size="12" font-weight="600">[8, 3, 5, 1]</text>
+    <line x1="185" y1="46" x2="120" y2="76" stroke="#6b7280" stroke-width="1.5"/>
+    <line x1="245" y1="46" x2="310" y2="76" stroke="#6b7280" stroke-width="1.5"/>
+    <rect x="65" y="76" width="110" height="26" fill="rgba(37, 99, 235, 0.10)" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="120" y="93" text-anchor="middle" font-size="12">[8, 3]</text>
+    <rect x="255" y="76" width="110" height="26" fill="rgba(37, 99, 235, 0.10)" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="310" y="93" text-anchor="middle" font-size="12">[5, 1]</text>
+    <line x1="95" y1="102" x2="65" y2="128" stroke="#6b7280" stroke-width="1.4"/>
+    <line x1="145" y1="102" x2="175" y2="128" stroke="#6b7280" stroke-width="1.4"/>
+    <line x1="285" y1="102" x2="255" y2="128" stroke="#6b7280" stroke-width="1.4"/>
+    <line x1="335" y1="102" x2="365" y2="128" stroke="#6b7280" stroke-width="1.4"/>
+    <rect x="42" y="128" width="46" height="24" fill="rgba(5, 150, 105, 0.10)" stroke="#059669" stroke-width="1.5"/><text x="65" y="144" text-anchor="middle" font-size="12">[3, 8]</text>
+    <rect x="152" y="128" width="46" height="24" fill="rgba(5, 150, 105, 0.10)" stroke="#059669" stroke-width="1.5"/><text x="175" y="144" text-anchor="middle" font-size="12">[1, 5]</text>
+    <rect x="232" y="128" width="156" height="24" fill="rgba(5, 150, 105, 0.10)" stroke="#059669" stroke-width="1.8"/><text x="310" y="144" text-anchor="middle" font-size="12" font-weight="600" fill="#059669">merge → [1, 3, 5, 8]</text>
+    <text x="215" y="182" text-anchor="middle" font-size="12" fill="#4b5563">T(n) = 2T(n/2) + O(n) = O(n log n)  ·  log₂ n levels</text>
+
+  </g>
+</svg>

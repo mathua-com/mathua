@@ -1,6 +1,6 @@
 # Absolute and conditional convergence
 
-This lesson focuses on Absolute and conditional convergence in the calc2 domain. It develops Absolute convergence; Conditional convergence; Worked absolute check and connects the key ideas through worked steps and checks. By the end you should be able to Test sum |a(n)| first; Converge without absolute convergence confidently.
+This lesson covers Absolute and conditional convergence in calc2, focusing on Absolute convergence, Conditional convergence and Worked absolute check. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 

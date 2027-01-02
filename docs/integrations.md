@@ -1,9 +1,11 @@
 # Integrations
 
 This page describes the external-account foundation that Mathua uses for Google
-Drive, Microsoft OneDrive, Google Classroom and Canvas LMS. Word documents arrive
-through the file providers rather than a separate service. It
-is an engineering reference, not a claim that every provider is available.
+Drive, Microsoft OneDrive, Google Classroom, Canvas LMS and Notion. Word
+documents arrive through the file providers rather than a separate service. Study
+tools also cover vault exchange, cloud export upload and the Obsidian companion
+plugin in [`docs/study-tools.md`](study-tools.md). It is an engineering
+reference, not a claim that every provider is available.
 
 For Mathua's read-only Model Context Protocol server (`/api/mcp`, OAuth 2.1 with
 PKCE, RFC 8707 resource indicators, RFC 7009 revocation, scoped personal access
@@ -12,23 +14,27 @@ AI ecosystem (`/api/ai/*`), see [`docs/mcp-integrations.md`](mcp-integrations.md
 
 ## Status
 
-The Phase 0 security spine, three provider catalog entries, read-only browse and
-the import path exist:
+The Phase 0 security spine, provider catalog entries, read-only browse, the
+import path and formatted export upload exist:
 
 - A versioned credential vault with AES-256-GCM envelope encryption.
 - A file-backed production key provider.
 - OAuth 2.0 authorization-code flow with PKCE S256 and one-time state.
 - An integration manager that never returns a token to a browser.
 - A Google Drive provider that requests `drive.file` and the OpenID identity
-  scopes. It does not request whole-drive access.
-- A Microsoft OneDrive provider that requests `Files.Read` through Microsoft
-  Graph. It does not request `Files.Read.All`.
+  scopes. It does not request whole-drive access. The same scope covers reading
+  selected files and uploading formatted exports created through Mathua.
+- A Microsoft OneDrive provider that requests `Files.Read` and
+  `Files.ReadWrite.AppFolder` through Microsoft Graph. It does not request
+  `Files.Read.All` or `Files.ReadWrite.All`.
 - A Google Classroom provider that requests `classroom.courses.readonly` and
   `classroom.coursework.me.readonly` and lists classes and titles. It downloads
   no attachment and reads no grade.
 - Authenticated start, list, browse, import and disconnect routes plus a public
   callback.
 - An append-only audit trail, a durable job queue and a worker.
+- A Notion provider for explicit page search, Markdown import and idempotent
+  publication with local external-note mappings.
 - A document library with versioned, page-citable extraction, a read-only
   assistant and an approval gate for writes.
 
@@ -47,6 +53,12 @@ An import copies one selected file into the learner's document library. The
 bytes go to the blob store rather than to a database column. The record keeps the
 SHA-256 digest and a separate extraction version, so a later re-extraction cannot
 silently erase a correction.
+
+A ready formatted export can upload through `POST /api/exports/{id}/upload`
+under `export` and `integrations`. The response records provider, account,
+remote file id, file name, URL and upload time on the export. Notion page
+import needs `integrations` and `course_mapper`; publication needs `export`,
+`integrations` and an active connection.
 
 ## Configuration
 
@@ -156,11 +168,11 @@ the same call when a sync path needs one.
 
 ## Browsing Drive
 
-`internal/integrations/drive.go` is the read-only Drive v3 adapter. It returns
-file metadata and, when asked, one file's bytes with a 25 MiB cap. It never
-lists a drive the grant does not cover: with `drive.file`, Google returns only
-files the learner selected or created through Mathua, and a file outside that
-set answers 404.
+`internal/integrations/drive.go` is the Drive v3 adapter. It returns file
+metadata and, when asked, one file's bytes with a 64 MiB cap. It also uploads
+formatted exports created through Mathua. It never lists a drive the grant does
+not cover: with `drive.file`, Google returns only files the learner selected or
+created through Mathua, and a file outside that set answers 404.
 
 - `DriveQuery` is structured, not a raw Drive `q` string. The adapter escapes a
   name, validates up to 20 mime types and a folder id, always adds
@@ -168,11 +180,14 @@ set answers 404.
 - A file id must be 1 to 200 characters of letters, digits, `-` and `_`. A
   download id that fails that check is refused before any request is built.
 - `401` and `403` map to `ErrDriveForbidden`, `404` to `ErrDriveNotFound`, and
-  an oversized download to `ErrDriveTooLarge`.
-- `Manager.ListDriveFiles` and `Manager.DownloadDriveFile` resolve the provider,
-  obtain the access token through `AccessToken` so an expired grant renews
-  inline, and then call the adapter. A provider without a Drive surface answers
-  `ErrProviderNotFound`.
+  an oversized download or upload to `ErrDriveTooLarge`.
+- `GoogleDrive.Upload` sends a multipart upload to the Drive upload endpoint.
+  The export payload is capped at 8 MiB, and the optional parent folder is
+  validated with the same id rules as browse.
+- `Manager.ListDriveFiles`, `Manager.DownloadDriveFile` and
+  `Manager.UploadDriveFile` resolve the provider, obtain the access token
+  through `AccessToken` so an expired grant renews inline, and then call the
+  adapter. A provider without a Drive surface answers `ErrProviderNotFound`.
 
 `GET /api/integrations/{provider}/files` exposes the browse page. It requires a
 learner, picks the connection by the `account` query when several exist and
@@ -188,8 +203,12 @@ selected file. Browsing never stores anything by itself.
 same `DriveAPI` boundary, so browse, import and Course Map import work without a
 provider-specific route.
 
-- The registration uses the delegated `Files.Read` scope, not `Files.Read.All`.
-  Mathua lists what the signed-in learner can already see and nothing else.
+- The registration uses the delegated `Files.Read` and
+  `Files.ReadWrite.AppFolder` scopes. It does not request `Files.Read.All` or
+  `Files.ReadWrite.All`. `Files.Read` lists what the signed-in learner can
+  already see. `Files.ReadWrite.AppFolder` writes formatted exports only into
+  the Mathua app folder. Existing connections with only `Files.Read` must
+  reconnect before cloud export.
 - The OAuth flow uses PKCE, `client_secret_post` and `offline_access`, so a
   reconnect keeps a refresh token.
 - A Graph item id may contain characters a URL path and the other providers
@@ -667,7 +686,10 @@ service.
 - The callback destination comes from the server-side pending record, not from
   the query string.
 - Google Drive access is limited to files the learner selects with
-  `drive.file`. Mathua does not request a full-drive scope.
+  `drive.file`. Mathua does not request a full-drive scope. The same scope
+  writes only files Mathua creates for export.
+- OneDrive writes use `Files.ReadWrite.AppFolder`, so exports stay inside the
+  Mathua app folder.
 - The integration manager does not expose arbitrary provider URLs. The Google
   endpoints and userinfo URL are fixed in code.
 - The feature is dark unless explicitly enabled. A missing manager, flag or

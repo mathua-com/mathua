@@ -82,7 +82,7 @@ Applying the product rule and substituting the expression for \(\sigma'(x)\) giv
 
 The sign of \(\sigma''(x)\) is determined entirely by the factor \(1 - 2\sigma(x)\), since \(\sigma(x)(1 - \sigma(x)) > 0\) for all \(x \in \mathbb{R}\). Since \(\sigma\) is strictly increasing and \(\sigma(0) = \tfrac{1}{2}\), the factor \(1 - 2\sigma(x)\) is positive for \(x < 0\) and negative for \(x > 0\).
 
-![](/diagrams/algebrica/sigmoid-function-second-derivative-1-1024x558.png)
+![Diagram illustrating sigmoid function second derivative 1 1024x558](/diagrams/algebrica/sigmoid-function-second-derivative-1-1024x558.png)
 
 It follows that the function is concave upward on \((-\infty, 0)\) and concave downward on \((0, +\infty)\). The point \(x = 0\) is therefore an inflection point, at which \(\sigma''(0) = 0\) and the concavity changes sign.
 

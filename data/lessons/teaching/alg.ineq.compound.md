@@ -8,7 +8,7 @@ Going back to the original statement, "the minimum score that you can earn is 40
 
 Our lives are often constrained by the compound inequalities of reality: you need to buy enough materials to complete your project, but you can only fit so much into your vehicle; you would like to finish your degree early, but only have so much money and time to put toward your courses; you would like a vegetable garden big enough to supply you with veggies all summer long, but your yard or balcony only gets so much sun. In the rest of the section we hope to illuminate how to think mathematically about problems like these.
 
-Before continuing, a review on how notation for intervals works may be useful, and you may benefit from revisiting  Section . Then a refresher on solving linear inequalities may also benefit you, which you can revisit in  Section  and  Section .
+Before continuing, a review on how notation for intervals works may be useful, and you may benefit from revisiting interval notation. Then a refresher on solving linear inequalities may also benefit you, which you can revisit in  Section  and  Section .
 
 ## Unions of Intervals
 
@@ -145,7 +145,7 @@ We have finished the problem, but for the sake of completeness, let's try to ver
   \begin{aligned}3-5x&\gt-7&\text{or}&& 2-x&\le-3 \\ 3-5(\highlight{1})&\wonder{\gt}-7&\text{or}&& 2-(\highlight{1})&\wonder{\le}-3 \\ -12&\confirm{\lt}-7&\text{or}&& -1&\reject{\leq}-3\end{aligned}
   $$
   This value made *one* of the inequalities true. Since this is an "or" statement, only one *or* the other piece has to be true to make the compound inequality true.
-- Last, what will happen if we choose a value that was in the other solution region in  Figure , like the number $\highlight{6}$?
+- Last, what will happen if we choose a value that was in the other solution region, like the number $\highlight{6}$?
   $$
   \begin{aligned}3-5x&\gt-7&\text{or}&& 2-x&\le-3 \\ 3-5(\highlight{6})&\wonder{\gt}-7&\text{or}&& 2-(\highlight{6})&\wonder{\le}-3 \\ -27&\reject{\gt}-7&\text{or}&& -4&\confirm{\le}-3\end{aligned}
   $$
@@ -167,7 +167,9 @@ $$
 \begin{aligned}\frac{3}{4}t+2&\le \frac{5}{2}&\text{or}&& -\frac{1}{2}(t-3)&\lt -2 \\ \multiplyleft{4}\left(\frac{3}{4}t+2\right)&\le \multiplyleft{4}\frac{5}{2}&\text{or}&& \multiplyleft{2}\left(-\frac{1}{2}(t-3)\right)&\lt \multiplyleft{2}(-2) \\ 3t+8&\le 10&\text{or}&& -t+3&\lt -4 \\ 3t&\le 2&\text{or}&& -t&\lt -7 \\ \divideunder{3t}{3}&\le \divideunder{2}{3}&\text{or}&& \divideunder{-t}{-1}&\mathbin{\highlight{\gt}} \divideunder{-7}{-1} \\ t&\le\frac{2}{3}&\text{or}&& t&\gt 7\end{aligned}
 $$
 
-The solution set to $t\le \frac{2}{3}$ is $\left(-\infty,\frac{2}{3}\right]$ and the solution set to $t\gt 7$ is $(7,\infty)$.  Figure  shows these two sets.
+The solution set to $t\le \frac{2}{3}$ is $\left(-\infty,\frac{2}{3}\right]$ and the solution set to $t\gt 7$ is $(7,\infty)$. The number line below shows these two sets.
+
+![Number line shading t less than or equal to 2/3 and t greater than 7.](/diagrams/algebra/ineq-compound-union-t.svg)
 Note that the two sets do not overlap so there will be no way to simplify the union. Thus the solution set to the compound inequality is:
 
 $$
@@ -188,7 +190,9 @@ $$
 \begin{aligned}3y-15&\gt 6&\text{or}&& 7-4y&\ge y-3 \\ 3y&\gt 21&\text{or}&& -5y&\ge -10 \\ \divideunder{3y}{3}&\gt \divideunder{21}{3}&\text{or}&& \divideunder{-5y}{-5}&\mathbin{\highlight{\le}} \divideunder{-10}{-5} \\ y&\gt 7&\text{or}&& y&\le 2\end{aligned}
 $$
 
-The solution set to $y\gt 7$ is $(7,\infty)$ and the solution set to $y\le 2$ is $(-\infty,2]$.  Figure  shows these two sets.
+The solution set to $y\gt 7$ is $(7,\infty)$ and the solution set to $y\le 2$ is $(-\infty,2]$. The number line below shows these two sets.
+
+![Number line shading y less than or equal to 2 and y greater than 7.](/diagrams/algebra/ineq-compound-union-y.svg)
 So the solution set to the compound inequality is:
 
 $$

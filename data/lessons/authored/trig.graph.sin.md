@@ -1,6 +1,6 @@
 # Graph of sine function
 
-This lesson focuses on Graph of sine function in the trigonometry domain. It develops Introduction; Definition of sine and cosine; Fundamental trigonometric identity and connects the key ideas through worked steps and checks. By the end you should be able to Meet sine and cosine on the unit circle; Drop perpendiculars from P to both axes confidently.
+This lesson covers Graph of sine function in trigonometry, focusing on Introduction, Definition of sine and cosine and Fundamental trigonometric identity. Work through the definitions, worked examples and practice checks below.
 
 ## Introduction
 

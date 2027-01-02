@@ -13,6 +13,7 @@ exclude:
   - "web/next-app/.next/**"
   - "web/next-app/public/**" # static assets (theme-init.js is deliberate)
   - "node_modules/**"
+  - "obsidian-plugin/**" # standalone Obsidian plugin; "obsidian" is a host-provided runtime module
   - "data/**" # 630 concept JSONs + 1890 lesson KP shards (content, not code)
   - "docs/**"
   - "bin/**"

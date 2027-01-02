@@ -1,6 +1,6 @@
 # Infinite limits and vertical asymptotes
 
-This lesson focuses on Infinite limits and vertical asymptotes in the calc1 domain. It develops Infinite limits; Limit definition refresher; Limit properties and connects the key ideas through worked steps and checks. By the end you should be able to Detect 1/x² → +∞ at 0; Recall finite-limit form confidently.
+This lesson covers Infinite limits and vertical asymptotes in calc1, focusing on Infinite limits, Limit definition refresher and Limit properties. Work through the definitions, worked examples and practice checks below.
 
 ## Definition
 
@@ -36,7 +36,7 @@ Additionally, the value of the limit itself can be either a finite number or \( 
 
 When the limit of \( f(x) \) exists and tends to \(\pm \infty\) as \( x \) approaches a finite real number, the behaviour of the function can resemble the simplified pattern shown in the figure. The line \( x = k \) is called a **vertical asymptote** :
 
-![](/diagrams/algebrica/limits-2.png)
+![Infinite limits and vertical asymptotes](/diagrams/algebrica/limits-2.svg)
 
 In the example, we have the case where the right-hand and left-hand limits of \( f(x) \) are, respectively:
 
@@ -45,7 +45,7 @@ In the example, we have the case where the right-hand and left-hand limits of \(
 
 When the limit of \( f(x) \) exists and approaches a finite value \( L \) as \( x \) tends to \( \pm \infty \), the behaviour of the function can resemble the simplified pattern shown in the figure. The line \( y = L \) is called a **horizontal asymptote** :
 
-![](/diagrams/algebrica/limits-3.png)
+![Limits at infinity](/diagrams/algebrica/limits-3.svg)
 
 In the example, we have the case where the right-hand and left-hand limits of \( f(x) \) are, respectively:
 

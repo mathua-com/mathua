@@ -1,6 +1,6 @@
 # Net change theorem
 
-This lesson focuses on Net change theorem in the calc2 domain. It develops First fundamental theorem; Net change worked examples; FTC introduction and connects the key ideas through worked steps and checks. By the end you should be able to State ∫_a^b f' = f(b) - f(a); Evaluate 3x^2 over [0,1] via x^3 confidently.
+This lesson covers Net change theorem in calc2, focusing on First fundamental theorem, Net change worked examples and FTC introduction. Work through the definitions, worked examples and practice checks below.
 
 ## Introduction
 

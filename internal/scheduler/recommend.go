@@ -113,8 +113,16 @@ type RecommendInput struct {
 	Weakness map[string]float64
 	// DueReviews is the count of concepts whose SM-2 interval has elapsed.
 	DueReviews int
-	// QuizDue is whether the XP gate has been met since the last completed quiz.
+	// QuizDue is whether the unified timed-quiz gate has been met (or an active
+	// timed quiz / earned retake is ready).
 	QuizDue bool
+	// TimedQuizActive is true when the learner already has an active timed quiz run.
+	TimedQuizActive bool
+	// TimedQuizRetake is true when follow-up reviews unlocked a free retake quiz.
+	TimedQuizRetake bool
+	// TimedQuizPending lists concept IDs missed on the latest timed quiz that
+	// still need follow-up review to unlock a free retake.
+	TimedQuizPending map[string]bool
 	// ConceptsMastered and AttemptedDays decide whether this learner is new enough to be
 	// offered the diagnostic rather than a concept.
 	ConceptsMastered int
@@ -284,6 +292,10 @@ func (s *Scheduler) Recommend(in RecommendInput) RecommendationResponse {
 		}
 		// Priority 200 ensures targeted remediation outranks regular tasks.
 		r := s.render(c, KindPractice, ReasonPrerequisite, 200.0)
+		if in.TimedQuizPending[cid] {
+			r.Detail = "Missed on your last timed quiz — review this concept to help unlock a free retake."
+			r.CTA = "Review topic →"
+		}
 		r.bucket = bucketRemediation
 		remedialRecs = append(remedialRecs, r)
 	}
@@ -303,18 +315,29 @@ func (s *Scheduler) Recommend(in RecommendInput) RecommendationResponse {
 		}
 	}
 
-	// The XP gate is a task, not a banner. It becomes the head when it is the most valuable
-	// thing available, and an alternative otherwise, the point of surfacing it here is that a
-	// learner is told why taking it helps.
-	if in.QuizDue {
+	// The timed quiz is a task, not a banner. It becomes the head when it is the most valuable
+	// thing available, and an alternative otherwise when due reviews or remediation take priority.
+	if in.QuizDue || in.TimedQuizActive || in.TimedQuizRetake {
+		badge := "Timed quiz"
+		detail := "8 questions, 15 minutes, closed-book check on what you have learned."
+		cta := "Start timed quiz →"
+		if in.TimedQuizActive {
+			badge = "Quiz in progress"
+			detail = "Resume your closed-book timed quiz before the clock expires."
+			cta = "Resume timed quiz →"
+		} else if in.TimedQuizRetake && !in.QuizDue {
+			badge = "Retake unlocked"
+			detail = "Follow-up reviews are complete. Retake the quiz on your missed concepts."
+			cta = "Retake quiz →"
+		}
 		mc := Recommendation{
 			ID:       "mastery-check",
 			Kind:     KindMasteryCheck,
 			Reason:   ReasonMasteryReady,
-			Action:   Action{Type: KindMasteryCheck, Href: "/goals?quiz=1"},
-			Badge:    "Mastery check",
-			Detail:   "A mastery check is ready. Take it to lock in what you have learned.",
-			CTA:      "Take the check →",
+			Action:   Action{Type: KindMasteryCheck, Href: "/timed-quiz"},
+			Badge:    badge,
+			Detail:   detail,
+			CTA:      cta,
 			Priority: 100,
 		}
 		// A due retrieval check or targeted remediation outranks the quiz.
@@ -528,7 +551,7 @@ func (s *Scheduler) render(c *concepts.Concept, kind Kind, reason Reason, priori
 		}
 	default:
 		r.Badge = "New"
-		r.Detail = "Ready to learn, everything it needs, you have done"
+		r.Detail = "Ready to learn — all prerequisites complete."
 		r.CTA = "Start →"
 	}
 	return r

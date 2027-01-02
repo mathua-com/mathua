@@ -9,6 +9,9 @@ where $b$ is the **base**, the length of one side, usually drawn at the bottom a
 
 ## Why Half?
 
+
+![Triangle showing base b, perpendicular altitude h and area formula A = 1/2 b h.](/diagrams/geometry/triangle-area-base-height.svg)
+
 Take a rectangle with the same base $b$ and height $h$. Its area is $bh$. Drawing one diagonal cuts the rectangle into two identical (congruent) triangles, so each triangle holds exactly half the squares: $\frac{1}{2}bh$.
 
 This works for every triangle, not just ones sitting on their bottom side. Any side may serve as the base as long as the height is measured perpendicular to it.

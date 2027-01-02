@@ -1,6 +1,6 @@
 # Complex conjugate
 
-This lesson focuses on Complex conjugate in the complex numbers domain. It develops Introduction; Sum and difference of complex numbers; Product of complex numbers and connects the key ideas through worked steps and checks. By the end you should be able to Flip the sign of Im to form z-bar; Conjugate the sum as z-bar + w-bar confidently.
+This lesson covers Complex conjugate in complex numbers, focusing on Introduction, Sum and difference of complex numbers and Product of complex numbers. Work through the definitions, worked examples and practice checks below.
 
 ## Introduction
 

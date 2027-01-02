@@ -12,7 +12,7 @@ The equations of horizontal and vertical lines are special and distinguished fro
 
 ## Horizontal Lines and Vertical Lines
 
-We learned in  the section  that all lines can be written in  standard form . When either $A$ or $B$ equal 0, we end up with a horizontal or vertical line. Let's take the standard form line equation, $Ax+By=C$, and one at a time let $A=0$ and $B=0$ and simplify each equation.
+We learned in an earlier section  that all lines can be written in  standard form . When either $A$ or $B$ equal 0, we end up with a horizontal or vertical line. Let's take the standard form line equation, $Ax+By=C$, and one at a time let $A=0$ and $B=0$ and simplify each equation.
 
 $$
 \begin{aligned}Ax+By&=C& Ax+By&=C \\ \substitute{0}x+By&=C& Ax+\substitute{0}y&=C \\ By&=C& Ax&=C \\ y&=\divideunder{C}{B}& x&=\divideunder{C}{A} \\ y&=k& x&=h\end{aligned}

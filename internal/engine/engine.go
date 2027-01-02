@@ -2580,9 +2580,9 @@ func (e *Engine) SubmitQuizDontKnowWithCompletion(studentID, conceptID, expected
 }
 
 // SubmitTimedQuizAnswer grades one answer in a durable timed run. It uses the
-// same mastery and XP path as a mastery check, but records the answer under the
-// timed_quiz submission namespace and never moves FSRS: only spaced review does
-// that. submissionID makes a retried request replay its stored result.
+// mastery, XP and FSRS path so correct answers earn spacing credit while missed
+// answers lapse FSRS and queue mandatory follow-up reviews. submissionID makes
+// a retried request replay its stored result.
 func (e *Engine) SubmitTimedQuizAnswer(studentID, conceptID, answer, expected string, elapsedSeconds float64, questionText string, difficulty *float64, submissionID string) (*AnswerResult, error) {
 	return e.SubmitTimedQuizAnswerWithCompletion(studentID, conceptID, answer, expected, elapsedSeconds, questionText, difficulty, submissionID, "", false)
 }
@@ -2599,8 +2599,8 @@ func (e *Engine) SubmitTimedQuizAnswerWithItemTypeCompletion(studentID, conceptI
 }
 
 // SubmitTimedQuizDontKnow records an admitted unknown in a timed run. It is a
-// miss for mastery evidence and no XP is awarded, but it creates no review
-// event and does not reschedule the concept.
+// miss for mastery and FSRS scheduling, awards no XP and enqueues mandatory
+// follow-up remediation.
 func (e *Engine) SubmitTimedQuizDontKnow(studentID, conceptID, expected string, elapsedSeconds float64, questionText string, difficulty *float64, submissionID string) (*AnswerResult, error) {
 	return e.SubmitTimedQuizDontKnowWithCompletion(studentID, conceptID, expected, elapsedSeconds, questionText, difficulty, submissionID, "", false)
 }
@@ -3061,7 +3061,9 @@ func (e *Engine) commitStudyAnswer(studentID, conceptID, submissionID, answer st
 		missCount = e.studyMisses[missKey] + 1
 		rushCount = e.studyRush[missKey]
 		e.mu.Unlock()
-		if missCount >= 2 {
+		if ga.operation == "timed_quiz" {
+			remedial = append(remedial, conceptID)
+		} else if missCount >= 2 {
 			halted = true
 			xp = 0
 			if c := e.dag.Concept(conceptID); c != nil {
@@ -3230,6 +3232,9 @@ func (e *Engine) commitStudyAnswer(studentID, conceptID, submissionID, answer st
 		delete(e.studyRush, missKey)
 	}
 	e.mu.Unlock()
+	if !gr.Correct && ga.operation == "timed_quiz" {
+		e.EnqueueRemedial(studentID, conceptID)
+	}
 
 	// Effects are durable in the same transaction. The background worker
 	// drains them, so the answer request does not pay for weakness propagation,
@@ -3359,10 +3364,126 @@ func (e *Engine) TimedQuizDue(studentID string) (bool, error) {
 	return eligible >= timedquiz.GateXP, nil
 }
 
+// TimedQuizRetakeStatus summarizes whether the learner earned a free retake
+// after completing follow-up reviews for every missed concept on their latest
+// completed timed quiz.
+type TimedQuizRetakeStatus struct {
+	MissedConceptIDs    []string
+	PendingConceptIDs   []string
+	CompletedConceptIDs []string
+	Available           bool
+}
+
+// TimedQuizRetakeStatus inspects the latest completed timed quiz run and
+// determines which missed/unanswered concepts still need a correct follow-up
+// attempt before an earned retake unlocks.
+func (e *Engine) TimedQuizRetakeStatus(studentID string) (*TimedQuizRetakeStatus, error) {
+	status := &TimedQuizRetakeStatus{}
+	if studentID == "" {
+		return status, nil
+	}
+	store, ok := e.repo.(storage.TimedQuizStore)
+	if !ok {
+		return status, nil
+	}
+	latest, err := store.LatestTimedQuizRun(studentID)
+	if err != nil {
+		return nil, fmt.Errorf("load latest timed quiz for retake: %w", err)
+	}
+	if latest == nil || latest.CompletedAt == nil {
+		return status, nil
+	}
+	items, err := store.GetTimedQuizItems(latest.ID)
+	if err != nil {
+		return nil, fmt.Errorf("load latest timed quiz items: %w", err)
+	}
+	seen := make(map[string]bool)
+	for _, it := range items {
+		if it.Status == timedquiz.ItemAnswered && it.Correct {
+			continue
+		}
+		if seen[it.ConceptID] {
+			continue
+		}
+		seen[it.ConceptID] = true
+		status.MissedConceptIDs = append(status.MissedConceptIDs, it.ConceptID)
+	}
+	if len(status.MissedConceptIDs) == 0 {
+		return status, nil
+	}
+	attempts, err := e.repo.GetAttemptsForStudent(studentID)
+	if err != nil {
+		return nil, fmt.Errorf("load attempts for retake status: %w", err)
+	}
+	remediated := make(map[string]bool, len(status.MissedConceptIDs))
+	completedAt := *latest.CompletedAt
+	for _, a := range attempts {
+		if !seen[a.ConceptID] || !a.Correct || a.Source == "diagnostic" {
+			continue
+		}
+		if a.Timestamp.After(completedAt) {
+			remediated[a.ConceptID] = true
+		}
+	}
+	for _, cid := range status.MissedConceptIDs {
+		if remediated[cid] {
+			status.CompletedConceptIDs = append(status.CompletedConceptIDs, cid)
+		} else {
+			status.PendingConceptIDs = append(status.PendingConceptIDs, cid)
+		}
+	}
+	status.Available = len(status.MissedConceptIDs) > 0 && len(status.PendingConceptIDs) == 0
+	return status, nil
+}
+
+// FinalizeTimedQuizEffects applies follow-up remediation and FSRS lapses for
+// any missed, skipped or timed-out unanswered items when a timed quiz closes.
+func (e *Engine) FinalizeTimedQuizEffects(studentID string, items []storage.TimedQuizItem) {
+	if studentID == "" || len(items) == 0 {
+		return
+	}
+	now := nowUTC()
+	var missedIDs []string
+	seen := make(map[string]bool)
+	for _, it := range items {
+		if it.Status == timedquiz.ItemAnswered && it.Correct {
+			continue
+		}
+		if !seen[it.ConceptID] {
+			seen[it.ConceptID] = true
+			missedIDs = append(missedIDs, it.ConceptID)
+		}
+		// Unanswered or skipped items did not pass through SubmitTimedQuizAnswer,
+		// so pull their next review due immediately and nudge weakness up.
+		if it.Status != timedquiz.ItemAnswered {
+			if p, err := e.repo.GetProgress(studentID, it.ConceptID); err == nil && p != nil {
+				p.NextReviewDue = &now
+				p.WeaknessScore += 0.15
+				if p.WeaknessScore > 1.0 {
+					p.WeaknessScore = 1.0
+				}
+				p.Streak = 0
+				_ = e.repo.UpsertProgress(p)
+			}
+		}
+	}
+	if len(missedIDs) > 0 {
+		e.EnqueueRemedial(studentID, missedIDs...)
+	}
+}
+
 // StartTimedQuiz returns the learner's active run, or creates one when the
 // timed gate is due. The run and its questions are durable before the response
 // is sent, so a reload or server restart resumes the same deadline and items.
 func (e *Engine) StartTimedQuiz(studentID string) (*storage.TimedQuizRun, []storage.TimedQuizItem, error) {
+	return e.StartTimedQuizWithOptions(studentID, false)
+}
+
+// StartTimedQuizWithOptions starts or resumes a timed quiz. When retake is true,
+// the learner must have unlocked an earned retake by completing follow-up reviews
+// for every missed concept on their latest completed quiz; no extra 150 XP gate
+// is required and missed concepts are prioritized with fresh problem variants.
+func (e *Engine) StartTimedQuizWithOptions(studentID string, retake bool) (*storage.TimedQuizRun, []storage.TimedQuizItem, error) {
 	if studentID == "" {
 		return nil, nil, timedquiz.ErrNotDue
 	}
@@ -3380,33 +3501,71 @@ func (e *Engine) StartTimedQuiz(studentID string) (*storage.TimedQuizRun, []stor
 		return active, items, nil
 	}
 
-	due, err := e.TimedQuizDue(studentID)
-	if err != nil {
-		return nil, nil, err
-	}
-	if !due {
-		return nil, nil, timedquiz.ErrNotDue
+	var retakeMissed map[string]bool
+	if retake {
+		rs, err := e.TimedQuizRetakeStatus(studentID)
+		if err != nil {
+			return nil, nil, err
+		}
+		if !rs.Available {
+			return nil, nil, timedquiz.ErrRetakeUnavailable
+		}
+		retakeMissed = make(map[string]bool, len(rs.MissedConceptIDs))
+		for _, cid := range rs.MissedConceptIDs {
+			retakeMissed[cid] = true
+		}
+	} else {
+		due, err := e.TimedQuizDue(studentID)
+		if err != nil {
+			return nil, nil, err
+		}
+		if !due {
+			return nil, nil, timedquiz.ErrNotDue
+		}
 	}
 
 	progress, err := e.repo.GetAllProgress(studentID)
 	if err != nil {
 		return nil, nil, fmt.Errorf("load timed quiz candidates: %w", err)
 	}
+	var lastQuizAt time.Time
+	if latest, err := store.LatestTimedQuizRun(studentID); err == nil && latest != nil && latest.CompletedAt != nil {
+		lastQuizAt = *latest.CompletedAt
+	}
 	weak := e.timedQuizCandidateWeakness(studentID, progress)
 	if len(weak) == 0 {
 		return nil, nil, timedquiz.ErrNoCandidates
 	}
+	// Prioritize recently learned/mastered topics since the last completed quiz
+	// (and missed concepts first on an earned retake), while preserving weakness
+	// ordering and subdomain interleaving.
+	prioritized := make(map[string]float64, len(weak))
+	for cid, w := range weak {
+		score := w
+		if p := progress[cid]; p != nil {
+			recentTouch := (!lastQuizAt.IsZero() && ((p.MasteredAt != nil && p.MasteredAt.After(lastQuizAt)) || (p.LastAttempted != nil && p.LastAttempted.After(lastQuizAt)))) ||
+				(lastQuizAt.IsZero() && p.LastAttempted != nil)
+			if recentTouch {
+				score += 1.0
+			}
+		}
+		if retakeMissed[cid] {
+			score += 10.0
+		}
+		prioritized[cid] = score
+	}
+
 	var recent map[string]bool
-	if len(weak) > timedquiz.QuizSize {
+	if !retake && len(prioritized) > timedquiz.QuizSize {
 		recent = e.recentQuizConcepts(studentID)
 	}
-	selected := quiz.PickQuizConceptsFromCandidates(e.dag, weak, recent)
+	selected := quiz.PickQuizConceptsFromCandidatesLimit(e.dag, prioritized, recent, timedquiz.QuizSize)
 	if len(selected) == 0 {
 		return nil, nil, timedquiz.ErrNoCandidates
 	}
 
 	qEng := quiz.NewEngine(e.dag, e.registry)
-	sess := qEng.Start(selected)
+	sess := qEng.StartWithLimit(selected, timedquiz.QuizSize)
 	for _, c := range sess.Order {
 		sess.Difficulties[c.ID] = e.DifficultyFor(studentID, c.ID)
 	}
@@ -3415,8 +3574,7 @@ func (e *Engine) StartTimedQuiz(studentID string) (*storage.TimedQuizRun, []stor
 	items := make([]storage.TimedQuizItem, 0, len(sess.Order))
 	for i := range sess.Order {
 		// NextQuestion reads Order[Index] and deliberately does not advance it:
-		// the mastery-check flow advances only after an answer. A timed run has
-		// to build all five items up front, so it moves the cursor itself.
+		// a timed run builds all items up front, so it moves the cursor itself.
 		sess.Index = i
 		prob, cid, err := qEng.NextQuestion(sess)
 		if err != nil {
@@ -4536,6 +4694,7 @@ func (e *Engine) propagateWeakness(studentID string) error {
 	if len(targetWeakness) == 0 {
 		return nil
 	}
+	now := nowUTC()
 	// One batched write from the single fetched snapshot, no per-node round trips.
 	batch := make([]*storage.ConceptProgress, 0, len(targetWeakness))
 	for cid, w := range targetWeakness {
@@ -4547,11 +4706,24 @@ func (e *Engine) propagateWeakness(studentID string) error {
 				Status:    string(mastery.StatusUnseen),
 			}
 		} else {
+			// A learner who just demonstrated mastery on a concept today should
+			// not have it immediately bounced back into practice because they
+			// missed a brand-new downstream topic minutes later.
+			if prog.Status == string(mastery.StatusMastered) &&
+				!prog.PlacementSeeded &&
+				!prog.IsProvisional &&
+				prog.MasteredAt != nil &&
+				now.Sub(*prog.MasteredAt) < 24*time.Hour {
+				continue
+			}
 			cp := *prog
 			prog = &cp
 		}
 		prog.WeaknessScore = w
 		batch = append(batch, prog)
+	}
+	if len(batch) == 0 {
+		return nil
 	}
 	if err := e.repo.UpsertProgressBatch(batch); err != nil {
 		return err
@@ -5052,24 +5224,22 @@ func (e *Engine) computeGradedAttempt(progress *storage.ConceptProgress, o grade
 
 	initialMastery := newStatus == mastery.StatusMastered && mastery.Status(oldStatus) != mastery.StatusMastered && oldStatus != "DECAYING"
 
-	// FSRS is the spaced-review scheduler, not a per-answer activity meter.
-	// Practice, mastery checks and timed quizzes still produce mastery evidence
-	// above, but they must not move the review clock. Only a spaced-review
-	// answer advances FSRS; the one exception is the first transition to
-	// MASTERED, which initializes the review state so the concept can enter the
-	// queue at all.
-	if o.review || initialMastery {
+	// FSRS is the spaced-review scheduler. Spaced reviews, initial mastery
+	// transitions and closed-book timed quizzes update FSRS: passing a timed
+	// quiz item earns spacing credit (testing effect), while missing one lapses
+	// the card immediately so it surfaces for follow-up review.
+	if o.review || initialMastery || o.operation == "timed_quiz" {
 		fsrsParams := fsrs.DefaultParameters()
 		fsrsRating := fsrs.NativeRating(o.correct)
 		var prevStab, prevDiff float64
 		if progress.FSRSStability != nil && *progress.FSRSStability > 0 {
 			prevStab = *progress.FSRSStability
-		} else if progress.SM2Interval >= 1 {
-			due := nowUTC().AddDate(0, 0, progress.SM2Interval)
+		} else if prevSM2.Interval >= 1 {
+			due := nowUTC().AddDate(0, 0, prevSM2.Interval)
 			if progress.NextReviewDue != nil && !progress.NextReviewDue.IsZero() {
 				due = *progress.NextReviewDue
 			}
-			if s, err := fsrs.SeedFromInterval(progress.SM2Interval, due, nowUTC()); err == nil {
+			if s, err := fsrs.SeedFromInterval(prevSM2.Interval, due, nowUTC()); err == nil {
 				prevStab = s.Stability
 			} else {
 				prevStab = fsrsParams.InitialStability(fsrsRating)
@@ -5095,9 +5265,21 @@ func (e *Engine) computeGradedAttempt(progress *storage.ConceptProgress, o grade
 		}
 
 		var nextStab, nextDiff float64
-		if progress.FSRSStability == nil && progress.SM2Interval < 1 {
+		if progress.FSRSStability == nil && prevSM2.Interval < 1 {
 			nextStab = fsrsParams.InitialStability(fsrsRating)
 			nextDiff = fsrsParams.InitialDifficulty(fsrsRating)
+			if initialMastery && o.correct {
+				// Mastering a multi-question lesson proves stronger initial
+				// retention than a single flashcard flip. Scale FSRS-6's
+				// initial Good stability by learning speed and clamp to 3-7 days.
+				scaled := nextStab * 2.0 * newSpeed
+				if scaled < 3.0 {
+					scaled = 3.0
+				} else if scaled > 7.0 {
+					scaled = 7.0
+				}
+				nextStab = scaled
+			}
 		} else {
 			retrievability := fsrsParams.Retrievability(elapsedDays, prevStab)
 			nextStab = fsrsParams.NextStability(prevStab, prevDiff, retrievability, fsrsRating)

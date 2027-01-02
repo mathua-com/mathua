@@ -4,6 +4,9 @@ Slide a heavy toolbox across a workshop floor and two distinct physical regimes 
 
 ## Definition
 
+
+![Inclined plane showing friction opposing down-slope motion alongside normal force N and weight mg.](/diagrams/physics/free-body-inclined-plane.svg)
+
 Let two dry solid surfaces press together with normal force $N \ge 0$ ($\text{N}$, dimension $[M][L][T]^{-2}$). The dimensionless coefficient of static friction is $\mu_s \ge 0$ and the dimensionless coefficient of kinetic friction is $\mu_k \ge 0$, typically satisfying $\mu_k \le \mu_s$. Static friction $f_s$ adjusts in magnitude and direction to prevent relative slipping up to a maximum ceiling:
 $$0 \le f_s \le f_{s,\max} = \mu_s N.$$
 Once the surfaces slide relative to each other, kinetic friction opposes the relative velocity with constant magnitude

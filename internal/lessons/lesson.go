@@ -214,14 +214,17 @@ func normSectionKey(s string) string {
 	return strings.Join(strings.Fields(sectionDelimRe.ReplaceAllString(s, "")), " ")
 }
 
-// extractSection returns the markdown from the given heading up to the next
-// heading at the same or higher level. When a lesson starts with a top-level
-// title matching the requested section name, a deeper heading with the same
-// name wins; if the title is the sole heading at its level, only the opening
-// overview (including Learning Objectives when present) before the first
-// substantive subsection is returned so a KP card never serves the whole body.
-func extractSection(body, heading string) (string, bool) {
+// extractSectionRange returns the 0-based line range [start, end) from the given
+// heading up to the next heading at the same or higher level. When a lesson starts
+// with a top-level title matching the requested section name, a deeper heading with
+// the same name wins; if the title is the sole heading at its level, only the opening
+// overview (including Learning Objectives when present) before the first substantive
+// subsection is returned so a KP card never serves the whole body.
+func extractSectionRange(body, heading string) (int, int, bool) {
 	want := normSectionKey(heading)
+	if want == "" {
+		return 0, 0, false
+	}
 	lines := strings.Split(body, "\n")
 	start := -1
 	startLevel := 0
@@ -248,11 +251,11 @@ func extractSection(body, heading string) (string, bool) {
 			continue
 		}
 		if level <= startLevel && name != want {
-			return strings.Join(lines[start:i], "\n"), true
+			return start, i, true
 		}
 	}
 	if start < 0 {
-		return "", false
+		return 0, 0, false
 	}
 	if start == 0 {
 		for i := 1; i < len(lines); i++ {
@@ -271,10 +274,21 @@ func extractSection(body, heading string) (string, bool) {
 			if name == "learning objectives" {
 				continue
 			}
-			return strings.Join(lines[start:i], "\n"), true
+			return start, i, true
 		}
 	}
-	return strings.Join(lines[start:], "\n"), true
+	return start, len(lines), true
+}
+
+// extractSection returns the markdown from the given heading up to the next
+// heading at the same or higher level.
+func extractSection(body, heading string) (string, bool) {
+	start, end, ok := extractSectionRange(body, heading)
+	if !ok {
+		return "", false
+	}
+	lines := strings.Split(body, "\n")
+	return strings.Join(lines[start:end], "\n"), true
 }
 
 func (l *Loader) Lesson(conceptID string) *Lesson {

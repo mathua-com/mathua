@@ -1,15 +1,16 @@
 # Integrations and AI agent threat model
 
-Status: Phase 0 security spine implemented; Phase 1 read-only Drive is not
-implemented. The following exist: the credential vault and file-backed key
-provider, the OAuth authorization-code core with PKCE and one-time state, the
-integration manager, a Google provider that obtains a grant and account
-identity, dark server routes, an append-only audit trail and a durable job
-queue and worker. Drive browsing, file selection, import, sync, token refresh,
-the general ingestion pipeline and the agent tool gateway do not exist yet. The
-existing Course Mapper PDF/DOCX extraction path is separate and already
-documented; it is not the general pipeline. This document is a control baseline
-and a test plan, not a certification and not a claim of compliance.
+Status: The credential vault, encrypted OAuth authorization-code core with
+PKCE and one-time state, integration manager, Google Drive, Microsoft OneDrive,
+Google Classroom and Notion providers, document browsing and import, token
+refresh, append-only audit trail, durable job queue and worker and the shared
+tools and capabilities gateway are implemented. Notion can be configured for
+explicit page search, import and publication. Obsidian vaults can be exchanged
+as local ZIP files or through the Obsidian companion plugin with scoped
+`vault:export` and `vault:import` personal access tokens. Static Anki TSV export
+is one-way and has no scheduling sync. The existing Course Mapper PDF and DOCX extraction path remains
+separate and is not the general ingestion pipeline. This document is a control
+baseline and a test plan, not a certification and not a claim of compliance.
 
 It covers the planned Mathua Integrations surface, the shared ingestion and
 library pipeline, the read-only AI agent and the Course Mapper import path. It
@@ -137,7 +138,7 @@ which the control must be evidenced.
 |---|---|---|---|---|---|
 | T9 | Refresh token replay after disconnect or rotation | Continued access after revocation | Rotation on every refresh; token family and reuse detection; revoke old token; disconnect revokes at provider and deletes local ciphertext; short access-token lifetime; revocation audit | Replay old refresh token; disconnect then refresh; provider revocation check; concurrent refresh race | 1 |
 | T10 | Duplicate or misowned background job processes a file twice or for the wrong learner | Duplicate imports, cross-tenant write or quota burn | Durable job table with owner; lease and heartbeat; attempt limit; idempotency key; unique content hash per owner; dead-letter queue; worker rechecks ownership; no in-memory-only job state | Worker crash and restart; duplicate delivery; expired lease; poison job; two-user job test | 2 |
-| T11 | Over-broad Drive scope exposes the learner's whole drive | Excessive data access and consent friction | Prefer Google Picker with `drive.file`; request folder or file scope only; explain scope; no whole-drive default; scope inventory and review | Scope assertion in consent URL; denied-scope path; reviewer checklist | 1 |
+| T11 | Over-broad Drive scope exposes the learner's whole drive | Excessive data access and consent friction | Prefer Google Picker with `drive.file`; request folder or file scope only; explain scope; no whole-drive default; use `Files.ReadWrite.AppFolder` for OneDrive export writes; scope inventory and review | Scope assertion in consent URL; denied-scope path; reviewer checklist | 1 |
 | T12 | Delete or disconnect leaves tokens, derived objects, search entries or backups | Data retained after the learner expects deletion | Delete credential, objects, chunks, index rows and jobs in a transaction or compensating workflow; tombstone; retry; backup retention documented; deletion audit | Delete during active job; delete then retry; search query after delete; object storage listing; backup restore caveat | 2 |
 | T13 | AI provider retains or trains on learner content | Privacy breach and loss of trust | Provider policy with `DataPseudonymous`, retention none and no training; minimised prompt; no full document; no learner id; ZDR confirmation where required; provider allowlist; kill switch; local deterministic fallback | Provider configuration test; prompt inspection; disabled-provider test; retention-policy review | 3 |
 | T14 | Client bypasses entitlement or quota | Paid capability used without entitlement or cost overrun | Server-side `requireCapability`; per-user and global quotas; atomic counters; 402 or 429 with retry guidance; no client-only checks; usage audit | Direct API calls without entitlement; concurrent quota races; cap reset; fail-closed provider outage | 0 |
@@ -255,7 +256,9 @@ The two-user matrix must cover:
   browser.
 - Validate issuer, audience and nonce for OpenID Connect where used.
 - Request the smallest scope. Prefer Google Picker with `drive.file` over
-  whole-drive access.
+  whole-drive access. OneDrive export writes use `Files.ReadWrite.AppFolder`,
+  which is limited to the Mathua app folder. Obsidian companion tokens carry
+  `vault:export` or `vault:import` only and cannot call MCP.
 - Store access and refresh tokens encrypted. Rotate refresh tokens and detect
   reuse.
 - Disconnect revokes at the provider and deletes local credentials.

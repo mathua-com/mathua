@@ -1,6 +1,6 @@
 # Infinite geometric series convergence and sum
 
-This lesson focuses on Infinite geometric series convergence and sum in the precalculus domain. It develops What is a geometric series; Example; Determine the nature of the following series and compute their sum. and connects the key ideas through worked steps and checks. By the end you should be able to Write the series as a sum of r^n from n = 0 to infinity; Split (3^n+4^n)/5^n into (3/5)^n + (4/5)^n confidently.
+This lesson covers Infinite geometric series convergence and sum in precalculus, focusing on What is a geometric series, Example and Determine the nature of the following series and compute their sum.. Work through the definitions, worked examples and practice checks below.
 
 ## What is a geometric series
 

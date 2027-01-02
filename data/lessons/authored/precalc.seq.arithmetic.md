@@ -1,6 +1,6 @@
 # Arithmetic sequences: common difference and nth term
 
-This lesson focuses on Arithmetic sequences: common difference and nth term in the precalculus domain. It develops What is an arithmetic sequence; Example; Sum of \\(n\\) terms of an arithmetic progression and connects the key ideas through worked steps and checks. By the end you should be able to Subtract consecutive terms to read d; Seed a1 = 2 and d = 3 confidently.
+This lesson covers Arithmetic sequences: common difference and nth term in precalculus, focusing on What is an arithmetic sequence, Example and Sum of \\(n\\) terms of an arithmetic progression. Work through the definitions, worked examples and practice checks below.
 
 ## What is an arithmetic sequence
 
@@ -17,14 +17,14 @@ A [sequence](<../sequences>) \( a_n \) is called an **arithmetic sequence** (or 
 
 Let’s consider, for example, the sequence of non-negative even numbers:
 
-![](/diagrams/algebrica/arithmetic-sequence.png)
+![Arithmetic sequences](/diagrams/algebrica/arithmetic-sequence.png)
 
 
 An arithmetic sequence can also be defined using a recursive formula:
 
 \[a_n = a_1 + n \cdot d \quad \text{where } a_1, d \in \mathbb{R} \]
 
-![](/diagrams/algebrica/arithmetic-sequence-2.png)
+![Diagram illustrating arithmetic sequence](/diagrams/algebrica/arithmetic-sequence-2.png)
 
 An arithmetic progression exhibits a characteristic stepwise pattern, where the height of each step corresponds to the common difference between consecutive terms in the sequence.
 

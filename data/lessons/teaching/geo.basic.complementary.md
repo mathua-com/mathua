@@ -5,6 +5,9 @@ Pairs of angles often work together to fill out a right angle or a straight line
 
 ## The Definitions
 
+
+![Complementary angles summing to 90 degrees and supplementary angles summing to 180 degrees.](/diagrams/geometry/complementary-supplementary.svg)
+
 Two angles are **complementary** if the sum of their measures is exactly $90^\circ$. Each angle is called the *complement* of the other.
 
 \[x + y = 90^\circ \quad \text{(complementary)}\]

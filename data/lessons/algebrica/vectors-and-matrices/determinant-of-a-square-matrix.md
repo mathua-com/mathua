@@ -4,6 +4,9 @@ This lesson develops Determinant of a 2x2 matrix in linear algebra. It brings to
 
 ## Definition
 
+
+![Parallelogram spanned by columns (a, c) and (b, d) whose area equals |ad - bc|.](/diagrams/linalg/det-2x2-area.svg)
+
 To every square matrix of order \( n \) one can associate a real number called the determinant of the matrix, denoted \( \\det(A) \) or \( |A| \). The determinant is a scalar-valued function that encodes both algebraic and geometric properties of the associated linear transformation:
 
 \[

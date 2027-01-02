@@ -83,6 +83,10 @@ export default function PlanEditor({ compact = false, initialDestination, onSave
     if (destId) fetchEst(destId, dailyGoal, deadlineDays, restDays)
   }, [destId, dailyGoal, deadlineDays, restDays, fetchEst])
 
+  const targetDays = useMemo(
+    () => (est ? daysFor(est.estimate.xp_remaining, dailyGoal, restDays) : -1),
+    [est, dailyGoal, restDays],
+  )
   const whatIfDays = useMemo(
     () => (est ? daysFor(est.estimate.xp_remaining, whatIf, restDays) : -1),
     [est, whatIf, restDays],
@@ -136,21 +140,27 @@ export default function PlanEditor({ compact = false, initialDestination, onSave
       {mode === 'effort' ? (
         <div className="mt-3">
           <label htmlFor="plan-goal" className="font-mono text-[11px] uppercase tracking-wider text-mathua-muted">Daily XP target</label>
-          <div className="mt-1 flex gap-2">
+          <div className="mt-1 flex flex-wrap sm:flex-nowrap gap-2 items-center">
             {GOAL_PRESETS.map(p => (
               <button key={p} type="button" onClick={() => setDailyGoal(p)} aria-pressed={dailyGoal === p} className={`flex-1 border px-2 py-2 font-mono text-xs min-h-[40px] ${dailyGoal === p ? 'border-mathua-blue text-mathua-blue' : 'border-mathua-border text-mathua-secondary'}`}>{p}</button>
             ))}
-            <input id="plan-goal" value={dailyGoal} onChange={ev => setDailyGoal(clampGoal(Number(ev.target.value) || 0))} inputMode="numeric" className="min-h-[44px] sm:min-h-[36px] w-20 bg-mathua-surface border border-mathua-border px-2 py-2 font-mono text-sm sm:text-xs text-mathua-primary text-center" aria-label="Custom daily XP target" />
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Custom</span>
+              <input id="plan-goal" value={dailyGoal} onChange={ev => setDailyGoal(clampGoal(Number(ev.target.value) || 0))} inputMode="numeric" className="min-h-[44px] sm:min-h-[40px] w-16 bg-mathua-surface border border-mathua-border px-2 py-2 font-mono text-sm sm:text-xs text-mathua-primary text-center" aria-label="Custom daily XP target" />
+            </div>
           </div>
         </div>
       ) : (
         <div className="mt-3">
           <label htmlFor="plan-deadline" className="font-mono text-[11px] uppercase tracking-wider text-mathua-muted">Target completion (days from now)</label>
-          <div className="mt-1 flex gap-2">
+          <div className="mt-1 flex flex-wrap sm:flex-nowrap gap-2 items-center">
             {[30, 90, 180, 365].map(p => (
               <button key={p} type="button" onClick={() => setDeadlineDays(p)} aria-pressed={deadlineDays === p} className={`flex-1 border px-2 py-2 font-mono text-xs min-h-[40px] ${deadlineDays === p ? 'border-mathua-blue text-mathua-blue' : 'border-mathua-border text-mathua-secondary'}`}>{p >= 365 ? '1 year' : p >= 30 ? `${Math.round(p / 30)} mo` : `${p}d`}</button>
             ))}
-            <input id="plan-deadline" value={deadlineDays} onChange={ev => setDeadlineDays(Math.max(1, Number(ev.target.value) || 1))} inputMode="numeric" className="min-h-[44px] sm:min-h-[36px] w-20 bg-mathua-surface border border-mathua-border px-2 py-2 font-mono text-sm sm:text-xs text-mathua-primary text-center" aria-label="Custom deadline in days" />
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-mathua-muted">Custom</span>
+              <input id="plan-deadline" value={deadlineDays} onChange={ev => setDeadlineDays(Math.max(1, Number(ev.target.value) || 1))} inputMode="numeric" className="min-h-[44px] sm:min-h-[40px] w-16 bg-mathua-surface border border-mathua-border px-2 py-2 font-mono text-sm sm:text-xs text-mathua-primary text-center" aria-label="Custom deadline in days" />
+            </div>
           </div>
         </div>
       )}
@@ -168,22 +178,41 @@ export default function PlanEditor({ compact = false, initialDestination, onSave
             <p className="font-mono text-[11px] uppercase tracking-wider text-mathua-muted">Remaining workload</p>
             <p className="font-mono text-sm text-mathua-primary">≈ {Math.round(e.xp_remaining).toLocaleString()} XP</p>
           </div>
-          {mode === 'effort' ? (
-            <p className="mt-3 font-serif text-2xl text-mathua-primary">
-              ≈ {e.days > 0 ? Math.ceil(e.days) : '–'} days
-              {e.finish_date && <span className="text-mathua-secondary text-lg"> · {monthLabel(e.finish_date)}</span>}
-            </p>
-          ) : (
-            <div className="mt-3">
-              <p className="font-serif text-2xl text-mathua-primary">≈ {Math.ceil(e.required_per_day)} XP/day needed</p>
-              {!e.feasible && <p className="mt-1 font-mono text-xs text-red-400">Above 3× your recent pace, extend the deadline or raise daily effort gradually.</p>}
-            </div>
-          )}
-          <p className="mt-1 font-mono text-[11px] text-mathua-muted">
-            {est?.pace.source === 'measured'
-              ? `At your recent pace (${est.pace.rate.toFixed(0)} XP/day, ${est.pace.active_days}/${est.pace.trailing_days} active days).`
-              : 'No history yet, assuming you hit your target every day.'}
-          </p>
+          {(() => {
+            const sparseHistory = est?.pace.source === 'measured' && est.pace.active_days < 3
+            const activeDayLabel = est?.pace.active_days === 1 ? 'day' : 'days'
+            const useTargetPace = sparseHistory && mode === 'effort' && targetDays > 0
+            const shownDays = useTargetPace ? targetDays : e.days
+            const shownFinish = useTargetPace
+              ? new Date(Date.now() + Math.ceil(targetDays) * 86_400_000).toISOString().slice(0, 10)
+              : e.finish_date
+            return (
+              <>
+                {mode === 'effort' ? (
+                  <p className="mt-3 font-serif text-2xl text-mathua-primary">
+                    ≈ {shownDays > 0 ? Math.ceil(shownDays) : '–'} days
+                    {shownFinish && <span className="text-mathua-secondary text-lg"> · {monthLabel(shownFinish)}</span>}
+                  </p>
+                ) : (
+                  <div className="mt-3">
+                    <p className="font-serif text-2xl text-mathua-primary">≈ {Math.ceil(e.required_per_day)} XP/day needed</p>
+                    {!e.feasible && !sparseHistory && (
+                      <p className="mt-1 font-mono text-xs text-red-400">Above 3× your recent pace, extend the deadline or raise daily effort gradually.</p>
+                    )}
+                  </div>
+                )}
+                <p className="mt-1 font-mono text-[11px] text-mathua-muted">
+                  {est?.pace.source === 'measured'
+                    ? sparseHistory
+                      ? mode === 'effort' && targetDays > 0
+                        ? `At your ${dailyGoal} XP/day target (${est.pace.active_days}/${est.pace.trailing_days} active ${activeDayLabel} logged so far — measured pace activates after 3 active days).`
+                        : `Based on your ${deadlineDays}-day deadline (${est.pace.active_days}/${est.pace.trailing_days} active ${activeDayLabel} logged so far — measured pace activates after 3 active days).`
+                      : `At your recent pace (${est.pace.rate.toFixed(0)} XP/day, ${est.pace.active_days}/${est.pace.trailing_days} active ${activeDayLabel})${mode === 'effort' && targetDays > 0 && Math.abs(Math.ceil(targetDays) - Math.ceil(e.days)) >= 2 ? ` · ≈ ${Math.ceil(targetDays)} days at your ${dailyGoal} XP/day target` : ''}.`
+                    : 'No history yet, assuming you hit your target every day.'}
+                </p>
+              </>
+            )
+          })()}
           {!compact && (
             <dl className="mt-4 space-y-1 font-mono text-xs text-mathua-secondary">
               <div className="flex justify-between"><dt>Topics remaining</dt><dd className="text-mathua-primary">{e.remaining.length} of {e.total}</dd></div>

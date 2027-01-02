@@ -365,6 +365,21 @@ func (l *Loader) KPAssets(conceptID string, kp KP) []Asset {
 		// shard that genuinely wants a figure names it in asset_ids above.
 		return nil
 	}
+	// Match every asset inside the KP section's line span, including figures placed
+	// under nested ###/####/##### subsections of that heading. Fall back to direct
+	// Section equality when Body is empty or does not contain the heading (such as
+	// synthetic in-memory fixtures).
+	if start, end, ok := extractSectionRange(lesson.Body, kp.Section); ok {
+		startLine := start + 1
+		endLine := end
+		var out []Asset
+		for _, a := range lesson.Assets {
+			if (a.Line >= startLine && a.Line <= endLine) || a.Section == want {
+				out = append(out, a)
+			}
+		}
+		return out
+	}
 	var out []Asset
 	for _, a := range lesson.Assets {
 		if a.Section == want {

@@ -8,7 +8,7 @@ import Loading from '../../components/Loading'
 import SectionHeader from '../../components/SectionHeader'
 import BriefingCard, { REVIEW_BRIEFING } from '../../components/BriefingCard'
 import ReportButton from '../../components/ReportButton'
-import { getErrorStatus, startReviewSession, submitReviewAnswer, type ProofItem } from '../../lib/api'
+import { getDueReviews, getErrorStatus, startReviewSession, submitReviewAnswer, type ProofItem } from '../../lib/api'
 import { formatForGradingType, type AnswerFormat } from '../../lib/answerFormat'
 import ChoiceOptions from '../../components/ChoiceOptions'
 import ProofInput, { proofAnswerForOrder, proofInitialOrder, proofSeedAnswer } from '../../components/proof/ProofInput'
@@ -27,6 +27,23 @@ type Phase = 'loading' | 'intro' | 'run' | 'done'
 export default function ReviewHost() {
   const [phase, setPhase] = useState<Phase>('intro')
   const [loading, setLoading] = useState(false)
+  const [dueCount, setDueCount] = useState<number | null>(null)
+  const [dueChecked, setDueChecked] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    getDueReviews()
+      .then((res) => {
+        if (active && typeof res?.count === 'number') setDueCount(res.count)
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setDueChecked(true)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const reviewSessionId = useRef('')
   const reviewInputRef = useRef<MathFocusHandle | null>(null)
@@ -215,16 +232,49 @@ export default function ReviewHost() {
       <>
         <SectionHeader label="Review" title="Due for review" />
         <div className="max-w-2xl mx-auto min-w-0 overflow-hidden px-2 sm:px-0">
+          {dueCount !== null && (
+            <div className="mb-4 border border-mathua-border bg-mathua-surface px-4 py-3 text-center">
+              <p className="font-mono text-xs text-mathua-primary">
+                {dueCount === 0
+                  ? 'All caught up — nothing is due for review right now.'
+                  : `${dueCount} ${dueCount === 1 ? 'concept is' : 'concepts are'} due for review now.`}
+              </p>
+            </div>
+          )}
           <BriefingCard eyebrow="Before you start" items={REVIEW_BRIEFING} />
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => { void startReview() }}
-              disabled={loading}
-              className="border border-mathua-blue text-mathua-blue hover:bg-mathua-blue-faint rounded-none h-12 px-8 font-medium text-sm disabled:opacity-50"
-            >
-              Start review →
-            </button>
+          <div className="mt-6 flex flex-wrap gap-3 justify-center">
+            {!dueChecked ? (
+              <button
+                type="button"
+                disabled
+                className="border border-mathua-border text-mathua-muted rounded-none h-12 px-8 font-medium text-sm opacity-60"
+              >
+                Checking due reviews…
+              </button>
+            ) : dueCount === 0 ? (
+              <>
+                <Link href="/learn" className="border border-mathua-blue text-mathua-blue hover:bg-mathua-blue-faint rounded-none h-12 px-8 font-medium text-sm inline-flex items-center">
+                  Answer more questions →
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => { void startReview() }}
+                  disabled={loading}
+                  className="border border-mathua-border text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue rounded-none h-12 px-6 font-medium text-sm disabled:opacity-50"
+                >
+                  Check again
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => { void startReview() }}
+                disabled={loading}
+                className="border border-mathua-blue text-mathua-blue hover:bg-mathua-blue-faint rounded-none h-12 px-8 font-medium text-sm disabled:opacity-50"
+              >
+                Start review →
+              </button>
+            )}
           </div>
         </div>
       </>

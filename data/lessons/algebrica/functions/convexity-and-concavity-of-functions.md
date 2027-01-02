@@ -10,7 +10,7 @@ These qualitative features are described by the notions of **convexity** and **c
 
 A function \(f\) is said to be convex on an interval when, for any two points \(a\) and \(b\) within that interval, the straight line that connects \((a, f(a))\) and \((b, f(b))\) remains above the graph of \(f\) at every point between \(a\) and \(b\). In other words, the chord linking these two points does not dip below the curve.
 
-![](/diagrams/algebrica/convexity-1-1.png)
+![Convexity and concavity of functions](/diagrams/algebrica/convexity-1-1.png)
 
 The equation of the secant line passing through the points \((a, f(a))\) and \((b, f(b))\) is
 

@@ -1,6 +1,6 @@
 # Systems of linear equations: introduction
 
-This lesson focuses on Systems of linear equations: introduction in the algebra domain. It develops What is a linear system; Matrix form; Example and connects the key ideas through worked steps and checks. By the end you should be able to Count m equations in n unknowns x_1..x_n; Stack coefficients into matrix A confidently.
+This lesson covers Systems of linear equations: introduction in algebra, focusing on What is a linear system, Matrix form and Example. Work through the definitions, worked examples and practice checks below.
 
 ## What is a linear system?
 

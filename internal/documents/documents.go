@@ -96,6 +96,7 @@ type Source struct {
 type Store interface {
 	Create(ctx context.Context, document Document) (Document, bool, error)
 	Get(ctx context.Context, studentID, id string) (*Document, error)
+	FindBySource(ctx context.Context, studentID, provider, externalID string) (*Document, error)
 	List(ctx context.Context, studentID string, limit int) ([]Document, error)
 	Update(ctx context.Context, document Document) error
 	Delete(ctx context.Context, studentID, id string) error
@@ -239,6 +240,22 @@ func (s *Service) Get(ctx context.Context, studentID, id string) (*Document, err
 	}
 	if document == nil || document.StudentID != studentID {
 		return nil, ErrNotFound
+	}
+	return document, nil
+}
+
+// FindBySource returns the current revision for one imported source, or nil
+// when that source has not been imported for the learner.
+func (s *Service) FindBySource(ctx context.Context, studentID, provider, externalID string) (*Document, error) {
+	if studentID == "" || provider == "" || externalID == "" {
+		return nil, fmt.Errorf("%w: student, provider and external id are required", ErrInvalid)
+	}
+	document, err := s.store.FindBySource(ctx, studentID, provider, externalID)
+	if err != nil {
+		return nil, err
+	}
+	if document == nil || document.StudentID != studentID {
+		return nil, nil
 	}
 	return document, nil
 }

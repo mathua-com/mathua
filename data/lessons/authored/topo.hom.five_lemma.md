@@ -26,7 +26,6 @@ Each section above supplies the reasoning for one practice family, so work a num
 
 ```
 A --> B --> C --> D --> E
-|     |     |     |     |
 v     v     v     v     v
 A'--> B'--> C'--> D'--> E'
 ```

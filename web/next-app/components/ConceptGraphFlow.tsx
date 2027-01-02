@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useEffect, useCallback, useRef, memo, type MouseEvent as ReactMouseEvent } from 'react'
+import { useMemo, useState, useEffect, useCallback, useRef, useImperativeHandle, memo, type MouseEvent as ReactMouseEvent, type RefObject } from 'react'
 import { Close, Play } from './icons'
 import { countsAsMastered } from '../lib/progress'
 import { goalScope } from '../lib/goalScope'
@@ -417,6 +417,7 @@ const edgeTypes = { flowedge: FlowEdge }
 // Stable object identities: React Flow re-renders on new prop references, so
 // these must not be recreated per render (see React Flow performance guide).
 const DEFAULT_EDGE_OPTIONS = { type: 'flowedge' as const }
+const PRO_OPTIONS = { hideAttribution: true }
 // minZoom keeps a subset framed at a readable label size. Fitting all of a
 // domain's 276 nodes shrank them to ~0.15, so the map opened as unreadable
 // dashes; at 0.55 the learner sees legible nodes and pans. Manual zoom-out to
@@ -1149,6 +1150,111 @@ function ListView({
   )
 }
 
+interface GraphOverlaysHandle {
+  closeTopOverlay: () => boolean
+}
+
+const GraphOverlays = memo(function GraphOverlays({
+  controlsRef,
+  hideSearch,
+  browseConcepts,
+  conceptStatuses,
+  selectedId,
+  theme,
+  focusDomain,
+  isMobile,
+  isLargeFullMap,
+  ambientOn,
+  onSelect,
+  onToggleAmbient,
+}: {
+  controlsRef: RefObject<GraphOverlaysHandle | null>
+  hideSearch: boolean
+  browseConcepts: GraphConcept[]
+  conceptStatuses?: Record<string, GraphStatus>
+  selectedId: string | null
+  theme: 'dark' | 'light'
+  focusDomain: string | null
+  isMobile: boolean
+  isLargeFullMap: boolean
+  ambientOn: boolean
+  onSelect: (id: string) => void
+  onToggleAmbient: () => void
+}) {
+  const [listOpen, setListOpen] = useState(false)
+  const [legendOpen, setLegendOpen] = useState(false)
+  const listToggleRef = useRef<HTMLButtonElement>(null)
+  const listOpenRef = useRef(listOpen)
+  const legendOpenRef = useRef(legendOpen)
+
+  useEffect(() => {
+    listOpenRef.current = listOpen
+  }, [listOpen])
+
+  useEffect(() => {
+    legendOpenRef.current = legendOpen
+  }, [legendOpen])
+
+  useImperativeHandle(
+    controlsRef,
+    () => ({
+      closeTopOverlay() {
+        if (listOpenRef.current) {
+          setListOpen(false)
+          return true
+        }
+        if (legendOpenRef.current) {
+          setLegendOpen(false)
+          return true
+        }
+        return false
+      },
+    }),
+    [],
+  )
+
+  return (
+    <>
+      {!hideSearch && <SearchOverlay concepts={browseConcepts} theme={theme} onSelect={onSelect} />}
+      <ListToggleButton
+        buttonRef={listToggleRef}
+        open={listOpen}
+        onToggle={() => {
+          setListOpen(o => {
+            if (!o) setLegendOpen(false)
+            return !o
+          })
+        }}
+      />
+      {listOpen && (
+        <ListView
+          concepts={browseConcepts}
+          conceptStatuses={conceptStatuses}
+          selectedId={selectedId}
+          theme={theme}
+          toggleRef={listToggleRef}
+          onSelect={onSelect}
+          onClose={() => setListOpen(false)}
+        />
+      )}
+      <div className="absolute top-2.5 right-2.5 z-[6] flex items-center gap-1.5">
+        <LegendToggle
+          open={legendOpen}
+          onToggle={() => {
+            setLegendOpen(o => {
+              if (!o) setListOpen(false)
+              return !o
+            })
+          }}
+          onClose={() => setLegendOpen(false)}
+          showExternalNote={Boolean(focusDomain)}
+        />
+        {!isMobile && !isLargeFullMap && <AmbientToggle enabled={ambientOn} onToggle={onToggleAmbient} />}
+      </div>
+    </>
+  )
+})
+
 function GraphInner({
   concepts,
   conceptStatuses,
@@ -1177,13 +1283,11 @@ function GraphInner({
   const [isMobile, setIsMobile] = useState(false)
   const [internalSelected, setInternalSelected] = useState<string | null>(selectedId ?? null)
   const [ambientOn, setAmbientOn] = useState(false)
-  const [listOpen, setListOpen] = useState(false)
-  const [legendOpen, setLegendOpen] = useState(false)
   const [inView, setInView] = useState(true)
   const [tabVisible, setTabVisible] = useState(true)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const inspectorRef = useRef<HTMLElement>(null)
-  const listToggleRef = useRef<HTMLButtonElement>(null)
+  const overlaysRef = useRef<GraphOverlaysHandle | null>(null)
   const hoverRef = useRef(false)
   const { setCenter, zoomIn, zoomOut, fitView, getViewport, setViewport } = useReactFlow()
 
@@ -1227,16 +1331,6 @@ function GraphInner({
     },
     [onSelectionChange]
   )
-
-  const listOpenRef = useRef(listOpen)
-  useEffect(() => {
-    listOpenRef.current = listOpen
-  }, [listOpen])
-
-  const legendOpenRef = useRef(legendOpen)
-  useEffect(() => {
-    legendOpenRef.current = legendOpen
-  }, [legendOpen])
 
   const fitOptionsRef = useRef(FIT_VIEW_OPTIONS)
 
@@ -1293,11 +1387,7 @@ function GraphInner({
         }
         case 'Escape':
           e.preventDefault()
-          if (listOpenRef.current) {
-            setListOpen(false)
-          } else if (legendOpenRef.current) {
-            setLegendOpen(false)
-          } else {
+          if (!overlaysRef.current?.closeTopOverlay()) {
             select(null)
           }
           break
@@ -2078,7 +2168,7 @@ function GraphInner({
         <div
           ref={wrapperRef}
           data-testid="graph-wrapper"
-          className={`${!ambientActive && ambientOn && !isMobile ? 'graph-flow-paused' : ''} relative flex-1 w-full max-w-full min-w-0 overflow-hidden border-[0.5px] border-mathua-border bg-mathua-graph-surface`.trim()}
+          className={`${!ambientActive && ambientOn && !isMobile ? 'graph-flow-paused' : ''} relative shrink-0 lg:flex-1 w-full max-w-full min-w-0 overflow-hidden border-[0.5px] border-mathua-border bg-mathua-graph-surface`.trim()}
           onMouseEnter={() => {
             hoverRef.current = true
           }}
@@ -2107,11 +2197,14 @@ function GraphInner({
             fitViewOptions={activeFitViewOptions}
             minZoom={0.02}
             maxZoom={2.5}
-            onlyRenderVisibleElements
+            onlyRenderVisibleElements={isLargeFullMap}
             nodesDraggable={false}
             nodesConnectable={false}
+            edgesFocusable={false}
+            edgesReconnectable={false}
+            connectOnClick={false}
             elementsSelectable
-            proOptions={{ hideAttribution: true }}
+            proOptions={PRO_OPTIONS}
           >
             <Background
               variant={BackgroundVariant.Dots}
@@ -2132,42 +2225,20 @@ function GraphInner({
               nodeColor={minimapNodeColor}
             />
           </ReactFlow>
-          {!hideSearch && <SearchOverlay concepts={browseConcepts} theme={theme} onSelect={select} />}
-          <ListToggleButton
-            buttonRef={listToggleRef}
-            open={listOpen}
-            onToggle={() => {
-              setListOpen(o => {
-                if (!o) setLegendOpen(false)
-                return !o
-              })
-            }}
+          <GraphOverlays
+            controlsRef={overlaysRef}
+            hideSearch={hideSearch}
+            browseConcepts={browseConcepts}
+            conceptStatuses={conceptStatuses}
+            selectedId={effectiveSelected}
+            theme={theme}
+            focusDomain={focusDomain}
+            isMobile={isMobile}
+            isLargeFullMap={isLargeFullMap}
+            ambientOn={ambientOn}
+            onSelect={select}
+            onToggleAmbient={toggleAmbient}
           />
-          {listOpen && (
-            <ListView
-              concepts={browseConcepts}
-              conceptStatuses={conceptStatuses}
-              selectedId={effectiveSelected}
-              theme={theme}
-              toggleRef={listToggleRef}
-              onSelect={select}
-              onClose={() => setListOpen(false)}
-            />
-          )}
-          <div className="absolute top-2.5 right-2.5 z-[6] flex items-center gap-1.5">
-            <LegendToggle
-              open={legendOpen}
-              onToggle={() => {
-                setLegendOpen(o => {
-                  if (!o) setListOpen(false)
-                  return !o
-                })
-              }}
-              onClose={() => setLegendOpen(false)}
-              showExternalNote={Boolean(focusDomain)}
-            />
-            {!isMobile && !isLargeFullMap && <AmbientToggle enabled={ambientOn} onToggle={toggleAmbient} />}
-          </div>
         </div>
 
         {dockInspector && inspectorPanel}

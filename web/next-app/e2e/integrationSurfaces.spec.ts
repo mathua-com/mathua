@@ -99,6 +99,61 @@ test.describe('integration surfaces', () => {
     await expect(page.getByText('A course map for syllabus.md already exists. It was left unchanged.')).toBeVisible()
   })
 
+  async function mockDurableTurn(page: import('@playwright/test').Page, payload: unknown) {
+    await page.route('**/api/ai/turns**', async (route) => {
+      const request = route.request()
+      const url = new URL(request.url())
+      if (request.method() === 'POST') {
+        await route.fulfill({
+          json: {
+            turn: {
+              id: 'turn-1',
+              capability: 'document_assistant',
+              status: 'completed',
+              attempts: 1,
+              cancel_requested: false,
+              created_at: '2027-01-01T00:00:00Z',
+              updated_at: '2027-01-01T00:00:00Z',
+              finished_at: '2027-01-01T00:00:00Z',
+            },
+            created: true,
+          },
+        })
+        return
+      }
+      if (url.pathname.endsWith('/events')) {
+        await route.fulfill({
+          json: {
+            events: [
+              {
+                turn_id: 'turn-1',
+                seq: 1,
+                kind: 'result',
+                payload,
+                created_at: '2027-01-01T00:00:00Z',
+              },
+            ],
+          },
+        })
+        return
+      }
+      await route.fulfill({
+        json: {
+          turn: {
+            id: 'turn-1',
+            capability: 'document_assistant',
+            status: 'completed',
+            attempts: 1,
+            cancel_requested: false,
+            created_at: '2027-01-01T00:00:00Z',
+            updated_at: '2027-01-01T00:00:00Z',
+            finished_at: '2027-01-01T00:00:00Z',
+          },
+        },
+      })
+    })
+  }
+
   test('the assistant explains when it is off', async ({ page }) => {
     await signedIn(page, { agent_enabled: false })
     await page.goto('/agent')
@@ -108,18 +163,14 @@ test.describe('integration surfaces', () => {
 
   test('the assistant answers with the passage the server chose', async ({ page }) => {
     await signedIn(page, { agent_enabled: true })
-    await page.route('**/api/agent/ask', (route) =>
-      route.fulfill({
-        json: {
-          answer: 'Week 1 covers limits.',
-          citations: [
-            { document_id: 'doc-1', document_name: 'syllabus.md', extraction_version: 1, page: 0, ordinal: 1, heading: 'Week 1', sha256: 'c'.repeat(64) },
-          ],
-          truncated: false,
-          tool_calls: 1,
-        },
-      }),
-    )
+    await mockDurableTurn(page, {
+      answer: 'Week 1 covers limits.',
+      citations: [
+        { document_id: 'doc-1', document_name: 'syllabus.md', extraction_version: 1, page: 0, ordinal: 1, heading: 'Week 1', sha256: 'c'.repeat(64) },
+      ],
+      truncated: false,
+      tool_calls: 1,
+    })
 
     await page.goto('/agent')
     await page.getByLabel('Your question').fill('Which week covers limits?')
@@ -127,6 +178,41 @@ test.describe('integration surfaces', () => {
     await expect(page.getByText('Week 1 covers limits.')).toBeVisible()
     await expect(page.getByText(/syllabus\.md/)).toBeVisible()
     await expect(page.getByText(/section 1 · Week 1 · text v1/)).toBeVisible()
+  })
+
+  test('the learner can cancel a running assistant question', async ({ page }) => {
+    await signedIn(page, { agent_enabled: true })
+    const runningTurn = {
+      id: 'turn-cancel',
+      capability: 'document_assistant',
+      status: 'running',
+      attempts: 1,
+      cancel_requested: false,
+      created_at: '2027-01-01T00:00:00Z',
+      updated_at: '2027-01-01T00:00:00Z',
+    }
+    await page.route('**/api/ai/turns**', (route) => {
+      const request = route.request()
+      const pathname = new URL(request.url()).pathname
+      if (request.method() === 'POST' && pathname.endsWith('/cancel')) {
+        return route.fulfill({
+          json: { turn: { ...runningTurn, status: 'cancelled', cancel_requested: true } },
+        })
+      }
+      if (request.method() === 'POST' && pathname === '/api/ai/turns') {
+        return route.fulfill({ json: { turn: runningTurn, created: true } })
+      }
+      if (pathname.endsWith('/events')) {
+        return route.fulfill({ json: { events: [] } })
+      }
+      return route.fulfill({ json: { turn: runningTurn } })
+    })
+
+    await page.goto('/agent')
+    await page.getByLabel('Your question').fill('Explain limits slowly')
+    await page.getByRole('button', { name: 'Ask' }).click()
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(page.getByText('This answer was cancelled.')).toBeVisible()
   })
 
   test('an approval applies the change the learner was shown', async ({ page }) => {
@@ -149,11 +235,12 @@ test.describe('integration surfaces', () => {
     await signedIn(page, { agent_enabled: true })
     const asks: string[] = []
     page.on('request', (request) => asks.push(`${request.method()} ${new URL(request.url()).pathname}`))
-    await page.route('**/api/agent/ask', (route) =>
-      route.fulfill({
-        json: { answer: 'I could not find that in your documents.', citations: [], truncated: false, tool_calls: 0 },
-      }),
-    )
+    await mockDurableTurn(page, {
+      answer: 'I could not find that in your documents.',
+      citations: [],
+      truncated: false,
+      tool_calls: 0,
+    })
 
     await page.goto('/agent')
     await page.getByLabel('Your question').fill('Confirm week 2 for me')

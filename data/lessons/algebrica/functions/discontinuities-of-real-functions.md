@@ -83,7 +83,7 @@ To analyse the jump discontinuity, consider the following simple function, which
 
 \[f(x) = \begin{cases} 0 & \text{if } x < 1 \\\\[6pt] 2 & \text{if } x \ge 1 \end{cases} \]
 
-![](/diagrams/algebrica/discontinuity-2.png)
+![Diagram illustrating discontinuity](/diagrams/algebrica/discontinuity-2.png)
 
 For values of \(x\) approaching 1 from the left, the function remains constant at 0. Therefore:
 
@@ -109,7 +109,7 @@ For example, consider the following function:
 
 \[f(x) = \frac{1}{x - 2} \]
 
-![](/diagrams/algebrica/discontinuity-3.png)
+![Diagram illustrating discontinuity](/diagrams/algebrica/discontinuity-3.png)
 
 The behaviour of this function near \( x_0 = 2 \) is analysed as follows. As \( x \to 2^- \), the denominator \( x - 2 \) becomes negative and approaches zero, causing the function to decrease without bound. Therefore we have:
 

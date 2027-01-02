@@ -20,24 +20,17 @@ When studying the domain of a function, it is useful to recall how real interval
 
 | \[a\]| \[b\]|
 ---|---|---|---
-| | |
-| | |
 
 The second type is the closed interval, which includes both endpoints. In descriptive form it is written: \[\lbrace\,x : a \le x \le b\,\rbrace \] and the corresponding interval notation is
 \[[\,a,\,b\,] \] This representation is typical when the function is defined and continuous even at the boundary points \(a\) and \(b\). In the same spirit as the illustration shown above, the closed interval is represented graphically by filling the endpoints \(a\) and \(b\). The solid dots indicate that both boundary values are included, while the segment between them depicts every point from \(a\) to \(b\). This convention makes the structure of a closed interval immediately clear, emphasizing that its endpoints form part of the set.
 
 | \[a\]| \[b\]|
 ---|---|---|---
-| | |
-| | |
 
 Naturally, it is easy to see that other combinations of open and closed endpoints are also possible. For instance, one may have a half-closed interval such as \([a, +\infty)\), or more generally intervals that mix inclusion and exclusion at their boundaries such as \((a, b]\). These forms are illustrated in the figure below and are commonly used when describing domains that extend indefinitely or start from a specific boundary value.
 
 | \[a\]| \[b\]|
 ---|---|---|---
-| | |
-| | |
-| | |
 
 The graphical notation introduced above is particularly useful because it allows the domain of a function to be identified at a glance. When several conditions of existence arise from different components of the expression, each condition can be represented as its own interval diagram. The overall domain is then obtained by **intersecting these conditions** : in other words, only the intervals that appear simultaneously across all lines of the diagram form the set of admissible values for \(x\). This visual approach makes the structure of the domain clear and helps avoid errors in combining multiple constraints.
 
@@ -77,10 +70,6 @@ The square root term \(\sqrt{x + 4}\) requires its argument to be non-negative. 
 
 | \[-4\]| \[1\]|
 ---|---|---|---
-| | |
-| | |
-| | |
-| | |
 
 Putting everything together, the domain of the function is obtained by intersecting the two conditions \(x > 1\) and \(x \ge -4\). Because \(x > 1\) already implies \(x \ge -4\), the intersection reduces to the simple inequality \(x > 1)\).
 

@@ -4,6 +4,9 @@ A satellite orbiting a planet, a car rounding a highway curve and a point on a s
 
 ## Definition
 
+
+![Circular orbit showing tangential velocity v perpendicular to centripetal acceleration v squared over r.](/diagrams/physics/circular-motion.svg)
+
 Consider a particle constrained to a circle of constant radius $R > 0$ ($\text{m}$, dimension $[L]$) centered at the origin in the $xy$-plane. Its angular position $\theta(t)$ is measured counterclockwise from the positive $x$-axis in radians (dimensionless). Angular velocity is $\omega = d\theta/dt$ ($\text{rad/s}$, dimension $[T]^{-1}$) and angular acceleration is $\alpha = d\omega/dt = d^2\theta/dt^2$ ($\text{rad/s}^2$, dimension $[T]^{-2}$). Arc length along the circle is $s = R\theta$, linear speed is $v = R|\omega|$, tangential acceleration is $a_t = R\alpha$ and inward centripetal (radial) acceleration has magnitude $a_c = v^2/R = \omega^2 R$ ($\text{m/s}^2$).
 
 ## Angular kinematics and linear-angular links

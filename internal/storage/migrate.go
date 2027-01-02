@@ -1476,11 +1476,41 @@ CREATE TABLE IF NOT EXISTS data_exports (
     created_at      INTEGER NOT NULL,
     updated_at      INTEGER NOT NULL,
     completed_at    INTEGER NOT NULL DEFAULT 0,
+    cloud_provider TEXT NOT NULL DEFAULT '',
+    cloud_account_id TEXT NOT NULL DEFAULT '',
+    cloud_file_id TEXT NOT NULL DEFAULT '',
+    cloud_file_name TEXT NOT NULL DEFAULT '',
+    cloud_file_url TEXT NOT NULL DEFAULT '',
+    cloud_uploaded_at INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_data_exports_owner ON data_exports(student_id, created_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_data_exports_idem
     ON data_exports(student_id, idempotency_key) WHERE idempotency_key <> '';
+
+-- Optional publication mappings to external note tools.
+CREATE TABLE IF NOT EXISTS external_note_mappings (
+    id                  TEXT PRIMARY KEY,
+    student_id          TEXT NOT NULL,
+    provider            TEXT NOT NULL,
+    external_account_id TEXT NOT NULL DEFAULT '',
+    destination_id      TEXT NOT NULL,
+    resource_kind       TEXT NOT NULL,
+    resource_id         TEXT NOT NULL,
+    remote_page_id      TEXT NOT NULL DEFAULT '',
+    remote_url          TEXT NOT NULL DEFAULT '',
+    checksum            TEXT NOT NULL DEFAULT '',
+    status              TEXT NOT NULL DEFAULT 'pending',
+    last_error          TEXT NOT NULL DEFAULT '',
+    run_token           TEXT NOT NULL DEFAULT '',
+    created_at          INTEGER NOT NULL,
+    updated_at          INTEGER NOT NULL,
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_external_note_mappings_key
+    ON external_note_mappings(student_id, provider, destination_id, resource_kind, resource_id);
+CREATE INDEX IF NOT EXISTS idx_external_note_mappings_owner
+    ON external_note_mappings(student_id, updated_at DESC);
 
 -- Optional persistent AI memory. It is off by default and never feeds mastery.
 CREATE TABLE IF NOT EXISTS learner_memory_preferences (

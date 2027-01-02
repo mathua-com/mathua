@@ -10,6 +10,12 @@ A zero of a polynomial P is a number r with P(r) = 0. On the graph, zeros are ex
 
 The exponent on a factor controls how the graph behaves at that zero. A factor with exponent one gives a simple zero and the graph crosses the axis. An even exponent makes the graph touch the axis and turn back, because the sign of the factor does not change across the zero. An odd exponent greater than one gives a flattened crossing. Reading these multiplicities turns a factored expression into a reliable sketch without plotting many points.
 
+![Simple root of multiplicity 1 crossing the x-axis transversally.](/diagrams/algebrica/roots-of-a-polynomial-1.svg)
+
+![Double root of multiplicity 2 touching the x-axis tangentially.](/diagrams/algebrica/roots-of-a-polynomial-2.svg)
+
+![Triple root of multiplicity 3 crossing the x-axis with a flattened inflection.](/diagrams/algebrica/roots-of-a-polynomial-3.svg)
+
 ## Sketching from Factors
 
 The leading term determines what happens far to the left and far to the right. An even degree sends both ends the same way, up for a positive leading coefficient and down for a negative one. An odd degree sends the ends opposite ways. Combining end behaviour with the zeros and their multiplicities gives the shape of the graph, and checking one test point fixes whether the curve lies above or below the axis between consecutive zeros.

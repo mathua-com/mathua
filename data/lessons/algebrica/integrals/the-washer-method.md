@@ -2,6 +2,9 @@ This lesson develops Washer method for volumes of revolution in calc2. It brings
 
 ## Plane regions separated from the axis of revolution
 
+
+![Washer solid of revolution bounded between an outer curve and an inner curve.](/diagrams/calculus/two-curve-waisted-solid.svg)
+
 The washer method is used to compute the volume of a solid of revolution that contains a cavity. Before introducing the procedure and formulas, however, we need to make a preliminary observation.
 
 If you have had the patience to make it this far, you will agree that integrals are not merely analytical tools devised to make students' lives difficult. Their geometric usefulness is clear and far from negligible. We must also admit that the types of integrals considered so far are less daunting than the beginning of this section suggested. This does not make them inherently friendly objects. It means only that the topics covered so far have treated us with a certain courtesy, one that, as we shall see, will quickly wear thin as we move on.

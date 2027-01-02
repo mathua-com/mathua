@@ -14,6 +14,8 @@ The mean is also the average of the endpoints. That shortcut works only when exa
 
 When \(k\) means are inserted between two endpoints, the interval is divided into \(k + 1\) equal gaps. The common difference is \((b - a)/(k + 1)\), where \(a\) and \(b\) are the first and last terms.
 
+![Arithmetic sequence stepping along the number line with constant common difference d = 2.](/diagrams/algebrica/arithmetic-sequence-1.svg)
+
 For 5 means between 2 and 32, there are 6 gaps. The difference is \((32-2)/6 = 5\). The sequence runs 2, 7, 12, 17, 22, 27, 32.
 
 The count of gaps is one more than the count of means. Confusing the two is the most common error, and it shifts every inserted term.

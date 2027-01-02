@@ -8,6 +8,8 @@ A parabola has exactly one squared variable. An equation such as \(y=ax^2+bx+c\)
 
 The other three conics have both \(x^2\) and \(y^2\). That single observation separates the parabola from the rest before any coefficient is read.
 
+![Plane slicing a double circular cone to form a circle, ellipse, parabola or hyperbola.](/diagrams/algebrica/introduction-to-conics-1.svg)
+
 ## Compare the coefficients
 
 When both variables are squared with the same sign, the coefficients decide between a circle and an ellipse. Equal coefficients give a circle; unequal coefficients give an ellipse.

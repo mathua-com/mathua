@@ -1,0 +1,12 @@
+.mathua-companion-summary {
+  margin: 0.75rem 0;
+}
+
+.mathua-companion-summary ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.mathua-companion-error {
+  color: var(--text-error);
+}

@@ -26,7 +26,7 @@ $$
 
 When we solve a linear inequality, there are usually infinitely many solutions.  The solution set has infinitely many numbers in it.  This is unlike when we solve a linear equation, where there is usually only one solution and one number in the solution set. For this example, any number less than $-2$ is a solution.
 
-There are at least three ways to represent an inequality's solution set:  graphically, with set-builder notation, and with interval notation.  (Interval notation and set-builder notation are discussed in  the section .) Graphically, the solution set is part of a number line:
+There are at least three ways to represent an inequality's solution set:  graphically, with set-builder notation, and with interval notation.  (Interval notation and set-builder notation are discussed in an earlier section .) Graphically, the solution set is part of a number line:
 
 Using interval notation, we write the solution set by reading the number line from left to right. The solution set is $(-\infty,-2)$.
 

@@ -1,4 +1,4 @@
-import type { KpInfo, LessonKpsRes } from './api'
+import type { KpInfo, LessonAsset, LessonKpsRes } from './api'
 import { stripMathDelimiters } from './lessonMath'
 
 // Worked-example blocks for one concept, deduplicated.
@@ -34,6 +34,8 @@ export interface ExampleBlock {
   conceptId: string
   index: number
   diagram: string | null
+  assets: LessonAsset[]
+  visual: NonNullable<KpInfo['visual']> | null
 }
 
 /**
@@ -66,6 +68,14 @@ export function buildExampleBlocks(conceptId: string, res: LessonKpsRes): Exampl
         if (label && ![first.label, ...first.also].some(l => norm(l) === norm(label))) {
           first.also.push(label)
         }
+        if (!first.visual && kp.visual) {
+          first.visual = kp.visual
+        }
+        for (const asset of kp.assets ?? []) {
+          if (asset?.src && !first.assets.some(a => a.src === asset.src)) {
+            first.assets.push(asset)
+          }
+        }
         return
       }
     }
@@ -79,6 +89,8 @@ export function buildExampleBlocks(conceptId: string, res: LessonKpsRes): Exampl
       conceptId,
       index: k,
       diagram: null,
+      assets: [...(kp.assets ?? [])],
+      visual: kp.visual ?? null,
     }
     if (body) seen.set(key, block)
     // The concept's own diagram rides on its first block only. Attaching it to every block

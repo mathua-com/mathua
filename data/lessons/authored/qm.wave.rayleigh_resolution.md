@@ -4,6 +4,9 @@ Every telescope objective, microscope lens, camera iris and human pupil is a fin
 
 ## Airy disk and circular diffraction rings
 
+
+![Optical imaging geometry through a converging lens showing focal length and image formation.](/diagrams/physics/thin-lens-ray-diagram.svg)
+
 The 2D Fraunhofer transform of a circular pupil of diameter $D$ yields $I(\theta) = I_0[2 J_1(x)/x]^2$ with $x = (\pi D\sin\theta)/\lambda$ and first-order Bessel function $J_1$. The smallest positive zero $x_1 \approx 3.8317$ places the first dark ring at $\sin\theta_1 = (x_1/\pi)(\lambda/D) \approx 1.22\,\lambda/D$.
 
 ## Rayleigh angular resolution limit

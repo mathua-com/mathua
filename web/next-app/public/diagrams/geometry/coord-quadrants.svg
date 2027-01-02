@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="310" viewBox="0 0 400 310">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+    <line x1="60" y1="43" x2="60" y2="267" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="88" y1="43" x2="88" y2="267" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="116" y1="43" x2="116" y2="267" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="144" y1="43" x2="144" y2="267" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="172" y1="43" x2="172" y2="267" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="200" y1="43" x2="200" y2="267" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="228" y1="43" x2="228" y2="267" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="256" y1="43" x2="256" y2="267" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="284" y1="43" x2="284" y2="267" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="312" y1="43" x2="312" y2="267" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="340" y1="43" x2="340" y2="267" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="60" y1="267" x2="340" y2="267" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="60" y1="239" x2="340" y2="239" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="60" y1="211" x2="340" y2="211" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="60" y1="183" x2="340" y2="183" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="60" y1="155" x2="340" y2="155" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="60" y1="127" x2="340" y2="127" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="60" y1="99" x2="340" y2="99" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="60" y1="71" x2="340" y2="71" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="60" y1="43" x2="340" y2="43" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="50" y1="155" x2="354" y2="155" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr)"/>
+    <line x1="200" y1="277" x2="200" y2="29" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="358" y="159" font-style="italic" fill="#4b5563">x</text>
+    <text x="207" y="31" font-style="italic" fill="#4b5563">y</text>
+    <text x="60" y="170" text-anchor="middle" font-size="11" fill="#4b5563">-5</text>
+    <text x="88" y="170" text-anchor="middle" font-size="11" fill="#4b5563">-4</text>
+    <text x="116" y="170" text-anchor="middle" font-size="11" fill="#4b5563">-3</text>
+    <text x="144" y="170" text-anchor="middle" font-size="11" fill="#4b5563">-2</text>
+    <text x="172" y="170" text-anchor="middle" font-size="11" fill="#4b5563">-1</text>
+    <text x="228" y="170" text-anchor="middle" font-size="11" fill="#4b5563">1</text>
+    <text x="256" y="170" text-anchor="middle" font-size="11" fill="#4b5563">2</text>
+    <text x="284" y="170" text-anchor="middle" font-size="11" fill="#4b5563">3</text>
+    <text x="312" y="170" text-anchor="middle" font-size="11" fill="#4b5563">4</text>
+    <text x="340" y="170" text-anchor="middle" font-size="11" fill="#4b5563">5</text>
+    <text x="190" y="271" text-anchor="end" font-size="11" fill="#4b5563">-4</text>
+    <text x="190" y="243" text-anchor="end" font-size="11" fill="#4b5563">-3</text>
+    <text x="190" y="215" text-anchor="end" font-size="11" fill="#4b5563">-2</text>
+    <text x="190" y="187" text-anchor="end" font-size="11" fill="#4b5563">-1</text>
+    <text x="190" y="131" text-anchor="end" font-size="11" fill="#4b5563">1</text>
+    <text x="190" y="103" text-anchor="end" font-size="11" fill="#4b5563">2</text>
+    <text x="190" y="75" text-anchor="end" font-size="11" fill="#4b5563">3</text>
+    <text x="190" y="47" text-anchor="end" font-size="11" fill="#4b5563">4</text>
+    <rect x="214" y="59" width="110" height="44" fill="rgba(37, 99, 235, 0.10)" stroke="#2563eb" stroke-width="1"/>
+    <text x="269" y="79" text-anchor="middle" font-weight="700" fill="#2563eb">Quadrant I</text>
+    <text x="269" y="96" text-anchor="middle" font-size="12" fill="#2563eb">(+, +)</text>
+
+    <rect x="76" y="59" width="110" height="44" fill="rgba(5, 150, 105, 0.10)" stroke="#059669" stroke-width="1"/>
+    <text x="131" y="79" text-anchor="middle" font-weight="700" fill="#059669">Quadrant II</text>
+    <text x="131" y="96" text-anchor="middle" font-size="12" fill="#059669">(-, +)</text>
+
+    <rect x="76" y="201" width="110" height="44" fill="rgba(220, 38, 38, 0.10)" stroke="#dc2626" stroke-width="1"/>
+    <text x="131" y="221" text-anchor="middle" font-weight="700" fill="#dc2626">Quadrant III</text>
+    <text x="131" y="238" text-anchor="middle" font-size="12" fill="#dc2626">(-, -)</text>
+
+    <rect x="214" y="201" width="110" height="44" fill="rgba(217,119,6,0.10)" stroke="#d97706" stroke-width="1"/>
+    <text x="269" y="221" text-anchor="middle" font-weight="700" fill="#d97706">Quadrant IV</text>
+    <text x="269" y="238" text-anchor="middle" font-size="12" fill="#d97706">(+, -)</text>
+
+    <circle cx="200" cy="155" r="4" fill="#111827"/>
+    <text x="208" y="149" font-size="11" fill="#111827">Origin (0, 0)</text>
+
+  </g>
+</svg>

@@ -158,6 +158,9 @@ func (s *Server) JobHandlers() map[string]jobs.Handler {
 	if s.exportStore() != nil {
 		handlers[exports.JobKind] = s.handleExportJob
 	}
+	if s.externalNotesStore() != nil {
+		handlers[notionPublishJobKind] = s.handleNotionPublishJob
+	}
 	return handlers
 }
 

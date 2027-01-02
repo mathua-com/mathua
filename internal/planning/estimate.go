@@ -39,7 +39,7 @@ const (
 	// quizGateXP delegates to the single definition in internal/xp rather than repeating
 	// the literal, which is how the three copies drifted apart in the first place.
 	quizGateXP       = xp.QuizGateXP
-	quizQuestions    = 5
+	quizQuestions    = 8
 	quizSecPerQ      = 30.0
 	dontKnowTimeFrac = 0.3
 )
@@ -155,7 +155,7 @@ func EstimateWorkload(path *Path, progress map[string]*storage.ConceptProgress, 
 		est.TimeMinRemaining += cost.TimeMin
 	}
 
-	// Assessment line: one gate-interval quiz per 50 XP of learning effort.
+	// Assessment line: one gate-interval quiz per QuizGateXP (150 XP) of learning effort.
 	// Quizzes grant XP, so they are time cost only, never XP debt.
 	if est.XPRemaining > 0 {
 		est.QuizzesAhead = int(math.Ceil(est.XPRemaining / quizGateXP))

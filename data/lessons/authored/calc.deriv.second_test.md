@@ -1,6 +1,6 @@
 # Second derivative test for local extrema
 
-This lesson focuses on Second derivative test for local extrema in the calc1 domain. It develops Concavity test; Upward and downward concavity; Worked second-derivative test and connects the key ideas through worked steps and checks. By the end you should be able to Compute f'' at the critical point; Link f'' sign to concavity direction confidently.
+This lesson covers Second derivative test for local extrema in calc1, focusing on Concavity test, Upward and downward concavity and Worked second-derivative test. Work through the definitions, worked examples and practice checks below.
 
 ## Upward and downward concavity
 
@@ -8,14 +8,14 @@ We say that the function \( f(x) \) is **concave upward** at \( x_0 \) if there 
 
 \[f(x) > t(x) \quad \forall x \in I - \lbrace x_0 \rbrace \]
 
-![](/diagrams/algebrica/max-min-5.png)
+![Diagram illustrating max min](/diagrams/algebrica/max-min-5.png)
 
 
 Similarly, we say that the function \( f(x) \) is **concave downward** at \( x_0 \) if there exists a neighborhood \( I \) of \( x_0 \) such that, for every \( x \in I \) with \( x \neq x_0 \), the function \( f(x) \) takes values less than those of the line \( y = t(x) \).
 
 \[f(x) < t(x) \quad \forall x \in I - \lbrace x_0 \rbrace \]
 
-![](/diagrams/algebrica/maximum-minimum-6-1.png)
+![Diagram illustrating maximum minimum 6](/diagrams/algebrica/maximum-minimum-6-1.png)
 
 The concepts of concavity and convexity are discussed in detail and in their analytical formulation in the entry [Convexity and Concavity of Functions](<../convexity-and-concavity-of-functions/>)
 

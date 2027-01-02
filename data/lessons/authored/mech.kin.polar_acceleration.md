@@ -4,6 +4,9 @@ Differentiating the polar velocity vector a second time reveals two subtle kinem
 
 ## Definition
 
+
+![Inward centripetal acceleration pointing toward the center of curvature.](/diagrams/physics/circular-motion.svg)
+
 In cylindrical coordinates $(r, \theta, z)$ with local orthonormal basis $(\hat{\mathbf{r}}, \hat{\boldsymbol{\theta}}, \hat{\mathbf{z}})$, the acceleration vector $\mathbf{a} = d\mathbf{v}/dt = a_r\hat{\mathbf{r}} + a_\theta\hat{\boldsymbol{\theta}} + a_z\hat{\mathbf{z}}$ has dimension $[L][T]^{-2}$ and SI unit $\text{m/s}^2$. Here $r \ge 0$ is radial distance ($\text{m}$), $\dot{r}$ is radial speed ($\text{m/s}$), $\ddot{r}$ is the second time derivative of $r$ ($\text{m/s}^2$), $\dot{\theta}$ is angular velocity ($\text{rad/s}$), $\ddot{\theta}$ is angular acceleration ($\text{rad/s}^2$) and $\ddot{z}$ is axial acceleration ($\text{m/s}^2$). Outward radial and counterclockwise azimuthal directions are positive.
 
 ## Radial acceleration and centripetal coupling

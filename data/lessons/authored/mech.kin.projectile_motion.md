@@ -4,6 +4,9 @@ Tossing a stone across a field traces a graceful symmetric arch because gravity 
 
 ## Definition
 
+
+![Projectile motion trajectory showing initial speed v0, launch angle theta, maximum height and range.](/diagrams/physics/projectile-motion.svg)
+
 Choose a Cartesian coordinate system with horizontal axis $x$ along the launch azimuth and vertical axis $y$ pointing upward, origin at the launch point $(x_0, y_0) = (0, 0)$ unless an initial elevation $h$ is stated. A projectile launches at $t = 0$ with initial speed $v_0$ ($\text{m/s}$, dimension $[L][T]^{-1}$) at elevation angle $\theta$ above the horizontal ($0 \le \theta \le \pi/2$). The constant gravitational acceleration is $\mathbf{g} = -g\hat{\mathbf{j}}$ with $g > 0$ ($\text{m/s}^2$, dimension $[L][T]^{-2}$). The initial velocity components are $v_{0x} = v_0\cos\theta$ and $v_{0y} = v_0\sin\theta$.
 
 ## Independent horizontal and vertical components

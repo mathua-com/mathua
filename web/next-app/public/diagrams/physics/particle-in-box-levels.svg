@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240" viewBox="0 0 420 240">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 9 5 L 1 8 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <g font-family="Helvetica Neue, Liberation Sans, Arial, sans-serif" font-size="13" fill="#111827">
+
+    <polyline points="110,25 110,185 290,185 290,25" fill="none" stroke="#111827" stroke-width="2.6"/>
+    <text x="86" y="45" text-anchor="end" font-size="11" fill="#4b5563">V = ∞</text>
+    <text x="314" y="45" font-size="11" fill="#4b5563">V = ∞</text>
+    <line x1="110" y1="168" x2="290" y2="168" stroke="#e5e7eb" stroke-width="1.2"/>
+    <polyline points="110,168.0 116,165.1 122,162.2 128,159.3 134,156.6 140,154.0 146,151.5 152,149.3 158,147.2 164,145.3 170,143.8 176,142.4 182,141.4 188,140.6 194,140.2 200,140.0 206,140.2 212,140.6 218,141.4 224,142.4 230,143.8 236,145.3 242,147.2 248,149.3 254,151.5 260,154.0 266,156.6 272,159.3 278,162.2 284,165.1 290,168.0" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+    <text x="302" y="172" font-size="12" fill="#2563eb">n = 1 (E₁)</text>
+    <line x1="110" y1="112" x2="290" y2="112" stroke="#e5e7eb" stroke-width="1.2"/>
+    <polyline points="110,112.0 116,107.0 122,102.2 128,97.9 134,94.2 140,91.2 146,89.2 152,88.1 158,88.1 164,89.2 170,91.2 176,94.2 182,97.9 188,102.2 194,107.0 200,112.0 206,117.0 212,121.8 218,126.1 224,129.8 230,132.8 236,134.8 242,135.9 248,135.9 254,134.8 260,132.8 266,129.8 272,126.1 278,121.8 284,117.0 290,112.0" fill="none" stroke="#059669" stroke-width="2.2"/>
+    <text x="302" y="116" font-size="12" fill="#059669">n = 2 (4E₁)</text>
+    <line x1="110" y1="56" x2="290" y2="56" stroke="#e5e7eb" stroke-width="1.2"/>
+    <polyline points="110,56.0 116,49.8 122,44.2 128,39.8 134,37.0 140,36.0 146,37.0 152,39.8 158,44.2 164,49.8 170,56.0 176,62.2 182,67.8 188,72.2 194,75.0 200,76.0 206,75.0 212,72.2 218,67.8 224,62.2 230,56.0 236,49.8 242,44.2 248,39.8 254,37.0 260,36.0 266,37.0 272,39.8 278,44.2 284,49.8 290,56.0" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+    <text x="302" y="60" font-size="12" fill="#dc2626">n = 3 (9E₁)</text>
+    <text x="110" y="203" text-anchor="middle" font-size="11" fill="#4b5563">x = 0</text>
+    <text x="290" y="203" text-anchor="middle" font-size="11" fill="#4b5563">x = L</text>
+    <text x="205" y="224" text-anchor="middle" font-size="12" fill="#4b5563">Infinite square well: E_n = n²π²ħ² / (2mL²)</text>
+
+  </g>
+</svg>

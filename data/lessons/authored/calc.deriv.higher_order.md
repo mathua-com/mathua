@@ -1,6 +1,6 @@
 # Higher-order derivatives
 
-This lesson focuses on Higher-order derivatives in the calc1 domain. It develops Second derivatives; Third and higher orders; Higher-order worked examples and connects the key ideas through worked steps and checks. By the end you should be able to Differentiate f'(x) once more; Iterate differentiation stepwise confidently.
+This lesson covers Higher-order derivatives in calc1, focusing on Second derivatives, Third and higher orders and Higher-order worked examples. Work through the definitions, worked examples and practice checks below.
 
 ## Example 1
 

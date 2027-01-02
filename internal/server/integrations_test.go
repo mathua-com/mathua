@@ -22,6 +22,7 @@ import (
 	"github.com/chuma-beep/mathua/internal/credentials"
 	"github.com/chuma-beep/mathua/internal/documents"
 	"github.com/chuma-beep/mathua/internal/engine"
+	"github.com/chuma-beep/mathua/internal/exports"
 	"github.com/chuma-beep/mathua/internal/extractions"
 	"github.com/chuma-beep/mathua/internal/generator"
 	"github.com/chuma-beep/mathua/internal/integrations"
@@ -70,6 +71,11 @@ type fakeDriveAPI struct {
 	downloadType string
 	downloadID   string
 	downloadErr  error
+
+	uploadToken  string
+	uploadReq    integrations.DriveUploadRequest
+	uploadResult integrations.DriveUploadResult
+	uploadErr    error
 }
 
 func (f *fakeDriveAPI) List(_ context.Context, accessToken string, query integrations.DriveQuery) (integrations.DrivePage, error) {
@@ -79,6 +85,29 @@ func (f *fakeDriveAPI) List(_ context.Context, accessToken string, query integra
 		return integrations.DrivePage{}, f.err
 	}
 	return integrations.DrivePage{Files: f.files}, nil
+}
+
+func (f *fakeDriveAPI) Upload(_ context.Context, accessToken string, req integrations.DriveUploadRequest) (integrations.DriveUploadResult, error) {
+	f.token = accessToken
+	f.uploadToken = accessToken
+	f.uploadReq = req
+	if f.uploadErr != nil {
+		return integrations.DriveUploadResult{}, f.uploadErr
+	}
+	result := f.uploadResult
+	if result.ID == "" {
+		result.ID = "drive-file-1"
+	}
+	if result.Name == "" {
+		result.Name = req.Name
+	}
+	if result.WebViewLink == "" {
+		result.WebViewLink = "https://drive.example/file/drive-file-1"
+	}
+	if result.Size == 0 {
+		result.Size = int64(len(req.Data))
+	}
+	return result, nil
 }
 
 func (f *fakeDriveAPI) Download(_ context.Context, accessToken, fileID string) (io.ReadCloser, string, error) {
@@ -519,6 +548,58 @@ func (memoryOAuthStates) Consume(context.Context, string) (*oauth.Pending, error
 	return nil, oauth.ErrStateNotFound
 }
 func (memoryOAuthStates) DeleteExpired(context.Context, time.Time) (int64, error) { return 0, nil }
+
+func TestExportUploadUsesConnectedDriveAccount(t *testing.T) {
+	mux, repo, drive, _ := newIntegrationTestServer(t)
+	alice, aliceID := integrationGuest(t, mux, repo)
+	connectFakeDrive(t, mux, alice)
+	sqlite, ok := repo.(*storage.SQLiteStore)
+	if !ok {
+		t.Fatalf("repo type = %T", repo)
+	}
+	now := time.Now().UTC()
+	created, _, err := sqlite.DataExports().CreateExport(context.Background(), exports.Export{
+		StudentID: aliceID,
+		Kind:      exports.KindStudyReport,
+		Format:    exports.FormatJSON,
+	}, now)
+	if err != nil {
+		t.Fatalf("create export: %v", err)
+	}
+	ready, err := sqlite.DataExports().MarkExportReady(context.Background(), aliceID, created.ID, []byte(`{"ok":true}`), "study-report.json", "application/json", now.Add(time.Hour), now)
+	if err != nil {
+		t.Fatalf("mark export ready: %v", err)
+	}
+
+	res := integrationRequest(t, mux, http.MethodPost, "/api/exports/"+ready.ID+"/upload", alice, `{"provider":"fake"}`)
+	if res.Code != http.StatusOK {
+		t.Fatalf("upload status = %d, body = %s", res.Code, res.Body.String())
+	}
+	if drive.uploadToken != "access-token" || drive.uploadReq.Name != "study-report.json" || drive.uploadReq.MimeType != "application/json" || string(drive.uploadReq.Data) != `{"ok":true}` {
+		t.Fatalf("upload request = token %q req %+v", drive.uploadToken, drive.uploadReq)
+	}
+	var body struct {
+		Export exports.PublicExport `json:"export"`
+	}
+	if err := json.Unmarshal(res.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decode upload response: %v", err)
+	}
+	if body.Export.CloudProvider != "fake" || body.Export.CloudAccountID != "drive-account" || body.Export.CloudFileID != "drive-file-1" || body.Export.CloudFileName != "study-report.json" || body.Export.CloudFileURL == "" {
+		t.Fatalf("upload response export = %+v", body.Export)
+	}
+	stored, err := sqlite.DataExports().GetExport(context.Background(), aliceID, ready.ID, false)
+	if err != nil || stored == nil {
+		t.Fatalf("stored export = %+v err=%v", stored, err)
+	}
+	if stored.CloudProvider != "fake" || stored.CloudFileID != "drive-file-1" {
+		t.Fatalf("stored export cloud = %+v", stored)
+	}
+
+	missingProvider := integrationRequest(t, mux, http.MethodPost, "/api/exports/"+ready.ID+"/upload", alice, `{}`)
+	if missingProvider.Code != http.StatusBadRequest {
+		t.Fatalf("missing provider status = %d", missingProvider.Code)
+	}
+}
 
 func connectFakeDrive(t *testing.T, mux *http.ServeMux, token string) {
 	t.Helper()
