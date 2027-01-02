@@ -805,3 +805,21 @@ func TestRecommend_RemedialConceptWaitsForItsPrerequisites(t *testing.T) {
 		t.Fatalf("remedial concept b was not offered after its prerequisite was mastered: %+v", got)
 	}
 }
+
+func TestResumeCardCopy(t *testing.T) {
+	now := time.Now()
+	r := New(miniDAG(t)).Recommend(RecommendInput{
+		Now:           now,
+		AttemptedDays: 1,
+		Snapshots:     map[string]*ConceptSnapshot{"a": startedAt(now, 1)},
+	})
+	if r.Primary == nil || r.Primary.bucket != bucketResume {
+		t.Fatalf("expected a resume candidate, got %+v", r.Primary)
+	}
+	if r.Primary.Badge == "New" || r.Primary.CTA == "Start →" {
+		t.Errorf("bucket=%s, badge=%q, CTA=%q", r.Primary.bucket, r.Primary.Badge, r.Primary.CTA)
+	}
+	if r.Primary.Badge != "In progress" || r.Primary.CTA != "Continue →" {
+		t.Errorf("got badge=%q CTA=%q, want In progress / Continue →", r.Primary.Badge, r.Primary.CTA)
+	}
+}

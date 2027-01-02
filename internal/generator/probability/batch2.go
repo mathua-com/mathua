@@ -629,21 +629,26 @@ func (g *markovChainGen) Generate(ctx generator.GeneratorContext) generator.Prob
 
 	f := func(s string) float64 { v, _ := strconv.ParseFloat(s, 64); return v }
 	v00, v01, v11 := f(p00), f(p01), f(p11)
-	answer := decimal6(v00*v01 + v01*v11)
+	exactVal := v00*v01 + v01*v11
+	answerDisplay := decimal6(exactVal)
+	// Preserve 4 decimal places on the grading key so exact two-step
+	// probabilities (products of 2-decimal transition entries) do not inherit
+	// a wide 1-decimal rounding window when trailing zeros would trim to "0.5".
+	answerKey := fmt.Sprintf("%.4f", exactVal)
 
 	p := generator.Problem{
 		Question: fmt.Sprintf("A two-state Markov chain has P(state 0 to state 0) = %s, P(state 0 to state 1) = %s and P(state 1 to state 1) = %s. What is the two-step probability $P(X_2 = 1 \\mid X_0 = 0)$? (enter a decimal)",
 			p00, p01, p11),
-		Answer: answer,
+		Answer: answerKey,
 		Facts: map[string]string{
 			"p00":    p00,
 			"p01":    p01,
 			"p11":    p11,
-			"answer": answer,
+			"answer": answerKey,
 		},
 	}
 	p.Explanation = fmt.Sprintf("Subgoal 1: State governing formula. By the Chapman-Kolmogorov equations, the two-step transition probability sums over the intermediate state X_1: P(X_2 = 1 | X_0 = 0) = P(0 → 0)P(0 → 1) + P(0 → 1)P(1 → 1) = P_00 · P_01 + P_01 · P_11.\nSubgoal 2: Substitute parameters. Substitute transition probabilities P_00 = %s, P_01 = %s and P_11 = %s.\nSubgoal 3: Evaluate and simplify. P(X_2 = 1 | X_0 = 0) = (%s)(%s) + (%s)(%s) = %s + %s = %s.",
-		p00, p01, p11, p00, p01, p01, p11, decimal6(v00*v01), decimal6(v01*v11), answer)
+		p00, p01, p11, p00, p01, p01, p11, decimal6(v00*v01), decimal6(v01*v11), answerDisplay)
 	return p
 }
 

@@ -4,19 +4,19 @@ This lesson develops The standard error in statistics. It brings together The pr
 
 ## The precision of an estimate
 
-The standard error is the standard deviation of the sample mean, and it measures how precisely the mean has been estimated rather than how spread out the data is. A second sample would give a different mean, and the standard error is the typical size of that difference.
+The standard error is the standard deviation of the sample mean, and it measures how precisely the mean has been estimated rather than how spread out the data is. Across repeated samples of size $n$, the standard error is the typical distance between a sample mean and the true population mean (for two independent samples of equal size, the difference between their means has a larger standard deviation, $\sqrt{2}\,\sigma/\sqrt{n}$).
 
 It is the number that appears in every confidence interval and test statistic about a mean, which is why it is worth separating from the standard deviation it is computed from.
 
 ## The square root of the sample size
 
-The standard error is the sample's standard deviation divided by the square root of the sample size. The division is by the square root rather than the count, so quadrupling the sample halves the error: precision improves with more data, but slowly.
+The standard error of the mean is the population standard deviation divided by the square root of the sample size, $\sigma/\sqrt{n}$. Because $\sigma$ is usually unknown, we estimate the standard error with $s/\sqrt{n}$ using the sample standard deviation $s$. The division is by the square root rather than the count, so quadrupling the sample halves the error: precision improves with more data, but slowly.
 
 That slow improvement is why a study that wants to double its precision needs four times the data, and why very large samples are expensive for small gains.
 
 ## Comparing with the standard deviation
 
-The standard deviation describes one observation and does not change as the sample grows, since it is a property of the data. The standard error describes the estimate of the mean and shrinks as the sample grows.
+The population standard deviation $\sigma$ describes the spread of individual observations and is fixed rather than changing as the sample grows (the sample standard deviation $s$ varies from sample to sample as an estimate of $\sigma$). The standard error describes the estimate of the mean and shrinks as the sample grows.
 
 Confusing the two is the most common error in reading a reported result, and the units are the same, so the mistake is invisible without the distinction.
 

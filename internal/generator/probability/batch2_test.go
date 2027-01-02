@@ -15,6 +15,7 @@ package probability
 // stationary and random-walk calculations of a Markov model.
 
 import (
+	"fmt"
 	"math"
 	"strconv"
 	"testing"
@@ -306,7 +307,7 @@ func TestBatch2MarkovChainRecomputes(t *testing.T) {
 		p00 := probFactStringFloat(t, p, "p00")
 		p01 := probFactStringFloat(t, p, "p01")
 		p11 := probFactStringFloat(t, p, "p11")
-		want := decimal6(p00*p01 + p01*p11)
+		want := fmt.Sprintf("%.4f", p00*p01+p01*p11)
 		if p.Answer != want {
 			t.Fatalf("markov chain: p00=%v p01=%v p11=%v answers %s, want %s", p00, p01, p11, p.Answer, want)
 		}
