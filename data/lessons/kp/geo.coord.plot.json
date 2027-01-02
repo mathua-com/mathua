@@ -2,6 +2,9 @@
   {
     "label": "Plotting points from pairs",
     "section": "",
+    "asset_ids": [
+      "coord-path-restaurant.svg"
+    ],
     "subgoals": [
       "Step right for positive x and left for negative x",
       "Step up for positive y and down for negative y",
@@ -24,6 +27,9 @@
   {
     "label": "Quadrants and axis points",
     "section": "",
+    "asset_ids": [
+      "coord-quadrants.svg"
+    ],
     "subgoals": [
       "Sort sign pairs into quadrants I through IV",
       "Park (0, -3) and (4, 0) on their axes",
@@ -51,6 +57,9 @@
   {
     "label": "Drill: plot (3, 2), (-5, -1), (0, -3), (4, 0)",
     "section": "",
+    "asset_ids": [
+      "coord-path-pet-shop.svg"
+    ],
     "subgoals": [
       "Walk each pair horizontal-first, then vertical",
       "Land (-5, -1) two signs deep in Quadrant III",
