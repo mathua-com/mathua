@@ -345,7 +345,7 @@ export default function AIConnectDrawer({
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder={`Search ${providers.length || 32} providers or models...`}
+                  placeholder={`Search ${providers.length || 33} providers or models...`}
                   aria-label="Search AI providers"
                   className="min-h-[44px] sm:min-h-0 sm:h-9 w-full border border-mathua-border bg-mathua-bg pl-8 pr-3 text-sm sm:text-xs text-mathua-primary placeholder:text-mathua-muted focus:border-mathua-blue focus:outline-none"
                 />

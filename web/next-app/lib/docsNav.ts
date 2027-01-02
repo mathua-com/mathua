@@ -59,7 +59,7 @@ export const DOCS_NAV_GROUPS: DocsNavGroup[] = [
       {
         href: '/docs/connections',
         title: 'Connections',
-        description: 'Connect global MCP AI clients, 32 AI providers, local runtimes, Google Drive, OneDrive, Classroom and Canvas.',
+        description: 'Connect global MCP AI clients, 33 AI providers, local runtimes, Google Drive, OneDrive, Classroom and Canvas.',
         keywords: [
           'mcp',
           'oauth',
@@ -107,6 +107,8 @@ export const DOCS_NAV_GROUPS: DocsNavGroup[] = [
           'ai/ml api',
           'martllm',
           'mart llm',
+          'ai api',
+          'aiapi.network',
           'litellm',
           'ollama',
           'vllm',
@@ -312,8 +314,8 @@ const CONNECTIONS_SEARCH_SECTIONS: { id: string; title: string; body: string; ke
   {
     id: 'byok',
     title: 'Bring your own AI key (BYOK)',
-    keywords: 'byok 32 providers google gemini openai anthropic openrouter aimlapi ai/ml api martllm mart llm litellm deepseek qwen alibaba z.ai zhipu glm minimax moonshot kimi baidu qianfan ernie tencent hunyuan cohere nvidia nim groq together fireworks cerebras deepinfra novita siliconflow replicate hugging face ollama vllm lm studio sglang openai-compatible custom openai custom endpoint api key aes-256-gcm encrypted vault socratic tutor',
-    body: 'Connect 32 AI providers, including direct providers, aggregators (OpenRouter, AI/ML API, MartLLM, LiteLLM Gateway, Hugging Face Inference Providers), international inference platforms (Qwen, Zhipu GLM, MiniMax, Kimi, ERNIE, Tencent Hunyuan, NVIDIA NIM), inference platforms (Groq, Together AI, Fireworks AI, Cerebras, DeepInfra, Novita AI, SiliconFlow, Replicate) and local runtimes (Ollama, vLLM, LM Studio, SGLang, Custom OpenAI-Compatible Endpoint) with AES-256-GCM encryption, per-task capability routing and strict no-silent-substitution checks.',
+    keywords: 'byok 33 providers google gemini openai anthropic openrouter aimlapi ai/ml api martllm mart llm ai api aiapi.network litellm deepseek qwen alibaba z.ai zhipu glm minimax moonshot kimi baidu qianfan ernie tencent hunyuan cohere nvidia nim groq together fireworks cerebras deepinfra novita siliconflow replicate hugging face ollama vllm lm studio sglang openai-compatible custom openai custom endpoint api key aes-256-gcm encrypted vault socratic tutor',
+    body: 'Connect 33 AI providers, including direct providers, aggregators (OpenRouter, AI/ML API, MartLLM, AI API (aiapi.network), LiteLLM Gateway, Hugging Face Inference Providers), international inference platforms (Qwen, Zhipu GLM, MiniMax, Kimi, ERNIE, Tencent Hunyuan, NVIDIA NIM), inference platforms (Groq, Together AI, Fireworks AI, Cerebras, DeepInfra, Novita AI, SiliconFlow, Replicate) and local runtimes (Ollama, vLLM, LM Studio, SGLang, Custom OpenAI-Compatible Endpoint) with AES-256-GCM encryption, per-task capability routing and strict no-silent-substitution checks.',
   },
   {
     id: 'no-account',
