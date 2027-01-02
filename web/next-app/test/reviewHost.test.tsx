@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import ReviewHost from '../app/review/ReviewHost'
-import { startReviewSession, submitReviewAnswer } from '../lib/api'
+import { getDueReviews, startReviewSession, submitReviewAnswer } from '../lib/api'
 import { findAnswerField, typeAnswer } from './helpers/answerInput'
 
 vi.mock('../lib/api', async (importOriginal) => {
   const mod = await importOriginal<typeof import('../lib/api')>()
-  return { ...mod, startReviewSession: vi.fn(), submitReviewAnswer: vi.fn() }
+  return { ...mod, getDueReviews: vi.fn(), startReviewSession: vi.fn(), submitReviewAnswer: vi.fn() }
 })
 
 const Q1 = {
@@ -43,6 +43,7 @@ function result(correct: boolean, xp: number) {
 }
 
 beforeEach(() => {
+  vi.mocked(getDueReviews).mockResolvedValue({ count: 2 })
   vi.mocked(startReviewSession).mockResolvedValue({ student_id: 's1', session_id: 'r1', question: Q1 })
   vi.mocked(submitReviewAnswer).mockReset()
 })
@@ -50,7 +51,7 @@ beforeEach(() => {
 describe('ReviewHost', () => {
   it('starts a review run and shows the first question', async () => {
     render(<ReviewHost />)
-    fireEvent.click(screen.getByRole('button', { name: /Start review/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Start review/ }))
     expect(await screen.findByText('2 + 3 = ?')).toBeTruthy()
     expect(screen.getByText('Review question 1')).toBeTruthy()
     const lesson = screen.getByRole('link', { name: /Read the lesson/ })
@@ -62,7 +63,7 @@ describe('ReviewHost', () => {
       .mockResolvedValueOnce({ result: result(true, 5), next_question: Q2, done: false })
       .mockResolvedValueOnce({ result: result(true, 5), next_question: null, done: true })
     render(<ReviewHost />)
-    fireEvent.click(screen.getByRole('button', { name: /Start review/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Start review/ }))
     await screen.findByText('2 + 3 = ?')
 
     typeAnswer(await findAnswerField(), '5')
@@ -87,14 +88,14 @@ describe('ReviewHost', () => {
   it('shows the caught-up empty state when nothing is due', async () => {
     vi.mocked(startReviewSession).mockResolvedValue({ student_id: 's1', session_id: 'r1', question: null })
     render(<ReviewHost />)
-    fireEvent.click(screen.getByRole('button', { name: /Start review/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Start review/ }))
     expect(await screen.findByText('All caught up')).toBeTruthy()
   })
 
   it('surfaces submit failures with retry', async () => {
     vi.mocked(submitReviewAnswer).mockRejectedValueOnce(Object.assign(new Error('boom'), { status: 503 }))
     render(<ReviewHost />)
-    fireEvent.click(screen.getByRole('button', { name: /Start review/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Start review/ }))
     await screen.findByText('2 + 3 = ?')
     typeAnswer(await findAnswerField(), '5')
     fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }))
@@ -106,7 +107,7 @@ describe('ReviewHost', () => {
       Object.assign(new Error('review session is no longer active; restart the review'), { status: 409 }),
     )
     render(<ReviewHost />)
-    fireEvent.click(screen.getByRole('button', { name: /Start review/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Start review/ }))
     await screen.findByText('2 + 3 = ?')
     typeAnswer(await findAnswerField(), '5')
     fireEvent.click(screen.getByRole('button', { name: 'Check Answer' }))
@@ -150,7 +151,7 @@ describe('ReviewHost proof items', () => {
       done: true,
     })
     render(<ReviewHost />)
-    fireEvent.click(screen.getByRole('button', { name: /Start review/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Start review/ }))
 
     expect(await screen.findByText('Assume the map has no fixed point.')).toBeTruthy()
     expect(screen.getByRole('button', { name: /Move step 2 up/ })).toBeTruthy()

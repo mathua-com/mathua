@@ -15,7 +15,7 @@ import WrappedReadyNotice from '../../components/wrapped/WrappedReadyNotice'
 import ProfileSkeleton from '../../components/skeletons/ProfileSkeleton'
 import { AppSidebar, type AppSidebarProps } from '../../components/app-sidebar'
 import { ChevronsRight, Search } from '../../components/icons'
-import { LEARNER_SEARCH_EVENT } from '../../components/LearnerSearchModal'
+import { LEARNER_SEARCH_EVENT } from '../../lib/learnerSearchEvent'
 import BottomTabs from '../../components/BottomTabs'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '../../components/ui/sidebar'
 import RecommendedTaskList from '../../components/RecommendedTaskList'
@@ -345,16 +345,25 @@ export default function ProfilePage() {
   }
 
   if (!user) {
+    const hasGuestActivity = activity.some(d => d.questions > 0)
     return (
       <ProfileShell name="Guest" studentId={getGuestId() || 'guest'} showFriends={friendsEnabled} hasPlus={false}>
           <div id="profile-main" className="mx-auto w-full max-w-[820px] min-w-0 px-4 sm:px-6 py-8 sm:py-12 overflow-x-hidden">
           <div className="border border-mathua-border p-6 text-center bg-mathua-surface min-w-0">
-            <h2 className="font-serif text-[1.2rem] text-mathua-primary mb-2">Welcome to your profile</h2>
-            <p className="font-mono text-xs text-mathua-secondary mb-4">Sign in to track XP, streaks and mastery. Your activity heatmap will appear here once you start practicing.</p>
+            <h2 className="font-serif text-[1.2rem] text-mathua-primary mb-2">
+              {hasGuestActivity ? 'Practicing as a guest' : 'Welcome to your profile'}
+            </h2>
+            <p className="font-mono text-xs text-mathua-secondary mb-4">
+              {hasGuestActivity
+                ? 'Your recent guest activity appears below. Sign in or create a free account to keep your XP, streaks and mastery across devices.'
+                : 'Sign in to track XP, streaks and mastery across devices. Your activity heatmap will appear here once you start practicing.'}
+            </p>
             <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center">
               <Link href="/login" className="w-full sm:w-auto border border-mathua-blue text-mathua-blue hover:bg-mathua-blue-faint px-6 py-2 font-mono text-xs min-h-[36px] inline-flex items-center justify-center text-center whitespace-nowrap">Sign in</Link>
               <Link href="/onboard" className="w-full sm:w-auto border border-mathua-blue text-mathua-blue hover:bg-mathua-blue-faint px-6 py-2 font-mono text-xs min-h-[36px] inline-flex items-center justify-center text-center whitespace-nowrap">Start diagnostic test →</Link>
-              <Link href="/learn" className="w-full sm:w-auto border border-mathua-border text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue px-6 py-2 font-mono text-xs min-h-[36px] inline-flex items-center justify-center text-center whitespace-nowrap">Try as guest →</Link>
+              <Link href="/learn" className="w-full sm:w-auto border border-mathua-border text-mathua-secondary hover:border-mathua-blue hover:text-mathua-blue px-6 py-2 font-mono text-xs min-h-[36px] inline-flex items-center justify-center text-center whitespace-nowrap">
+                {hasGuestActivity ? 'Continue learning →' : 'Try as guest →'}
+              </Link>
             </div>
           </div>
 
@@ -525,46 +534,44 @@ export default function ProfilePage() {
           </Link>
         )}
 
-        {/* Whether the check is open is the server's fact, carried by quiz_due.
-            quiz_active says the server already holds a live run, so the same
-            destination resumes it instead of starting another. The raw gate value
-            stays on the server. */}
-        {scores && scores.quiz_due && (
-          <div className="mt-6 w-full min-w-0 overflow-hidden border border-mathua-blue bg-mathua-surface p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        {/* One unified timed quiz surface (150 XP gate, 8 questions, 15 minutes).
+            Active runs, due quizzes and unlocked retakes all route to /timed-quiz. */}
+        {timedQuiz && (timedQuiz.active || timedQuiz.due || timedQuiz.retake_available || (timedQuiz.retake_pending?.length ?? 0) > 0 || timedQuiz.latest) && (
+          <div className={`mt-6 w-full min-w-0 overflow-hidden border bg-mathua-surface p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 ${timedQuiz.active || timedQuiz.due || timedQuiz.retake_available ? 'border-mathua-blue' : 'border-mathua-border'}`}>
             <div className="w-full sm:flex-1 min-w-0">
               <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-2 flex-wrap">
-                <span className="shrink-0 bg-mathua-blue text-white px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider">
-                  {scores.quiz_active ? 'Quiz in progress' : 'Quiz due'}
-                </span>
-                <span className="break-words font-mono text-[11px] sm:text-xs text-mathua-primary">
-                  {scores.quiz_active ? 'Mastery check in progress' : 'Mastery check recommended'}
-                </span>
-              </div>
-            </div>
-            <Link href="/goals?quiz=1" className="w-full sm:w-auto sm:shrink-0 border border-mathua-blue text-mathua-blue hover:bg-mathua-blue-faint px-6 py-2 font-mono text-xs min-h-[36px] inline-flex items-center justify-center text-center whitespace-nowrap">
-              {scores.quiz_active ? 'Resume mastery check →' : 'Start mastery check →'}
-            </Link>
-          </div>
-        )}
-
-        {timedQuiz && (timedQuiz.due || timedQuiz.active || timedQuiz.latest) && (
-          <div className="mt-6 w-full min-w-0 overflow-hidden border border-mathua-border p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <div className="w-full sm:flex-1 min-w-0">
-              <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-2 flex-wrap">
-                <span className="shrink-0 border border-mathua-blue text-mathua-blue px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider">
-                  {timedQuiz.active ? 'Timed quiz in progress' : timedQuiz.due ? 'Timed quiz due' : 'Timed quiz'}
+                <span className={`shrink-0 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${timedQuiz.active || timedQuiz.due || timedQuiz.retake_available ? 'bg-mathua-blue text-white' : 'border border-mathua-blue text-mathua-blue'}`}>
+                  {timedQuiz.active
+                    ? 'Quiz in progress'
+                    : timedQuiz.due
+                      ? 'Timed quiz due'
+                      : timedQuiz.retake_available
+                        ? 'Retake unlocked'
+                        : (timedQuiz.retake_pending?.length ?? 0) > 0
+                          ? 'Follow-up needed'
+                          : 'Timed quiz'}
                 </span>
                 <span className="break-words font-mono text-[11px] sm:text-xs text-mathua-primary">
                   {timedQuiz.active
-                    ? 'Resume your server-timed run'
+                    ? 'Resume your closed-book timed quiz before the clock expires'
                     : timedQuiz.due
-                      ? `${timedQuiz.eligible_xp}/${timedQuiz.gate_xp} eligible XP earned`
-                      : `Last result: ${timedQuiz.latest?.correct_count}/${timedQuiz.latest?.question_count}`}
+                      ? `${timedQuiz.quiz_size ?? 8} questions · ${Math.round((timedQuiz.duration_seconds ?? 900) / 60)} min · closed-book`
+                      : timedQuiz.retake_available
+                        ? 'Follow-up reviews complete — retake your missed concepts'
+                        : (timedQuiz.retake_pending?.length ?? 0) > 0
+                          ? `Review ${timedQuiz.retake_pending?.length} missed concept${timedQuiz.retake_pending?.length === 1 ? '' : 's'} to unlock a retake`
+                          : `Last result: ${timedQuiz.latest?.correct_count}/${timedQuiz.latest?.question_count} · ${timedQuiz.eligible_xp}/${timedQuiz.gate_xp} XP`}
                 </span>
               </div>
             </div>
             <Link href="/timed-quiz" className="w-full sm:w-auto sm:shrink-0 border border-mathua-blue text-mathua-blue hover:bg-mathua-blue-faint px-6 py-2 font-mono text-xs min-h-[36px] inline-flex items-center justify-center text-center whitespace-nowrap">
-              {timedQuiz.active ? 'Resume timed quiz →' : timedQuiz.due ? 'Start timed quiz →' : 'View result →'}
+              {timedQuiz.active
+                ? 'Resume timed quiz →'
+                : timedQuiz.due
+                  ? 'Start timed quiz →'
+                  : timedQuiz.retake_available
+                    ? 'Retake quiz →'
+                    : 'View result →'}
             </Link>
           </div>
         )}
@@ -573,7 +580,7 @@ export default function ProfilePage() {
           shelf={head}
           loading={shelf === null && !shelfFailed}
           failed={shelfFailed}
-          excludeHref={scores?.quiz_due ? '/goals?quiz=1' : undefined}
+          excludeHref={timedQuiz?.active || timedQuiz?.due || timedQuiz?.retake_available ? '/timed-quiz' : undefined}
         />
 
         {efficacy && efficacy.concepts_touched > 0 && (

@@ -39,7 +39,7 @@ test('review: nothing due shows the caught-up state', async ({ page }) => {
   )
 
   await page.goto('/review')
-  await expect(page.getByRole('button', { name: 'Start review →' })).toBeVisible({ timeout: 30_000 })
-  await page.getByRole('button', { name: 'Start review →' }).click()
+  await expect(page.getByText('All caught up').first()).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Check again' }).click()
   await expect(page.getByText('All caught up').first()).toBeVisible({ timeout: 20_000 })
 })

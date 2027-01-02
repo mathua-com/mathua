@@ -212,7 +212,7 @@ export default function DomainsPage() {
 
   return (
     <AppShell>
-      <main className="mx-auto w-full max-w-[820px] min-w-0 px-4 sm:px-6 py-8 sm:py-12 overflow-x-hidden">
+      <div className="mx-auto w-full max-w-[820px] min-w-0 px-4 sm:px-6 py-8 sm:py-12 pb-24 overflow-x-hidden">
         {selected === null ? (
           <>
             <SectionHeader label="Curriculum" title="Choose what to learn" />
@@ -238,19 +238,27 @@ export default function DomainsPage() {
 
             <ul className="border border-mathua-border divide-y divide-mathua-border bg-mathua-surface">
               {ordered.map((d, i) => {
-                // The three calculus domains are one subject broken into stages.
-                // The heading keeps the top-level picker reading as a list of
-                // subjects without hiding the per-course rows that carry the
-                // counts and the diagnostic scope.
-                const startsCalculus =
-                  calcCount > 1 &&
-                  d.id.startsWith('calc') &&
-                  (i === 0 || !ordered[i - 1].id.startsWith('calc'))
+                const domainGroup = (id: string): string => {
+                  if (id === 'arithmetic' || id === 'fractions' || id === 'prealgebra') return 'Foundations'
+                  if (id === 'algebra' || id === 'geometry' || id === 'trigonometry' || id === 'complex_numbers' || id === 'precalculus') return 'Algebra, Geometry & Precalculus'
+                  if (id.startsWith('calc')) return 'Calculus'
+                  if (id === 'logic' || id === 'category_theory' || id === 'algebraic_geometry' || id === 'functional_analysis' || id === 'differential_geometry') return 'Advanced Pure Math'
+                  if (
+                    id === 'classical_mechanics' || id === 'electromagnetism' || id === 'thermodynamics_statmech' ||
+                    id === 'quantum_mechanics' || id === 'game_theory' || id === 'information_theory' ||
+                    id === 'continuum_fluid_mechanics' || id === 'financial_math' || id === 'actuarial_math' ||
+                    id === 'math_biology' || id === 'signal_control' || id === 'operations_research' || id === 'mathematical_physics'
+                  ) return 'Physics & Applied Sciences'
+                  return 'Core University Math'
+                }
+                const group = domainGroup(d.id)
+                const prevGroup = i > 0 ? domainGroup(ordered[i - 1].id) : ''
+                const showGroupHeader = group !== prevGroup && (group !== 'Calculus' || calcCount > 1)
                 return (
                   <Fragment key={d.id}>
-                    {startsCalculus && (
-                      <li className="px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-mathua-muted">
-                        Calculus
+                    {showGroupHeader && (
+                      <li className="px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-mathua-muted bg-mathua-bg">
+                        {group}
                       </li>
                     )}
                     <li>
@@ -400,7 +408,7 @@ export default function DomainsPage() {
             )}
           </>
         )}
-      </main>
+      </div>
       <Footer />
     </AppShell>
   )

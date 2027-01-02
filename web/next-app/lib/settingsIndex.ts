@@ -211,8 +211,8 @@ export const SETTINGS_ITEMS: SettingsSearchItem[] = [
     id: 'setting-connected-apps',
     tab: 'connections',
     title: 'School files and classes',
-    description: 'Connect Google Drive, OneDrive, Google Classroom or Canvas LMS.',
-    keywords: ['integrations', 'connected apps', 'google drive', 'onedrive', 'google classroom', 'canvas', 'lms', 'files', 'courses'],
+    description: 'Connect Google Drive, OneDrive, Google Classroom, Canvas LMS or Notion.',
+    keywords: ['integrations', 'connected apps', 'google drive', 'onedrive', 'google classroom', 'canvas', 'lms', 'files', 'courses', 'notion'],
   },
   {
     id: 'setting-ai-connectors',
@@ -307,7 +307,7 @@ export const SETTINGS_ITEMS: SettingsSearchItem[] = [
     id: 'setting-mcp-tokens',
     tab: 'connections',
     title: 'Desktop, IDE and CLI tokens (MCP)',
-    description: 'Create read-only personal access tokens for Gemini CLI, VS Code, Cursor or Claude Desktop.',
+    description: 'Create scoped personal access tokens for MCP clients or the Mathua Companion Obsidian plugin.',
     keywords: ['mcp', 'token', 'personal access token', 'cursor', 'copilot', 'windsurf', 'gemini cli', 'claude desktop', 'developer'],
   },
   {

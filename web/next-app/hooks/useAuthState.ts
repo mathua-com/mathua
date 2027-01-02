@@ -1,16 +1,31 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { isLoggedIn, getUserInfo, fetchMe, type UserInfo } from '../lib/auth'
 
+function userFingerprint(u: UserInfo | null): string {
+  if (!u) return ''
+  return JSON.stringify(u)
+}
+
 export function useAuthState() {
-  const [loggedIn, setLoggedIn] = useState(() => typeof window !== 'undefined' && isLoggedIn())
-  const [user, setUser] = useState<UserInfo | null>(() => (typeof window !== 'undefined' ? getUserInfo() : null))
+  // Match server-rendered markup on the hydration pass, then sync from
+  // localStorage immediately in the mount effect so React never hits a
+  // hydration mismatch and discards the SSR tree.
+  const [loggedIn, setLoggedIn] = useState(false)
+  const [user, setUser] = useState<UserInfo | null>(null)
+  const lastFingerprint = useRef('')
 
   useEffect(() => {
     const sync = () => {
-      setLoggedIn(isLoggedIn())
-      setUser(getUserInfo())
+      const nextLoggedIn = isLoggedIn()
+      const nextUser = getUserInfo()
+      const fp = userFingerprint(nextUser)
+      setLoggedIn((prev) => (prev === nextLoggedIn ? prev : nextLoggedIn))
+      if (fp !== lastFingerprint.current) {
+        lastFingerprint.current = fp
+        setUser(nextUser)
+      }
     }
     sync()
     window.addEventListener('auth-changed', sync)
@@ -38,7 +53,13 @@ export function useAuthState() {
     if (getUserInfo()?.role) return
     let cancelled = false
     fetchMe().then((me) => {
-      if (!cancelled && me?.role) setUser(me)
+      if (!cancelled && me?.role) {
+        const fp = userFingerprint(me)
+        if (fp !== lastFingerprint.current) {
+          lastFingerprint.current = fp
+          setUser(me)
+        }
+      }
     })
     return () => { cancelled = true }
   }, [])

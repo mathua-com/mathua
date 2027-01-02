@@ -121,8 +121,8 @@ func TestEstimateQuizzes(t *testing.T) {
 	if est.QuizzesAhead != 1 {
 		t.Errorf("quizzes = %d, want 1 for 110 XP", est.QuizzesAhead)
 	}
-	if est.AssessmentMin != 5*30.0/60.0 {
-		t.Errorf("assessment min = %v, want 2.5", est.AssessmentMin)
+	if est.AssessmentMin != 8*30.0/60.0 {
+		t.Errorf("assessment min = %v, want 4.0", est.AssessmentMin)
 	}
 	if est.Lines.Assessment != 0 || est.Lines.Diagnostic != 0 {
 		t.Errorf("assessment/diagnostic lines must be 0 XP debt, got %+v", est.Lines)

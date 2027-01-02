@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AppSidebar, type AppSidebarProps } from './app-sidebar'
 import { Bell, ChevronsRight, Search } from './icons'
-import { LEARNER_SEARCH_EVENT } from './LearnerSearchModal'
+import { LEARNER_SEARCH_EVENT } from '../lib/learnerSearchEvent'
 import BottomTabs from './BottomTabs'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from './ui/sidebar'
 import { useAuthState } from '../hooks/useAuthState'
@@ -26,6 +26,25 @@ type AppShellProps = {
 // sidebar that /profile already proved. Every page that adopts this shell gets
 // the same mobile trigger, the same rail and the same bottom tabs, so no branch
 // can quietly ship without navigation.
+type ShellCache = {
+  studentId: string
+  fetchedAt: number
+  avatarUrl?: string
+  avatarPreset: number | null
+  showLeaderboards: boolean
+  showBadges: boolean
+  hasPlus?: boolean
+  rawBadge: AccountBadgeKind | null
+  dueReviews?: number
+  notificationUnread: number
+  adminReports: number
+}
+
+let shellConfigCache: { showFriends: boolean; wrappedFeaturedYear: number; fetchedAt: number } | null = null
+let shellUserCache: ShellCache | null = null
+const SHELL_CACHE_TTL_MS = 45_000
+const FOCUS_THROTTLE_MS = 30_000
+
 export default function AppShell({
   children,
   defaultSidebarOpen,
@@ -34,21 +53,29 @@ export default function AppShell({
   ...overrides
 }: AppShellProps) {
   const { loggedIn, user } = useAuthState()
+  const studentId = user?.student_id ?? ''
+  const userRole = user?.role
   const leagueFrame = useMyLeagueFrame(loggedIn, user)
-  const [dueReviews, setDueReviews] = useState<number | undefined>(undefined)
-  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined)
-  const [avatarPreset, setAvatarPreset] = useState<number | null>(null)
+
+  const cachedUser =
+    shellUserCache && shellUserCache.studentId === studentId && Date.now() - shellUserCache.fetchedAt < SHELL_CACHE_TTL_MS
+      ? shellUserCache
+      : null
+
+  const [dueReviews, setDueReviews] = useState<number | undefined>(() => cachedUser?.dueReviews)
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(() => cachedUser?.avatarUrl)
+  const [avatarPreset, setAvatarPreset] = useState<number | null>(() => cachedUser?.avatarPreset ?? null)
   // Leaderboard navigation follows the same setting the server reads to anonymise
   // the rows. Default true so a slow or failed settings call never removes a
   // destination the learner has not actually turned off.
-  const [showLeaderboards, setShowLeaderboards] = useState(true)
-  const [showFriends, setShowFriends] = useState(false)
-  const [wrappedFeaturedYear, setWrappedFeaturedYear] = useState(0)
-  const [notificationUnread, setNotificationUnread] = useState(0)
-  const [adminReports, setAdminReports] = useState(0)
-  const [hasPlus, setHasPlus] = useState<boolean | undefined>(undefined)
-  const [rawBadge, setRawBadge] = useState<AccountBadgeKind | null>(null)
-  const [showBadges, setShowBadges] = useState(true)
+  const [showLeaderboards, setShowLeaderboards] = useState(() => cachedUser?.showLeaderboards ?? true)
+  const [showFriends, setShowFriends] = useState(() => shellConfigCache?.showFriends ?? false)
+  const [wrappedFeaturedYear, setWrappedFeaturedYear] = useState(() => shellConfigCache?.wrappedFeaturedYear ?? 0)
+  const [notificationUnread, setNotificationUnread] = useState(() => cachedUser?.notificationUnread ?? 0)
+  const [adminReports, setAdminReports] = useState(() => cachedUser?.adminReports ?? 0)
+  const [hasPlus, setHasPlus] = useState<boolean | undefined>(() => cachedUser?.hasPlus)
+  const [rawBadge, setRawBadge] = useState<AccountBadgeKind | null>(() => cachedUser?.rawBadge ?? null)
+  const [showBadges, setShowBadges] = useState(() => cachedUser?.showBadges ?? true)
 
   useEffect(() => {
     if (!loggedIn || !user) {
@@ -59,15 +86,35 @@ export default function AppShell({
       return
     }
     let live = true
-    const load = () => {
+    const load = (force = false) => {
+      if (!force && shellUserCache && shellUserCache.studentId === studentId && Date.now() - shellUserCache.fetchedAt < SHELL_CACHE_TTL_MS && shellUserCache.avatarUrl !== undefined) {
+        setAvatarPreset(shellUserCache.avatarPreset)
+        setAvatarUrl(shellUserCache.avatarUrl)
+        setShowLeaderboards(shellUserCache.showLeaderboards)
+        setShowBadges(shellUserCache.showBadges)
+        return
+      }
       getSettings()
         .then((settings) => {
           if (!live) return
           const resolved = resolveAvatar(user, settings)
-          setAvatarPreset(resolved.preset ?? null)
+          const nextPreset = resolved.preset ?? null
+          const nextLeaderboards = settings.leaderboard_privacy !== 'hidden'
+          const nextBadges = settings.show_badges !== false
+          setAvatarPreset(nextPreset)
           setAvatarUrl(resolved.url)
-          setShowLeaderboards(settings.leaderboard_privacy !== 'hidden')
-          setShowBadges(settings.show_badges !== false)
+          setShowLeaderboards(nextLeaderboards)
+          setShowBadges(nextBadges)
+          shellUserCache = {
+            ...(shellUserCache && shellUserCache.studentId === studentId
+              ? shellUserCache
+              : { studentId, fetchedAt: Date.now(), avatarPreset: null, showLeaderboards: true, showBadges: true, rawBadge: null, notificationUnread: 0, adminReports: 0 }),
+            fetchedAt: Date.now(),
+            avatarUrl: resolved.url,
+            avatarPreset: nextPreset,
+            showLeaderboards: nextLeaderboards,
+            showBadges: nextBadges,
+          }
         })
         .catch(() => {
           // The generated seed avatar is still a usable fallback, and a failed
@@ -75,45 +122,68 @@ export default function AppShell({
           if (live) setShowLeaderboards(true)
         })
     }
-    load()
-    window.addEventListener('settings-changed', load)
+    load(false)
+    const onChanged = () => load(true)
+    window.addEventListener('settings-changed', onChanged)
     return () => {
       live = false
-      window.removeEventListener('settings-changed', load)
+      window.removeEventListener('settings-changed', onChanged)
     }
-  }, [loggedIn, user])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loggedIn, studentId])
 
   useEffect(() => {
-    // The friends surface is server-gated. A failed read must not be treated as
-    // "disabled" for the rest of the session: a challenge page, a sleeping
-    // connection or a deploy in progress would then hide the entry until the
-    // next full reload. Retry on failure and re-check when the tab returns.
+    // The friends surface is server-gated. Cache across navigations and cap retries
+    // so transient failures never spin unbounded polling loops.
     let live = true
     let timer: ReturnType<typeof setTimeout> | undefined
-    const load = () => {
+    let retries = 0
+    let lastCheckedAt = shellConfigCache?.fetchedAt ?? 0
+    const load = (force = false) => {
+      const now = Date.now()
+      if (!force && shellConfigCache && now - shellConfigCache.fetchedAt < SHELL_CACHE_TTL_MS) {
+        setShowFriends(shellConfigCache.showFriends)
+        setWrappedFeaturedYear(shellConfigCache.wrappedFeaturedYear)
+        return
+      }
+      if (!force && now - lastCheckedAt < FOCUS_THROTTLE_MS && lastCheckedAt > 0) return
+      lastCheckedAt = now
+      if (timer) {
+        clearTimeout(timer)
+        timer = undefined
+      }
       getConfig()
         .then((cfg) => {
-          if (!live || !cfg) {
-            if (live) timer = setTimeout(load, 3000)
+          if (!live) return
+          if (!cfg) {
+            if (retries < 3) {
+              retries += 1
+              timer = setTimeout(() => load(true), 3000 * retries)
+            }
             return
           }
-          setShowFriends(cfg.friends_enabled === true)
-          setWrappedFeaturedYear(typeof cfg.wrapped_featured_year === 'number' ? cfg.wrapped_featured_year : 0)
+          retries = 0
+          const friends = cfg.friends_enabled === true
+          const wrapped = typeof cfg.wrapped_featured_year === 'number' ? cfg.wrapped_featured_year : 0
+          shellConfigCache = { showFriends: friends, wrappedFeaturedYear: wrapped, fetchedAt: Date.now() }
+          setShowFriends(friends)
+          setWrappedFeaturedYear(wrapped)
         })
         .catch(() => {
-          if (live) timer = setTimeout(load, 3000)
+          if (live && retries < 3) {
+            retries += 1
+            timer = setTimeout(() => load(true), 3000 * retries)
+          }
         })
     }
-    load()
+    load(false)
     const onVisible = () => {
-      if (document.visibilityState === 'visible') load()
+      if (document.visibilityState === 'visible') load(false)
     }
-    window.addEventListener('focus', load)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       live = false
       if (timer) clearTimeout(timer)
-      window.removeEventListener('focus', load)
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [])
@@ -124,12 +194,27 @@ export default function AppShell({
       setRawBadge(null)
       return
     }
+    if (shellUserCache && shellUserCache.studentId === studentId && Date.now() - shellUserCache.fetchedAt < SHELL_CACHE_TTL_MS && shellUserCache.hasPlus !== undefined) {
+      setHasPlus(shellUserCache.hasPlus)
+      setRawBadge(shellUserCache.rawBadge)
+      return
+    }
     let live = true
     getEntitlements()
       .then((ent) => {
         if (!live) return
-        setHasPlus(Boolean(ent?.premium))
-        setRawBadge(resolveAccountBadge(ent))
+        const premium = Boolean(ent?.premium)
+        const badge = resolveAccountBadge(ent)
+        setHasPlus(premium)
+        setRawBadge(badge)
+        shellUserCache = {
+          ...(shellUserCache && shellUserCache.studentId === studentId
+            ? shellUserCache
+            : { studentId, fetchedAt: Date.now(), avatarPreset: null, showLeaderboards: true, showBadges: true, rawBadge: null, notificationUnread: 0, adminReports: 0 }),
+          fetchedAt: Date.now(),
+          hasPlus: premium,
+          rawBadge: badge,
+        }
       })
       .catch(() => {
         // Leave undefined on transient failure so subscribers do not see upgrade chrome.
@@ -137,17 +222,29 @@ export default function AppShell({
     return () => {
       live = false
     }
-  }, [loggedIn])
+  }, [loggedIn, studentId])
 
   useEffect(() => {
     if (!loggedIn) {
       setDueReviews(0)
       return
     }
+    if (shellUserCache && shellUserCache.studentId === studentId && Date.now() - shellUserCache.fetchedAt < SHELL_CACHE_TTL_MS && shellUserCache.dueReviews !== undefined) {
+      setDueReviews(shellUserCache.dueReviews)
+      return
+    }
     let live = true
     getDueReviews()
       .then((data) => {
-        if (live) setDueReviews(data.count)
+        if (!live) return
+        setDueReviews(data.count)
+        shellUserCache = {
+          ...(shellUserCache && shellUserCache.studentId === studentId
+            ? shellUserCache
+            : { studentId, fetchedAt: Date.now(), avatarPreset: null, showLeaderboards: true, showBadges: true, rawBadge: null, notificationUnread: 0, adminReports: 0 }),
+          fetchedAt: Date.now(),
+          dueReviews: data.count,
+        }
       })
       .catch(() => {
         // The badge is an extra. A failed count must not take the shell down.
@@ -155,7 +252,7 @@ export default function AppShell({
     return () => {
       live = false
     }
-  }, [loggedIn])
+  }, [loggedIn, studentId])
 
   useEffect(() => {
     // A push opens with ?ntf=<id> so the worker does not need to know which
@@ -203,10 +300,14 @@ export default function AppShell({
 
   useEffect(() => {
     // Guests hold a guest token, so the announcement feed and the counts are
-    // reachable for them too. Skipping this when not logged in meant a guest
-    // never saw a product announcement.
+    // reachable for them too. Throttle visibility refreshes so tab switches do
+    // not hammer the API.
     let live = true
-    const load = async () => {
+    let lastLoadedAt = 0
+    const load = async (force = false) => {
+      const now = Date.now()
+      if (!force && now - lastLoadedAt < FOCUS_THROTTLE_MS && lastLoadedAt > 0) return
+      lastLoadedAt = now
       const [reports, announcements, notifications] = await Promise.allSettled([
         listMyReports(),
         listAnnouncements().catch(async (cause) => {
@@ -234,32 +335,35 @@ export default function AppShell({
       // A failed count must not take the shell down.
       if (loaded) setNotificationUnread(total)
     }
-    void load()
+    void load(false)
+    const onChanged = () => { void load(true) }
     const onVisible = () => {
-      if (document.visibilityState === 'visible') void load()
+      if (document.visibilityState === 'visible') void load(false)
     }
-    window.addEventListener('report-updates-changed', load)
-    window.addEventListener('announcements-changed', load)
-    window.addEventListener('notifications-changed', load)
-    window.addEventListener('focus', load)
+    window.addEventListener('report-updates-changed', onChanged)
+    window.addEventListener('announcements-changed', onChanged)
+    window.addEventListener('notifications-changed', onChanged)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       live = false
-      window.removeEventListener('report-updates-changed', load)
-      window.removeEventListener('announcements-changed', load)
-      window.removeEventListener('notifications-changed', load)
-      window.removeEventListener('focus', load)
+      window.removeEventListener('report-updates-changed', onChanged)
+      window.removeEventListener('announcements-changed', onChanged)
+      window.removeEventListener('notifications-changed', onChanged)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [loggedIn])
+  }, [loggedIn, studentId])
 
   useEffect(() => {
-    if (!loggedIn || !user || !canOpenAdminConsole(user.role)) {
+    if (!loggedIn || !canOpenAdminConsole(userRole)) {
       setAdminReports(0)
       return
     }
     let live = true
-    const load = () => {
+    let lastLoadedAt = 0
+    const load = (force = false) => {
+      const now = Date.now()
+      if (!force && now - lastLoadedAt < FOCUS_THROTTLE_MS && lastLoadedAt > 0) return
+      lastLoadedAt = now
       adminOverview()
         .then((data) => {
           if (live) setAdminReports(data.reports.outstanding)
@@ -270,18 +374,16 @@ export default function AppShell({
           if (live) setAdminReports(0)
         })
     }
-    void load()
+    void load(false)
     const onVisible = () => {
-      if (document.visibilityState === 'visible') void load()
+      if (document.visibilityState === 'visible') void load(false)
     }
-    window.addEventListener('focus', load)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       live = false
-      window.removeEventListener('focus', load)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [loggedIn, user])
+  }, [loggedIn, userRole])
 
   return (
     <>
@@ -360,7 +462,7 @@ export default function AppShell({
               The content grows, rather than the footer's margin being auto,
               because auto margin would swallow the footer's own top margin on
               a tall page and leave the footer touching the last section. */}
-          <div className="flex w-full min-w-0 flex-1 flex-col [&>*]:w-full [&>*:first-child:not(footer)]:grow">{children}</div>
+          <div className="flex w-full min-w-0 flex-1 flex-col [&>*]:w-full [&>*:first-child:not(footer)]:grow pb-16 sm:pb-20">{children}</div>
         </SidebarInset>
       </SidebarProvider>
       {!hideBottomTabs && <BottomTabs />}
