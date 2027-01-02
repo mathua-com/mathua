@@ -4694,6 +4694,7 @@ func (e *Engine) propagateWeakness(studentID string) error {
 	if len(targetWeakness) == 0 {
 		return nil
 	}
+	now := nowUTC()
 	// One batched write from the single fetched snapshot, no per-node round trips.
 	batch := make([]*storage.ConceptProgress, 0, len(targetWeakness))
 	for cid, w := range targetWeakness {
@@ -4705,11 +4706,24 @@ func (e *Engine) propagateWeakness(studentID string) error {
 				Status:    string(mastery.StatusUnseen),
 			}
 		} else {
+			// A learner who just demonstrated mastery on a concept today should
+			// not have it immediately bounced back into practice because they
+			// missed a brand-new downstream topic minutes later.
+			if prog.Status == string(mastery.StatusMastered) &&
+				!prog.PlacementSeeded &&
+				!prog.IsProvisional &&
+				prog.MasteredAt != nil &&
+				now.Sub(*prog.MasteredAt) < 24*time.Hour {
+				continue
+			}
 			cp := *prog
 			prog = &cp
 		}
 		prog.WeaknessScore = w
 		batch = append(batch, prog)
+	}
+	if len(batch) == 0 {
+		return nil
 	}
 	if err := e.repo.UpsertProgressBatch(batch); err != nil {
 		return err
@@ -5220,12 +5234,12 @@ func (e *Engine) computeGradedAttempt(progress *storage.ConceptProgress, o grade
 		var prevStab, prevDiff float64
 		if progress.FSRSStability != nil && *progress.FSRSStability > 0 {
 			prevStab = *progress.FSRSStability
-		} else if progress.SM2Interval >= 1 {
-			due := nowUTC().AddDate(0, 0, progress.SM2Interval)
+		} else if prevSM2.Interval >= 1 {
+			due := nowUTC().AddDate(0, 0, prevSM2.Interval)
 			if progress.NextReviewDue != nil && !progress.NextReviewDue.IsZero() {
 				due = *progress.NextReviewDue
 			}
-			if s, err := fsrs.SeedFromInterval(progress.SM2Interval, due, nowUTC()); err == nil {
+			if s, err := fsrs.SeedFromInterval(prevSM2.Interval, due, nowUTC()); err == nil {
 				prevStab = s.Stability
 			} else {
 				prevStab = fsrsParams.InitialStability(fsrsRating)
@@ -5251,9 +5265,21 @@ func (e *Engine) computeGradedAttempt(progress *storage.ConceptProgress, o grade
 		}
 
 		var nextStab, nextDiff float64
-		if progress.FSRSStability == nil && progress.SM2Interval < 1 {
+		if progress.FSRSStability == nil && prevSM2.Interval < 1 {
 			nextStab = fsrsParams.InitialStability(fsrsRating)
 			nextDiff = fsrsParams.InitialDifficulty(fsrsRating)
+			if initialMastery && o.correct {
+				// Mastering a multi-question lesson proves stronger initial
+				// retention than a single flashcard flip. Scale FSRS-6's
+				// initial Good stability by learning speed and clamp to 3-7 days.
+				scaled := nextStab * 2.0 * newSpeed
+				if scaled < 3.0 {
+					scaled = 3.0
+				} else if scaled > 7.0 {
+					scaled = 7.0
+				}
+				nextStab = scaled
+			}
 		} else {
 			retrievability := fsrsParams.Retrievability(elapsedDays, prevStab)
 			nextStab = fsrsParams.NextStability(prevStab, prevDiff, retrievability, fsrsRating)
