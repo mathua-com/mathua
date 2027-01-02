@@ -31,6 +31,10 @@ const (
 	maxPersonalTokenBodyBytes = 4 << 10
 	maxMCPRequestBodyBytes    = 64 << 10
 	mcpProtocolVersion        = "2025-06-18"
+
+	personalScopeReadStudy   = "read:study"
+	personalScopeVaultExport = "vault:export"
+	personalScopeVaultImport = "vault:import"
 )
 
 var mcpSupportedProtocolVersions = []string{
@@ -99,8 +103,9 @@ func (s *Server) handlePersonalTokens(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		var req struct {
-			Name          string `json:"name"`
-			ExpiresInDays int    `json:"expires_in_days"`
+			Name          string   `json:"name"`
+			ExpiresInDays int      `json:"expires_in_days"`
+			Scopes        []string `json:"scopes"`
 		}
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxPersonalTokenBodyBytes))
 		dec.DisallowUnknownFields()
@@ -119,6 +124,11 @@ func (s *Server) handlePersonalTokens(w http.ResponseWriter, r *http.Request) {
 		}
 		if days < 1 || days > personalTokenMaxDays {
 			writeError(w, fmt.Sprintf("expires_in_days must be between 1 and %d", personalTokenMaxDays), http.StatusBadRequest)
+			return
+		}
+		scopes, err := normalizePersonalTokenScopes(req.Scopes)
+		if err != nil {
+			writeError(w, err.Error(), http.StatusBadRequest)
 			return
 		}
 		now := time.Now().UTC()
@@ -143,7 +153,7 @@ func (s *Server) handlePersonalTokens(w http.ResponseWriter, r *http.Request) {
 			Name:        name,
 			TokenPrefix: prefix,
 			TokenHash:   hash,
-			Scopes:      "read:study",
+			Scopes:      scopes,
 			CreatedAt:   now,
 			ExpiresAt:   &expiresAt,
 		}
@@ -402,6 +412,41 @@ func negotiateMCPProtocolVersion(requested string) string {
 		}
 	}
 	return mcpProtocolVersion
+}
+
+func normalizePersonalTokenScopes(values []string) (string, error) {
+	if len(values) == 0 {
+		return personalScopeReadStudy, nil
+	}
+	allowed := []string{personalScopeReadStudy, personalScopeVaultExport, personalScopeVaultImport}
+	requested := make(map[string]bool, len(values))
+	for _, value := range values {
+		scope := strings.TrimSpace(value)
+		if scope == "" {
+			return "", errors.New("token scopes cannot be empty")
+		}
+		valid := false
+		for _, item := range allowed {
+			if scope == item {
+				valid = true
+				break
+			}
+		}
+		if !valid {
+			return "", fmt.Errorf("unsupported token scope %q", scope)
+		}
+		requested[scope] = true
+	}
+	selected := make([]string, 0, len(allowed))
+	for _, item := range allowed {
+		if requested[item] {
+			selected = append(selected, item)
+		}
+	}
+	if len(selected) == 0 {
+		return "", errors.New("select at least one token scope")
+	}
+	return strings.Join(selected, " "), nil
 }
 
 func hasMCPScope(scopes, required string) bool {

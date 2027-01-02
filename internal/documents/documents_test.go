@@ -66,6 +66,18 @@ func (m *memoryStore) Get(_ context.Context, studentID, id string) (*Document, e
 	return &document, nil
 }
 
+func (m *memoryStore) FindBySource(_ context.Context, studentID, provider, externalID string) (*Document, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, document := range m.documents {
+		if document.StudentID == studentID && document.Provider == provider && document.ExternalID == externalID && document.SupersededBy == "" {
+			copy := document
+			return &copy, nil
+		}
+	}
+	return nil, nil
+}
+
 func (m *memoryStore) List(_ context.Context, studentID string, limit int) ([]Document, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()

@@ -107,6 +107,8 @@ HISTORICAL_GATE_CITERS = {
     "CONTEXT.md": "ADR-020 records the 150 -> 50 rescale as history",
     "AGENTS.md": "quotes the stale 150 XP figure as the motivating example for this rule",
     "docs/adr/ADR-003-q3.md": "the superseded decision whose title names ADR-020 as its replacement",
+    "docs/adr/ADR-046-a-mastery-assessment-verifies-evidence-it-does.md": "historical ADR analyzing the pre-unification 50 XP gate",
+    "docs/adr/ADR-056-timed-quizzes-assess-fluency-and-spaced-review.md": "historical ADR recording the pre-unification 50 XP vs 150 XP split",
 }
 
 

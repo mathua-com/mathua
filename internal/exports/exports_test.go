@@ -18,6 +18,58 @@ func TestKindFormatAndPublicProjection(t *testing.T) {
 	if err != nil || kind != KindTranscriptCSV || format != FormatCSV {
 		t.Fatalf("transcript defaults = %q %q %v", kind, format, err)
 	}
+	kind, format, err = ValidateKindFormat(KindObsidianVault, "")
+	if err != nil || kind != KindObsidianVault || format != FormatZIP {
+		t.Fatalf("obsidian defaults = %q %q %v", kind, format, err)
+	}
+	if _, _, err := ValidateKindFormat(KindObsidianVault, FormatJSON); err == nil {
+		t.Fatal("obsidian JSON format accepted")
+	}
+	if got := DefaultFilename(KindObsidianVault); got != "mathua-obsidian-vault.zip" {
+		t.Fatalf("obsidian filename = %q", got)
+	}
+	if got := ContentType(KindObsidianVault); got != "application/zip" {
+		t.Fatalf("obsidian content type = %q", got)
+	}
+	kind, format, err = ValidateKindFormat(KindMarkdownVault, "")
+	if err != nil || kind != KindMarkdownVault || format != FormatZIP {
+		t.Fatalf("markdown defaults = %q %q %v", kind, format, err)
+	}
+	if _, _, err := ValidateKindFormat(KindMarkdownVault, FormatJSON); err == nil {
+		t.Fatal("markdown JSON format accepted")
+	}
+	if got := DefaultFilename(KindMarkdownVault); got != "mathua-markdown-vault.zip" {
+		t.Fatalf("markdown filename = %q", got)
+	}
+	if got := ContentType(KindMarkdownVault); got != "application/zip" {
+		t.Fatalf("markdown content type = %q", got)
+	}
+	kind, format, err = ValidateKindFormat(KindLogseqVault, "")
+	if err != nil || kind != KindLogseqVault || format != FormatZIP {
+		t.Fatalf("logseq defaults = %q %q %v", kind, format, err)
+	}
+	if _, _, err := ValidateKindFormat(KindLogseqVault, FormatJSON); err == nil {
+		t.Fatal("logseq JSON format accepted")
+	}
+	if got := DefaultFilename(KindLogseqVault); got != "mathua-logseq-vault.zip" {
+		t.Fatalf("logseq filename = %q", got)
+	}
+	if got := ContentType(KindLogseqVault); got != "application/zip" {
+		t.Fatalf("logseq content type = %q", got)
+	}
+	kind, format, err = ValidateKindFormat(KindAnkiTSV, "")
+	if err != nil || kind != KindAnkiTSV || format != FormatTSV {
+		t.Fatalf("anki defaults = %q %q %v", kind, format, err)
+	}
+	if _, _, err := ValidateKindFormat(KindAnkiTSV, FormatJSON); err == nil {
+		t.Fatal("anki JSON format accepted")
+	}
+	if got := DefaultFilename(KindAnkiTSV); got != "mathua-anki.tsv" {
+		t.Fatalf("anki filename = %q", got)
+	}
+	if got := ContentType(KindAnkiTSV); got != "text/tab-separated-values; charset=utf-8" {
+		t.Fatalf("anki content type = %q", got)
+	}
 	if _, _, err := ValidateKindFormat("bogus", ""); err == nil {
 		t.Fatal("bogus kind accepted")
 	}
@@ -40,5 +92,9 @@ func TestKindFormatAndPublicProjection(t *testing.T) {
 	}
 	if !Expired(&Export{Status: StatusReady, ExpiresAt: time.Now().Add(-time.Minute)}, time.Now()) {
 		t.Fatal("expired export not detected")
+	}
+	anki := string(RenderAnkiTSV([]AnkiRow{{Front: "Add\tfractions\nnow", Back: "Line one\r\nLine two", Tags: "mathua concept calculus"}}))
+	if strings.TrimSpace(anki) != "Add fractions now\tLine one Line two\tmathua concept calculus" {
+		t.Fatalf("anki tsv = %q", anki)
 	}
 }

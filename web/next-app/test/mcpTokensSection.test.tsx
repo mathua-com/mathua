@@ -52,4 +52,34 @@ describe('McpTokensSection', () => {
     await waitFor(() => expect(api.revokePersonalToken).toHaveBeenCalledWith('tok-1'))
     expect(screen.queryByText('Claude Desktop')).toBeNull()
   })
+
+  it('creates an Obsidian export token with the vault scope only', async () => {
+    api.createPersonalToken.mockResolvedValue({
+      token: 'mth_pat_obsidian1234567890',
+      record: {
+        id: 'tok-2',
+        name: 'Obsidian desktop',
+        prefix: 'mth_pat_obsidian',
+        scopes: 'vault:export',
+        created_at: '2026-12-04T00:00:00Z',
+        expires_at: '2027-03-04T00:00:00Z',
+      },
+    })
+
+    render(<McpTokensSection />)
+    fireEvent.change(screen.getByLabelText('MCP token label'), { target: { value: 'Obsidian desktop' } })
+    fireEvent.change(screen.getByLabelText('Token purpose'), { target: { value: 'obsidian-export' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Create token' }))
+
+    await waitFor(() => {
+      expect(api.createPersonalToken).toHaveBeenCalledWith({
+        name: 'Obsidian desktop',
+        expires_in_days: 90,
+        scopes: ['vault:export'],
+      })
+    })
+    expect(await screen.findByDisplayValue('mth_pat_obsidian1234567890')).toBeTruthy()
+    expect(screen.getByText(/Paste this token into the Mathua Companion plugin/)).toBeTruthy()
+    expect(screen.queryByText(/mcpServers/)).toBeNull()
+  })
 })

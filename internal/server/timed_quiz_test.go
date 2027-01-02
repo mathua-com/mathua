@@ -172,6 +172,9 @@ func TestTimedQuizLifecycleIsDurableAndIdempotent(t *testing.T) {
 	if _, leaked := result["expected_answer"]; leaked {
 		t.Fatalf("answer leaked the expected answer: %v", result)
 	}
+	if _, leaked := result["explanation"]; leaked {
+		t.Fatalf("answer leaked the worked explanation outside final result: %v", result)
+	}
 
 	// A replay must return the stored item and must not award XP or create a
 	// second attempt.
@@ -194,8 +197,8 @@ func TestTimedQuizLifecycleIsDurableAndIdempotent(t *testing.T) {
 	if err != nil || progress == nil {
 		t.Fatalf("progress after timed quiz: %+v %v", progress, err)
 	}
-	if progress.FSRSStability != nil || progress.FSRSDifficulty != nil || progress.NextReviewDue != nil {
-		t.Fatalf("timed quiz moved FSRS: stability=%v difficulty=%v due=%v", progress.FSRSStability, progress.FSRSDifficulty, progress.NextReviewDue)
+	if progress.FSRSStability == nil || progress.FSRSDifficulty == nil || progress.NextReviewDue == nil {
+		t.Fatalf("passing timed quiz should advance FSRS: stability=%v difficulty=%v due=%v", progress.FSRSStability, progress.FSRSDifficulty, progress.NextReviewDue)
 	}
 
 	// The completed run consumes the gate; the same earned XP cannot start a
@@ -203,6 +206,9 @@ func TestTimedQuizLifecycleIsDurableAndIdempotent(t *testing.T) {
 	summary = quizSchedulingDecode(t, timedQuizGet(t, mux, token, "/api/timed-quiz"))
 	if summary["due"] != false {
 		t.Fatalf("gate was not consumed by completion: %v", summary)
+	}
+	if summary["quiz_size"] != float64(timedquiz.QuizSize) || summary["duration_seconds"] != float64(int(timedquiz.Duration.Seconds())) {
+		t.Fatalf("summary missing quiz format metadata: %v", summary)
 	}
 }
 
@@ -234,5 +240,46 @@ func TestTimedQuizAnswerRejectsLateSubmission(t *testing.T) {
 	res := quizSchedulingDecode(t, rec)
 	if res["expired"] != true {
 		t.Fatalf("late answer result = %v, want expired", res)
+	}
+}
+
+func TestTimedQuizClosedBookHidesReferenceDiagramUntilCompleted(t *testing.T) {
+	s := timedQuizServer(t)
+	now := time.Now().UTC()
+	// arith.order_ops.full has a dual-coding reference diagram in conceptDiagrams
+	// that prints BODMAS and a worked example; it must not appear on live prompts.
+	if s.eng.DiagramFor("arith.order_ops.full") == "" {
+		t.Fatal("expected DiagramFor(arith.order_ops.full) to be populated")
+	}
+	item := storage.TimedQuizItem{
+		ID:             "run-1:0",
+		RunID:          "run-1",
+		ConceptID:      "arith.order_ops.full",
+		Position:       0,
+		Question:       "Evaluate 2 + 3 * 4",
+		ExpectedAnswer: "14",
+		Answer:         "14",
+		Correct:        true,
+		Status:         timedquiz.ItemServed,
+		ServedAt:       now,
+	}
+	live := s.timedQuizQuestion(item)
+	if _, leaked := live["diagram"]; leaked {
+		t.Fatalf("live closed-book timed-quiz prompt leaked reference diagram: %v", live["diagram"])
+	}
+
+	item.Status = timedquiz.ItemAnswered
+	run := &storage.TimedQuizRun{
+		ID:            "run-1",
+		Status:        "completed",
+		QuestionCount: 1,
+		CorrectCount:  1,
+		StartedAt:     now,
+		DeadlineAt:    now.Add(timedquiz.Duration),
+	}
+	completed := s.timedQuizResultPayload(run, []storage.TimedQuizItem{item})
+	rows, _ := completed["items"].([]map[string]interface{})
+	if len(rows) != 1 || rows[0]["diagram"] != s.eng.DiagramFor("arith.order_ops.full") {
+		t.Fatalf("completed timed-quiz result missing reference diagram: %+v", rows)
 	}
 }

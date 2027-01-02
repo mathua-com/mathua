@@ -19,6 +19,10 @@ import (
 const (
 	KindStudyReport   = "study_report"
 	KindTranscriptCSV = "transcript_csv"
+	KindObsidianVault = "obsidian_vault"
+	KindMarkdownVault = "markdown_vault"
+	KindLogseqVault   = "logseq_vault"
+	KindAnkiTSV       = "anki_tsv"
 )
 
 // JobKind is the durable job kind used to build formatted exports.
@@ -27,6 +31,8 @@ const JobKind = "data_export"
 const (
 	FormatJSON = "json"
 	FormatCSV  = "csv"
+	FormatZIP  = "zip"
+	FormatTSV  = "tsv"
 )
 
 const (
@@ -72,6 +78,22 @@ type Export struct {
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 	CompletedAt    time.Time `json:"completed_at,omitempty"`
+
+	CloudProvider   string    `json:"cloud_provider,omitempty"`
+	CloudAccountID  string    `json:"cloud_account_id,omitempty"`
+	CloudFileID     string    `json:"cloud_file_id,omitempty"`
+	CloudFileName   string    `json:"cloud_file_name,omitempty"`
+	CloudFileURL    string    `json:"cloud_file_url,omitempty"`
+	CloudUploadedAt time.Time `json:"cloud_uploaded_at,omitempty"`
+}
+
+// ExportUpload is the remote metadata stored after a successful cloud upload.
+type ExportUpload struct {
+	Provider  string
+	AccountID string
+	FileID    string
+	FileName  string
+	FileURL   string
 }
 
 // TranscriptRow is one course row in the transcript CSV.
@@ -153,6 +175,13 @@ type PublicExport struct {
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
 	CompletedAt time.Time `json:"completed_at,omitempty"`
+
+	CloudProvider   string    `json:"cloud_provider,omitempty"`
+	CloudAccountID  string    `json:"cloud_account_id,omitempty"`
+	CloudFileID     string    `json:"cloud_file_id,omitempty"`
+	CloudFileName   string    `json:"cloud_file_name,omitempty"`
+	CloudFileURL    string    `json:"cloud_file_url,omitempty"`
+	CloudUploadedAt time.Time `json:"cloud_uploaded_at,omitempty"`
 }
 
 // Public projects an export without its private payload or owner.
@@ -161,20 +190,26 @@ func Public(e *Export) PublicExport {
 		return PublicExport{}
 	}
 	return PublicExport{
-		ID:          e.ID,
-		Kind:        e.Kind,
-		Format:      e.Format,
-		Status:      e.Status,
-		JobID:       e.JobID,
-		Filename:    e.Filename,
-		ContentType: e.ContentType,
-		ByteSize:    e.ByteSize,
-		SHA256:      e.SHA256,
-		LastError:   e.LastError,
-		ExpiresAt:   e.ExpiresAt,
-		CreatedAt:   e.CreatedAt,
-		UpdatedAt:   e.UpdatedAt,
-		CompletedAt: e.CompletedAt,
+		ID:              e.ID,
+		Kind:            e.Kind,
+		Format:          e.Format,
+		Status:          e.Status,
+		JobID:           e.JobID,
+		Filename:        e.Filename,
+		ContentType:     e.ContentType,
+		ByteSize:        e.ByteSize,
+		SHA256:          e.SHA256,
+		LastError:       e.LastError,
+		ExpiresAt:       e.ExpiresAt,
+		CreatedAt:       e.CreatedAt,
+		UpdatedAt:       e.UpdatedAt,
+		CompletedAt:     e.CompletedAt,
+		CloudProvider:   e.CloudProvider,
+		CloudAccountID:  e.CloudAccountID,
+		CloudFileID:     e.CloudFileID,
+		CloudFileName:   e.CloudFileName,
+		CloudFileURL:    e.CloudFileURL,
+		CloudUploadedAt: e.CloudUploadedAt,
 	}
 }
 
@@ -212,6 +247,20 @@ func ValidateKindFormat(kind, format string) (string, string, error) {
 		if format != FormatCSV {
 			return "", "", ErrInvalid
 		}
+	case KindObsidianVault, KindMarkdownVault, KindLogseqVault:
+		if format == "" {
+			format = FormatZIP
+		}
+		if format != FormatZIP {
+			return "", "", ErrInvalid
+		}
+	case KindAnkiTSV:
+		if format == "" {
+			format = FormatTSV
+		}
+		if format != FormatTSV {
+			return "", "", ErrInvalid
+		}
 	default:
 		return "", "", ErrInvalid
 	}
@@ -223,16 +272,56 @@ func DefaultFilename(kind string) string {
 	switch kind {
 	case KindTranscriptCSV:
 		return "mathua-transcript.csv"
+	case KindObsidianVault:
+		return "mathua-obsidian-vault.zip"
+	case KindMarkdownVault:
+		return "mathua-markdown-vault.zip"
+	case KindLogseqVault:
+		return "mathua-logseq-vault.zip"
+	case KindAnkiTSV:
+		return "mathua-anki.tsv"
 	default:
 		return "mathua-study-report.json"
 	}
 }
 
 func ContentType(kind string) string {
-	if kind == KindTranscriptCSV {
+	switch kind {
+	case KindTranscriptCSV:
 		return "text/csv; charset=utf-8"
+	case KindObsidianVault, KindMarkdownVault, KindLogseqVault:
+		return "application/zip"
+	case KindAnkiTSV:
+		return "text/tab-separated-values; charset=utf-8"
+	default:
+		return "application/json; charset=utf-8"
 	}
-	return "application/json; charset=utf-8"
+}
+
+// AnkiRow is one static note for Anki text import. It is not a schedule or a
+// due-review record.
+type AnkiRow struct {
+	Front string
+	Back  string
+	Tags  string
+}
+
+// RenderAnkiTSV renders Anki-importable tab-separated notes. Fields are
+// single-line so embedded tabs or newlines cannot shift columns.
+func RenderAnkiTSV(rows []AnkiRow) []byte {
+	var b strings.Builder
+	clean := func(value string) string {
+		return strings.Join(strings.Fields(strings.NewReplacer("\t", " ", "\r", " ", "\n", " ").Replace(value)), " ")
+	}
+	for _, row := range rows {
+		b.WriteString(clean(row.Front))
+		b.WriteByte('\t')
+		b.WriteString(clean(row.Back))
+		b.WriteByte('\t')
+		b.WriteString(clean(row.Tags))
+		b.WriteByte('\n')
+	}
+	return []byte(b.String())
 }
 
 // ValidateIdempotencyKey checks an optional idempotency key.

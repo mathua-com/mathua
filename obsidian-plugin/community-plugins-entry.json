@@ -1,0 +1,7 @@
+{
+  "id": "mathua-companion",
+  "name": "Mathua Companion",
+  "author": "Mathua",
+  "description": "Export a Mathua study vault to a folder and import Markdown notes into Mathua.",
+  "repo": "https://github.com/chuma-beep/obsidian-mathua-companion"
+}

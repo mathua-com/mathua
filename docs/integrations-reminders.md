@@ -20,8 +20,10 @@ cannot prove by itself. Each item names the evidence that closes it.
    `INTEGRATIONS_ONEDRIVE_CLIENT_ID`,
    `INTEGRATIONS_ONEDRIVE_CLIENT_SECRET` and
    `INTEGRATIONS_ONEDRIVE_REDIRECT_URL`, ending
-   `/api/integrations/onedrive/callback`, and grant `Files.Read` as a delegated
-   permission. It is the narrower scope: `Files.Read.All` is not requested.
+   `/api/integrations/onedrive/callback`, and grant delegated `Files.Read` and
+   `Files.ReadWrite.AppFolder` permissions. `Files.ReadWrite.AppFolder` limits
+   export uploads to the Mathua app folder. `Files.Read.All` and
+   `Files.ReadWrite.All` are not requested.
 
    For Classroom, register a client (the Drive client may be reused) and set
    `INTEGRATIONS_CLASSROOM_CLIENT_ID`,
@@ -68,12 +70,18 @@ cannot prove by itself. Each item names the evidence that closes it.
 ## Live acceptance still owed
 
 These runs need a real account, a real bucket or a real deployment. No local test
-substitutes for them.
+substitutes for them. A local smoke test with real Google credentials uploaded
+one `mathua-obsidian-vault.zip` export through `drive.file`. A disposable
+Obsidian vault exported 53 files and imported one Markdown note through the
+companion plugin. Deployed acceptance remains owed for the items below.
 
 - One live Drive browse and one live import, checking the stored digest against
   the provider file.
+- One live Google Drive export upload through `drive.file`.
 - One live OneDrive browse and one live import through Graph, confirming the
   base64url item id never reaches the provider as a path.
+- One live OneDrive export upload into the Mathua app folder, plus one
+  read-only reconnect that gains `Files.ReadWrite.AppFolder`.
 - One reconnect that keeps the refresh token, then one forced expiry that renews
   it through `Manager.AccessToken`.
 - The blob isolation matrix against a real S3-compatible bucket (MinIO, R2 or

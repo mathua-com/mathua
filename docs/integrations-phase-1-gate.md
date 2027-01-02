@@ -326,9 +326,12 @@ Map import are unchanged.
 
 Evidence by control:
 
-- Scope: the registration asks for delegated `Files.Read`, `User.Read`, `openid`,
-  `email`, `profile` and `offline_access`. `TestOneDriveProviderConfigIsNarrow`
-  fails if a whole-tenant scope such as `Files.Read.All` appears.
+- Scope: the registration asks for delegated `Files.Read`,
+  `Files.ReadWrite.AppFolder`, `User.Read`, `openid`, `email`, `profile` and
+  `offline_access`. `TestOneDriveProviderConfigIsNarrow` fails if a
+  whole-tenant scope such as `Files.Read.All`, `Files.ReadWrite.All` or
+  `Sites.Read.All` appears. The app-folder write scope limits formatted export
+  uploads to the Mathua folder, and older read-only connections must reconnect.
 - Identity: `TestOneDriveFetchesAccount` reads `/me` and requires an id.
 - Browse: `TestOneDriveListsChildrenWithSafeIDs` checks the request, maps a
   folder and a file and asserts the item id is not the raw Graph id.
@@ -341,6 +344,10 @@ Evidence by control:
 - Download: `TestOneDriveDownloadDecodesTheID` proves the encoded id is decoded
   inside the adapter and the 25 MiB cap still applies.
 - Error mapping: `TestOneDriveMapsStatuses` maps 404, 401, 403 and 400.
+- Upload: `TestOneDriveUploadsToAppFolder` checks the approot lookup, the PUT
+  body, the encoded item id and the app-folder destination.
+- Google upload: `TestGoogleDriveUploadMultipart` checks the multipart request
+  and result metadata under the existing `drive.file` scope.
 
 A third provider followed: Google Classroom as a read-only class surface. It is
 not a `DriveAPI` adopter, because Classroom materials point at Drive files and

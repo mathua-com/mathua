@@ -18,6 +18,8 @@ import (
 const (
 	KindCourseUpload  = "course_upload"
 	KindCourseLibrary = "course_library"
+	KindObsidianVault = "obsidian_vault"
+	KindNotionImport  = "notion_import"
 
 	StatusReady     = "ready"
 	StatusInvalid   = "invalid"

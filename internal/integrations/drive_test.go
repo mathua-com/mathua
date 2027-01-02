@@ -370,3 +370,42 @@ func TestDriveDownloadFallsBackToDocxExportForGoogleDocs(t *testing.T) {
 		t.Fatalf("unexpected request sequence: %v", paths)
 	}
 }
+
+func TestGoogleDriveUploadMultipart(t *testing.T) {
+	adapter := driveTestAdapter(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/upload/files" {
+			t.Fatalf("request = %s %s", r.Method, r.URL.String())
+		}
+		if r.URL.Query().Get("uploadType") != "multipart" || !strings.Contains(r.URL.Query().Get("fields"), "webViewLink") {
+			t.Fatalf("query = %q", r.URL.RawQuery)
+		}
+		if r.Header.Get("Authorization") != "Bearer access-token" {
+			t.Fatalf("authorization = %q", r.Header.Get("Authorization"))
+		}
+		if !strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/related; boundary=") {
+			t.Fatalf("content type = %q", r.Header.Get("Content-Type"))
+		}
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw := string(body)
+		if !strings.Contains(raw, `"name":"study-report.json"`) || !strings.Contains(raw, `"mimeType":"application/json"`) || !strings.Contains(raw, `{"ok":true}`) {
+			t.Fatalf("multipart body = %q", raw)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"id":"file_123","name":"study-report.json","webViewLink":"https://drive.example/file/123","size":"11"}`)
+	})
+	result, err := adapter.Upload(context.Background(), "access-token", DriveUploadRequest{
+		Name: "study-report.json", MimeType: "application/json", Data: []byte(`{"ok":true}`),
+	})
+	if err != nil {
+		t.Fatalf("Upload: %v", err)
+	}
+	if result.ID != "file_123" || result.Name != "study-report.json" || result.WebViewLink != "https://drive.example/file/123" || result.Size != 11 {
+		t.Fatalf("result = %+v", result)
+	}
+	if _, err := adapter.Upload(context.Background(), "access-token", DriveUploadRequest{Name: "../bad", MimeType: "application/json", Data: []byte(`{}`)}); !errors.Is(err, ErrDriveQuery) {
+		t.Fatalf("invalid upload error = %v", err)
+	}
+}
