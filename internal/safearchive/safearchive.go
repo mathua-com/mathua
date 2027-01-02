@@ -59,7 +59,7 @@ func ReadZip(data []byte, opt Options) (Archive, error) {
 	}
 	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
-		return Archive{}, fmt.Errorf("%w: %v", ErrInvalidArchive, err)
+		return Archive{}, fmt.Errorf("%w: %w", ErrInvalidArchive, err)
 	}
 	if len(zr.File) == 0 || len(zr.File) > opt.MaxEntries {
 		return Archive{}, fmt.Errorf("%w: archive entry count is outside the limit", ErrInvalidArchive)
@@ -111,15 +111,15 @@ func ReadZip(data []byte, opt Options) (Archive, error) {
 		}
 		rc, err := f.Open()
 		if err != nil {
-			return Archive{}, fmt.Errorf("%w: open %s: %v", ErrInvalidArchive, clean, err)
+			return Archive{}, fmt.Errorf("%w: open %s: %w", ErrInvalidArchive, clean, err)
 		}
 		content, readErr := io.ReadAll(io.LimitReader(rc, opt.MaxFileBytes+1))
 		closeErr := rc.Close()
 		if readErr != nil {
-			return Archive{}, fmt.Errorf("%w: read %s: %v", ErrInvalidArchive, clean, readErr)
+			return Archive{}, fmt.Errorf("%w: read %s: %w", ErrInvalidArchive, clean, readErr)
 		}
 		if closeErr != nil {
-			return Archive{}, fmt.Errorf("%w: close %s: %v", ErrInvalidArchive, clean, closeErr)
+			return Archive{}, fmt.Errorf("%w: close %s: %w", ErrInvalidArchive, clean, closeErr)
 		}
 		if int64(len(content)) > opt.MaxFileBytes {
 			return Archive{}, fmt.Errorf("%w: %s", ErrTooLarge, clean)

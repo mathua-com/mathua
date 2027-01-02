@@ -493,10 +493,11 @@ func (c *notionConverter) sortedWarnings() []string {
 func (c *notionConverter) children(ctx context.Context, blockID string) ([]json.RawMessage, error) {
 	var out []json.RawMessage
 	cursor := ""
+	baseEndpoint := "/v1/blocks/" + url.PathEscape(blockID) + "/children?page_size=100"
 	for {
-		endpoint := "/v1/blocks/" + url.PathEscape(blockID) + "/children?page_size=100"
+		endpoint := baseEndpoint
 		if cursor != "" {
-			endpoint += "&start_cursor=" + url.QueryEscape(cursor)
+			endpoint = fmt.Sprintf("%s&start_cursor=%s", baseEndpoint, url.QueryEscape(cursor))
 		}
 		var response struct {
 			Results    []json.RawMessage `json:"results"`
@@ -869,10 +870,11 @@ func notionInline(parts []notionRichText) string {
 }
 
 func notionInlineCode(value string) string {
-	fence := "`"
-	for strings.Contains(value, fence) {
-		fence += "`"
+	ticks := 1
+	for strings.Contains(value, strings.Repeat("`", ticks)) {
+		ticks++
 	}
+	fence := strings.Repeat("`", ticks)
 	if strings.HasPrefix(value, "`") || strings.HasSuffix(value, "`") {
 		return fence + " " + value + " " + fence
 	}
@@ -893,10 +895,11 @@ func escapeNotionText(value string) string {
 }
 
 func notionCodeFence(value, language string) string {
-	fence := "```"
-	for strings.Contains(value, fence) {
-		fence += "`"
+	ticks := 3
+	for strings.Contains(value, strings.Repeat("`", ticks)) {
+		ticks++
 	}
+	fence := strings.Repeat("`", ticks)
 	return fence + language + "\n" + value + "\n" + fence
 }
 

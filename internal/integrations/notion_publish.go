@@ -168,10 +168,11 @@ func (n *NotionProvider) getNotionPage(ctx context.Context, accessToken, pageID 
 func (n *NotionProvider) listBlockChildren(ctx context.Context, accessToken, blockID string) ([]json.RawMessage, error) {
 	out := make([]json.RawMessage, 0)
 	cursor := ""
+	basePath := "/v1/blocks/" + url.PathEscape(blockID) + "/children?page_size=100"
 	for {
-		path := "/v1/blocks/" + url.PathEscape(blockID) + "/children?page_size=100"
+		path := basePath
 		if cursor != "" {
-			path += "&start_cursor=" + url.QueryEscape(cursor)
+			path = fmt.Sprintf("%s&start_cursor=%s", basePath, url.QueryEscape(cursor))
 		}
 		var page notionPublishChildren
 		if err := n.client.do(ctx, accessToken, http.MethodGet, path, nil, &page); err != nil {

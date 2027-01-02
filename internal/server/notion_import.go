@@ -190,9 +190,10 @@ func (s *Server) handleNotionImportPreview(w http.ResponseWriter, r *http.Reques
 		title := notionTitle(document.Title, docID)
 		markdown := strings.TrimRight(document.Markdown, "\r\n")
 		if strings.TrimSpace(markdown) == "" {
-			markdown = "# " + title
+			markdown = fmt.Sprintf("# %s\n", title)
+		} else {
+			markdown = fmt.Sprintf("%s\n", markdown)
 		}
-		markdown += "\n"
 		totalBytes += len(markdown)
 		if totalBytes > notionImportMaxBytes {
 			addBlocking("notes_too_large", "The selected Notion pages exceed 5 MiB of text.")

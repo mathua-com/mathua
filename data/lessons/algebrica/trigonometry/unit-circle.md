@@ -106,13 +106,13 @@ Some angles appear frequently in trigonometry. At these values of \(\theta\), si
 
 | Angle $\theta$ (radians) | Degrees | $\cos\theta$ | $\sin\theta$ | Point $(\cos\theta, \sin\theta)$ |
 |---|---|---|---|---|
-| $0$ | $0^\circ$ | $1$ | $0$ | $(1, 0)$ |
+| 0 | $0^\circ$ | 1 | 0 | $(1, 0)$ |
 | $\frac{\pi}{6}$ | $30^\circ$ | $\frac{\sqrt{3}}{2}$ | $\frac{1}{2}$ | $\left(\frac{\sqrt{3}}{2}, \frac{1}{2}\right)$ |
 | $\frac{\pi}{4}$ | $45^\circ$ | $\frac{\sqrt{2}}{2}$ | $\frac{\sqrt{2}}{2}$ | $\left(\frac{\sqrt{2}}{2}, \frac{\sqrt{2}}{2}\right)$ |
 | $\frac{\pi}{3}$ | $60^\circ$ | $\frac{1}{2}$ | $\frac{\sqrt{3}}{2}$ | $\left(\frac{1}{2}, \frac{\sqrt{3}}{2}\right)$ |
-| $\frac{\pi}{2}$ | $90^\circ$ | $0$ | $1$ | $(0, 1)$ |
-| $\pi$ | $180^\circ$ | $-1$ | $0$ | $(-1, 0)$ |
-| $\frac{3\pi}{2}$ | $270^\circ$ | $0$ | $-1$ | $(0, -1)$ |
+| $\frac{\pi}{2}$ | $90^\circ$ | 0 | 1 | $(0, 1)$ |
+| $\pi$ | $180^\circ$ | $-1$ | 0 | $(-1, 0)$ |
+| $\frac{3\pi}{2}$ | $270^\circ$ | 0 | $-1$ | $(0, -1)$ |
 
 The values at \(\theta = \pi/4\) follow from a single observation: an isosceles right triangle inscribed in the unit circle has equal legs, so that \( \cos(\pi/4) = \sin(\pi/4) = \sqrt{2}/2 \) The values at \(\theta = \pi/6\) and \(\theta = \pi/3\) come instead from the geometry of the equilateral triangle, whose interior angles all equal \(\pi/3\).
 

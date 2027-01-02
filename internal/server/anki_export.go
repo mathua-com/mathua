@@ -34,15 +34,21 @@ func buildAnkiExport(report *exports.StudyReport, concepts map[string]engine.Con
 			}
 			subdomain = info.Subdomain
 		}
-		back := "Mathua ID: " + html.EscapeString(row.ConceptID) + "<br>Domain: " + html.EscapeString(domain)
+		var back strings.Builder
+		back.WriteString("Mathua ID: ")
+		back.WriteString(html.EscapeString(row.ConceptID))
+		back.WriteString("<br>Domain: ")
+		back.WriteString(html.EscapeString(domain))
 		if subdomain != "" {
-			back += " / " + html.EscapeString(subdomain)
+			back.WriteString(" / ")
+			back.WriteString(html.EscapeString(subdomain))
 		}
-		back += "<br>Mastery state: " + html.EscapeString(displayStatus(row.Status))
+		back.WriteString("<br>Mastery state: ")
+		back.WriteString(html.EscapeString(displayStatus(row.Status)))
 		tagDomain := strings.ReplaceAll(externalnotes.FileSegment(domain), ".", "-")
 		rows = append(rows, exports.AnkiRow{
 			Front: html.EscapeString(title),
-			Back:  back,
+			Back:  back.String(),
 			Tags:  "mathua concept " + tagDomain,
 		})
 	}

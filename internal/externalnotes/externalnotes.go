@@ -216,14 +216,14 @@ func buildZip(notes []Note, extraFiles map[string][]byte, render func(Note) ([]b
 		header.Modified = time.Date(1980, 1, 1, 0, 0, 0, 0, time.UTC)
 		w, err := zw.CreateHeader(header)
 		if err != nil {
-			return nil, fmt.Errorf("%w: %v", ErrInvalidZip, err)
+			return nil, fmt.Errorf("%w: %w", ErrInvalidZip, err)
 		}
 		if _, err := w.Write(files[name]); err != nil {
-			return nil, fmt.Errorf("%w: %v", ErrInvalidZip, err)
+			return nil, fmt.Errorf("%w: %w", ErrInvalidZip, err)
 		}
 	}
 	if err := zw.Close(); err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrInvalidZip, err)
+		return nil, fmt.Errorf("%w: %w", ErrInvalidZip, err)
 	}
 	return buf.Bytes(), nil
 }
@@ -257,7 +257,7 @@ func ParseFrontmatter(data []byte) (map[string]string, string, error) {
 		}
 		value, err := parseScalar(strings.TrimSpace(raw))
 		if err != nil {
-			return nil, "", fmt.Errorf("%w: %v", ErrInvalidNote, err)
+			return nil, "", fmt.Errorf("%w: %w", ErrInvalidNote, err)
 		}
 		fields[key] = value
 	}

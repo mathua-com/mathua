@@ -40,11 +40,11 @@ func makeTestZip(t *testing.T, entries ...testEntry) []byte {
 
 func baseOptions() Options {
 	return Options{
-		MaxEntries:         10,
-		MaxFileBytes:       1 << 20,
-		MaxTotalBytes:      4 << 20,
+		MaxEntries:          10,
+		MaxFileBytes:        1 << 20,
+		MaxTotalBytes:       4 << 20,
 		MaxCompressionRatio: 1000,
-		AllowedExtensions:  []string{".md", ".txt"},
+		AllowedExtensions:   []string{".md", ".txt"},
 	}
 }
 
