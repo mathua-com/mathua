@@ -130,6 +130,7 @@ func TestRecommend_MasteredPrerequisiteWithWeaknessOfferedForRemediation(t *test
 		Snapshots: map[string]*ConceptSnapshot{
 			"a": {
 				Status:        mastery.StatusMastered,
+				IsProvisional: true,
 				Streak:        3,
 				WeaknessScore: 0.45,
 				LastAttempted: now,
@@ -170,6 +171,7 @@ func TestScheduler_BackwardRemediationOutranksDownstreamStruggle(t *testing.T) {
 	candidates := buildCandidates(s.dag, map[string]*ConceptSnapshot{
 		"a": {
 			Status:        mastery.StatusMastered,
+			IsProvisional: true,
 			Streak:        3,
 			WeaknessScore: 0.45,
 			LastAttempted: now,
@@ -218,12 +220,15 @@ func TestRecommend_RemediationKeepsTheFailingConceptOnTheShelf(t *testing.T) {
 		ConceptsMastered: 1,
 		Weakness:         map[string]float64{"a": 0, "b": 0.8, "c": 0, "d": 0},
 		Snapshots: map[string]*ConceptSnapshot{
-			"a": {Status: mastery.StatusMastered, Streak: 3, WeaknessScore: 0.45, LastAttempted: now, LastReviewed: now},
+			"a": {Status: mastery.StatusMastered, IsProvisional: true, Streak: 3, WeaknessScore: 0.45, LastAttempted: now, LastReviewed: now},
 			"b": {Status: mastery.StatusPracticing, WeaknessScore: 0.8, LastAttempted: now},
 		},
 	})
 	if got.Primary == nil || got.Primary.ConceptID != "a" {
 		t.Fatalf("primary = %+v, want the prerequisite remediation for a", got.Primary)
+	}
+	if got.Primary.Action.Href != "/learn?concept=a&practice=1" {
+		t.Errorf("remediation href = %q, want /learn?concept=a&practice=1", got.Primary.Action.Href)
 	}
 	var kept *Recommendation
 	for i, r := range all(got) {
@@ -236,6 +241,27 @@ func TestRecommend_RemediationKeepsTheFailingConceptOnTheShelf(t *testing.T) {
 	}
 	if kept.Reason != ReasonNeedsPractice {
 		t.Errorf("b reason = %q, want %q", kept.Reason, ReasonNeedsPractice)
+	}
+}
+
+func TestRecommend_GenuinelyMasteredPrerequisiteDoesNotBounceAsRemediation(t *testing.T) {
+	s := New(miniDAG(t))
+	now := time.Now()
+	nextDue := now.AddDate(0, 0, 5)
+	got := s.Recommend(RecommendInput{
+		Now:              now,
+		AttemptedDays:    15,
+		ConceptsMastered: 1,
+		Weakness:         map[string]float64{"a": 0, "b": 0.8, "c": 0, "d": 0},
+		Snapshots: map[string]*ConceptSnapshot{
+			"a": {Status: mastery.StatusMastered, Streak: 3, WeaknessScore: 0.45, LastAttempted: now, LastReviewed: now, NextReviewDue: &nextDue},
+			"b": {Status: mastery.StatusPracticing, WeaknessScore: 0.8, LastAttempted: now},
+		},
+	})
+	for _, r := range all(got) {
+		if r.ConceptID == "a" {
+			t.Fatalf("genuinely mastered concept a bounced back as %q (%q): %+v", r.Badge, r.Reason, r)
+		}
 	}
 }
 
@@ -502,8 +528,8 @@ func TestRecommend_TargetedRemediation_KeyPrerequisitesInjectedAtFront(t *testin
 	if got.Primary.CTA != "Review prerequisite →" {
 		t.Errorf("primary cta = %q, want Review prerequisite →", got.Primary.CTA)
 	}
-	if got.Primary.Action.Href != "/learn?concept=a" {
-		t.Errorf("primary href = %q, want /learn?concept=a", got.Primary.Action.Href)
+	if got.Primary.Action.Href != "/learn?concept=a&practice=1" {
+		t.Errorf("primary href = %q, want /learn?concept=a&practice=1", got.Primary.Action.Href)
 	}
 }
 

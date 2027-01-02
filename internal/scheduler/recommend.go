@@ -541,6 +541,7 @@ func (s *Scheduler) render(c *concepts.Concept, kind Kind, reason Reason, priori
 		r.CTA = "Review →"
 	case KindPractice:
 		if reason == ReasonPrerequisite {
+			r.Action.Href = "/learn?concept=" + c.ID + "&practice=1"
 			r.Badge = "Remediation"
 			r.Detail = "Strengthen this prerequisite to break through a downstream block"
 			r.CTA = "Review prerequisite →"
